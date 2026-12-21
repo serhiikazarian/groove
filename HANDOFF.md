@@ -23,6 +23,7 @@ Version 1.0 is complete: no feature is half-built and no code is left over from 
 - **Shapes bounce, they do not roll.** The first version had polygons rolling along a line. It was too convoluted.
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.
 - **A longer gap is a higher jump.** Height grows with the square root of the gap, so short jumps stay visible.
+- **A track is gone exactly where its loop ends.** It used to run on into a piece of the next loop, which read as more track to come.
 - **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
