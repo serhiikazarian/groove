@@ -167,7 +167,7 @@ const parts = {
       const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
       await c.addInitScript(() => { window.__s = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __s.push([t, this.context.currentTime, this.buffer.duration]); return start.call(this, t); }; });
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
-      const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = ms => p.waitForTimeout(ms);
+      const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
       await run({ b, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
         use: async n => { await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } });
