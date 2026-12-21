@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links and WAV length. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven cycleOf hitsBetween turnOf cleanShape cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count'.split(' ');
+const names='even isEven cycleOf hitsBetween turnOf cleanShape jumps jumpAt hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -23,6 +23,11 @@ eq(x.cycleOf(g.shapes),6*8*12);
 const bits=(sh,k)=>{const h=x.hitsBetween(sh,k*6,k*6+6).map(h=>Math.round((h.beat-k*6)*2));return Array.from({length:12},(_,i)=>h.includes(i)?1:0).join('')};
 eq(bits(g.shapes[1],7),'111011010110');eq(bits(g.shapes[1],8),'110110101101');eq(bits(g.shapes[0],8),'111011010110');
 for(const p of x.PRESETS){const g=x.cleanGroove(p);eq(g.shapes.map(s=>s.hits),p.shapes.map(s=>s.hits),p.en);console.log(p.en.padEnd(20),'cycle',x.cycleOf(g.shapes),'beats',(x.cycleOf(g.shapes)*60/g.bpm).toFixed(1)+'s')}
+// every landing is a hit and every hit is a landing, with drift, swing and nudges too
+for(let r=0;r<300;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes){if(r%2){sh.walk=1;sh.every=1+r%3}if(r%3===0)sh.swing=.3;for(let i=0;i<sh.hits.length;i++)if(sh.hits[i]!=='0'&&Math.random()<.3)sh.nudge[i]=Math.random()*.8-.4;
+ const want=x.hitsBetween(sh,1e-6,24).map(h=>h.beat).filter((b,i,a)=>!i||b-a[i-1]>1e-9),land=[];let b=1e-6;while(b<24){const j=x.jumpAt(sh,b);A(j&&j.from<=b+1e-9&&j.to>b);if(j.to<24)land.push(j.to);b=j.to+1e-8}
+ A.equal(land.length,want.length);want.forEach((v,i)=>A(Math.abs(v-land[i])<1e-6))}
+A.equal(x.jumpAt(s({hits:'0000'}),1),undefined);
 // hostile input
 for(const bad of [{},{shapes:[{hits:'<img>',snd:'__proto__',beats:1e9,nudge:{a:1,0:'x',5:9}}]},{shapes:Array(50).fill({hits:'1'.repeat(999)})},{bpm:'x',shapes:'no'}]){const g=x.cleanGroove(bad);A(g.shapes.length>=1&&g.shapes.length<=6);A(Number.isFinite(x.longest(g.shapes)))}
 A.throws(()=>x.unpack('%%%'));
