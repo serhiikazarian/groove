@@ -11,6 +11,8 @@ Version 1.0 is complete: no feature is half-built and no code is left over from 
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds |
+| `tools/trial.cjs` | Tests the page and puts it at `/trial/`, to try on a phone before it goes live |
+| `trial/index.html` | The trial page, made by that tool. Never edited by hand |
 | `LICENSE` | MIT, for the code |
 | `font/OFL.txt` | Licence of the typeface, Jost. It must travel with the font, and stays out of the top folder so that GitHub does not take it for the licence of the whole project |
 

@@ -15,7 +15,16 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 - GitHub runs both on every push, on any branch (`.github/workflows/tests.yml`).
 - The browser parts `time`, `silence` and `drag` depend on real time and can fail on a slow or busy computer. Run a failed part alone before looking for a bug, and trust the run on GitHub.
 
+## Trial first, then live
+
+A push to `main` goes live at once, even if the tests fail. So any change to `index.html` goes this way:
+
+1. Work on a branch.
+2. `node tools/trial.cjs "What changed"` runs the tests and puts the page at <https://serhiikazarian.github.io/groove/trial/>. The live page does not change. Give the owner that link.
+3. When the owner says it is good and the tests on GitHub have passed for the branch, merge it into `main`.
+
+Never edit `trial/index.html` by hand.
+
 ## GitHub
 
-- A push to `main` goes live at once, even if the tests fail.
 - Cloud sessions get a 403 when editing release notes or the repository's description and website. Those edits need `gh` on the owner's computer.
