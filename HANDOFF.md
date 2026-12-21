@@ -9,8 +9,8 @@ Version 1.0 is complete: no feature is half-built and no code is left over from 
 | File | What it is |
 |---|---|
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
-| `test/core.test.cjs` | Timing maths, presets, links, WAV. Needs only Node |
-| `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds |
+| `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
+| `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs all three |
 | `LICENSE` | MIT, for the code |
 | `font/OFL.txt` | Licence of the typeface, Jost. It must travel with the font, and stays out of the top folder so that GitHub does not take it for the licence of the whole project |
 
@@ -50,6 +50,13 @@ Rules worth keeping:
 5. **Both canvases are decoration.** The buttons in `#lanes` do the work, for mouse, keys and screen readers.
 6. **The format of `pack` / `unpack` is public.** Links people have sent depend on it, so extend it only at the end of a row.
 
+7. **The page is shown once, whole.** It stays hidden until the font is in and everything is drawn (`start`, class `ready`), so nothing jumps while loading. Do not show parts of it earlier.
+8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
+9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
+10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `damage` test tries it.
+
+The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
+
 ## Moving to a new project
 
 - Copy the whole repository, with both licences and `test/`. The page has no address written into it.
@@ -58,7 +65,7 @@ Rules worth keeping:
 
 ## Known limits
 
-- Tested in Chromium only, with simulated touch. **Not tried on a real iPhone or Android phone, in Safari or in Firefox.**
+- Tested in the engines of Chrome, Safari and Firefox on a computer; touch and files only in Chrome's, with simulated touch. **Not tried on a real iPhone or Android phone.**
 - The sounds were checked as numbers, not by ear.
 - The groupings of Jurjuna (3+2+2+3) and Kolomyika (4+4+6) come from general knowledge and need a musician's ear.
 - On a phone, 16 steps or more make narrow targets. Hits can still be dragged or set with − and +.

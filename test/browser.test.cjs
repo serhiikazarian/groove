@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Parts run side by side: load, damage, sleep, time, steps, drag, controls, files, live, silence, fit, touch.
+// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, fit, touch.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
@@ -36,6 +36,16 @@ const parts = {
     await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForFunction(() => kolo.context.state === 'running');
     await p.click('#play'); await p.evaluate(async () => { await kolo.context.suspend(); kolo.context.resume = () => new Promise(() => {}); });
     await p.click('#play'); await wait(1300); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Stop'); await p.click('#play'); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Play');
+  },
+  /** The very first play also hides the greeting and redraws. However slow that is, the first sounds are booked before it. */
+  async first({ b, url, errors }) {
+    const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForSelector('html.ready');
+    const order = await p.evaluate(async () => {
+      const order = [], start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { order.push('sound'); return start.call(this, t); };
+      const toggle = DOMTokenList.prototype.toggle; DOMTokenList.prototype.toggle = function (...a) { if (a[0] === 'met') order.push('redraw'); return toggle.apply(this, a); };
+      document.getElementById('play').click(); for (let i = 0; i < 100 && order.length < 2; i++) await new Promise(done => setTimeout(done, 20)); return order;
+    });
+    assert.equal(order[0], 'sound', order.join(' '));
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {

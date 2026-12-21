@@ -579,15 +579,17 @@ function ticker() {
 let starting = false, met = store.get('met', false);
 async function toggle() {
   if (starting) return;
+  const first = !met;
   if (playing) {
     const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat)); playing = false; for (const n of live) if (n.at > ctx.currentTime) { try { n.stop(); } catch {} }
     seen = []; if (!calm.matches) settle = { spots, at: performance.now() };
     lock?.release?.().catch(() => {}); lock = null;
   } else {
     starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (!ctx) return;
-    settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true; if (!met) { met = true; store.set('met', true); paint(); layout(); } timer ??= ticker(); pump(); stayAwake();
+    settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true; pump(); timer ??= ticker(); stayAwake();      // the first sounds are booked before anything slow
+    if (first) { met = true; store.set('met', true); }
   }
-  paint(); wake();
+  paint(); if (first) layout(); wake();
 }
 /** A phone puts the sound to sleep during a call or in the background. Waking it may take forever, so nobody waits longer than a second. */
 async function wakeSound() { if (ctx.state !== 'running') try { await Promise.race([ctx.resume(), new Promise(done => setTimeout(done, 1000))]); } catch {} }
