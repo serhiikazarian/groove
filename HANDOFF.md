@@ -1,10 +1,10 @@
-# Kolo 1.0: handoff
+# Kolo 1.01: handoff
 
 Everything needed to carry on in a new project. How to use the page is in `README.md`.
 
 ## Where it stands
 
-Version 1.0 is complete: no feature is half-built and no code is left over from earlier versions. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
+Version 1.01 is complete: no feature is half-built and no code is left over from earlier versions. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
 
 | File | What it is |
 |---|---|
@@ -54,6 +54,7 @@ Rules worth keeping:
 8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `damage` test tries it.
+11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `still` test presses every control and looks for movement.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 

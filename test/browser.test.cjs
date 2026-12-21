@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, fit, touch.
+// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, still, fit, touch.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
@@ -139,6 +139,25 @@ const parts = {
     await p.click('#play'); await wait(4300); const t = await p.evaluate(() => __s.map(x => x[0])), loops = new Set(t.map(x => Math.floor(x - t[0] + 1e-6)));
     assert.deepEqual([...loops], [0, 2, 4]);
   },
+  /** Nothing moves under the hand: whatever is pressed below the board, every control stays where it is, though words and numbers change their width. */
+  async still({ b, url, errors }) {
+    const jumped = [];
+    await Promise.all(['uk-UA', 'en-US'].map(async locale => {
+      const c = await b.newContext({ locale }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(() => localStorage.setItem('kolo.fine', 'true')); await p.goto(url); await p.waitForSelector('html.ready');
+      for (const [width, height] of [[1536, 730], [1272, 610], [1000, 700], [390, 844]]) {
+        await p.setViewportSize({ width, height }); await p.waitForTimeout(60);
+        jumped.push(...await p.evaluate(() => {
+          const all = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input, #bAdd')], where = () => all().map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(v => Math.round(v * 10) / 10).join(); });
+          const out = [], press = (what, sel, times) => { for (let i = 0; i < times; i++) { const was = where(); document.querySelector(sel).click(); const now = where(), n = now.filter((v, j) => v !== was[j]).length; if (n) { out.push(`${what} moves ${n}`); return; } } };
+          for (const [id, end, times] of [['nSteps', 'last', 9], ['nWalk', 'last', 7], ['nEvery', 'last', 15], ['nEvery', 'first', 15], ['nWalk', 'first', 7], ['nLen', 'last', 12], ['nLen', 'first', 12], ['nHits', 'last', 6], ['nHits', 'first', 6], ['nBpm', 'last', 14]]) press(`${id} ${end}`, `#${id} button:${end}-child`, times);
+          press('byStep', '#byStep', 1); press('byTurn', '#byTurn', 1); for (const b of document.querySelectorAll('#sounds button')) press(b.dataset.snd, `[data-snd=${b.dataset.snd}]`, 1);
+          return out;
+        }).then(list => list.map(t => `${locale} ${width}: ${t}`)));
+      }
+    }));
+    assert.deepEqual(jumped, []);
+  },
   /** Three shapes fit a common laptop window without scrolling, and nothing is ever wider than the window. */
   async fit({ p, use, wait }) {
     for (const [width, height] of [[1280, 620], [1366, 650], [1536, 730], [1920, 950], [844, 390], [768, 1024], [390, 844], [320, 640]]) {
@@ -172,7 +191,7 @@ const parts = {
         use: async n => { await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } });
       assert.deepEqual(errors, []); console.log('ok  ', name);
-    } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 6).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
+    } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 40).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
     done?.();
   }));
   await b.close(); server.close(); process.exit(bad ? 1 : 0);

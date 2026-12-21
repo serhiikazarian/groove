@@ -111,6 +111,8 @@ h1 { margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spa
 .stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
 .seg { display: grid; justify-items: stretch; }
 .seg button { font-size: 14px; line-height: 20px; min-height: 28px; padding: 0 12px; border-radius: 99px; color: var(--muted); }
+/* room for the bold word is kept even while it is not bold */
+.seg button::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .seg [aria-checked=true] { color: var(--ink); font-weight: 600; background: var(--sunk); }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
@@ -118,6 +120,7 @@ h1 { margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spa
 .walk { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; font-size: 14px; }
 .walk > span { line-height: 44px; }
 .walk > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.forms { display: inline-grid; justify-items: center; } .forms > * { grid-area: 1 / 1; } .forms > :not(.on) { visibility: hidden; }
 .walk p { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #acts { grid-area: acts; align-content: start; justify-content: end; }
@@ -230,7 +233,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
       <label class="line"><span data-t="volume">Volume</span><input type="range" id="rVol" min="0" max="100"><output id="oVol"></output></label>
       <label class="line"><span data-t="swing">Swing</span><input type="range" id="rSwing" min="50" max="75"><output id="oSwing"></output></label>
     </div>
-    <div class="walk"><span data-t="walk">Drift</span><div><p><span class="stepper small" id="nWalk"></span> <span id="wSteps">steps</span></p><p><span data-t="walkPer">every</span> <span class="stepper small" id="nEvery"></span> <span id="wTurns">loops</span></p></div></div>
+    <div class="walk"><span data-t="walk">Drift</span><div><p><span class="stepper small" id="nWalk"></span> <span class="forms" id="wSteps"></span></p><p><span data-t="walkPer">every</span> <span class="stepper small" id="nEvery"></span> <span class="forms" id="wTurns"></span></p></div></div>
     <div class="acts"><button class="pill" id="bEarlier" data-t="earlier">Earlier</button><button class="pill" id="bLater" data-t="later">Later</button><button class="pill" id="bMirror" data-t="mirror">Mirror</button></div>
   </div>
 </section>
@@ -927,6 +930,11 @@ let toastTimer; function toast(t) { $('toast').textContent = t; $('toast').class
 
 /* ---------- Showing the state in the controls ---------- */
 const attr = (el, k, v) => el.setAttribute(k, v);
+/** The form of a word that goes with a number. All forms lie on top of one another and one is seen, so the width never changes and nothing beside it moves. */
+function wordFor(el, forms, n) {
+  if (el.lang !== lang) { el.lang = lang; el.replaceChildren(...Object.entries(forms).map(([form, textContent]) => { const e = make('span', { textContent }); e.dataset.form = form; return e; })); }
+  for (const e of el.children) e.classList.toggle('on', e.dataset.form === plural(n));
+}
 function paint() {
   const s = cur();
   document.body.classList.toggle('met', met);
@@ -945,7 +953,7 @@ function paint() {
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
-  $('wSteps').textContent = W.steps1[plural(s.walk)]; $('wTurns').textContent = W.turns1[plural(s.every)];
+  wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every);
   $('wHits').textContent = W.hits1[plural(count(s))]; $('wInSteps').textContent = W.steps1[plural(s.hits.length)];
   attr($('byTurn'), 'aria-checked', s.by === 'turn'); attr($('byStep'), 'aria-checked', s.by === 'step');
   for (const b of document.querySelectorAll('[role=radio]')) b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
@@ -960,6 +968,7 @@ const mute = i => { if (S.shapes[i]) edit('mute' + i, () => { S.shapes[i].mute =
 function speak(l) {
   lang = l; W = WORDS[l]; root.lang = l; document.title = W.title;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = W[e.dataset.t];
+  for (const id of ['byTurn', 'byStep']) $(id).dataset.wide = W[id];
   for (const e of document.querySelectorAll('[data-l]')) { attr(e, 'aria-label', W[e.dataset.l]); if (e.tagName === 'BUTTON') e.title = W[e.dataset.l]; if (e.id === 'saveName') e.placeholder = W.saveName; }
   $('help').replaceChildren(...W.help.map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
   $('gap').replaceChildren(...GAPS.map(([a, b], i) => make('option', { value: i, textContent: b ? W.gap(a, b) : W.gapOff }))); $('gap').value = GAPS.indexOf(gap);
