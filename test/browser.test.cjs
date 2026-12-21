@@ -33,17 +33,18 @@ const parts = {
   /** The sound can be put to sleep by a phone call. It wakes when the page is seen again, and if it does not wake, the play button still works. */
   async sleep({ p, wait }) {
     await p.click('#play'); await wait(300); await p.evaluate(() => kolo.context.suspend()); assert.equal(await p.evaluate(() => kolo.context.state), 'suspended');
-    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await wait(300); assert.equal(await p.evaluate(() => kolo.context.state), 'running');
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForFunction(() => kolo.context.state === 'running');
     await p.click('#play'); await p.evaluate(async () => { await kolo.context.suspend(); kolo.context.resume = () => new Promise(() => {}); });
     await p.click('#play'); await wait(1300); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Stop'); await p.click('#play'); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Play');
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
     await use(1); await p.fill('#nBpmIn', '120'); await p.keyboard.press('Enter');
-    await p.keyboard.press('Space'); await wait(4000);
+    await p.keyboard.press('Space'); await p.waitForFunction(() => kolo.context?.currentTime > 4, null, { timeout: 15000 });
     const got = (await p.evaluate(() => __s.map(x => x[0]))).sort((a, b) => a - b), want = [];
     for (let k = 0; k < 10; k++) { for (let i = 0; i < 4; i++) want.push(k * 2 + i * .5); for (let i = 0; i < 3; i++) want.push(k * 2 + i * 2 / 3); }
-    want.sort((a, b) => a - b); assert(got.length > 12); got.forEach((t, i) => assert(Math.abs(t - got[0] - want[i]) < 1e-6));
+    want.sort((a, b) => a - b); assert(got.length > 12, `only ${got.length} sounds`);
+    const off = got.map((t, i) => t - got[0] - want[i]); assert(off.every(d => Math.abs(d) < 1e-6), 'late by, ms: ' + off.map(d => (d * 1e3).toFixed(2)).join(' '));
     await p.evaluate(() => { __s.length = 0; }); for (let i = 0; i < 10; i++) await p.keyboard.press('ArrowUp'); await wait(2500);
     assert.equal((await state()).bpm, 130);
     const knocks = [...new Set((await p.evaluate(() => __s.filter(x => x[2] > .15).map(x => x[0].toFixed(4)))))].map(Number);
