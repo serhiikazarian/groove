@@ -55,23 +55,23 @@ button:disabled { opacity: .35; cursor: default; }
 :focus-visible { outline: 2px solid var(--knock); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-.pill { min-height: 44px; padding: 0 16px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
+.pill { min-height: 42px; padding: 0 15px; font-size: 15px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
 .pill:active:not(:disabled) { box-shadow: var(--shadow-well); background: var(--sunk); }
-.pill.icon { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
 .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Top */
-header { display: flex; align-items: center; gap: 8px; padding: calc(12px + env(safe-area-inset-top, 0px)) var(--gut) 8px; }
-h1 { margin: 0; font-size: 28px; line-height: 44px; font-weight: 700; letter-spacing: -.6px; }
+header { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
+h1 { margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-#lanes { position: absolute; inset: 26px 0 0; display: grid; grid-auto-rows: 1fr; }
+#lanes { position: absolute; inset: 24px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
-.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 10px; width: 180px; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
-.pick { min-height: 48px; padding: 2px 0 2px 8px; border-radius: 12px; text-align: left; flex: 1; display: grid; align-content: center; }
-.pick b { font-weight: 500; font-size: 18px; line-height: 24px; }
+.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: 180px; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+.pick { min-height: 46px; padding: 2px 0 2px 8px; border-radius: 12px; text-align: left; flex: 1; display: grid; align-content: center; }
+.pick b { font-weight: 500; font-size: 17px; line-height: 22px; }
 .pick span { font-size: 14px; line-height: 18px; color: var(--muted); }
 .sel .pick b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -81,32 +81,32 @@ h1 { margin: 0; font-size: 28px; line-height: 44px; font-weight: 700; letter-spa
 .off .pick b { color: var(--muted); text-decoration: line-through; }
 .steps { position: absolute; bottom: 0; display: flex; }
 .step { position: relative; flex: none; touch-action: pan-y; }
-.step::after { content: ''; position: absolute; left: var(--mark); bottom: 2px; width: var(--ring); height: 32px; translate: -50% 0; border-radius: 99px; }
+.step::after { content: ''; position: absolute; left: var(--mark); bottom: 0; width: var(--ring); height: 32px; translate: -50% 0; border-radius: 99px; }
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .step:hover::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
 .drag, .drag .step { cursor: grabbing; } .drag .step::after { background: none !important; }
-#hint { flex: 1; margin: 2px 8px 0 14px; font-size: 18px; line-height: 24px; color: var(--muted); }
+#hint { flex: 1; margin: 2px 8px 0 12px; font-size: 17px; line-height: 24px; color: var(--muted); }
 .met #hint { visibility: hidden; }
 
 .under .pill { flex: none; }
-.under { display: flex; align-items: center; gap: 8px 16px; padding: 8px var(--gut) 16px; }
+.under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
 #meet { margin: 0 0 0 auto; text-align: right; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 
 /* The chosen shape */
-.panel { display: grid; grid-template: "nums sounds acts" auto "fine fine fine" auto / auto auto auto; gap: 16px 24px; align-items: start; align-content: start; justify-content: space-between; padding: 16px var(--gut) 8px; background: var(--surface); border-top: 1px solid var(--sunk); }
-.sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 64px); gap: 4px; }
-.sounds button { height: 72px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center; align-content: center; gap: 6px; }
+.panel { display: grid; grid-template: "nums sounds acts" auto "fine fine fine" auto / auto auto auto; gap: 12px 24px; align-items: start; align-content: start; justify-content: space-between; padding: 12px var(--gut) 6px; background: var(--surface); border-top: 1px solid var(--sunk); }
+.sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 62px); gap: 4px; }
+.sounds button { height: 66px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .sounds [aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); font-weight: 600; }
 .nums { grid-area: nums; display: flex; gap: 14px; align-items: start; }
-.num { display: grid; justify-items: center; gap: 6px; }
+.num { display: grid; justify-items: center; gap: 4px; }
 .num > span { font-size: 14px; line-height: 20px; color: var(--muted); }
-.stepper { display: flex; align-items: center; height: 64px; padding: 0 6px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
-.stepper button { width: 44px; height: 52px; border-radius: 99px; font-size: 26px; line-height: 1; flex: none; }
+.stepper { display: flex; align-items: center; height: 58px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
+.stepper button { width: 42px; height: 48px; border-radius: 99px; font-size: 26px; line-height: 1; flex: none; }
 .stepper button:active { background: var(--surface); }
-.stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
+.stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
 .stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
 .seg { display: grid; justify-items: stretch; }
-.seg button { font-size: 14px; line-height: 20px; min-height: 32px; padding: 0 12px; border-radius: 99px; color: var(--muted); }
+.seg button { font-size: 14px; line-height: 20px; min-height: 28px; padding: 0 12px; border-radius: 99px; color: var(--muted); }
 .seg [aria-checked=true] { color: var(--ink); font-weight: 600; background: var(--sunk); }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
@@ -117,7 +117,6 @@ h1 { margin: 0; font-size: 28px; line-height: 44px; font-weight: 700; letter-spa
 .walk p { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #acts { grid-area: acts; align-content: start; justify-content: end; }
-.acts .pill { font-size: 15px; min-height: 44px; padding: 0 16px; }
 .pill[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 .check { margin-top: 16px; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .check input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); cursor: pointer; }
@@ -131,13 +130,13 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
 input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: linear-gradient(#f3f3f6, #c9cad1); box-shadow: 0 1px 3px #0006; }
 
 /* Transport */
-.transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 20px; padding: 8px var(--gut) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-#play { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); transition: transform .12s; }
+.transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
+#play { width: 66px; height: 66px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); transition: transform .12s; }
 #play:active { transform: scale(.95); }
-#play svg { width: 32px; height: 32px; fill: currentColor; }
-.tempo input { width: 3.1ch; font-size: 40px; }
-.tempo { height: 72px; }
-#tap { min-height: 56px; margin-bottom: 8px; padding: 0 24px; font-size: 18px; }
+#play svg { width: 29px; height: 29px; fill: currentColor; }
+.tempo input { width: 3.1ch; font-size: 37px; }
+.tempo { height: 66px; }
+#tap { min-height: 52px; margin-bottom: 7px; padding: 0 22px; font-size: 17px; }
 
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
@@ -162,7 +161,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 #toast.on { opacity: 1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-@media (min-width: 1240px) { .fine { grid-template-columns: minmax(0, 1fr) auto auto; } }
+@media (min-width: 1240px) { .fine { grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; gap: 0 24px; } .levels { display: contents; } .line { grid-template-columns: max-content minmax(0, 1fr) 36px; } }
 @media (max-width: 1239px) { .panel { grid-template: "nums acts" auto "sounds sounds" auto "fine fine" auto / auto 1fr; } .sounds { justify-content: start; } }
 @media (max-width: 760px) {
   .panel { grid-template: "nums" "sounds" "acts" "fine" / minmax(0, 1fr); }
@@ -170,7 +169,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .nums { justify-content: space-between; gap: 6px; }
   .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
-  .seg button { padding: 0 8px; }
+  .seg { width: 100%; } .seg button { padding: 0 2px; }
   header { flex-wrap: wrap; } h1 { flex: 1; }
   .walk { grid-template-columns: 84px minmax(0, 1fr); }
   .wide, .met #hint { display: none; }
@@ -223,7 +222,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
     <button class="pill" id="bCopy" data-t="copy">Copy</button><button class="pill" id="bRemove" data-t="remove">Remove</button>
   </div>
   <div class="fine" id="fine" hidden>
-    <div>
+    <div class="levels">
       <label class="line"><span data-t="volume">Volume</span><input type="range" id="rVol" min="0" max="100"><output id="oVol"></output></label>
       <label class="line"><span data-t="swing">Swing</span><input type="range" id="rSwing" min="50" max="75"><output id="oSwing"></output></label>
     </div>
@@ -318,10 +317,10 @@ function hitsBetween(s, from, to) {
 
 /** The hits of loop k in order. Unlike hitsBetween this also works before the start, where k is negative. */
 const hitsOf = (s, k) => [...s.hits].flatMap((c, i) => c === '0' ? [] : [{ beat: k * turnOf(s) + hitAt(s, i, k), i, k, level: +c }]).sort((a, b) => a.beat - b.beat);
-/** The jumps from hit to hit that are seen during loop k, including those that come in from the loop before or go on into the next. */
-function jumps(s, k) {
+/** The jumps from hit to hit that are seen during loop k, including those that come in from the loop before or go on into the next. `spill` looks a few beats further on both sides. */
+function jumps(s, k, spill = 0) {
   const T = turnOf(s), all = [-2, -1, 0, 1, 2].flatMap(d => hitsOf(s, k + d)).sort((a, b) => a.beat - b.beat);
-  return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T + 1e-9 && j.from < (k + 1) * T - 1e-9);
+  return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T - spill + 1e-9 && j.from < (k + 1) * T + spill - 1e-9);
 }
 /** The jump under way at a beat. The first one starts from rest at the beginning. */
 function jumpAt(s, beat) {
@@ -518,7 +517,7 @@ function edit(key, fn) {
   }
   changed();
 }
-function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); S = JSON.parse(from.pop()); lastKey = ''; setBpm(S.bpm, true); changed(); }
+function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); S = JSON.parse(from.pop()); lastKey = ''; setBpm(S.bpm); changed(); }
 function changed() { sel = clamp(sel, 0, S.shapes.length - 1); store.set('now', S); paint(); layout(); }
 const cur = () => S.shapes[sel];
 const setHit = (s, i, v) => { s.hits = s.hits.slice(0, i) + v + s.hits.slice(i + 1); if (v == 0) delete s.nudge[i]; };
@@ -557,7 +556,7 @@ function pump() {
   });
   head = to; seen.sort((a, b) => a.at - b.at);
 }
-function setBpm(v, silent) {
+function setBpm(v) {
   S.bpm = cleanBpm(v);
   if (playing) { const at = { time: timeOf(head), beat: head, bpm: S.bpm }; if (anchors.at(-1).beat === head) anchors.pop(); anchors.push(at); if (anchors.length > 8) anchors.shift(); }
 }
@@ -593,9 +592,9 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 26, PAD = 34;      // room for the beat numbers; room under a floor for its marks
+const TOP = 24, PAD = 32;      // room for the beat numbers; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 };
-let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, settle, raf = 0, drawn = '';
+let w, x0, x1, tail, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, settle, raf = 0, drawn = '';
 const dents = [], last = [];
 function readColors() {
   const p = document.createElement('i'); document.body.append(p);
@@ -606,11 +605,11 @@ const floorY = row => TOP + (row + 1) * laneH - PAD;
 const height = beats => Math.max(Math.min(9, rise), rise * (beats / wait) ** .5);
 function layout() {
   const narrow = innerWidth <= 760, n = S.shapes.length, gut = parseFloat(getComputedStyle($('panel')).paddingLeft) || 16; w = board.clientWidth;
-  const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 + Math.max(...[...$('panel').children].map(e => e.offsetTop + e.offsetHeight)) - $('panel').offsetTop;
+  const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 + Math.max(...[...$('panel').children].map(e => e.offsetTop + e.offsetHeight)) - $('panel').offsetTop - 6;
   headH = narrow ? 30 : 0;
-  laneH = Math.floor(clamp((innerHeight - other - TOP) / n, narrow ? 140 : $('fine').hidden ? 100 : 88, narrow ? 170 : 260));
-  size = clamp((laneH - headH) * .26, 24, 50); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
-  x0 = gut + (narrow ? 16 : 190); x1 = w - gut - (narrow ? 16 : 30);
+  laneH = Math.floor(clamp((innerHeight - other - TOP) / n, narrow ? 134 : 72, narrow ? 170 : 260));
+  size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
+  x0 = gut + (narrow ? 16 : 190); tail = narrow ? 26 : 56; x1 = w - tail - 4;
   const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
   // Floors share one scale of time. Only one too short to be touched is stretched.
   lanes = S.shapes.map(s => { const T = turnOf(s), n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)); return { T, n, wide, k: wide / T, true: Math.abs(wide - T * ppb) < 1 }; });
@@ -621,6 +620,11 @@ function layout() {
   for (const c of [R, G]) c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawn = ''; wake();
 }
+/** A floor has no hard ends: before the first beat and after the last it fades out, since the loop goes on. */
+const soft = (c, color, end) => {
+  const g = c.createLinearGradient(x0 - 14, 0, x0 + end + tail, 0), all = end + tail + 14, none = color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, 'rgba($1,$2,$3,0)');
+  g.addColorStop(0, none); g.addColorStop(14 / all, color); g.addColorStop((end + 14) / all, color); g.addColorStop(1, none); return g;
+};
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
 const markSize = (lane, level) => Math.min({ 1: 6, 2: 9.5, 3: 5 }[level], Math.max(2.5, lane.wide / lane.n * .42 * (level === 2 ? 1.2 : 1)));
 function arch(c, a, b, y, h) { c.beginPath(); c.moveTo(a, y); c.quadraticCurveTo((a + b) / 2, y - 2 * h, b, y); c.closePath(); }
@@ -662,8 +666,8 @@ function drawFloor(turns) {
     const lane = lanes[row], y = floorY(row), k = turns[row], from = k * lane.T, X = b => x0 + (b - from) * lane.k, faint = s.mute ? .4 : 1;
     R.fillStyle = colors.ink;
     if (Number.isInteger(lane.T)) for (let b = 0; b < lane.T; b++) { R.globalAlpha = .13; R.fillRect(x0 + b * lane.k - .5, TOP + row * laneH + headH, 1, laneH - headH); }
-    R.save(); R.beginPath(); R.rect(x0 - 1, 0, lane.wide + 2, 9999); R.clip(); R.fillStyle = colors[s.snd]; R.globalAlpha = (s.snd === 'tick' ? .5 : .34) * faint;
-    for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
+    R.save(); R.beginPath(); R.rect(x0 - 14, 0, lane.wide + tail + 14, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane.wide); R.globalAlpha = (s.snd === 'tick' ? .5 : .34) * faint;
+    for (const j of jumps(s, k, tail / lane.k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
     R.restore();
     R.fillStyle = colors.ink;
     for (let j = 0; j < lane.n; j++) { R.globalAlpha = .5; dot(R, x0 + j * lane.wide / lane.n, y + 16, 1.8); R.fill(); }
@@ -705,16 +709,16 @@ function frame(now) {
     const lane = lanes[row], y = floorY(row), p = spots[row], hit = last[row], age = hit ? now - hit.at : 1e9, hush = s.mute || (playing && quiet(beat)), end = lane.wide;
     // the jump being made lights up; near the ends of the floor it is seen on both sides
     if (p.j && !calm.matches && !hush) {
-      G.save(); G.beginPath(); G.rect(x0 - 1, 0, end + 2, 9999); G.clip(); G.fillStyle = colors[s.snd]; G.globalAlpha = .3;
+      G.save(); G.beginPath(); G.rect(x0 - 14, 0, end + tail + 14, 9999); G.clip(); G.fillStyle = soft(G, colors[s.snd], end); G.globalAlpha = .3;
       const a = (p.j.from - p.k * lane.T) * lane.k, b = (p.j.to - p.k * lane.T) * lane.k;
-      for (const o of [0, end, -end]) if (a + o < end && b + o > 0) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
+      for (const o of [0, end, -end]) if (a + o < end + tail && b + o > -14) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
       G.restore();
     }
     // the floor gives a little under each landing
-    G.strokeStyle = colors.ink; G.lineWidth = 2; G.globalAlpha = s.mute ? .4 : 1; G.beginPath();
+    G.strokeStyle = soft(G, colors.ink, end); G.lineWidth = 2; G.globalAlpha = s.mute ? .4 : 1; G.beginPath();
     const mine = calm.matches ? [] : dents.filter(d => d.row === row);
-    if (mine.length) for (let x = -14; x <= end + 3; x += 3) { let v = y + 1; for (const d of mine) { const q = (x - d.x) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); } G.lineTo(x0 + Math.min(x, end), v); }
-    else { G.moveTo(x0 - 14, y + 1); G.lineTo(x0 + end, y + 1); }
+    if (mine.length) for (let x = -14; x <= end + tail; x += 3) { let v = y + 1; for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); } G.lineTo(x0 + x, v); }
+    else { G.moveTo(x0 - 14, y + 1); G.lineTo(x0 + end + tail, y + 1); }
     G.stroke();
     // the mark that has just sounded
     const glow = Math.exp(-age / 120);
@@ -908,7 +912,7 @@ let toastTimer; function toast(t) { $('toast').textContent = t; $('toast').class
 let greeted = false;
 const attr = (el, k, v) => el.setAttribute(k, v);
 function paint() {
-  const s = cur(), T = turnOf(s);
+  const s = cur();
   if (document.body.classList.toggle('met', met) !== greeted) { greeted = met; layout(); }
   $('glyph').setAttribute('d', playing ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', playing ? W.stop : W.play);
   const box = $('lanes'), plural = new Intl.PluralRules(lang), say = (n, words) => `${n} ${words[plural.select(n)]}`;

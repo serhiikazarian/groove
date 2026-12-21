@@ -31,4 +31,10 @@ Everything is plain JavaScript in `index.html`. The first script (`id="core"`) i
 node test/core.test.cjs
 ```
 
+```bash
+node test/browser.test.cjs
+```
+
+The second test needs Playwright with Chromium. Decisions, code layout and known limits are in `HANDOFF.md`.
+
 The typeface is [Jost](https://github.com/indestructible-type/Jost), embedded under the SIL Open Font License (`OFL.txt`).

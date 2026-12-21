@@ -1,0 +1,68 @@
+# Kolo 1.0: handoff
+
+Everything needed to carry on in a new project. How to use the page is in `README.md`.
+
+## Where it stands
+
+Version 1.0 is complete: no feature is half-built and no code is left over from earlier versions. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
+| `test/core.test.cjs` | Timing maths, presets, links, WAV. Needs only Node |
+| `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds |
+| `OFL.txt` | Licence of the typeface, Jost. It must travel with the font |
+
+## What was decided, and why
+
+- **A quirky metronome, not a drummer simulator.** No drum kit, no samples, no mixer.
+- **A web page in one file.** No app, account, build step or network. It works offline.
+- **Shapes bounce, they do not roll.** The first version had polygons rolling along a line. It was too convoluted.
+- **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.
+- **A longer gap is a higher jump.** Height grows with the square root of the gap, so short jumps stay visible.
+- **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
+- **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
+- **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
+
+## How the code is laid out
+
+The first script, `id="core"`, is pure arithmetic and sound synthesis and never touches the page. The second is the interface, in this order: words, state and undo, sound and time, the board, touching the board, controls, painting, keys.
+
+A shape is:
+
+```js
+{ snd: 'thud', hits: '20010010', nudge: { 3: 0.2 }, by: 'turn', beats: 4, div: 4, swing: 0, walk: 0, every: 1, vol: 80, mute: false }
+```
+
+- `hits` has one digit per step: `0` nothing, `1` hit, `2` accent, `3` soft.
+- `nudge` moves a hit off its step, in steps.
+- `by: 'turn'` means `beats` per loop (polyrhythm); `by: 'step'` means `div` steps per beat (polymeter). The other number is ignored.
+- `walk` and `every` are Drift: so many steps ahead, every so many loops. In the code a loop is called a *turn*.
+
+Rules worth keeping:
+
+1. **Every change goes through `edit(key, fn)`.** That is what makes it undoable, checked, saved and drawn.
+2. **Beats are computed from the loop number, never added up,** so timing cannot wander. `hitsBetween` drives sound, MIDI and WAV; `jumps` drives the picture. A test holds the two together.
+3. **Anything from a link or from storage passes through `cleanGroove`.**
+4. **Every word is in `WORDS`, in both languages.** A test catches gaps.
+5. **Both canvases are decoration.** The buttons in `#lanes` do the work, for mouse, keys and screen readers.
+6. **The format of `pack` / `unpack` is public.** Links people have sent depend on it, so extend it only at the end of a row.
+
+## Moving to a new project
+
+- Copy the whole repository, with `OFL.txt` and `test/`. The page has no address written into it.
+- Turn on GitHub Pages in the new repository: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
+- Shared links contain the page's address, and saved patterns stay with it (browser storage, keys starting with `kolo.`). After a move, old links work only while the old page stays up, and saved patterns do not follow.
+
+## Known limits
+
+- Tested in Chromium only, with simulated touch. **Not tried on a real iPhone or Android phone, in Safari or in Firefox.**
+- The sounds were checked as numbers, not by ear.
+- The groupings of Jurjuna (3+2+2+3) and Kolomyika (4+4+6) come from general knowledge and need a musician's ear.
+- On a phone, 16 steps or more make narrow targets. Hits can still be dragged or set with − and +.
+- Five or six shapes, or a very low window, need scrolling.
+- At most 6 shapes and 32 steps. MIDI stops at 10 minutes and WAV at 2 if the full cycle is longer.
+
+## Not started
+
+Ideas only, nobody has asked for them: installing to the home screen, moving saved patterns between devices, MIDI out to other instruments, a tempo that climbs while you practise.
