@@ -140,7 +140,9 @@ const parts = {
 (async () => {
   const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); if (q.url !== '/slow') return r.end(page); const cut = page.indexOf('<section'); r.write(page.subarray(0, cut)); setTimeout(() => { r.write(page.subarray(cut, -9000)); setTimeout(() => r.end(page.subarray(-9000)), 250); }, 250); }).listen(0), url = `http://localhost:${server.address().port}/`;
   const b = await browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), only = process.argv.slice(2); let bad = 0;
+  let before = Promise.resolve();                                     // only Chromium copes with all parts at once
   await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
+    const mine = before; let done; if (!chrome) { before = new Promise(ok => { done = ok; }); await mine; }
     const errors = [];
     try {
       const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
@@ -152,6 +154,7 @@ const parts = {
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } });
       assert.deepEqual(errors, []); console.log('ok  ', name);
     } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 6).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
+    done?.();
   }));
   await b.close(); server.close(); process.exit(bad ? 1 : 0);
 })();
