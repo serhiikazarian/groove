@@ -146,7 +146,8 @@ const parts = {
       const c = await b.newContext({ locale }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => localStorage.setItem('kolo.fine', 'true')); await p.goto(url); await p.waitForSelector('html.ready');
       for (const [width, height] of [[1536, 730], [1272, 610], [1000, 700], [390, 844]]) {
-        await p.setViewportSize({ width, height }); await p.waitForTimeout(60);
+        await p.setViewportSize({ width, height });
+        await p.waitForFunction(() => { const now = [innerWidth, ...[...document.querySelectorAll('#panel, .transport')].map(e => e.getBoundingClientRect().y)].join(); if (now !== window.__was) { window.__was = now; window.__calm = 0; } return ++window.__calm > 15; });      // the new size has settled
         jumped.push(...await p.evaluate(() => {
           const all = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input, #bAdd')], where = () => all().map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(v => Math.round(v * 10) / 10).join(); });
           const out = [], press = (what, sel, times) => { for (let i = 0; i < times; i++) { const was = where(); document.querySelector(sel).click(); const now = where(), n = now.filter((v, j) => v !== was[j]).length; if (n) { out.push(`${what} moves ${n}`); return; } } };
