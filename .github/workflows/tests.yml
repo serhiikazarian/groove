@@ -21,7 +21,12 @@ jobs:
           node-version: 24
       - run: node test/core.test.cjs
 
+  # Chromium is Chrome and Edge, webkit is Safari
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,5 +35,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install --no-save --no-package-lock playwright@1.66.1
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
       - run: node test/browser.test.cjs
+        env:
+          ENGINE: ${{ matrix.engine }}

@@ -1,10 +1,42 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Parts run side by side: time, steps, drag, controls, files, live, silence, fit, touch.
-const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
+// Parts run side by side: load, damage, sleep, time, steps, drag, controls, files, live, silence, fit, touch.
+// ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
+const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
+const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
 const page = fs.readFileSync(path.join(__dirname, '../index.html'));
 const preset = n => `#presets .card:nth-child(${n + 1}) button`;      // the first card is "Surprise me"
 
 const parts = {
+  /** Over a slow line nothing half-built is ever seen: first the empty ground, then the whole page, and nothing moves after that. */
+  async load({ b, url, errors }) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'uk-UA' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(() => {
+      window.__moved = 0; try { new PerformanceObserver(l => l.getEntries().forEach(e => { __moved += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch {}
+      window.__seen = []; const look = () => { if (document.body && getComputedStyle(document.body).visibility === 'visible') __seen.push([document.querySelectorAll('.lane').length, document.querySelector('h1').textContent, document.fonts.check('16px Jost', 'Aя'), document.getElementById('board').offsetHeight].join()); if (__seen.length < 20) requestAnimationFrame(look); }; look();
+    });
+    await p.goto(url + 'slow'); await p.waitForFunction(() => __seen.length >= 20);
+    const seen = await p.evaluate(() => [...new Set(__seen)]); assert.equal(seen.length, 1, 'seen while loading: ' + seen.join(' | ')); assert(/^3,Коло,true,[1-9]/.test(seen[0]), seen[0]);
+    assert.equal(await p.evaluate(() => __moved), 0);
+    // a phone may turn or resize the page before the font is in
+    const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.addInitScript(() => { const load = document.fonts.load; document.fonts.load = function (...a) { return new Promise(done => setTimeout(done, 300)).then(() => load.apply(this, a)); }; });
+    await q.goto(url); await q.evaluate(() => { dispatchEvent(new Event('resize')); }); await q.waitForSelector('html.ready .lane');
+  },
+  /** Whatever is left in the browser's storage, the page opens and works. */
+  async damage({ b, url }) {
+    for (const [key, value] of [['now', '{"shapes":[null]}'], ['now', '7'], ['now', '{broken'], ['lang', '"xx"'], ['gap', '"x"'], ['snap', '"x"'], ['mine', '{"a":1}'], ['mine', '[null,{"name":"x"},{"name":"y","groove":{"shapes":[null]}}]']]) {
+      const c = await b.newContext(), p = await c.newPage(), errors = []; p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(([k, v]) => localStorage.setItem('kolo.' + k, v), [key, value]); await p.goto(url);
+      await p.click('#bOpen'); await p.fill('#saveName', 'новий'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card:last-child span'), 'новий', `${key} = ${value}`);
+      assert(await p.locator('.lane').count() > 0); assert.deepEqual(errors, [], `${key} = ${value}`); await c.close();
+    }
+  },
+  /** The sound can be put to sleep by a phone call. It wakes when the page is seen again, and if it does not wake, the play button still works. */
+  async sleep({ p, wait }) {
+    await p.click('#play'); await wait(300); await p.evaluate(() => kolo.context.suspend()); assert.equal(await p.evaluate(() => kolo.context.state), 'suspended');
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await wait(300); assert.equal(await p.evaluate(() => kolo.context.state), 'running');
+    await p.click('#play'); await p.evaluate(async () => { await kolo.context.suspend(); kolo.context.resume = () => new Promise(() => {}); });
+    await p.click('#play'); await wait(1300); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Stop'); await p.click('#play'); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Play');
+  },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
     await use(1); await p.fill('#nBpmIn', '120'); await p.keyboard.press('Enter');
@@ -106,12 +138,12 @@ const parts = {
 };
 
 (async () => {
-  const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
-  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), only = process.argv.slice(2); let bad = 0;
-  await Promise.all(Object.entries(parts).filter(([name]) => !only.length || only.includes(name)).map(async ([name, run]) => {
+  const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); if (q.url !== '/slow') return r.end(page); const cut = page.indexOf('<section'); r.write(page.subarray(0, cut)); setTimeout(() => { r.write(page.subarray(cut, -9000)); setTimeout(() => r.end(page.subarray(-9000)), 250); }, 250); }).listen(0), url = `http://localhost:${server.address().port}/`;
+  const b = await browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), only = process.argv.slice(2); let bad = 0;
+  await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
     const errors = [];
     try {
-      const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+      const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
       await c.addInitScript(() => { window.__s = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __s.push([t, this.context.currentTime, this.buffer.duration]); return start.call(this, t); }; });
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = ms => p.waitForTimeout(ms);

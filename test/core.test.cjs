@@ -1,4 +1,4 @@
-// Run: node test/core.test.cjs. Checks the timing maths, the presets, share links and WAV length. No dependencies.
+// Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const names='even isEven cycleOf hitsBetween turnOf cleanShape jumps jumpAt hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count'.split(' ');
@@ -34,4 +34,8 @@ A.throws(()=>x.unpack('%%%'));
 // files
 const g3=x.cleanGroove(x.PRESETS[0]);const w=x.wavFile(g3.shapes,96,4);eq(w.length,44+2*Math.round(4*60/96*44100));
 for(const n of x.SOUNDS){const b=x.synth(n,48000);A(b.every(Number.isFinite),n);A(Math.max(...b.map(Math.abs))>.99)}
+// hostile input can also be nothing at all
+for(const bad of [null,undefined,7,{shapes:[null,undefined,7,'x']}])A(x.cleanGroove(bad).shapes.every(s=>s.hits.length));
+// the page stays light: 54 KB as sent when this was written
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<60000,'index.html has grown to '+sent+' bytes as sent');
 console.log('ok');
