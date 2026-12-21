@@ -80,10 +80,11 @@ h1 { margin: 0; font-size: 28px; line-height: 44px; font-weight: 700; letter-spa
 .mute .off, .mute[aria-pressed=true] .on { display: none; } .mute[aria-pressed=true] .off { display: inline; }
 .off .pick b { color: var(--muted); text-decoration: line-through; }
 .steps { position: absolute; bottom: 0; display: flex; }
-.step { flex: 1; border-radius: 10px; touch-action: pan-y; }
-.step:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .step:hover { background: linear-gradient(transparent 40%, light-dark(#0000001a, #ffffff24)); } .pick:hover, .mute:hover { background: var(--sunk); } }
-.drag, .drag .step { cursor: grabbing; } .drag .step { background: none !important; }
+.step { position: relative; flex: none; touch-action: pan-y; }
+.step::after { content: ''; position: absolute; left: var(--mark); bottom: 2px; width: var(--ring); height: 32px; translate: -50% 0; border-radius: 99px; }
+.step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
+@media (hover: hover) { .step:hover::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
+.drag, .drag .step { cursor: grabbing; } .drag .step::after { background: none !important; }
 #hint { flex: 1; margin: 2px 8px 0 14px; font-size: 18px; line-height: 24px; color: var(--muted); }
 .met #hint { visibility: hidden; }
 
@@ -484,7 +485,7 @@ const WORDS = {
     never: 'Усі разом практично ніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'} ${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло: ${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['порожньо', 'удар', 'акцент', 'тихо'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Торкнути крок', 'Нічого, удар, акцент, тихо.'], ['Тягнути удар', 'Пересуває його. З Shift він стане між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Долі на коло', 'Скільки завгодно ударів за той самий час — поліритмія.'], ['Кроки на долю', 'Кроки однакові, а кола різної довжини — поліметрія.'], ['Зсув', 'Малюнок сам потроху випереджає себе, крок за кроком.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
+    help: [['Тапнути крок', 'Нічого, удар, акцент, тихо.'], ['Перетягнути удар', 'Пересуває його. З Shift він стане між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Долі на коло', 'Скільки завгодно ударів за той самий час — поліритмія.'], ['Кроки на долю', 'Кроки однакові, а кола різної довжини — поліметрія.'], ['Зсув', 'Малюнок сам потроху випереджає себе, крок за кроком.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -739,8 +740,10 @@ function placeSteps(turns) {
     while (box.children.length > lane.n) box.lastChild.remove();
     while (box.children.length < lane.n) box.append(make('button', { type: 'button', className: 'step', tabIndex: -1 }));
     if (![...box.children].some(b => b.tabIndex === 0)) box.firstChild.tabIndex = 0;
-    box.style.cssText = `left:${x0 - len / 2}px;top:${headH}px;width:${lane.wide}px`;
-    [...box.children].forEach((b, j) => { const i = mod(j + shift, lane.n); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
+    // A step reaches half a step either way, but the first one never past the start of the floor, where the names are.
+    const lead = Math.min(14, len / 2);
+    box.style.cssText = `left:${x0 - lead}px;top:${headH}px;--ring:${Math.min(32, len)}px`;
+    [...box.children].forEach((b, j) => { b.style.width = (j ? len : lead + len / 2) + 'px'; b.style.setProperty('--mark', (j ? len / 2 : lead) + 'px'); const i = mod(j + shift, lane.n); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
   });
 }
 const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));
