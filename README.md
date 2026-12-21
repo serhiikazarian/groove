@@ -37,4 +37,6 @@ node test/browser.test.cjs
 
 The second test needs Playwright with Chromium. Decisions, code layout and known limits are in `HANDOFF.md`.
 
-The typeface is [Jost](https://github.com/indestructible-type/Jost), embedded under the SIL Open Font License (`OFL.txt`).
+## Licence
+
+The code is under the MIT licence (`LICENSE`). The typeface embedded in the page, [Jost](https://github.com/indestructible-type/Jost), is not part of that: it is under the SIL Open Font License (`font/OFL.txt`).

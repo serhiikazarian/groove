@@ -11,7 +11,8 @@ Version 1.0 is complete: no feature is half-built and no code is left over from 
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds |
-| `OFL.txt` | Licence of the typeface, Jost. It must travel with the font |
+| `LICENSE` | MIT, for the code |
+| `font/OFL.txt` | Licence of the typeface, Jost. It must travel with the font, and stays out of the top folder so that GitHub does not take it for the licence of the whole project |
 
 ## What was decided, and why
 
@@ -50,7 +51,7 @@ Rules worth keeping:
 
 ## Moving to a new project
 
-- Copy the whole repository, with `OFL.txt` and `test/`. The page has no address written into it.
+- Copy the whole repository, with both licences and `test/`. The page has no address written into it.
 - Turn on GitHub Pages in the new repository: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
 - Shared links contain the page's address, and saved patterns stay with it (browser storage, keys starting with `kolo.`). After a move, old links work only while the old page stays up, and saved patterns do not follow.
 
