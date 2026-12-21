@@ -553,9 +553,9 @@ const beatAt = time => { const a = anchors.findLast(a => a.time <= time) || anch
 const quiet = beat => gap[1] > 0 && mod(Math.floor(beat / longest(S.shapes) + 1e-9), gap[0] + gap[1]) >= gap[0];
 
 /** Books the next slice of hits on the audio clock. The timer only has to arrive roughly on time; the hits are exact. */
-function pump() {
+function pump(ahead = document.hidden ? 2.5 : .13) {
   if (!playing) return;
-  const now = ctx.currentTime, a = anchors.at(-1), to = a.beat + (now + (document.hidden ? 2.5 : .13) - a.time) * a.bpm / 60, here = beatAt(now);
+  const now = ctx.currentTime, a = anchors.at(-1), to = a.beat + (now + ahead - a.time) * a.bpm / 60, here = beatAt(now);
   if (here - head > 1) head = here;
   if (to <= head) return;
   S.shapes.forEach((s, row) => {
@@ -573,7 +573,7 @@ function setBpm(v) {
 }
 /** A timer in a worker keeps going when the tab is in the background; an ordinary one is slowed down there. */
 function ticker() {
-  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)'], { type: 'text/javascript' }))); w.onmessage = pump; w.onerror = () => { w.terminate(); timer = setInterval(pump, 25); }; return w; }
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)'], { type: 'text/javascript' }))); w.onmessage = () => pump(); w.onerror = () => { w.terminate(); timer = setInterval(pump, 25); }; return w; }
   catch { return setInterval(pump, 25); }
 }
 let starting = false, met = store.get('met', false);
@@ -586,7 +586,8 @@ async function toggle() {
     lock?.release?.().catch(() => {}); lock = null;
   } else {
     starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (!ctx) return;
-    settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true; pump(); timer ??= ticker(); stayAwake();      // the first sounds are booked before anything slow
+    settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true;
+    pump(.8); timer ??= ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
     if (first) { met = true; store.set('met', true); }
   }
   paint(); if (first) layout(); wake();

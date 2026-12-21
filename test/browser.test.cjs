@@ -46,6 +46,14 @@ const parts = {
       document.getElementById('play').click(); for (let i = 0; i < 100 && order.length < 2; i++) await new Promise(done => setTimeout(done, 20)); return order;
     });
     assert.equal(order[0], 'sound', order.join(' '));
+    // the timer that books the rest may itself be slow to start: no beat is lost meanwhile
+    const q = await c.newPage(); await q.addInitScript(() => {
+      localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"knock","hits":"1111","by":"turn","beats":4}]}'); window.__at = [];
+      const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __at.push(t); return start.call(this, t); };
+      const Slow = window.Worker; window.Worker = class { constructor(u) { setTimeout(() => { const w = new Slow(u); w.onmessage = e => this.onmessage?.(e); }, 400); } };
+    });
+    await q.goto(url); await q.waitForSelector('html.ready'); await q.click('#play'); await q.waitForFunction(() => kolo.context?.currentTime > 1.5);
+    const at = await q.evaluate(() => __at); at.slice(1).forEach((t, i) => assert(Math.abs(t - at[i] - .25) < 1e-6, 'gaps between beats, s: ' + at.slice(1).map((t, i) => (t - at[i]).toFixed(2)).join(' ')));
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
