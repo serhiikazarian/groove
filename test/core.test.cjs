@@ -1,0 +1,32 @@
+// Run: node test/core.test.cjs. Checks the timing maths, the presets, share links and WAV length. No dependencies.
+const fs=require('fs'),vm=require('vm'),A=require('assert');
+const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const names='even isEven cycleOf hitsBetween turnOf cleanShape cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count'.split(' ');
+const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
+const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
+eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
+const s=(o)=>x.cleanShape(o);
+eq(x.cycleOf([s(x.turn('tick','2111',4)),s(x.step('thud','2001010',4))]),28);
+eq(x.cycleOf([s(x.turn('tick','2111',4)),s(x.step('thud','20010010001001000',4))]),68);
+eq(x.cycleOf([s(x.turn('tick','211',3)),s(x.turn('tick','2111',4))]),12);
+eq(x.cycleOf([s(x.step('tick','2110',3)),s(x.step('tick','21',4))]),4); // 4/3 and 1/2 → 4
+// 3:4 positions
+eq(x.hitsBetween(s(x.turn('tick','211',4)),0,4).map(h=>+h.beat.toFixed(6)),[0,1.333333,2.666667]);
+// windowing: chopping time arbitrarily never loses or doubles a hit
+for(let r=0;r<400;r++){const g=x.cleanGroove({shapes:J(x.dice())});for(const sh of g.shapes){if(Math.random()<.5){sh.walk=1;sh.every=2}for(let i=0;i<sh.hits.length;i++)if(sh.hits[i]!=='0'&&Math.random()<.3)sh.nudge[i]=(Math.random()<.5?-1:1)*Math.round(20+Math.random()*480)/1000;
+ const all=x.hitsBetween(sh,0,40);let got=[],b=0;while(b<40){const n=Math.min(40,b+Math.random()*.5);got.push(...x.hitsBetween(sh,b,n));b=n}eq(got,all)}
+ const C=x.cycleOf(g.shapes);if(C<200)for(const sh of g.shapes){const a=x.hitsBetween(sh,C-1e-7,2*C-1e-7),b2=x.hitsBetween(sh,2*C-1e-7,3*C-1e-7);A.equal(a.length,b2.length);a.forEach((h,i)=>{A(Math.abs(h.beat+C-b2[i].beat)<1e-6);A.equal(h.level,b2[i].level)})}
+ eq(x.pack(x.unpack(x.pack(g))),x.pack(g));eq(x.unpack(x.pack(g)).shapes.map(s=>x.hitsBetween(s,0,20)),x.cleanGroove(J(g)).shapes.map(s=>x.hitsBetween(s,0,20)))}
+// Reich: after 8 turns voice 2 is one step ahead, whole after 96 turns
+const reich=x.PRESETS.find(p=>p.en==='After Reich'),g=x.cleanGroove(reich);
+eq(x.cycleOf(g.shapes),6*8*12);
+const bits=(sh,k)=>{const h=x.hitsBetween(sh,k*6,k*6+6).map(h=>Math.round((h.beat-k*6)*2));return Array.from({length:12},(_,i)=>h.includes(i)?1:0).join('')};
+eq(bits(g.shapes[1],7),'111011010110');eq(bits(g.shapes[1],8),'110110101101');eq(bits(g.shapes[0],8),'111011010110');
+for(const p of x.PRESETS){const g=x.cleanGroove(p);eq(g.shapes.map(s=>s.hits),p.shapes.map(s=>s.hits),p.en);console.log(p.en.padEnd(20),'cycle',x.cycleOf(g.shapes),'beats',(x.cycleOf(g.shapes)*60/g.bpm).toFixed(1)+'s')}
+// hostile input
+for(const bad of [{},{shapes:[{hits:'<img>',snd:'__proto__',beats:1e9,nudge:{a:1,0:'x',5:9}}]},{shapes:Array(50).fill({hits:'1'.repeat(999)})},{bpm:'x',shapes:'no'}]){const g=x.cleanGroove(bad);A(g.shapes.length>=1&&g.shapes.length<=6);A(Number.isFinite(x.longest(g.shapes)))}
+A.throws(()=>x.unpack('%%%'));
+// files
+const g3=x.cleanGroove(x.PRESETS[0]);const w=x.wavFile(g3.shapes,96,4);eq(w.length,44+2*Math.round(4*60/96*44100));
+for(const n of x.SOUNDS){const b=x.synth(n,48000);A(b.every(Number.isFinite),n);A(Math.max(...b.map(Math.abs))>.99)}
+console.log('ok');
