@@ -2,6 +2,20 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.08
+
+Livelier Ukrainian wording, written by the owner.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- The Ukrainian help is now called «Як воно робе», and its lines about tapping steps and moving hits between them are shorter and more playful
+- The switch for hits between steps is reworded in Ukrainian
+- The English text, the sound and saved patterns are unchanged
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.07
 
 A new name, Kolorytm, a new icon, and time signatures with strong and weak beats.
