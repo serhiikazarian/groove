@@ -2,6 +2,19 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.02
+
+Less text, clearer buttons.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Earlier and Later have arrows, since they move the pattern one step and do not stay on
+- The greeting beside the name and the note under Silence are gone
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.01
 
 Loads in one go, and nothing jumps.

@@ -24,6 +24,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.
 - **A longer gap is a higher jump.** Height grows with the square root of the gap, so short jumps stay visible.
 - **A track is gone exactly where its loop ends.** It used to run on into a piece of the next loop, which read as more track to come.
+- **No greetings or explanations on the screen.** Only the name stands beside the top buttons. How things work is told under ⋯, in as few words as possible.
 - **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.

@@ -37,12 +37,12 @@ const parts = {
     await p.click('#play'); await p.evaluate(async () => { await kolo.context.suspend(); kolo.context.resume = () => new Promise(() => {}); });
     await p.click('#play'); await wait(1300); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Stop'); await p.click('#play'); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Play');
   },
-  /** The very first play also hides the greeting and redraws. However slow that is, the first sounds are booked before it. */
+  /** Pressing play redraws the controls. However slow that is, the first sounds are booked before it. */
   async first({ b, url, errors }) {
     const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForSelector('html.ready');
     const order = await p.evaluate(async () => {
       const order = [], start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { order.push('sound'); return start.call(this, t); };
-      const toggle = DOMTokenList.prototype.toggle; DOMTokenList.prototype.toggle = function (...a) { if (a[0] === 'met') order.push('redraw'); return toggle.apply(this, a); };
+      const toggle = DOMTokenList.prototype.toggle; DOMTokenList.prototype.toggle = function (...a) { if (a[0] === 'sel') order.push('redraw'); return toggle.apply(this, a); };
       document.getElementById('play').click(); for (let i = 0; i < 100 && order.length < 2; i++) await new Promise(done => setTimeout(done, 20)); return order;
     });
     assert.equal(order[0], 'sound', order.join(' '));
@@ -103,6 +103,7 @@ const parts = {
     await p.mouse.click(...await at(1, 0)); assert.notEqual((await hits(1))[i], h[i]);
   },
   async controls({ p, state, use, wait }) {
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll('header > :not(button)')].map(e => e.textContent).join()), 'Kolo', 'nothing but the name stands beside the buttons');
     await use(4); await p.click('#bRemove'); await p.click('#bRemove'); assert.equal((await state()).shapes.length, 1); assert(await p.isDisabled('#bRemove'));
     await p.click('#bAdd'); await p.click('#nSteps button:last-child'); await p.click('#nHits button:first-child'); await p.click('#byStep'); assert.equal((await state()).shapes[1].by, 'step');
     while (await p.isEnabled('#bAdd')) await p.click('#bAdd'); assert.equal((await state()).shapes.length, 6);

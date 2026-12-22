@@ -62,11 +62,13 @@ button:disabled { opacity: .35; cursor: default; }
 .pill { min-height: 42px; padding: 0 15px; font-size: 15px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
 .pill:active:not(:disabled) { box-shadow: var(--shadow-well); background: var(--sunk); }
 .pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
+.pill.move { display: inline-flex; align-items: center; gap: 6px; }
 .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pill.move svg { width: 16px; height: 16px; }
 
 /* Top */
 header { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
-h1 { margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
+h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
 .board { position: relative; }
@@ -89,8 +91,6 @@ h1 { margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spa
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .step:hover::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
 .drag, .drag .step { cursor: grabbing; } .drag .step::after { background: none !important; }
-#hint { flex: 1; margin: 2px 8px 0 12px; font-size: 17px; line-height: 24px; color: var(--muted); }
-.met #hint { visibility: hidden; }
 
 .under .pill { flex: none; }
 .under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
@@ -177,10 +177,8 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
   .seg { width: 100%; } .seg button { padding: 0 2px; }
-  header { flex-wrap: wrap; } h1 { flex: 1; }
+  header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px minmax(0, 1fr); }
-  .wide, .met #hint { display: none; }
-  #hint { order: 9; flex: 0 0 100%; margin: 0; font-size: 16px; line-height: 22px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .pick b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
@@ -195,7 +193,6 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 
 <header>
   <h1 data-t="title">Kolo</h1>
-  <p id="hint"><span data-t="hint"></span> <span class="wide" data-t="hint2"></span></p>
   <button class="pill" id="bOpen" popovertarget="patterns" data-t="patterns">Patterns</button>
   <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="pill icon" id="bRedo" data-l="redo" hidden><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
@@ -234,7 +231,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
       <label class="line"><span data-t="swing">Swing</span><input type="range" id="rSwing" min="50" max="75"><output id="oSwing"></output></label>
     </div>
     <div class="walk"><span data-t="walk">Drift</span><div><p><span class="stepper small" id="nWalk"></span> <span class="forms" id="wSteps"></span></p><p><span data-t="walkPer">every</span> <span class="stepper small" id="nEvery"></span> <span class="forms" id="wTurns"></span></p></div></div>
-    <div class="acts"><button class="pill" id="bEarlier" data-t="earlier">Earlier</button><button class="pill" id="bLater" data-t="later">Later</button><button class="pill" id="bMirror" data-t="mirror">Mirror</button></div>
+    <div class="acts"><button class="pill move" id="bEarlier"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-t="earlier">Earlier</span></button><button class="pill move" id="bLater"><span data-t="later">Later</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="pill" id="bMirror" data-t="mirror">Mirror</button></div>
   </div>
 </section>
 </main>
@@ -255,7 +252,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 
 <div popover id="menu" role="dialog" data-l="more">
   <h2 data-t="silence">Silence</h2>
-  <div class="col"><select id="gap" data-l="silence"></select><p class="note" data-t="silenceNote"></p></div>
+  <div class="col"><select id="gap" data-l="silence"></select></div>
   <label class="check"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <div id="takeAway"><h2 data-t="take">Take it with you</h2>
     <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div></div>
@@ -471,10 +468,10 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolo', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    hint: 'Every landing is a hit.', hint2: 'A longer gap, a higher jump.', hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, byTurn: 'beats per loop', byStep: 'steps per beat', length: 'Loop length', fine: 'Fine-tune',
+    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, byTurn: 'beats per loop', byStep: 'steps per beat', length: 'Loop length', fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: 'every', steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
-    silence: 'Silence', silenceNote: 'The shapes keep bouncing, the sound goes away. See if you are still together when it returns.', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
+    silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', lang: 'Language', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
     never: 'They practically never all meet', meet: (n, t) => `All meet every ${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop: ${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
@@ -484,10 +481,10 @@ const WORDS = {
   },
   uk: {
     title: 'Коло', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    hint: 'Кожне приземлення — удар.', hint2: 'Довша пауза — вищий стрибок.', hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, byTurn: 'долі на коло', byStep: 'кроки на долю', length: 'Довжина кола', fine: 'Тонкощі',
+    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, byTurn: 'долі на коло', byStep: 'кроки на долю', length: 'Довжина кола', fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: 'за', steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
-    silence: 'Тиша', silenceNote: 'Фігури стрибають далі, а звук зникає. Перевірте, чи ви досі разом, коли він повернеться.', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
+    silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
     free: 'Перетягнуті удари можуть ставати між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як це працює', lang: 'Мова', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
     never: 'Усі разом практично ніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'} ${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло: ${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
@@ -579,10 +576,9 @@ function ticker() {
   try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)'], { type: 'text/javascript' }))); w.onmessage = () => pump(); w.onerror = () => { w.terminate(); timer = setInterval(pump, 25); }; return w; }
   catch { return setInterval(pump, 25); }
 }
-let starting = false, met = store.get('met', false);
+let starting = false;
 async function toggle() {
   if (starting) return;
-  const first = !met;
   if (playing) {
     const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat)); playing = false; for (const n of live) if (n.at > ctx.currentTime) { try { n.stop(); } catch {} }
     seen = []; if (!calm.matches) settle = { spots, at: performance.now() };
@@ -591,9 +587,8 @@ async function toggle() {
     starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (!ctx) return;
     settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true;
     pump(.8); timer ??= ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
-    if (first) { met = true; store.set('met', true); }
   }
-  paint(); if (first) layout(); wake();
+  paint(); wake();
 }
 /** A phone puts the sound to sleep during a call or in the background. Waking it may take forever, so nobody waits longer than a second. */
 async function wakeSound() { if (ctx.state !== 'running') try { await Promise.race([ctx.resume(), new Promise(done => setTimeout(done, 1000))]); } catch {} }
@@ -937,7 +932,6 @@ function wordFor(el, forms, n) {
 }
 function paint() {
   const s = cur();
-  document.body.classList.toggle('met', met);
   $('glyph').setAttribute('d', playing ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', playing ? W.stop : W.play);
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
