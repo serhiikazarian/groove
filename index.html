@@ -99,9 +99,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
 .sign { display: flex; align-items: center; justify-content: center; gap: 10px; width: 66px; height: 44px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
-/* Drift: its name, a drop with its tip to where the hits go, and a stroke for every loop until they do. The strokes light up one after another towards the drop, and the long one is the last loop before the move. */
+/* Drift: its name, two angles that point to where the hits go, and a stroke for every loop until they do. The strokes light up one after another towards the angles, and the long one is the last loop before the move. */
 .slip { position: absolute; left: 8px; bottom: -5px; height: 18px; display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 16px; color: var(--ink); }
-.slip span { color: var(--muted); } .slip svg { flex: none; width: 30px; height: 18px; margin: 0 -3px 0 -5px; fill: currentColor; stroke: none; overflow: visible; } .off .slip svg { opacity: .4; }
+.slip span { color: var(--muted); } .slip svg { flex: none; width: 30px; height: 18px; margin: 0 -1px 0 -4px; fill: currentColor; stroke: none; overflow: visible; } .off .slip svg { opacity: .4; }
 .slip i { display: flex; flex-direction: row-reverse; align-items: center; height: 14px; margin-top: 1px; }
 .slip u { width: var(--gap); height: 7px; } .slip u:last-child { height: 14px; }
 .slip u::before { content: ''; display: block; width: 2px; height: 100%; background: currentColor; opacity: .32; transition: opacity .15s; } .slip u.on::before { opacity: 1; }
@@ -1117,26 +1117,27 @@ function mark(c, lane, h, x, y, scale, alpha, color, paper) {
 
 /** Whether a hit that has sounded is still where it sounded. After an edit another one may bear its number, and must not light up for it. */
 const stands = (s, h) => s.hits[h.i] > 0 && Math.abs(h.k * s.beats + hitAt(s, h.i, h.k) - h.beat) < 1e-6;
-/** The sign of drift is a drop. It grows with every loop, draws back before the move, and exactly on the move a part of it flies off to the left; nothing ever goes back to the right. `kicks` is the same throw when Drift is set by hand; `born` means that there was no drop yet. */
-const FLOW = 700, kicks = [];
-function drawDrop(row, s, beat, now) {
-  const sec = 60 / S.bpm, T = s.beats, wait = s.every * T, k = loopAt(T, beat), turn = loopAt(wait, beat), kick = kicks[row], live = playing && !calm.matches, d = Math.min(1, wait * sec / .9), smooth = v => (v = clamp(v, 0, 1)) * v * (3 - 2 * v);
+/** The sign of drift: two bold angles, one after the other, that point to the left. They draw together with every loop and pull back before the move; exactly on it they run to the left, one angle for every step of the move, up to four. Each arm follows its tip a little later, which makes them supple. `kicks` is the same run when Drift is set by hand; `born` means that there was no sign yet. */
+const RUN = 1500, kicks = [];
+function drawAngles(row, s, beat, now) {
+  const sec = 60 / S.bpm, T = s.beats, wait = s.every * T, k = loopAt(T, beat), turn = loopAt(wait, beat), kick = kicks[row], live = playing && !calm.matches, d = Math.min(1, wait * sec / 1.4), smooth = v => (v = clamp(v, 0, 1)) * v * (3 - 2 * v);
   // seconds since the last move and until the next one; in a short loop they go faster
-  let a = live && turn > 0 ? (beat - turn * wait) * sec / d : 9, b = live ? ((turn + 1) * wait - beat) * sec / d : 9, born = false;
-  if (kick && !calm.matches) { const t = (now - kick.at) / 1000; if (t < FLOW / 1000 && t < a) { a = t; b = 9; born = kick.born; } }
-  const step = playing ? mod(k, s.every) : s.every - 1, full = q => s.every > 1 ? .74 + .26 * q / (s.every - 1) : 1, grown = live ? bounce((beat - k * T) * sec / .5) : 1;
-  const level = step ? full(step - 1) + (full(step) - full(step - 1)) * grown : live && !turn ? 1 + (full(0) - 1) * smooth(beat * sec / .3) : full(0);
-  const back = smooth(1 - b / .55), size = level * (a < .75 ? bounce(Math.max(0, a - .06) / .7) : 1), long = 20 * size * (1 - .3 * back), all = [];
-  const put = (tip, l, r) => { if (l > .5 && r > .3) all.push([tip, l, r]); };
-  put(28.5 - long + 1.2 * back, long, 7.4 * Math.sqrt(Math.max(0, size)) * (1 + .13 * back));
-  if (a < .5 && !born) { const t = a / .5, pull = Math.sin(Math.PI * Math.min(1, t * 1.15)); put(13 - (18 - 4.2 / s.walk) * (1 - (1 - t) ** 3) - 2 * pull, 16 + 8 * pull - 6 * t, 7.6 * (1 - .35 * pull) * Math.sqrt(1 - t)); }
-  // the bodies are added up softly, so that they part and join like water
-  const from = Math.min(...all.map(m => m[0])), to = Math.max(...all.map(m => m[0] + m[1])), up = [], down = [];
-  if (all.length) for (let i = 0; i <= 56; i++) {
-    const x = from + (to - from) * (1 - Math.cos(Math.PI * i / 56)) / 2, h = Math.sqrt(Math.max(0, 5 * Math.log(total(all.map(([tip, l, r]) => { const u = (x - tip) / l; return Math.exp(.2 * (u < 0 ? 60 * u : u > 1 ? 60 * (1 - u) : r * r * 5.38 * u ** 1.5 * (1 - u))); })))));
-    up.push(`${x.toFixed(2)} ${(9 - h).toFixed(2)}`); down.unshift(`${x.toFixed(2)} ${(9 + h).toFixed(2)}`);
+  let since = live && turn > 0 ? (beat - turn * wait) * sec / d : 9, left = live ? ((turn + 1) * wait - beat) * sec / d : 9, tight = 1, steps = Math.min(4, s.walk), born = false;
+  if (kick && !calm.matches) { const t = (now - kick.at) / 1000; if (t < RUN / 1000 && t < since) { since = t; left = 9; tight = 0; if (born = kick.born) steps = 2; } }
+  const step = playing ? mod(k, s.every) : 0, near = q => s.every > 1 ? .5 * q / (s.every - 1) : 0, grown = live ? bounce((beat - k * T) * sec / .5) : 1;
+  const close = step ? near(step - 1) + (near(step) - near(step - 1)) * grown : 0, pull = close + (1 - close) * smooth(1 - left / .5);
+  let path = '';
+  for (let i = born ? 2 : 0; i < steps + 2; i++) {
+    // where the angle is `late` seconds ago: its x and how large it is
+    const at = late => {
+      const t = since - late - .03 * i, run = steps * bounce(t < 0 ? 0 : t / (1 + .15 * steps)), c = pull + tight * (since < 1.5 ? 1 - bounce(t < 0 ? 0 : t / .8) : 0), place = i - run;
+      return [9 + (8.6 - 2.8 * c) * place + 3 * c, clamp((place < 0 ? 1 + place : 2 - place) / .85, 0, 1), c];
+    };
+    const [tip, size, c] = at(0), [mid] = at(.03), [end] = at(.065), [inTip] = at(.02), [inMid] = at(.05), [inEnd] = at(.08); if (size < .2) continue;
+    const h = 7.4 * size * (1 + .06 * c), deep = (6.4 - 1.6 * c) * size, thick = 5 * size, f = v => v.toFixed(2);
+    path += `M${f(end + deep)} ${f(9 - h)}Q${f(mid + deep / 2)} ${f(9 - h / 2)} ${f(tip)} 9Q${f(mid + deep / 2)} ${f(9 + h / 2)} ${f(end + deep)} ${f(9 + h)}H${f(inEnd + deep + thick)}Q${f(inMid + deep / 2 + thick)} ${f(9 + h / 2)} ${f(inTip + thick)} 9Q${f(inMid + deep / 2 + thick)} ${f(9 - h / 2)} ${f(inEnd + deep + thick)} ${f(9 - h)}z`;
   }
-  $('lanes').children[row]?.querySelector('.slip path').setAttribute('d', up.length ? 'M' + up.concat(down).join('L') + 'z' : '');
+  $('lanes').children[row]?.querySelector('.slip path').setAttribute('d', path);
 }
 
 /** The marks of a drifting shape. Each lights up where it sounded, like any other, and only then goes quietly to its next place. */
@@ -1149,7 +1150,7 @@ function drawDrift(row, beat, glow, hush) {
     for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * S.bpm / 60, REST * S.bpm / 60])) : slide(s, i, 0, 0))
       mark(G, lane, h, x0 + mod(m.at, lane.T) * lane.k, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paper);
   });
-  drawDrop(row, s, beat, performance.now());
+  drawAngles(row, s, beat, performance.now());
   // one stroke for every loop begun since the last move
   const box = $('lanes').children[row]?.querySelector('.slip'), k = loopAt(lane.T, beat), lit = playing ? mod(k, s.every) + 1 : 0; if (!box || +box.dataset.lit === lit && +box.dataset.k === k) return;
   box.dataset.lit = lit; box.dataset.k = k; [...box.lastChild.children].forEach((u, i) => u.classList.toggle('on', i < lit));
@@ -1186,7 +1187,7 @@ function frame(now) {
   if (settling && now - settling.at >= SETTLE) settling = null;
   if (S.shapes.some(s => s.bars)) lightBar(beat);
   hops.length = Math.min(hops.length, S.shapes.length);
-  if (playing || kicks.some(q => q && now - q.at < FLOW + 60) || stirring || hops.some(Boolean) || settling || dents.length || last.some(h => h && now - h.at < 600)) wake();
+  if (playing || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
 function refreshFloor(spots, now) {
