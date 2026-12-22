@@ -11,6 +11,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs all three |
+| `CLAUDE.md` | How to work here: tests, shipping, several sessions at once |
 | `CHANGELOG.md` | Versions and what changed. The newest one becomes the release on GitHub |
 | `tools/release.sh` | Makes that release. Run by GitHub after the tests pass on `main` |
 | `LICENSE` | MIT, for the code |
@@ -53,7 +54,6 @@ Rules worth keeping:
 4. **Every word is in `WORDS`, in both languages.** A test catches gaps.
 5. **Both canvases are decoration.** The buttons in `#lanes` do the work, for mouse, keys and screen readers.
 6. **The format of `pack` / `unpack` is public.** Links people have sent depend on it, so extend it only at the end of a row.
-
 7. **The page is shown once, whole.** It stays hidden until the font is in and everything is drawn (`start`, class `ready`), so nothing jumps while loading. Do not show parts of it earlier.
 8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
@@ -62,10 +62,25 @@ Rules worth keeping:
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 
+## What a cloud session of Claude Code cannot do
+
+Found the hard way in December 2026. Check before relying on it, since these limits change.
+
+| Wall | Way round |
+|---|---|
+| Making or editing a release: 403 | GitHub does it, see Shipping in `CLAUDE.md`. The text of a release that is already out can be edited only by the owner, on the site |
+| The repository's description, website and settings, GitHub Pages included: 403 | The owner does it once, on the site or with `gh` in a session on their own computer |
+| `gh release`, `gh repo`, `gh pr` and the like are refused, and `gh auth status` calls a working sign-in invalid | `gh api repos/…` works |
+| Safari's and Firefox's engines cannot be installed in the session | Push the branch, GitHub tests in them |
+| Websites outside a short list are closed. `serhiikazarian.github.io` is open in the Default environment; a new environment starts without it | The session asks to add the site, and the owner approves |
+| The owner's computer is closed to cloud sessions, on purpose | Do not ask to open it. What needs that computer goes to a session started there |
+| The session's machine is thrown away | Whatever is not pushed is lost |
+
 ## Moving to a new project
 
-- Copy the whole repository, with both licences and `test/`. The page has no address written into it.
-- Turn on GitHub Pages in the new repository: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
+- Copy the whole repository, with both licences, `test/`, `tools/` and `.github/`. The page has no address written into it, but the notes in `CHANGELOG.md` and the texts here do.
+- Two things only the owner can do, once: turn on GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/ (root)`), and fill in the description and website (the gear next to About).
+- Tests and releases then work by themselves. The first push to `main` releases whatever version stands at the top of `CHANGELOG.md`.
 - Shared links contain the page's address, and saved patterns stay with it (browser storage, keys starting with `kolo.`). After a move, old links work only while the old page stays up, and saved patterns do not follow.
 
 ## Known limits

@@ -1,22 +1,30 @@
 # Kolo
 
-Read `HANDOFF.md` first: what the project is, what was decided and why, how the code is laid out.
+Read `HANDOFF.md` first: what the project is, what was decided and why, how the code is laid out, and what a cloud session cannot do.
 
 ## How to work
 
 - Make ordinary choices yourself and report the result. No pointless questions.
-- Keep replies very short and in plain words.
+- Keep replies very short and in plain words. The owner is not a programmer: say what changed on the page, not in the code.
 - If a step only the owner can do is unavoidable, work out everything it needs first, so that it happens once.
+- Look at the result yourself, in pictures, on a wide window and a phone-sized one, before saying it is done.
 
 ## Tests
 
 - `node test/core.test.cjs` needs only Node.
-- `node test/browser.test.cjs` needs Playwright with Chromium. If it is missing, use `npm install --no-save --no-package-lock playwright` and do not commit `node_modules`.
-- GitHub runs both on every push, on any branch (`.github/workflows/tests.yml`).
-- The browser parts `time`, `silence` and `drag` depend on real time and can fail on a slow or busy computer. Run a failed part alone before looking for a bug, and trust the run on GitHub.
+- `node test/browser.test.cjs` needs Playwright with Chromium. If it is missing, use `npm install --no-save --no-package-lock playwright`.
+- GitHub runs both on every push, on any branch, in the engines of Chrome, Safari and Firefox (`.github/workflows/tests.yml`). It takes three to five minutes.
+- A new fault gets a test that fails before the fix.
+- The browser parts `time`, `silence` and `drag` depend on real time and can fail on a slow or busy computer. Run a failed part alone, `node test/browser.test.cjs drag`, before looking for a bug.
 
-## GitHub
+## Shipping
 
-- A push to `main` goes live at once, even if the tests fail.
-- To ship a version, add it with its notes at the top of `CHANGELOG.md` and push to `main`. Once the tests pass, GitHub makes the tag and the release itself.
-- Cloud sessions get a 403 when making or editing releases directly, or editing the repository's description and website. Those need `gh` on the owner's computer.
+- A push to `main` goes live at once, even if the tests fail. So work on a branch, and touch `main` only when the owner says to ship.
+- To ship: put the version and its notes at the top of `CHANGELOG.md`, push the branch, wait until all tests on GitHub pass, then push the same commit to `main`. GitHub makes the tag and the release itself. Check that the live page is the new one.
+
+## Several sessions at once
+
+- Almost everything is in `index.html`, so two sessions changing it at the same time will collide. Give parallel sessions work that does not meet there (looking for faults, research, tests, notes), or let them take turns.
+- Each session has its own branch and starts from the newest `main`. It sees only what others have pushed.
+- One session ships. The others never touch `main` or `CHANGELOG.md`; they report what their branch does.
+- Before merging a branch, bring the newest `main` into it and run the tests again.
