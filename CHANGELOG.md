@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.37
+
+- **Where the metre changes, a short line shows the bar that is playing.** It is under the time signature of that bar and glides to the next one with the music. The signatures no longer turn pale, and the line is gone when nothing plays
+- **The bar you have chosen** is a little lighter on the track of the chosen shape. The number of steps and the small signature are about that bar
+
 ## 1.36
 
 - **A line where one bar ends and the next begins,** through the whole track, as in written music. Shapes that share the metre share the line; a shape in another metre has its own

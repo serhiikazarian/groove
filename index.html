@@ -30,6 +30,7 @@
   --surface: light-dark(#f6f3ec, #1c1c1c);
   --raised: light-dark(#ffffff, #2b2b2b);
   --sunk: light-dark(#dcd7cb, #303030);
+  --chosen: light-dark(#ffffff, #262626);
   --ink: light-dark(#121212, #f1ede4);
   --muted: light-dark(#5a564e, #a7a298);
   --blue-light: light-dark(#4f7fd0, #8fb2ee);
@@ -116,10 +117,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .crown .sign { position: relative; width: 122px; height: 66px; border-radius: 24px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
 .crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .crown .metre { width: 87px; height: 55px; font-size: 36px; line-height: 32px; font-weight: 700; letter-spacing: -1.4px; } .crown .metre b { width: 42px; } .crown .metre i { height: 69px; width: 2.5px; box-shadow: none; }
-/* A metre that changes: a signature for each bar. A short line is under the chosen one, and the one that is playing stands out. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 94px; height: 57px; border-radius: 20px; } header:not([data-bars="1"]) .metre { width: 74px; height: 47px; font-size: 30px; line-height: 27px; } header:not([data-bars="1"]) .metre b { width: 36px; } header:not([data-bars="1"]) .metre i { height: 59px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
+/* A metre that changes: a signature for each bar. A short line is under the one that is playing, and glides along with the music. */
+.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 94px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 57px; border-radius: 20px; } header:not([data-bars="1"]) .metre { width: 74px; height: 47px; font-size: 30px; line-height: 27px; } header:not([data-bars="1"]) .metre b { width: 36px; } header:not([data-bars="1"]) .metre i { height: 59px; } .crown .metre b { transition: translate var(--spring); }
 [data-bars="2"] { --half: 98px; } [data-bars="3"] { --half: 149px; } [data-bars="4"] { --half: 199px; }
-.crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); }
+.crown::after { content: ''; position: absolute; left: calc(50% + (var(--at, 0) - (var(--bars, 1) - 1) / 2) * min(var(--one) + var(--gap), (100% + var(--gap)) / var(--bars, 1))); bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s, left 0s .15s; }
+.crown.plays::after { opacity: 1; transition: opacity .15s, left .24s cubic-bezier(.3, .9, .4, 1); }
 /* 4/20 */
 #leaf { display: none; position: absolute; left: calc(50% + var(--half, 61px) - 22px); top: -11px; width: 59px; height: 59px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; } .puff #leaf { display: block; }
 @keyframes peek { 0% { transform: translate(-30px, 34px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
@@ -259,7 +261,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
-  .crown .sign { width: 106px; height: 48px; border-radius: 20px; } .crown .metre { width: 76px; height: 42px; font-size: 28px; line-height: 25px; } .crown .metre b { width: 37px; } .crown .metre i { height: 56px; } header { --half: 53px; } header:not([data-bars="1"]) .crown .sign { width: 80px; height: 48px; } header:not([data-bars="1"]) .metre { width: 62px; height: 37px; font-size: 24px; line-height: 21px; } header:not([data-bars="1"]) .metre b { width: 30px; } header:not([data-bars="1"]) .metre i { height: 48px; } .crown { gap: 6px; } [data-bars="2"] { --half: 83px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
+  .crown .sign { width: 106px; height: 48px; border-radius: 20px; } .crown .metre { width: 76px; height: 42px; font-size: 28px; line-height: 25px; } .crown .metre b { width: 37px; } .crown .metre i { height: 56px; } header { --half: 53px; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 48px; } header:not([data-bars="1"]) .metre { width: 62px; height: 37px; font-size: 24px; line-height: 21px; } header:not([data-bars="1"]) .metre b { width: 30px; } header:not([data-bars="1"]) .metre i { height: 48px; } .crown { --gap: 6px; --one: 80px; } [data-bars="2"] { --half: 83px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
   [data-bars="4"] .crown .metre.metre { width: 53px; height: 34px; font-size: 21px; line-height: 19px; } [data-bars="4"] .crown .metre.metre b { width: 26px; } [data-bars="4"] .crown .metre.metre i { height: 43px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
@@ -280,7 +282,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 @media (max-width: 1090px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } }
 @media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 21px; width: 4.1ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } #metre { animation: none !important; } button, .sounds i { scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre { animation: none !important; } button, .sounds i { scale: none !important; } }
 /* Where Swing cannot work, the reason stands in place of the slider. */
 .line:has(:disabled) { color: var(--muted); } .line :disabled { display: none; } .line :disabled + output { grid-column: span 2; text-align: left; }
 </style>
@@ -358,7 +360,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.36</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.37</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1035,7 +1037,7 @@ const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss:
 let w, x0, x1, ppb, laneH, headH, size, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
 const dents = [], last = [];
 function readColors() {
-  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface'], box = document.createElement('div');
+  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface', 'chosen'], box = document.createElement('div');
   for (const n of names) box.append(Object.assign(document.createElement('i'), { style: `color:var(--${n})` }));
   document.body.append(box); names.forEach((n, i) => { colors[n] = getComputedStyle(box.children[i]).color; }); box.remove();
 }
@@ -1082,6 +1084,7 @@ function layout() {
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3).map(c => c.x);
+  if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k } = lanes[sel]; lanes[sel].bar = [x0 + from * k, x0 + (from + b[q].beats) * k]; }
   box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
@@ -1098,14 +1101,14 @@ function placeSigns() {
 function placeCrown(main) {
   const box = $('crown'), all = pieces(S.shapes[main[0]]).map(metreFor), mine = main.includes(sel);
   while (box.children.length > all.length + 1) box.lastChild.remove(); while (box.children.length <= all.length) box.append(signButton(box.children.length - 1));
-  all.forEach((m, q) => { const b = box.children[q + 1], on = mine && barNow() === q; showSign(b, m, isOpen && !solo && on); attr(b, 'aria-current', all.length > 1 && on); }); if (all.length < 2) box.lastChild.classList.remove('rest');
-  box.parentNode.dataset.bars = all.length; box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
+  all.forEach((m, q) => { const b = box.children[q + 1], on = mine && barNow() === q; showSign(b, m, isOpen && !solo && on); attr(b, 'aria-current', all.length > 1 && on); });
+  box.parentNode.dataset.bars = all.length; box.style.setProperty('--bars', all.length); box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
 }
 const mainOnes = (shapes = S.shapes) => mainOf(shapes);
-/** Where the metre changes, the signature of the bar that is playing stands out. */
+/** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
 function lightBar(beat) {
-  const s = S.shapes[mainOnes()[0]], at = playing && s.bars ? mod(beat, s.beats) + 1e-6 : -1; let from = 0;
-  barsOf(s).forEach((b, q) => { $('crown').children[q + 1]?.classList.toggle('rest', at >= 0 && !(at >= from && at < from + b.beats)); from += b.beats; });
+  const s = S.shapes[mainOnes()[0]], on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
+  box.classList.toggle('plays', on); box.style.setProperty('--at', on ? Math.max(0, barsOf(s).findIndex(b => at < (from += b.beats))) : 0);
 }
 /** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
 const soft = (c, color, { wide, fade }) => {
@@ -1153,11 +1156,13 @@ function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) 
   c.restore();
 }
 
-const strength = s => s.mute ? .4 : 1, paperOf = row => row === sel ? colors.surface : colors.ground;
+const strength = s => s.mute ? .4 : 1, paperOf = (row, x = -1) => row !== sel ? colors.ground : x >= lanes[row].bar?.[0] && x < lanes[row].bar[1] ? colors.chosen : colors.surface;
 /** What stands still: beats, arches, marks. Redrawn when something changes or a drifting pattern takes its step. */
 function drawFloor(turns, now) {
   R.clearRect(0, 0, w, 9999);
   R.fillStyle = colors.surface; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
+  const mine = lanes[sel];      // where the metre changes, the chosen bar is a tone lighter: the steps and the small signature are about it
+  if (mine.bar) { const [a, b] = mine.bar, top = headH && mine.y - 12; R.fillStyle = soft(R, colors.chosen, mine); R.fillRect(a, TOP + sel * laneH + top, b - a, laneH - top); }
   lanes.forEach((lane, row) => { if (lane.counted) drawCounts(lane, row, now); });
   S.shapes.forEach((s, row) => {
     const lane = lanes[row], y = floorY(row), k = turns[row], from = k * lane.T, X = b => x0 + (b - from) * lane.k, faint = strength(s);
@@ -1169,7 +1174,7 @@ function drawFloor(turns, now) {
     for (const x of lane.lines) { const top = headH && lane.y - 12; R.fillRect(x - 1, TOP + row * laneH + top, 2, laneH - top); }      // the bar line, as in written music
     for (let j = 0; j < lane.n; j++) { R.globalAlpha = .55; dot(R, x0 + lane.at[j], y + 16, Math.min(2.8, lane.len * .12)); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
-    if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row));
+    if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row, x0 + lane.at[h.i]));
   });
   R.globalAlpha = 1;
 }
@@ -1237,12 +1242,12 @@ function drawAngles(row, s, beat, now) {
 /** The marks of a drifting shape. Each lights up where it sounded, like any other, and only then goes quietly to its next place. */
 const REST = .15, GLIDE = .22;      // seconds
 function drawDrift(row, beat, glow, hush) {
-  const s = S.shapes[row], lane = lanes[row], y = floorY(row), faint = strength(s), paper = paperOf(row);
+  const s = S.shapes[row], lane = lanes[row], y = floorY(row), faint = strength(s);
   [...s.hits].forEach((c, i) => {
     if (c === '0') return;
     const h = { level: +c }, lit = last[row]?.i === i && stands(s, last[row]) ? glow : 0;
-    for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * bpmNow() / 60, REST * bpmNow() / 60])) : slide(s, i, 0, 0))
-      mark(G, lane, h, x0 + mod(m.at, lane.T) * lane.k, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paper);
+    for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * bpmNow() / 60, REST * bpmNow() / 60])) : slide(s, i, 0, 0)) {
+      const x = x0 + mod(m.at, lane.T) * lane.k; mark(G, lane, h, x, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paperOf(row, x)); }
   });
   drawAngles(row, s, beat, performance.now());
   // one stroke for every loop begun since the last move
@@ -1280,7 +1285,7 @@ function frame(now) {
   });
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
-  if (S.shapes.some(s => s.bars)) lightBar(beat);
+  lightBar(beat);
   hops.length = Math.min(hops.length, S.shapes.length);
   if (playing || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
@@ -1320,7 +1325,7 @@ function drawGround(row, now) {
 /** The mark that has just sounded, in a shape without drift. */
 function drawLanding(row, glow, hush) {
   const s = S.shapes[row], lane = lanes[row], { i } = last[row]; if (!stands(s, last[row])) return;
-  mark(G, lane, { level: +s.hits[i] }, x0 + mod(hitAt(s, i, 0), lane.T) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row));
+  mark(G, lane, { level: +s.hits[i] }, x0 + mod(hitAt(s, i, 0), lane.T) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row, x0 + lane.at[i]));
 }
 const SETTLE = 380, HOP = 300, hops = [];      // milliseconds
 /** While nothing plays, a shape hops where it stands when it is touched. */
