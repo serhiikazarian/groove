@@ -2,6 +2,17 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.27
+
+A shape's own time signature is always in sight, and the large one changes only when you change it.
+
+- The chosen shape has a small time signature of its own. Tap it to give this shape another metre. It is pale while the shape follows the large one, and **Same as at the top** brings the shape back
+- A shape with its own metre keeps its small signature even when the numbers happen to be the same as at the top
+- The large signature is the main metre. Steps, hits, a copy or a removed shape no longer turn 10/8 into 5/4 or 4/4 into 7/16
+- Every pattern in **Patterns** shows its time signature under the name. *Three on four* and *Five on four*, which looked like 3/4 and 5/4, are now **Three against four** and **Five against four**
+- 8/8 and 10/8 begin with two threes, 3+3+2 and 3+3+2+2, and 16/16 goes by four
+- The large signature is a fifth smaller, and its spring is gentler
+
 ## 1.26
 
 Drift says what it is, and the buttons in the metre window stay where they are.

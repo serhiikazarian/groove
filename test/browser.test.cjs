@@ -77,11 +77,13 @@ const parts = {
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
     await p.click('.count:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
-    await p.click('#bMetre'); await p.click('#mAll'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[3,2,2,2]]]');
+    const nine = await board(); await p.click('.lane:nth-child(1) .sign'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[3,2,2,2]]]');
+    // the shape's own metre goes when asked to, and not when it happens to equal the common one
+    await p.click('#nTop button:first-child'); assert.equal((await state()).shapes[0].own, true); await p.click('#bSame'); assert.equal(await board(), nine); assert(!(await state()).shapes[0].own);
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
-    // from above, the metre changes for all shapes that share it, and for no other
+    // from above, the metre changes for no shape that has its own
     await use(11); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,4,4');
-    await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '1.75,6,6'); await p.keyboard.press('Escape');
+    await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,4,4'); await p.keyboard.press('Escape');
     // one bar more, in 7/8: all shapes get it, its steps are counted alone, and a tap falls on the right step
     await use(4); await p.click('#bMetre'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
     const was7 = await hits(0); await p.click('.lane:nth-child(1) .step:nth-child(10)'); assert.deepEqual([...await hits(0)].flatMap((c, i) => c === was7[i] ? [] : [i]), [9]);

@@ -19,18 +19,18 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Drag a hit | moves it; hold Shift to land between steps |
 | Tap a shape's name | chooses it; its settings are below |
 | **steps** | into how many equal parts the bar is cut, and beside it the note that one part is: ♪, or a triplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
-| Tap a time signature | opens a window where it is chosen, for all shapes or for one. Bars of different metres make a polymeter (7/16 over 4/4) |
+| Tap a time signature | opens a window where it is chosen. The large one is the main metre; the small one is for the chosen shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, spreading the hits evenly (three over 8 steps become 3+3+2), mirroring, copying the shape, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
-Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. The one that most shapes share stands large above everything; a shape in another metre has its own, small, where its count begins. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler. Until you choose a metre yourself, the grouping of an uneven one, such as 2+2+2+3, follows the hits.
+Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. The main one stands large above everything. The chosen shape shows its own, small: pale while it follows the main metre, raised if it has another. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler.
 
-In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. The strokes above the arches are the beats: tap one to make it strong, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. Only the number of the tempo may change: in 6/8, 9/8 and 12/8 it counts dotted quarters, as musicians do. **One metre for all shapes** keeps them together; switch it off for a polymeter.
+In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. The strokes above the arches are the beats: tap one to make it strong, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. Only the number of the tempo may change: in 6/8, 9/8 and 12/8 it counts dotted quarters, as musicians do. For a polymeter, tap the small signature of a shape and choose another; **Same as at the top** brings it back.
 
 **Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Every bar has its signature above, and the one that is playing stands out. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one with a short line under it.
 
 The line under the board says when all the shapes meet again.
 
-To start from something ready, open **Patterns**. It has three on four, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
+To start from something ready, open **Patterns**. It has three against four, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
 
 Your own patterns are saved in the browser. Under ⋯ you can export one as MIDI or WAV, or copy a link that holds all of it.
 
