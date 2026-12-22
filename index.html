@@ -89,6 +89,11 @@ button:not(.step, .count):active { scale: .94; } button:disabled { scale: none !
 header { position: relative; min-height: calc(82px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
 h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
 
+/* The flower: another picture of the same pattern, in place of the board */
+#bloom { display: none; position: fixed; left: 0; z-index: 1; pointer-events: none; } #bBloom { margin-left: auto; }
+.bloom { overflow: hidden; } .bloom main { visibility: hidden; } .bloom #bloom { display: block; visibility: visible; }
+.bloom #bBloom { visibility: visible; position: fixed; z-index: 3; right: var(--gut); bottom: calc(var(--play, 82px) + 12px); background: var(--sunk); box-shadow: var(--shadow-well); }
+
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -302,9 +307,11 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <div id="lanes"></div>
   <canvas id="air" aria-hidden="true"></canvas>
 </div>
+<canvas id="bloom" aria-hidden="true"></canvas>
 <div class="under">
   <button class="pill" id="bAdd" data-t="add">Add a shape</button>
   <p id="meet"></p>
+  <button class="pill move" id="bBloom" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-5-3-4-9 0-9s5 6 0 9c3-5 9-4 9 0s-6 5-9 0c5 3 4 9 0 9s-5-6 0-9c-3 5-9 4-9 0s6-5 9 0z"/></svg><span data-t="bloom">Flower</span></button>
 </div>
 
 <section class="panel" id="panel" data-l="shape">
@@ -833,7 +840,7 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 /* ---------- Words ---------- */
 const WORDS = {
   en: {
-    title: 'Kolorytm', version: 'Version', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
+    title: 'Kolorytm', version: 'Version', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', bloom: 'Flower', shape: 'Chosen shape', sound: 'Sound',
     stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Evenly', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
@@ -846,7 +853,7 @@ const WORDS = {
     help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
   },
   uk: {
-    title: 'Колоритм', version: 'Версія', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
+    title: 'Колоритм', version: 'Версія', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', bloom: 'Квітка', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Рівно', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
@@ -908,7 +915,7 @@ function edit(key, fn) {
   changed();
 }
 function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); unbook(); const { bpm } = S; S = JSON.parse(from.pop()); lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
-function changed() { const old = lanes; sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
+function changed() { if (!playing) grown = null; const old = lanes; sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -1088,7 +1095,7 @@ function layout() {
   lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - lane.y - 16 - size * SIZE[s.snd] / 2; if (lane.counted) rise = Math.min(rise, Math.max(9, room / (longestJump(s) / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
   const h = TOP + n * laneH; board.style.height = h + 'px';
   fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
-  drawn = ''; wake();
+  drawn = ''; placeBloom(); wake();
 }
 /** The common metre stands above everything. A shape in another one always shows it, and the chosen shape shows its metre in any case, so there is one place to change it. */
 function placeSigns() {
@@ -1268,10 +1275,11 @@ function frame(now) {
   raf = 0;
   const heard = beatHeard(), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now); noteLandings(now);
+  if (flower) drawBloom(heard, now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
   if (counting) { if (heard >= origin) drawBeat(crowned, heard, true); } else if (playing && !calm.matches) lanes.forEach((lane, row) => { if (lane.counted) drawBeat(row, beat); });
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
-  S.shapes.forEach((s, row) => {
+  if (!flower) S.shapes.forEach((s, row) => {
     const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
     if (p.j && !counting && !calm.matches && !hush) drawJump(row, p);
     drawGround(row, now);
@@ -1336,6 +1344,55 @@ function drawShape(row, p, now, age, hush) {
   }
   const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = playing ? clamp(1 + (x - end) / edge, 0, 1) : 0;
   if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush }); }
+}
+
+/* ---------- The flower ---------- */
+/* The floor bent into a circle, one round for the loop of the main metre, with beat 1 at the top. The shapes jump round it outwards, and every jump leaves its arch behind as a petal.
+   Each shape has a circle of its own, one inside another, so that equal rhythms do not hide each other. What is behind sinks towards the middle, by the same share in every round, and inner petals lie on outer ones. So a pattern that repeats exactly makes a flower, and one that shifts, by another metre or by drift, makes a whirl.
+   It takes its times from hitsOf, as the sound does, and changes nothing in the pattern. */
+const bed = $('bloom'), F = bed.getContext('2d'), SINK = .66, DEEP = 6.5;      // what is left of the size after a round; how many rounds are seen
+let flower = false, grown = null, bedW, bedH;      // `grown` is the beat a flower has grown to. Without it the whole one is shown
+function placeBloom() {
+  if (!flower) return; const top = Math.round($('crown').getBoundingClientRect().bottom + 6); bedW = root.clientWidth; bedH = Math.max(120, Math.min(innerHeight, root.clientHeight) - document.querySelector('.transport').offsetHeight - top);
+  bed.style.cssText = `top:${top}px;width:${bedW}px;height:${bedH}px`; fit(bed, F, bedW, bedH);
+}
+function showBloom(on) { flower = on; root.classList.toggle('bloom', on); attr($('bBloom'), 'aria-pressed', on); if (on) { showMetre(false); scrollTo(0, 0); } layout(); }
+/** The jumps of a shape between two beats, each once. They are kept with the lane until its next loop. */
+function trail(row, from, to) {
+  const s = S.shapes[row], lane = lanes[row], a = loopAt(s.beats, from) - 1, b = loopAt(s.beats, to) + 2, key = a + ' ' + b; if (lane.trail?.key === key) return lane.trail.all;
+  const all = []; for (let k = a; k <= b; k++) all.push(...hitsOf(s, k)); all.sort((p, q) => p.beat - q.beat);
+  lane.trail = { key, all: all.slice(1).map((h, q) => ({ ...all[q], to: h.beat })) }; return lane.trail.all;
+}
+function drawBloom(heard, now) {
+  if (playing) grown = Math.max(0, heard);
+  const whole = grown === null, exact = grown ?? 0, beat = calm.matches ? Math.floor(exact) : exact, scale = lanes[crowned].scale, T = scale.end, N = S.shapes.length, PETAL = .5 - .03 * N, born = whole ? -Infinity : 0, oldest = Math.max(born, beat - DEEP * T);
+  const out = Math.min(bedW, bedH) / 2 - 4, tick = out * .055, r0 = (out - tick - 6) / (1 + PETAL + .16), big = r0 * .15, cx = bedW / 2, cy = bedH / 2;
+  const angle = b => b / T * 2 * Math.PI, left = b => SINK ** ((beat - b) / T), own = row => SINK ** (row / N), spot = (row, b, up) => { const r = r0 * own(row) * left(b) * (1 + up), a = angle(b); return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  F.globalAlpha = 1; F.clearRect(0, 0, bedW, bedH); F.lineJoin = F.lineCap = 'round';
+  // the dial: a stroke for every count, the stronger the longer
+  const b = heard < 0 ? mod(heard, barsIn(S.shapes)[0]) + 1e-6 : mod(beat, T) + 1e-6, at = playing ? scale.findLastIndex(c => c.at <= b) : -1;
+  scale.forEach((c, i) => { const a = angle(c.at), up = i === at ? Math.exp(-(b - c.at) * 60 / bpmNow() / .16) : 0, long = tick * ([.4, .65, 1][c.force] + .5 * up); F.strokeStyle = colors.ink; F.globalAlpha = i === at || c.force ? 1 : .55; F.lineWidth = c.force > 1 || i === at ? 3 : 1.5; F.beginPath(); F.moveTo(cx + out * Math.sin(a), cy - out * Math.cos(a)); F.lineTo(cx + (out - long) * Math.sin(a), cy - (out - long) * Math.cos(a)); F.stroke(); });
+  const all = S.shapes.flatMap((s, row) => trail(row, oldest, beat).filter(j => j.beat >= oldest - 1e-9 && j.beat <= beat + 1e-9 && j.to > j.beat + 1e-9).map(j => ({ ...j, row, s, deep: row / N + (beat - j.beat) / T }))).sort((a, b) => a.deep - b.deep);
+  const pale = b => clamp((left(b) - .07) / .1, 0, 1), rises = (j, d) => Math.max(.05, PETAL * Math.min(1, (j.to - j.beat) / wait) ** .5) + d / 2 / r0;
+  for (const j of all) {
+    const end = Math.min(j.to, beat), n = Math.max(3, Math.ceil((end - j.beat) / T * 110)), h = rises(j, big * SIZE[j.s.snd]), hush = j.s.mute || j.beat >= 0 && quiet(j.beat); if (end <= j.beat) continue;
+    F.beginPath(); for (let i = 0; i <= n; i++) { const b = j.beat + (end - j.beat) * i / n, u = (b - j.beat) / (j.to - j.beat); F.lineTo(...spot(j.row, b, 4 * h * u * (1 - u))); }
+    for (let i = n; i >= 0; i--) F.lineTo(...spot(j.row, j.beat + (end - j.beat) * i / n, 0));
+    F.closePath(); F.globalAlpha = pale(j.beat) * (hush ? .5 : 1); F.fillStyle = hush ? colors.ground : colors[j.s.snd]; F.strokeStyle = hush ? colors[j.s.snd] : colors.ground; F.lineWidth = Math.max(.7, 2.2 * left(j.beat)); F.fill(); F.stroke();      // like cut paper
+  }
+  // a seed for every hit
+  for (const j of all) {
+    const f = left(j.beat), age = now - (last[j.row]?.at ?? -1e9), fresh = playing && last[j.row]?.beat === j.beat ? Math.exp(-age / 120) : 0, r = { 1: .028, 2: .044, 3: .024 }[j.level] * r0 * own(j.row) * f * (1 + .7 * fresh); F.globalAlpha = pale(j.beat) * strength(j.s);
+    const at = spot(j.row, j.beat, 0); F.fillStyle = colors.ground; dot(F, ...at, r * 1.3); F.fill(); F.fillStyle = colors.ink; dot(F, ...at, r); F.fill(); if (j.level === 3) { F.fillStyle = colors.ground; dot(F, ...at, r * .5); F.fill(); }
+  }
+  // the shapes themselves, all on the same beat, the higher ones behind
+  S.shapes.map((s, row) => {
+    const base = r0 * own(row), d = big * own(row) * SIZE[s.snd], j = playing && all.findLast(j => j.row === row && j.to > beat), u = j && !calm.matches ? clamp((beat - j.beat) / (j.to - j.beat), 0, 1) : 0, h = j ? rises(j, 0) : 0; return { s, row, d, u, h, base, up: 4 * h * u * (1 - u) * base };
+  }).forEach(({ s, row, d, u, h, base, up }) => {
+    const age = last[row] ? now - last[row].at : 1e9, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[last[row]?.level ?? 1];
+    F.globalAlpha = count(s) ? 1 : .35; F.save(); F.translate(cx, cy); F.rotate(angle(beat)); F.shadowColor = colors.ground; F.shadowBlur = 5 * sharp; figure(F, s.snd, 0, -base - up, d, { spin: h > .15 ? (SPIN[s.snd] || 0) * u : 0, squash, hollow: s.mute || playing && quiet(beat) }); F.restore();
+  });
+  F.globalAlpha = 1;
 }
 
 /* ---------- Touching the board ---------- */
@@ -1679,6 +1736,7 @@ function speak(l) {
   $('bLang').textContent = l === 'uk' ? 'English' : 'Українська'; $('bLang').lang = l === 'uk' ? 'en' : 'uk';
   paint(); layout();
 }
+on('bBloom', () => showBloom(!flower));
 on('bLang', () => { const l = lang === 'uk' ? 'en' : 'uk'; store.set('lang', l); speak(l); });
 
 /* A group of choices is one tab stop, and arrows choose within it. */
@@ -1687,7 +1745,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); e.stopImmediatePropagation(); const all = [...g.children], next = all[mod(all.indexOf(e.target) + d, all.length)]; next.focus(); next.click();
 });
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) showMetre(false); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (isOpen) showMetre(false); else if (flower && !document.querySelector('[popover]:popover-open')) showBloom(false); });
 
 /* Keys. A clicked button gives the focus back, so that Space always means play. */
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); if (playing) wakeSound(); });      // after a call a phone may let the sound go on only at a touch
