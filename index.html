@@ -742,7 +742,8 @@ const shownBeat = () => playing ? Math.max(0, beatAt(audible())) : 0;
 /** Where a shape is: x along its floor, up above it, and the jump it is making. */
 function whereIs(row, beat) {
   const s = S.shapes[row], lane = lanes[row], k = Math.floor(beat / lane.T + 1e-9), at = beat - k * lane.T;
-  const j = playing && jumpAt(s, beat); if (!j) return { k, x: at * lane.k, up: 0, u: 0 };
+  // the same jump lasts for many frames, so it is kept with the lane, which is made anew after every change
+  const j = playing && (lane.jump?.from <= beat && beat < lane.jump.to ? lane.jump : lane.jump = jumpAt(s, beat)); if (!j) return { k, x: at * lane.k, up: 0, u: 0 };
   if (calm.matches) return { k, x: (j.from - k * lane.T) * lane.k, up: 0, u: 0, j };
   const u = clamp((beat - j.from) / (j.to - j.from), 0, 1), h = height(j.to - j.from);
   return { k, x: at * lane.k, up: 4 * h * u * (1 - u), u, j, h };

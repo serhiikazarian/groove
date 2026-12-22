@@ -194,18 +194,19 @@ const parts = {
   let before = Promise.resolve();                                     // only Chromium copes with all parts at once
   await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
     const mine = before; let done; if (!chrome) { before = new Promise(ok => { done = ok; }); await mine; }
-    const errors = [];
+    const errors = [], opened = [], own = { newContext: async o => { const c = await b.newContext(o); opened.push(c); return c; } };
     try {
-      const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
+      const c = await own.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
       await c.addInitScript(() => { window.__s = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __s.push([t, this.context.currentTime, this.buffer.duration]); return start.call(this, t); }; });
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
       let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck for a minute and a half')), 90000); });
-      await Promise.race([limit, run({ b, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
+      await Promise.race([limit, run({ b: own, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
         use: async n => { await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } })]).finally(() => clearTimeout(late));
       assert.deepEqual(errors, []); console.log('ok  ', name);
     } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 40).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
+    for (const c of opened) await c.close().catch(() => {});      // or its pages go on playing and slow the other parts down
     done?.();
   }));
   await b.close(); server.close(); process.exit(bad ? 1 : 0);
