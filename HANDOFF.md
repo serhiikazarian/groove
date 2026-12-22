@@ -25,6 +25,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **A longer gap is a higher jump.** Height grows with the square root of the gap, so short jumps stay visible.
 - **A track is gone exactly where its loop ends.** It used to run on into a piece of the next loop, which read as more track to come.
 - **No greetings or explanations on the screen.** Only the name stands beside the top buttons. How things work is told under ⋯, in as few words as possible.
+- **Drift is shown, not explained.** Rings mark where hits began. A hit slides to its next place as soon as it has sounded for the last time in the old one, so a mark ahead of the shape is always where it will land. The bar by the name counts loops to the next move. Setting Drift while stopped shows the move once.
 - **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
@@ -47,7 +48,7 @@ A shape is:
 Rules worth keeping:
 
 1. **Every change goes through `edit(key, fn)`.** That is what makes it undoable, checked, saved and drawn.
-2. **Beats are computed from the loop number, never added up,** so timing cannot wander. `hitsBetween` drives sound, MIDI and WAV; `jumps` drives the picture. A test holds the two together.
+2. **Beats are computed from the loop number, never added up,** so timing cannot wander. `hitsBetween` drives sound, MIDI and WAV; `jumps` drives the picture, and `seats` says where the marks of a drifting shape are. Tests hold them together.
 3. **Anything from a link or from storage passes through `cleanGroove`.**
 4. **Every word is in `WORDS`, in both languages.** A test catches gaps.
 5. **Both canvases are decoration.** The buttons in `#lanes` do the work, for mouse, keys and screen readers.

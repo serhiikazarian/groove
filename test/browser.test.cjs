@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, still, fit, touch.
+// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, drift, still, fit, touch.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
@@ -100,7 +100,8 @@ const parts = {
     await use(12); await p.click('.lane:nth-child(2) .pick'); if (!await p.isVisible('#fine')) await p.click('#bFine');
     await p.fill('#nEveryIn', '1'); await p.keyboard.press('Enter'); await p.keyboard.press('Space'); await wait(2900);
     const i = +await p.getAttribute('.lane:nth-child(2) .step', 'data-i'), h = await hits(1); assert(i > 0);
-    await p.mouse.click(...await at(1, 0)); assert.notEqual((await hits(1))[i], h[i]);
+    await p.mouse.click(...await at(1, 0)); const now = await hits(1), changed = [...h].flatMap((c, j) => c === now[j] ? [] : [j]);
+    assert.equal(changed.length, 1); assert([i, (i + 1) % 12].includes(changed[0]), 'the hit there now, or the one that has just slid there');
   },
   async controls({ p, state, use, wait }) {
     assert.equal(await p.evaluate(() => [...document.querySelectorAll('header > :not(button)')].map(e => e.textContent).join()), 'Kolo', 'nothing but the name stands beside the buttons');
@@ -139,6 +140,16 @@ const parts = {
     await use(1); await p.fill('#nBpmIn', '240'); await p.keyboard.press('Enter'); await p.click('#bMenu'); await p.selectOption('#gap', '3'); await p.keyboard.press('Escape');
     await p.click('#play'); await wait(4300); const t = await p.evaluate(() => __s.map(x => x[0])), loops = new Set(t.map(x => Math.floor(x - t[0] + 1e-6)));
     assert.deepEqual([...loops], [0, 2, 4]);
+  },
+  /** Drift explains itself: setting it shows the move once, and while it plays a bar fills until the next move. */
+  async drift({ p, state, use, wait }) {
+    await use(4); assert(!await p.isVisible('.lane:nth-child(1) .slip')); if (!await p.isVisible('#fine')) await p.click('#bFine');
+    const picture = () => p.evaluate(() => document.getElementById('air').toDataURL()), before = await picture();
+    await p.click('#nWalk button:last-child'); assert(await p.isVisible('.lane:nth-child(1) .slip')); await wait(700); const shown = await picture(); await wait(1200); const after = await picture();
+    assert.notEqual(shown, after, 'the move is shown'); await wait(200); assert.equal(await picture(), after, 'and is over'); assert.notEqual(before, after);
+    await p.fill('#nEveryIn', '2'); await p.keyboard.press('Enter'); await p.click('#play');
+    const bar = () => p.evaluate(() => +document.querySelector('.lane:nth-child(1) .slip u').style.transform.match(/[\d.]+/)[0]); await p.waitForFunction(() => kolo.context?.currentTime > 1.5);
+    const a = await bar(); await wait(500); const b = await bar(); assert(a > .1 && b > a && b < 1, `${a} ${b}`); await p.click('#play'); await wait(60); assert.equal(await bar(), 0);
   },
   /** Nothing moves under the hand: whatever is pressed below the board, every control stays where it is, though words and numbers change their width. */
   async still({ b, url, errors }) {

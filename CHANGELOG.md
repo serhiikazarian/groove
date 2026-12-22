@@ -4,10 +4,12 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.02
 
-Less text, clearer buttons.
+Drift you can see.
 
 **Play it:** https://serhiikazarian.github.io/groove/
 
+- Drift explains itself: rings show where the hits began, each hit slides to its next place right after it sounds, and a bar by the name fills until the next move
+- Setting Drift while nothing plays shows the move once
 - Earlier and Later have arrows, since they move the pattern one step and do not stay on
 - The greeting beside the name and the note under Silence are gone
 
