@@ -90,7 +90,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
 .sign { display: flex; align-items: center; justify-content: center; gap: 10px; width: 66px; height: 44px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
-#bMetre { width: 136px; height: 58px; } #bMetre .metre { width: 46px; height: 40px; font-size: 19px; line-height: 19px; } #bMetre .metre b { width: 23px; } #bMetre .metre i { height: 50px; } .sign canvas { flex: none; }
+/* As large as the numbers beside it, with room for 15/16; the arrow says that it opens. */
+#bMetre { width: 136px; height: 58px; } #bMetre .metre { width: 80px; height: 48px; font-size: 30px; line-height: 26px; letter-spacing: -1px; } #bMetre .metre b { width: 36px; } #bMetre .metre i { width: 2px; height: 56px; }
+#bMetre svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 /* Drift: an arrow, and a bar with a part for every loop until the next move */
 .slip { align-self: center; display: flex; align-items: center; gap: 4px; width: 62px; }
 .slip svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -214,7 +216,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .nums { justify-content: space-between; gap: 6px; }
   .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
-  #bMetre { width: 100%; height: 58px; margin: 0; gap: 6px; } #bMetre .metre { width: 40px; height: 36px; font-size: 17px; line-height: 17px; } #bMetre .metre b { width: 20px; } #bMetre .metre i { height: 44px; }
+  #bMetre { width: 100%; height: 58px; margin: 0; gap: 4px; } #bMetre .metre { width: 73px; font-size: 27px; } #bMetre .metre b { width: 32px; }
   #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template-areas: "now now" "picks picks" "bridge bridge"; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
@@ -231,7 +233,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } .num .stepper button { width: 34px; } .num .stepper input { font-size: 28px; } }
-@media (max-width: 360px) { .num .stepper button { width: 32px; } .num .stepper input { font-size: 24px; } .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } .sign canvas { display: none; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 360px) { .num .stepper button { width: 32px; } .num .stepper input { font-size: 24px; } .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } #bMetre { gap: 0; } #bMetre .metre { width: 63px; font-size: 24px; } #bMetre .metre b { width: 28px; } #bMetre svg { width: 14px; height: 14px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -260,7 +262,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <div class="nums">
     <div class="num"><div class="stepper" id="nHits"></div><span id="wHits"></span></div>
     <div class="num"><div class="stepper" id="nSteps"></div><span id="wInSteps"></span></div>
-    <div class="num"><button class="sign" id="bMetre" aria-expanded="false" aria-controls="metre"><span class="metre"><b></b><i></i><b></b></span><canvas aria-hidden="true"></canvas></button><span data-t="metre">metre</span></div>
+    <div class="num"><button class="sign" id="bMetre" aria-expanded="false" aria-controls="metre"><span class="metre"><b></b><i></i><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><span data-t="metre">metre</span></div>
   </div>
   <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
   <div class="acts" id="acts">
@@ -648,7 +650,7 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape to choose another. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many equal parts the bar is cut into.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–6: mute a shape. D: surprise me. Ctrl Z: undo.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape to choose another. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many equal parts the bar is cut into.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -661,7 +663,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури й обери інший. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'На скільки рівних частин поділено такт.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури й обери інший. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'На скільки рівних частин поділено такт.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -1280,10 +1282,7 @@ function showSign(button, m, open) {
 }
 /** The bar in the panel as a small bridge, and what stands in the window. */
 function paintMetre() {
-  const m = metreNow(), sign = $('bMetre'); showSign(sign, m, isOpen);
-  const [c, g] = canvas(58, 26), wide = 56 / m.top, most = Math.max(...m.groups); let x = 1; g.fillStyle = colors.ink;
-  for (const n of m.groups) { g.globalAlpha = .3; arch(g, x, x + n * wide, 19, 17 * Math.sqrt(n / most)); g.fill(); g.globalAlpha = 1; g.fillRect(x - (x > 1 ? .75 : 1), 19, x > 1 ? 1.5 : 3, 7); x += n * wide; }
-  g.fillRect(0, 18.5, 58, 1.5); sign.lastChild.replaceWith(c);
+  const m = metreNow(); showSign($('bMetre'), m, isOpen);
   if (!isOpen) return; together &&= alike();
   const box = $('piers'), at = m.groups.map((_, q) => total(m.groups.slice(0, q))); box.style.setProperty('--end', END + 'px');
   while (box.children.length > m.top) box.lastChild.remove();

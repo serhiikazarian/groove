@@ -4,12 +4,13 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.11
 
-Shorter explanations in a wider menu.
+Shorter explanations in a wider menu, and a time signature you can read among the controls.
 
 **Play it:** https://serhiikazarian.github.io/groove/
 
 - The lines under "How it works" are shorter and say what to do, in both languages
 - The ⋯ menu is wide on a computer: settings on the left, how it works on the right, and it all fits without scrolling. On a phone they stand one under the other
+- The time signature beside hits and steps is as large as their numbers, and an arrow shows that it opens. The tiny picture of the bridge is gone from it
 
 It is one file. Download `index.html` and it works offline.
 
