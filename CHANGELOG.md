@@ -9,6 +9,7 @@ The text under the newest version becomes its release on GitHub.
 - The word on **Fine-tune** no longer seems to jump up when it is opened: it goes down together with the button
 - Under the number of steps stands only the word **Steps**. Rest on it for a second, with a finger too, and a hint springs up in the colour of the shape: sixteenths, *Triplet: 3 steps to a quarter note*, or 6 steps to 5 counts
 - When one more bar does not fit, the page says why: at most 32 steps, or 32 quarter notes
+- The arrows of the lists under ⋯ no longer touch the edge
 - Every nine seconds or so **clack** tilts a little and rocks to rest
 
 ## 1.37
