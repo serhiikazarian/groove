@@ -2,6 +2,18 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.09.1
+
+A small repair to 1.09, which lets you choose the time signature by hand.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- In the metre window the shape jumps from support to support along the arches, as on the board. In 1.09 it slid along the bridge
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.09
 
 The time signature can be chosen by hand, on a bridge that stands on its strong beats.

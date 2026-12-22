@@ -1199,7 +1199,7 @@ function drawBridge(now, beat) {
     B.globalAlpha = 1; if (force >= least) { B.font = ['400 13px', '600 15px', '700 19px'][force] + ' Jost, Futura, sans-serif'; B.fillStyle = force ? colors.ink : colors.muted; B.fillText(i + 1, X(i), 112); }
   }
   const d = 24 * SIZE[s.snd], g = m.groups[q], u = calm.matches ? 0 : (count - at[q]) / g, up = Math.max(0, rise(g) - d / 2) * 4 * u * (1 - u), x = calm.matches ? X(at[q]) : X(count), gone = playing ? clamp(1 + (x - X(m.top)) / 18, 0, 1) : 0;
-  B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK, d, {}); return moving;
+  B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK - up, d); return moving;
 }
 
 /* Patterns */
