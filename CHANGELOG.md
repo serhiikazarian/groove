@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.21
+
+The metre can change from bar to bar: 4/4, then 7/8.
+
+- Tap the metre above, then **Add a bar**, and choose its metre. There can be four bars, and an eighth is as long in all of them
+- Every bar has its time signature above. While it plays, the bar you hear stands out
+- Tap a signature to change that bar or to remove it. The number of steps belongs to the bar you have chosen
+- Links, saved patterns, MIDI and WAV keep the bars, and a MIDI file has the time signature at every change
+
 ## 1.20
 
 Fewer numbers above the arches.

@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote stepNote'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote stepNote addBar piece'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -59,6 +59,12 @@ const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'
 eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1]].map(([beat,shown])=>({beat,shown})));
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
-// the page stays light: 71 KB as sent in 1.18
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<73000,'index.html has grown to '+sent+' bytes as sent');
+// a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up
+{const bars=[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}],two=s({snd:'knock',hits:'21112010100',bars}),at=(o,a,b)=>x.hitsBetween(o,a,b).map(h=>h.beat);
+eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5]);const g={bpm:96,shapes:[two]};eq(x.unpack(x.pack(g)),g);
+const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
+const dal=x.addBar(x.PRESETS.find(p=>p.en==='Daldala 5/8').shapes.map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
+A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
+// the page stays light: 75 KB as sent in 1.21
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<76000,'index.html has grown to '+sent+' bytes as sent');
 console.log('ok');

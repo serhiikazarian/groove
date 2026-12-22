@@ -82,6 +82,10 @@ const parts = {
     // from above, the metre changes for all shapes that share it, and for no other
     await use(11); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,4,4');
     await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '1.75,6,6'); await p.keyboard.press('Escape');
+    // one bar more, in 7/8: all shapes get it, its steps are counted alone, and a tap falls on the right step
+    await use(4); await p.click('#bMetre'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
+    const was7 = await hits(0); await p.click('.lane:nth-child(1) .step:nth-child(10)'); assert.deepEqual([...await hits(0)].flatMap((c, i) => c === was7[i] ? [] : [i]), [9]);
+    await p.click('#bMetre'); await p.click('#bLess'); assert.equal(await lengths(), '3.5,3.5,3.5'); await p.keyboard.press('Escape');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
     await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => kolo.context.suspend()); await wait(50);

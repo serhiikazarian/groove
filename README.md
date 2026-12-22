@@ -26,6 +26,8 @@ Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 
 
 In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. Below it the bar stands as a small bridge: its arches are the groups of beats, and its supports are the strong beat and the relatively strong ones. The numbers under it are keys: tap one to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. Only the number of the tempo may change: in 6/8, 9/8 and 12/8 it counts dotted quarters, as musicians do. **One metre for all shapes** keeps them together; switch it off for a polymeter.
 
+**Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Every bar has its signature above, and the one that is playing stands out. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one with a short line under it.
+
 The line under the board says when all the shapes meet again.
 
 To start from something ready, open **Patterns**. It has three on four, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
