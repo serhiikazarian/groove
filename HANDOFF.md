@@ -29,6 +29,9 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
 - **Few words.** Nothing on the screen explains itself except under ⋯, where each line says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`). Words are plain, Ukrainian and English equal.
 
+- **Nothing of the user's is lost without a word.** A pattern from a link is a guest (`guest`, `remember`): the tab keeps it in `sessionStorage`, and the pattern in storage stays until the guest is changed. Then the old one goes to the saved ones, unless it is there or is a ready one. A deleted pattern leaves its place to *Undo* until the window closes.
+- **Silence is not remembered.** Left on from last time, it looked as if the sound were broken.
+
 **The picture**
 
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches. Shapes bounce; rolling along a line was tried first and was too convoluted.
@@ -89,6 +92,8 @@ Rules worth keeping:
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
 11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. A button that has nothing to do is dimmed, not hidden. The scale of the heights (`longestJump`) counts neither drift nor swing, so they leave the other shapes alone.
+12. **Read the saved patterns afresh before every change to them.** Another tab may have changed them.
+13. **A message (`toast`) is shown anew each time,** so that it lies above an open window.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 

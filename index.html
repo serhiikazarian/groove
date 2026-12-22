@@ -188,17 +188,19 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .card { position: relative; }
 .card > button:first-child { width: 100%; padding: 10px 6px 10px; border-radius: 16px; display: grid; justify-items: center; gap: 8px; font-size: 14px; line-height: 18px; align-content: start; height: 100%; }
 .card > button:first-child:hover { background: var(--sunk); }
+.card > .back:first-child { align-content: center; color: var(--muted); }
+#mine { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }      /* room for the cross beside the drawing */
 .card .drop { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; color: var(--muted); }
 .card .drop:hover { background: var(--sunk); }
 .any { width: 96px; height: 68px; border-radius: 12px; background: var(--sunk); font-size: 34px; line-height: 68px; font-weight: 600; }
-.save { display: flex; gap: 8px; margin-top: 12px; }
-.save input, select { height: 44px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well); flex: 1; width: 100%; font-size: 16px; }
+.save { display: flex; gap: 8px; } #yours { margin-top: 24px; }
+#xUrl { margin-top: 8px; } .save input, #xUrl, select { height: 44px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well); flex: 1; width: 100%; font-size: 16px; }
 .col { display: grid; gap: 10px; justify-items: stretch; }
 .note { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 .help { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font-size: 16px; line-height: 1.4; }
 .help div { display: contents; }
 .help dt { font-weight: 600; } .help dd { margin: 0; text-wrap: pretty; }
-#toast { position: fixed; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; z-index: 3; padding: 10px 20px; border-radius: 99px; background: var(--ink); color: var(--ground); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100vw - 32px); text-align: center; }
+#toast { inset: auto auto calc(112px + env(safe-area-inset-bottom, 0px)) 50%; width: max-content; translate: -50% 0; overflow: visible; box-shadow: none; padding: 10px 20px; border-radius: 99px; background: var(--ink); color: var(--ground); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100vw - 32px); text-align: center; }
 #toast.on { opacity: 1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -284,11 +286,11 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
+  <form class="save" id="saveForm"><input id="saveName" maxlength="40" autocomplete="off" data-l="saveName"><button class="pill" data-t="save">Save this one</button></form>
+  <div id="yours"><h2 data-t="mine">Yours</h2>
+  <div class="grid" id="mine"></div></div>
   <h2 data-t="ready">To start from</h2>
   <div class="grid" id="presets"></div>
-  <h2 data-t="mine">Yours</h2>
-  <div class="grid" id="mine"></div>
-  <form class="save" id="saveForm"><input id="saveName" maxlength="40" autocomplete="off" data-l="saveName"><button class="pill" data-t="save">Save this one</button></form>
 </div>
 
 <div popover id="menu" role="dialog" data-l="more">
@@ -297,12 +299,13 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <h2 data-t="take">Take it with you</h2>
   <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div>
+  <input id="xUrl" readonly hidden data-l="link">
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
 </div>
 
-<div id="toast" role="status"></div>
+<div id="toast" popover="manual"></div>
 <div id="live" class="vh" aria-live="polite"></div>
 
 <script id="core">
@@ -658,7 +661,7 @@ function dice(rnd = Math.random) {
 {
 const $ = id => document.getElementById(id), root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.' + k)) ?? or; } catch { return or; } }, set(k, v) { try { localStorage.setItem('kolo.' + k, JSON.stringify(v)); } catch {} } };
+const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.' + k)) ?? or; } catch { return or; } }, set(k, v) { try { localStorage.setItem('kolo.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 
 /* ---------- Words ---------- */
 const WORDS = {
@@ -666,27 +669,27 @@ const WORDS = {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
     stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', forAll: 'One metre for all shapes', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', evenly: 'Evenly', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
-    tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
+    tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature by the count to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature by the count to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', '']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', forAll: 'Один розмір для всіх фігур', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', evenly: 'Рівно', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
-    tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
+    tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
     free: 'Зміщені удари можна ставити між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля ліку й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля ліку й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', '']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -703,15 +706,30 @@ function span(sec) {
 
 /* ---------- State, undo, memory ---------- */
 const GAPS = [[1, 0], [3, 1], [2, 2], [1, 1], [1, 3]];      // loops loud, loops silent
-let S, sel = 0, snap = store.get('snap') !== false, gap = GAPS.find(g => String(g) === String(store.get('gap'))) || GAPS[0];
+let S, sel = 0, snap = store.get('snap') !== false, gap = GAPS[0];      // silence is off at every visit: forgotten, it looks as if the sound were broken
 const savedPatterns = () => { const all = store.get('mine'); return Array.isArray(all) ? all.filter(m => m?.groove) : []; };
 const START = { bpm: 88, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4), turn('thud', '20010010', 4)] };
-/** The pattern in the address, if there is one. It is taken out of the address, so that it does not come back after changes. */
+/** The pattern in the address, if there is one, or null if it cannot be read. It is taken out of the address, so that it does not come back after changes. */
 function linked() {
-  const m = location.hash.match(/^#g=([\w-]+)$/);
-  if (m) try { const g = unpack(m[1]); history.replaceState(null, '', location.pathname + location.search); return g; } catch {}
+  const m = location.hash.match(/^#g=([\w-]*)/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try { return unpack(m[1]); } catch { return null; }
 }
-const own = store.get('now'), sent = linked();
+const nameOf = g => g.shapes.map(count).join(':');
+/* A pattern from a link is a guest on the board. This tab remembers it, so it outlives a reload, and the pattern that was there stays in storage. Only the first change to the guest takes its place for good, and then the old one goes to the saved ones. */
+let guest = null;
+const welcome = g => { guest = JSON.stringify(g); try { sessionStorage.setItem('kolo.link', guest); } catch {} }, dismiss = () => { try { sessionStorage.removeItem('kolo.link'); } catch {} };
+const returning = () => { try { const g = JSON.parse(sessionStorage.getItem('kolo.link')); return g && cleanGroove(g); } catch {} };
+function remember() {
+  if (guest) {
+    const key = g => JSON.stringify(cleanGroove(g)), now = JSON.stringify(S), old = store.get('now'), was = old && key(old), mine = savedPatterns();
+    if (now === guest) return welcome(S); dismiss(); if (now === was) return;      // the guest as it came, or Undo back to what was there
+    guest = null; if (was && ![START, ...PRESETS, ...mine.map(m => m.groove)].some(g => key(g) === was) && store.set('mine', [...mine, { name: nameOf(cleanGroove(old)), groove: cleanGroove(old) }])) toast(W.kept);
+  }
+  store.set('now', S);
+}
+const own = store.get('now'), link = linked(), sent = link || returning();
+if (sent) welcome(sent);
 S = sent || cleanGroove(own ?? START);
 const past = sent && own ? [JSON.stringify(cleanGroove(own))] : [], future = []; let lastKey = '', lastAt = 0;      // Undo brings back what a link has taken the place of
 /** Every change goes through here: it is undoable, saved and drawn. Quick repeats with the same key count as one. */
@@ -726,7 +744,7 @@ function edit(key, fn) {
   changed();
 }
 function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); unbook(); S = JSON.parse(from.pop()); lastKey = ''; setBpm(S.bpm); changed(); }
-function changed() { sel = clamp(sel, 0, S.shapes.length - 1); store.set('now', S); pump(); paint(); layout(); }
+function changed() { sel = clamp(sel, 0, S.shapes.length - 1); remember(); pump(); paint(); layout(); }
 const cur = () => S.shapes[sel];
 const setHit = (s, i, v) => { s.hits = s.hits.slice(0, i) + v + s.hits.slice(i + 1); if (v == 0) delete s.nudge[i]; };
 
@@ -803,7 +821,7 @@ async function toggle() {
     seen = []; if (!calm.matches) settle = { spots, at: performance.now() };
     lock?.release?.().catch(() => {}); lock = null;
   } else {
-    starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (!ctx) return;
+    starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (ctx?.state !== 'running') return toast(W.noSound);
     settle = null; seen = []; head = 0; anchors = [{ time: ctx.currentTime + .09, beat: 0, bpm: S.bpm }]; playing = true;
     pump(2); stopTicker = ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
   }
@@ -1054,7 +1072,8 @@ function stepUnder(row, clientX) {
   const near = seen.map(h => ({ i: h.i, d: Math.abs(mod(h.at, lane.T) * lane.k - x) })).sort((a, b) => a.d - b.d)[0];
   return near && near.d < Math.max(len / 2, 9) ? near.i : mod(clamp(Math.round(x / len), 0, lane.n - 1) + shiftOf(row), lane.n);
 }
-const fingers = matchMedia('(any-pointer: coarse)'); let grab = null;
+const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');      // a phone has no Shift and no keys to tell about
+let grab = null;
 $('lanes').addEventListener('pointerdown', e => {
   const b = e.target.closest('.step'); if (!b || e.button) return;
   const row = rowOf(b), i = stepUnder(row, e.clientX), s = S.shapes[row];
@@ -1158,7 +1177,7 @@ $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v =
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
 const showFine = on => { $('fine').hidden = !on; $('bFine').setAttribute('aria-expanded', on); layout(); };
 on('bFine', () => { const open = $('fine').hidden; store.set('fine', open); showFine(open); });
-$('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); store.set('gap', gap); });
+$('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); });
 for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
@@ -1246,14 +1265,22 @@ function card(name, g, drop) {
 function listPatterns() {
   const any = make('button', { type: 'button', onclick: () => { throwDice(); $('patterns').hidePopover(); } }, make('span', { className: 'any', textContent: '?' }), make('span', { textContent: W.dice }));
   $('presets').replaceChildren(make('div', { className: 'card' }, any), ...PRESETS.map(p => card(p[lang], p)));
-  const mine = savedPatterns();
-  $('mine').replaceChildren(...mine.length ? mine.map((m, i) => card(m.name, m.groove, () => { mine.splice(i, 1); store.set('mine', mine); listPatterns(); })) : [make('p', { className: 'note', textContent: W.noMine })]);
-  $('mine').style.gridTemplateColumns = mine.length ? '' : '1fr';
+  listMine();
+}
+/** The saved patterns. One that was deleted leaves its place to Undo until the window closes. */
+function listMine() { const mine = savedPatterns(); $('mine').replaceChildren(...mine.map(savedCard)); $('yours').hidden = !mine.length; }
+function savedCard(m) {
+  const c = card(m.name, m.groove, () => {      // another tab may have changed the list meanwhile, so it is read again
+    const all = savedPatterns(), i = all.findIndex(o => JSON.stringify(o) === JSON.stringify(m)); if (i >= 0) { all.splice(i, 1); if (!store.set('mine', all)) return; }
+    const back = make('button', { type: 'button', className: 'back', onclick: () => { const all = savedPatterns(), row = [...$('mine').children]; all.splice(row.slice(0, row.indexOf(gone)).filter(e => !e.querySelector('.back')).length, 0, m); if (store.set('mine', all)) { gone.replaceWith(c); c.lastChild.focus(); } } }, make('span', { textContent: W.undo })), gone = make('div', { className: 'card' }, back);
+    back.setAttribute('aria-label', `${W.undo}: ${m.name}`); gone.style.height = c.offsetHeight + 'px'; c.replaceWith(gone); back.focus();
+  });
+  return c;
 }
 $('patterns').addEventListener('beforetoggle', e => { if (e.newState === 'open') { listPatterns(); $('saveName').value = ''; } });
 $('saveForm').addEventListener('submit', e => {
-  e.preventDefault(); const mine = savedPatterns(), name = $('saveName').value.trim() || S.shapes.map(count).join(':');
-  mine.push({ name, groove: structuredClone(S) }); store.set('mine', mine); $('saveName').value = ''; listPatterns(); toast(savedPatterns().length === mine.length ? W.saved : W.noFile);
+  e.preventDefault(); const name = $('saveName').value.trim() || nameOf(S);
+  const done = store.set('mine', [...savedPatterns(), { name, groove: structuredClone(S) }]); if (done) { $('saveName').value = ''; listMine(); } toast(done ? W.saved : W.noFile);
 });
 
 /* Files and links */
@@ -1264,8 +1291,13 @@ function give(ext, type, bytes) {
 on('xMidi', () => { const e = exportSpan(S.shapes, S.bpm, 600); if (!e.whole) toast(W.part); give('mid', 'audio/midi', midiFile(S.shapes, S.bpm, e.beats)); });
 // the sums can take seconds on a phone, and what is playing must go on meanwhile
 on('xWav', () => { const e = exportSpan(S.shapes, S.bpm, 120); if (!e.whole) toast(W.part); pump(10); give('wav', 'audio/wav', wavFile(S.shapes, S.bpm, e.beats)); });
-on('xLink', async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#g=' + pack(S)); toast(W.linked); } catch { toast(W.noCopy); } });
-let toastTimer; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
+on('xLink', async () => {
+  const link = $('xUrl'); link.value = location.href.split('#')[0] + '#g=' + pack(S); link.hidden = true;
+  try { await navigator.clipboard.writeText(link.value); toast(W.linked); } catch { link.hidden = false; link.focus(); link.select(); toast(W.noCopy); }      // then it can be copied by hand
+});
+$('menu').addEventListener('beforetoggle', () => { $('xUrl').hidden = true; });
+let toastTimer; function toast(t) { const e = $('toast'); e.textContent = $('live').textContent = t; e.hidePopover(); e.showPopover(); e.classList.add('on');      // shown anew, it lies above any window
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
 
 /* ---------- Showing the state in the controls ---------- */
 /** A note as it is written: a head, a stem, and a flag for each halving after a quarter. */
@@ -1330,7 +1362,7 @@ function speak(l) {
   lang = l; W = WORDS[l]; root.lang = l; document.title = W.title;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = W[e.dataset.t];
   for (const e of document.querySelectorAll('[data-l]')) { attr(e, 'aria-label', W[e.dataset.l]); if (e.tagName === 'BUTTON') e.title = W[e.dataset.l]; if (e.id === 'saveName') e.placeholder = W.saveName; }
-  $('help').replaceChildren(...W.help.map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
+  $('help').replaceChildren(...W.help.map(([a, b, finger = b]) => [a, keyless.matches ? finger : b]).filter(([, b]) => b).map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
   $('gap').replaceChildren(...GAPS.map(([a, b], i) => make('option', { value: i, textContent: b ? W.gap(a, b) : W.gapOff }))); $('gap').value = GAPS.indexOf(gap);
   $('bLang').textContent = l === 'uk' ? 'English' : 'Українська'; $('bLang').lang = l === 'uk' ? 'en' : 'uk';
   paint(); layout();
@@ -1360,13 +1392,13 @@ document.addEventListener('keydown', e => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sharp = 0; paint(); layout(); });
 addEventListener('resize', () => { if (!lanes.length) return; layout(); if (isOpen) placeMetre(); });
-addEventListener('hashchange', () => { const g = linked(); if (g) edit('link' + performance.now(), () => { S.shapes = g.shapes; setBpm(g.bpm); sel = 0; }); });
+addEventListener('hashchange', () => { const g = linked(); if (g === null) toast(W.badLink); if (!g) return; welcome(g); edit('link' + performance.now(), () => { S.shapes = g.shapes; setBpm(g.bpm); sel = 0; }); });
 
 /* ---------- Start ---------- */
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */
 function start() {
   $('fine').hidden = !store.get('fine', false); attr($('bFine'), 'aria-expanded', !$('fine').hidden);
-  speak(lang); root.classList.add('ready');
+  speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink);
 }
 readColors();
 Promise.resolve(document.fonts?.load('16px Jost', 'Aя')).catch(() => {}).then(start);

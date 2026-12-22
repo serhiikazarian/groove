@@ -91,14 +91,20 @@ const parts = {
     await p.click('#bMenu'); await p.click('#bLang'); const uk = await words();
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
-  async files({ p, c, url, state, use, wait, errors }) {
+  async files({ b, p, c, url, state, use, wait, errors }) {
     await use(14); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use(1); const was = (await state()).shapes; await p.click('#bMenu');
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForTimeout(200);
     const key = g => g.shapes.map(s => [s.snd, s.hits, s.beats, s.metre, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
     await q.click('#bUndo'); assert.deepEqual(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state.shapes))), was, 'Undo brings back what the link replaced');
-    await q.goto(url + '#g=garbage'); await q.close();
+    await q.close();
+    // a link outlives a reload; once it is changed, what it replaced is among the saved ones; a deleted one comes back, and a damaged link says so
+    const r = await (await b.newContext({ locale: 'en-US' })).newPage(), open = async to => { await r.goto('about:blank'); await r.goto(to); await r.waitForSelector('html.ready'); }, now = () => r.evaluate(() => JSON.parse(JSON.stringify(kolo.state)));
+    const mine = () => r.evaluate(() => (JSON.parse(localStorage.getItem('kolo.mine')) || []).map(m => m.name).join()); r.on('pageerror', e => errors.push(e.message));
+    await open(url); await r.click('.lane:nth-child(1) .step'); const old = await now(); await open(link); await r.reload(); await r.waitForSelector('html.ready'); assert.deepEqual(key(await now()), key(want), 'after a reload'); assert.equal(await mine(), '');
+    await r.click('.lane:nth-child(1) .step'); assert.equal(await mine(), '4:3:3'); await r.click('#bOpen'); await r.click('#mine .drop'); assert.equal(await mine(), ''); await r.click('#mine .back'); await r.click('#mine button'); assert.deepEqual(key(await now()), key(old));
+    await open(url + '#g=garbage'); await r.waitForSelector('#toast.on');
     for (const [id, head] of [['#xMidi', 'MThd'], ['#xWav', 'RIFF']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); assert.equal(fs.readFileSync(await d.path()).subarray(0, 4).toString(), head); }
-    await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card span'), '<b>моє</b>');
+    await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card:last-child span'), '<b>моє</b>');
     const before = await state(); await p.reload(); await wait(200); assert.deepEqual(await state(), before);
   },
   /** On a laptop and on a phone: nothing is wider than the window, three shapes need no scrolling on a laptop, and no control moves when a number beside it changes. */

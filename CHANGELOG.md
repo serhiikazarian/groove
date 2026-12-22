@@ -2,6 +2,19 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.16
+
+Patterns no longer get lost, and what goes wrong says so.
+
+- A pattern from a shared link stays after the page is reloaded. Once you change it, the one you had before goes to your saved patterns by itself
+- A deleted pattern can be brought back until the window is closed, and two open tabs no longer erase each other's patterns
+- In Patterns, saving and your own patterns come first
+- A damaged link says that it is damaged. If the browser does not let a link be copied, the link is shown, to be copied by hand
+- If the device gives no sound, the page says so instead of standing still
+- Silence is off at every visit
+- Short messages are no longer hidden behind an open window
+- On a phone, How it works leaves out the keyboard
+
 ## 1.15
 
 Metre, steps and tempo now speak one language, that of written notes.
