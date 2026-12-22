@@ -11,7 +11,28 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}      # on main nothing is stopped halfway while it goes live
 
 jobs:
+  # Shipping pushes the very commit that has just passed on its branch. Then main does not test it a second time.
+  # Only a finished, successful run of the same commit counts. If there is none, or GitHub does not answer, everything is tested here
+  passed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      already: ${{ steps.look.outputs.already }}
+    steps:
+      - id: look
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '[.workflow_runs[] | select(.head_branch != "main") | .html_url] | join(" ")') || runs=
+          echo "Passed before: ${runs:-no, so everything is tested now}"
+          if [ -n "$runs" ]; then echo already=yes >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   core:
+    needs: passed
+    if: ${{ !cancelled() && needs.passed.outputs.already != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,6 +44,8 @@ jobs:
 
   # Chromium is Chrome and Edge, webkit is Safari
   browser:
+    needs: passed
+    if: ${{ !cancelled() && needs.passed.outputs.already != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
@@ -31,22 +54,17 @@ jobs:
     # Both engines and all they need are already in it: Ubuntu's download server is at times so slow that installing them takes over ten minutes
     container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 15
-    env:
-      HOME: /root      # the sound server runs only from a home folder of its own user
     steps:
       - uses: actions/checkout@v7
       - run: npm install --no-save --no-package-lock playwright@1.66.1      # the same version as the container
-      # A virtual sound card, for an engine that keeps no time without one
-      - run: apt-get update -q && apt-get install -y -q --no-install-recommends pulseaudio && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink
-        if: matrix.engine != 'chromium'
       - run: node test/browser.test.cjs
         env:
           ENGINE: ${{ matrix.engine }}
 
   # What is on main goes live once every test has passed. Until the owner sets Settings > Pages > Source to "GitHub Actions", GitHub publishes main by itself and this does nothing
   publish:
-    if: github.ref == 'refs/heads/main'
-    needs: [core, browser]
+    needs: [passed, core, browser]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.passed.outputs.already == 'yes' || (needs.core.result == 'success' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -55,7 +73,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.live.outputs.page_url }}
+      url: ${{ steps.live.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - id: source
@@ -68,14 +86,26 @@ jobs:
         if: steps.source.outputs.by == 'workflow'
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}      # a name of its own, or a re-run finds two and stops
       - id: live
         uses: actions/deploy-pages@v5
         if: steps.source.outputs.by == 'workflow'
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      # GitHub at times does not see yet what was uploaded a second ago (1.28 failed twice so)
+      - run: sleep 15
+        if: steps.live.outcome == 'failure'
+      - id: again
+        uses: actions/deploy-pages@v5
+        if: steps.live.outcome == 'failure'
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # A new version at the top of CHANGELOG.md is released once it is live
   release:
-    if: github.ref == 'refs/heads/main'
     needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
