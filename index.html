@@ -214,6 +214,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .walk { grid-template-columns: max-content max-content minmax(0, 1fr); align-items: center; gap: 8px 12px; } .walk > div, .walk p { display: contents; } .walk .forms { justify-self: start; justify-items: start; }
 }
 @media (max-width: 760px) {
+  :root { --phone: 1; }
   .sounds { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; justify-content: stretch; }
   /* The settings of the chosen shape: one row above Play. The sounds and Fine-tune open over it. */
   body { grid-template-rows: auto auto 1fr auto auto; } .under { align-self: start; }
@@ -673,7 +674,7 @@ function dice(rnd = Math.random) {
 <script>
 {
 const $ = id => document.getElementById(id), root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 760px)');      // not innerWidth: a phone just turned tells another number
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), onPhone = () => +getComputedStyle(root).getPropertyValue('--phone') === 1;      // asked of the styles in use: while a phone is turned, innerWidth and matchMedia may lag behind them
 const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.' + k)) ?? or; } catch { return or; } }, set(k, v) { try { localStorage.setItem('kolo.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 
 /* ---------- Words ---------- */
@@ -869,7 +870,7 @@ const gutter = () => parseFloat(getComputedStyle($('panel')).paddingLeft) || 16;
 const floorY = row => TOP + (row + 1) * laneH - PAD;
 const height = beats => Math.max(Math.min(9, rise), rise * Math.min(1, beats / wait) ** .5);      // drift and swing can make a longer jump, which must not leave its strip
 function layout() {
-  const narrow = phone.matches, n = S.shapes.length, gut = gutter(); w = board.clientWidth;
+  const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth;
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
     slim = narrow; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
     attr($('bFine'), 'aria-expanded', !$('fine').hidden);
@@ -1244,7 +1245,7 @@ $('piers').addEventListener('keydown', e => {
 });
 /** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape. */
 function placeMetre() {
-  const gut = gutter(), beside = !phone.matches && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
+  const gut = gutter(), beside = !onPhone() && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
   const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
   const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
@@ -1424,7 +1425,7 @@ addEventListener('hashchange', () => { const g = linked(); if (g === null) toast
 /* ---------- Start ---------- */
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */
 function start() {
-  if (!phone.matches) $('fine').hidden = !store.get('fine', false);
+  if (!onPhone()) $('fine').hidden = !store.get('fine', false);
   speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink);
 }
 readColors();

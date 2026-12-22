@@ -94,7 +94,7 @@ Rules worth keeping:
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
 11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. A button that has nothing to do is dimmed, not hidden. The scale of the heights (`longestJump`) counts neither drift nor swing, so they leave the other shapes alone.
 12. **Read the saved patterns afresh before every change to them.** Another tab may have changed them.
-13. **Whether it is a phone is asked of `phone`,** the same condition as in the styles, never of `innerWidth`: a phone that has just been turned tells another number, and the page broke.
+13. **Whether it is a phone is asked of the styles, `onPhone`,** never of `innerWidth` or `matchMedia`. While a phone is being turned these may lag behind the styles (the first in Chrome, the second in Safari), and the page broke.
 14. **A message (`toast`) is shown anew each time,** so that it lies above an open window.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
