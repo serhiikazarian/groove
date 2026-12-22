@@ -6,6 +6,7 @@ The text under the newest version becomes its release on GitHub.
 
 - **Where the metre changes, a short line shows the bar that is playing.** It is under the time signature of that bar and glides to the next one with the music. The signatures no longer turn pale, and the line is gone when nothing plays
 - **The bar you have chosen** is a little lighter on the track of the chosen shape. The number of steps and the small signature are about that bar
+- Buttons in Fine-tune say what they do: *Evenly* is now **Even out**. In Ukrainian «Вирівняти», «Віддзеркалити» and «Копіювати» take the place of «Рівно», «Дзеркало» and «Копія»
 
 ## 1.36
 
