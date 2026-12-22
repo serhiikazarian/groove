@@ -20,7 +20,7 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 
 ## Shipping
 
-- A push to `main` goes live at once, even if the tests fail. So work on a branch, and touch `main` only when the owner says to ship.
+- A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was. This needs Settings → Pages → Source set to GitHub Actions; with a branch as the source it goes live at once, tested or not. Either way, work on a branch, and touch `main` only when the owner says to ship.
 - To ship: put the version and its notes at the top of `CHANGELOG.md`, push the branch, wait until all tests on GitHub pass, then push the same commit to `main`. GitHub makes the tag and the release itself. Check that the live page is the new one.
 
 ## Several sessions at once

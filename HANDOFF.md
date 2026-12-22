@@ -4,7 +4,7 @@ Everything needed to carry on in a new project. How to use the page is in `READM
 
 ## Where it stands
 
-The current version is at the top of `CHANGELOG.md`. No feature is half-built. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
+The current version is at the top of `CHANGELOG.md`. No feature is half-built. It lives at <https://serhiikazarian.github.io/groove/>, served by GitHub Pages. A push to `main` is online a few minutes later, once the tests pass (`publish` in `.github/workflows/tests.yml`). Everything in the repository goes to the site except the tests, tools and notes.
 
 | File | What it is |
 |---|---|
@@ -14,7 +14,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs Chrome's and Safari's |
 | `CLAUDE.md` | How to work here: tests, shipping, several sessions at once |
 | `CHANGELOG.md` | Versions and what changed. The newest one becomes the release on GitHub |
-| `tools/release.sh` | Makes that release and adds the closing lines that are the same in all. Run by GitHub after the tests pass on `main` |
+| `tools/release.sh` | Makes that release and adds the closing lines that are the same in all. Run by GitHub once the version is live |
 | `LICENSE` | MIT, for the code |
 | `font/OFL.txt` | Licence of the typeface, Jost. It must travel with the font, and stays out of the top folder so that GitHub does not take it for the licence of the whole project |
 
@@ -132,7 +132,7 @@ Found the hard way in December 2026. These limits change, so check before relyin
 ## Moving to a new project
 
 - Copy the whole repository, with both licences. The page has no address written into it, but `tools/release.sh` and the texts do.
-- Only the owner can turn on GitHub Pages (Settings → Pages → `main`, `/ (root)`) and fill in the description. Tests and releases then work by themselves.
+- Only the owner can turn on GitHub Pages (Settings → Pages → Source: GitHub Actions) and fill in the description. Tests and releases then work by themselves.
 - Shared links and saved patterns stay with the old address.
 
 ## Known limits
