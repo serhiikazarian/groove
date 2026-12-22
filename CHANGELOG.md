@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.20
+
+Fewer numbers above the arches.
+
+- The count is numbered once, where a metre begins. Bars that repeat have only the strokes, and the longest stroke shows where a bar starts
+- A shape in the same metre whose loop is shorter no longer has a count of its own
+
 ## 1.19
 
 It opens without a network.

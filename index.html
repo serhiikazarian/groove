@@ -898,7 +898,7 @@ function layout() {
   // Floors share one scale of time. Only one too short to be touched is stretched.
   lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)); return { T, n, wide, k: wide / T, fade: Math.min(narrow ? 44 : 72, wide / n * .6), true: Math.abs(wide - T * ppb) < 1 }; });
   // The count stands over the first of the shapes that share it, and is not repeated under it.
-  const told = new Map; lanes.forEach((lane, row) => { const m = lane.metre = metreOf(S.shapes, S.shapes[row]), key = JSON.stringify([m, lane.k]); lane.counts = countsOf(m); lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key); });
+  const told = new Map; lanes.forEach((lane, row) => { const m = lane.metre = metreOf(S.shapes, S.shapes[row]), sign = JSON.stringify({ ...m, bars: 1 }), key = sign + lane.k; lane.counted = !told.has(key); lane.told = told.has(sign); told.set(sign, row); if (lane.counted) told.set(key, row); lane.owner = told.get(key); const first = lanes[lane.owner]; if (!(first.counts?.length > m.top * m.bars)) first.counts = countsOf(m); });
   box.classList.toggle('roomy', laneH >= 100); placeSigns();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
@@ -978,13 +978,13 @@ function drawFloor(turns) {
   });
   R.globalAlpha = 1;
 }
-/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Where it is tight the numbers get smaller, then the weak ones go; the strokes stay. */
-function drawCounts({ counts, metre, k }, y) {
+/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. The numbers are written once, where a metre begins; its other bars, and a floor of another scale, have only the strokes. Where it is tight the numbers get smaller, then the weak ones go; the strokes stay. */
+function drawCounts({ counts, metre, k, told }, y) {
   const step = metre.unit * k, room = metre.top > 9 ? 32 : 24, least = step >= room * .7 ? 0 : step * Math.min(...metre.groups) >= room * .7 ? 1 : 2;
-  for (const { n, at, force } of counts) {
+  counts.forEach(({ n, at, force }, i) => {
     const x = x0 + at * k, long = [9, 15, 25][force], thick = force > 1 ? 2 : 1.2; R.fillStyle = colors.ink; R.globalAlpha = force ? 1 : .6; R.fillRect(x - thick / 2, y + 13 - long, thick, long); R.globalAlpha = 1;
-    if (force >= least) numeral(R, n, force, x + (step < room ? 3 : 5), y + 1, least ? .85 : clamp(step / room, .75, 1) * .95, 'left');
-  }
+    if (!told && i < metre.top && force >= least) numeral(R, n, force, x + (step < room ? 3 : 5), y + 1, least ? .85 : clamp(step / room, .75, 1) * .95, 'left');
+  });
 }
 function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   const r = markSize(lane, h.level) * scale; c.globalAlpha = 1; c.fillStyle = paper; dot(c, x, y + 16, r); c.fill();
