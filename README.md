@@ -18,13 +18,13 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Slide along empty steps | fills them with hits |
 | Drag a hit | moves it; hold Shift to land between steps |
 | Tap a shape's name | chooses it; its settings are below |
-| **steps** | into how many equal parts the bar is cut. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
+| **steps** | into how many equal parts the bar is cut, and beside it the note that one part is: ♪, or a triplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
 | Tap a time signature | opens a window where it is chosen, for all shapes or for one. Bars of different metres make a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, spreading the hits evenly (three over 8 steps become 3+3+2), mirroring, copying the shape, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
 Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. As in sheet music, it stands once, where the count begins, for all shapes that share it. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler. Until you choose a metre yourself, the grouping of an uneven one, such as 2+2+2+3, follows the hits.
 
-In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. Below it the bar stands as a small bridge: its arches are the groups of beats, and its supports are the strong beat and the relatively strong ones. The numbers under it are keys: tap one to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. **One metre for all shapes** keeps them together; switch it off for a polymeter.
+In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. Below it the bar stands as a small bridge: its arches are the groups of beats, and its supports are the strong beat and the relatively strong ones. The numbers under it are keys: tap one to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, though the tempo may be written with another number, because in 6/8, 9/8 and 12/8 it counts dotted quarters, as musicians do; and hits you have placed stay where they sound. **One metre for all shapes** keeps them together; switch it off for a polymeter.
 
 The line under the board says when all the shapes meet again.
 

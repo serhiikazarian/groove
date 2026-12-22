@@ -117,9 +117,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .sounds button { height: 66px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .sounds [aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); font-weight: 600; }
 .num { grid-area: nums; display: grid; justify-items: center; gap: 4px; }
-.num > span { font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
+.num > p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
 .stepper { display: flex; align-items: center; height: 58px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
 .stepper button { width: 42px; height: 48px; border-radius: 99px; font-size: 26px; line-height: 1; flex: none; }
+.notation { flex: none; display: inline-flex; align-items: flex-start; color: var(--ink); font-size: 14px; font-weight: 600; } .notation svg { height: 22px; overflow: visible; stroke-width: 1.8; } .notation svg .full { fill: currentColor; } .notation sup { margin-left: -1px; font-size: 13px; line-height: 13px; }
+#stepNote { min-width: 32px; } #tempoNote { width: 22px; margin: 0 5px 2px 0; } #tempoNote svg { height: 30px; }      /* room for the widest note, so that nothing beside it moves */
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
 .stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
 @media (min-width: 761px) { .roomy > .lane > .sign { width: 74px; height: 46px; } .roomy > .lane .metre { width: 52px; height: 35px; font-size: 19px; line-height: 17px; } .roomy > .lane .metre b { width: 24px; } .roomy > .lane .metre i { height: 43px; } #lanes:not(.roomy) > .lane > .sign { height: 30px; } #lanes:not(.roomy) > .lane .metre { width: 40px; height: 25px; font-size: 14px; line-height: 13px; } #lanes:not(.roomy) > .lane .metre b { width: 18px; } #lanes:not(.roomy) > .lane .metre i { height: 32px; } }
@@ -155,7 +157,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #play:active { transform: scale(.95); }
 #play svg { width: 29px; height: 29px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 37px; }
-.tempo { height: 66px; }
+.tempo { height: 66px; } .tempo .long { font-size: 30px; width: 3.8ch; }
 #tap { min-height: 52px; margin-bottom: 7px; padding: 0 22px; font-size: 17px; }
 
 /* Panels that open from the top */
@@ -225,7 +227,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } .num .stepper button { width: 36px; } }
-@media (max-width: 360px) { .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 360px) { .tempo input { font-size: 28px; } .tempo .long { font-size: 23px; width: 3.8ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -251,7 +253,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </div>
 
 <section class="panel" id="panel" data-l="shape">
-  <div class="num"><div class="stepper" id="nSteps"></div><span class="forms" id="wInSteps"></span></div>
+  <div class="num"><div class="stepper" id="nSteps"></div><p><span class="forms" id="wInSteps"></span> <span class="notation" id="stepNote"></span></p></div>
   <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
   <div class="acts" id="acts">
     <button class="pill" id="bFine" aria-expanded="false" aria-controls="fine" data-t="fine">Fine-tune</button>
@@ -390,6 +392,24 @@ function metreOf(shapes, s) {
 const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap((g, q) => Array.from({ length: g }, (_, i) => ({ force: i ? 0 : q ? 1 : 2 })))
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
+/** Whether the bar goes in beats of three eighths, as 6/8, 9/8 and 12/8 usually do. */
+const compound = m => m.bottom === 8 && m.groups.every(g => g === 3);
+/** What the tempo counts, in quarters: 1, or 1.5 for a dotted quarter. `beat` is a beat as it is kept here, `shown` the note a musician counts in that metre, so that 12/8 at 100 is always equally fast.
+    Bars of both kinds on one board share the beat they are kept in. The hits alone never change it: a metre in eighths has to be chosen by hand. */
+function tempoNote(shapes) {
+  const beat = eighths(shapes) === 3 ? 1.5 : 1, all = shapes.map(s => metreOf(shapes, s)), threes = all.filter(compound).length;
+  return { beat, shown: threes === all.length && (beat > 1 || shapes.every(chosen)) ? 1.5 : threes ? beat : 1 };
+}
+/** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. */
+function stepNote(shapes, s) {
+  const m = metreOf(shapes, s); if (!m.top) return null;
+  const n = s.hits.length, counts = m.top * m.bars, two = v => Number.isInteger(Math.log2(v)), g = gcd(counts, m.bottom * n), num = counts / g, den = m.bottom * n / g;
+  let odd = den; while (odd % 2 === 0) odd /= 2;
+  const up = num, down = den / odd * (odd > 1 ? 2 ** Math.floor(Math.log2(odd)) : 1), h = gcd(up, down), a = up / h, b = down / h;      // a tuplet is written in the next longer note: three in the time of two
+  if (two(b) && b <= 64 && (a === 1 || a === 3 && b > 1)) return { note: a === 3 ? b / 2 : b, dot: a === 3, tuplet: odd > 1 ? odd : 0 };
+  const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q };
+}
+
 /* The metre chosen by hand. A bar stands on its supports, the strong beat and the relatively strong ones, like a bridge. */
 /** The bar as hits: an accent on the strong beat, a hit on every other support, the weak beats soft. With several steps to a count every count is a hit, and what lies between is soft. */
 const pulse = (m, r) => countsOf(m).map(c => (c.force || r === 1 ? [3, 1, 2][c.force] : 1) + '3'.repeat(r - 1)).join('');
@@ -515,7 +535,7 @@ function cleanShape(s) {
     walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, 16, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...metre && { metre },
   };
 }
-const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 10) / 10, 20, 300) : 96;
+const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 100) / 100, 20, 300) : 96;
 function cleanGroove(g) {
   g ??= {};
   const shapes = (Array.isArray(g.shapes) ? g.shapes : []).slice(0, MAX_SHAPES).map(cleanShape);
@@ -536,10 +556,11 @@ function exportSpan(shapes, bpm, maxSeconds) {
 }
 const NOTES = { thud: 36, knock: 37, tick: 42, clack: 76, ding: 53, hiss: 82 }, PPQ = 960;
 const FORCE = { 1: .62, 2: 1, 3: .26 };
+/** In a file a beat is written as the note it is, and a metre that all shapes share is written down, so that 12/8 opens as 12/8. */
 function midiFile(shapes, bpm, beats) {
   const str = s => [...s].map(c => c.charCodeAt(0)), u32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8, n & 255];
   const vlq = n => { const o = [n & 127]; while (n >>= 7) o.unshift(n & 127 | 128); return o; };
-  const end = Math.round(beats * PPQ);
+  const { beat } = tempoNote(shapes), ticks = beat * PPQ, end = Math.round(beats * ticks), signs = shapes.map(s => metreOf(shapes, s)), one = signs.every(m => m.top === signs[0].top && m.bottom === signs[0].bottom) && Number.isInteger(Math.log2(signs[0].bottom)) && signs[0];
   const chunk = (events) => {
     events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const bytes = []; let at = 0;
@@ -547,12 +568,12 @@ function midiFile(shapes, bpm, beats) {
     bytes.push(...vlq(end - at), 255, 47, 0);
     return [...str('MTrk'), ...u32(bytes.length), ...bytes];
   };
-  const us = Math.round(6e7 / bpm);
-  const tracks = [chunk([[0, 0, [255, 81, 3, us >> 16 & 255, us >> 8 & 255, us & 255]]])];
+  const us = Math.round(6e7 / bpm / beat);
+  const tracks = [chunk([[0, 0, [255, 81, 3, us >> 16 & 255, us >> 8 & 255, us & 255]], ...one ? [[0, 0, [255, 88, 4, one.top, Math.log2(one.bottom), compound(one) ? 36 : 24, 8]]] : []])];
   for (const s of shapes) if (!s.mute) {
     const ev = [[0, 0, [255, 3, s.snd.length, ...str(s.snd)]]], n = NOTES[s.snd];
     for (const h of hitsBetween(s, 0, beats)) {
-      const t = Math.min(end - 1, Math.round(h.beat * PPQ));
+      const t = Math.min(end - 1, Math.round(h.beat * ticks));
       ev.push([t, 2, [0x99, n, clamp(Math.round(126 * FORCE[h.level] * s.vol / 80), 1, 127)]], [Math.min(end, t + 40), 1, [0x89, n, 0]]);
     }
     tracks.push(chunk(ev));
@@ -610,12 +631,12 @@ const PRESETS = [
   { uk: 'Джурджуна 10/8', en: 'Jurjuna 10/8', bpm: 132, shapes: [step('thud', '2001010100', 2), step('tick', '1313131313', 2, { vol: 55 })] },
   { uk: 'Тамзара 9/8', en: 'Tamzara 9/8', bpm: 100, shapes: [step('thud', '201010220', 2), step('tick', '131313113', 2, { vol: 55 })] },
   { uk: 'Далдала 5/8', en: 'Daldala 5/8', bpm: 112, shapes: [step('knock', '20110201102011020100', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
-  { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8), turn('thud', '21', 4)] },
-  { uk: 'Сім проти чотирьох', en: 'Seven against four', bpm: 100, shapes: [step('thud', '2001010', 4), turn('knock', '2111', 4), turn('hiss', '11111111', 4, { vol: 55 })] },
+  { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8, { metre: { groups: [2], per: 1 } }), turn('thud', '2121', 8, { metre: { groups: [2], per: 1 } })] },
+  { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), turn('knock', '2111', 4), turn('hiss', '11111111', 4, { vol: 55 })] },
   { uk: 'Сімнадцять', en: 'Seventeen', bpm: 112, shapes: [step('thud', '20010010001001000', 4), turn('ding', '2111', 4, { vol: 60 }), turn('knock', '0010', 4)] },
   { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), turn('thud', '2111', 4)] },
   { uk: 'Кульгавий', en: 'The limp', bpm: 82, shapes: [turn('hiss', '10010100101001010010', 4), turn('knock', '0101', 4), turn('thud', '2000000100100000', 4, { nudge: { 7: .3, 10: -.25 } })] },
-  { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 160, shapes: [step('clack', '111011010110', 2), step('knock', '111011010110', 2, { walk: 1, every: 8 })] },
+  { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 162, shapes: [step('clack', '111011010110', 2, { metre: { groups: [3, 3, 3, 3], per: 2 } }), step('knock', '111011010110', 2, { walk: 1, every: 8, metre: { groups: [3, 3, 3, 3], per: 2 } })] },
   { uk: 'Майже разом', en: 'Almost together', bpm: 72, shapes: [turn('tick', '2111111111111111', 4), turn('clack', '211111111111111', 4)] },
 ];
 
@@ -643,13 +664,13 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', forAll: 'One metre for all shapes', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', forAll: 'One metre for all shapes', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', evenly: 'Evenly', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
-    never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
+    never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
     help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature by the count to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.']],
@@ -662,7 +683,7 @@ const WORDS = {
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
     free: 'Зміщені удари можна ставити між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
-    never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
+    never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
     help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля ліку й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
@@ -684,7 +705,7 @@ function span(sec) {
 const GAPS = [[1, 0], [3, 1], [2, 2], [1, 1], [1, 3]];      // loops loud, loops silent
 let S, sel = 0, snap = store.get('snap') !== false, gap = GAPS.find(g => String(g) === String(store.get('gap'))) || GAPS[0];
 const savedPatterns = () => { const all = store.get('mine'); return Array.isArray(all) ? all.filter(m => m?.groove) : []; };
-const START = { bpm: 88, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4), step('thud', '20101', 2)] };
+const START = { bpm: 88, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4), turn('thud', '20010010', 4)] };
 /** The pattern in the address, if there is one. It is taken out of the address, so that it does not come back after changes. */
 function linked() {
   const m = location.hash.match(/^#g=([\w-]+)$/);
@@ -754,6 +775,10 @@ function unbook() {
   head = Math.max(0, beatAt(ctx.currentTime + .03)); cancel(head); seen = seen.filter(h => h.beat < head);
   while (anchors.length > 1 && anchors.at(-1).beat > head) anchors.pop();
 }
+/** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
+const pace = () => { const { beat, shown } = tempoNote(S.shapes); return beat / shown; };
+const tempo = () => +(S.bpm * pace()).toFixed(1);
+const setTempo = (v, by = 0) => edit('bpm', () => setBpm((by > 0 ? Math.floor(v) : by < 0 ? Math.ceil(v) : v) / pace()));
 /** Only after `unbook`, or the new tempo waits for what is booked. */
 function setBpm(v) {
   S.bpm = cleanBpm(v);
@@ -793,7 +818,7 @@ const taps = [];
 function tap(at) {
   if (taps.length && at - taps.at(-1) > 2000) taps.length = 0;
   taps.push(at); if (taps.length > 6) taps.shift();
-  if (taps.length > 1) { const bpm = 60000 * (taps.length - 1) / (at - taps[0]); if (bpm <= 400) edit('bpm', () => setBpm(Math.round(bpm))); }
+  if (taps.length > 1) { const bpm = 60000 * (taps.length - 1) / (at - taps[0]); if (bpm <= 400) setTempo(Math.round(bpm)); }
 }
 
 /* ---------- The board ---------- */
@@ -1105,7 +1130,8 @@ const setSteps = v => edit('steps' + sel, () => { const s = cur(); v = clamp(Mat
 stepper('nSteps', () => W.stepsWord, () => cur().hits.length, setSteps);
 stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }));
 stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }));
-stepper('nBpm', () => W.tempo, () => S.bpm, v => edit('bpm', () => setBpm(v)));
+stepper('nBpm', () => W.tempo, tempo, (v, typed) => setTempo(v, typed ? 0 : v - tempo()));
+$('nBpm').firstChild.after(make('span', { id: 'tempoNote', className: 'notation' }));
 
 /** Every hit goes to the step that `to` names, and takes its nudge along; `side` -1 turns the nudges the other way. */
 const rearrange = (key, to, side = 1) => edit(key, () => {
@@ -1232,7 +1258,7 @@ $('saveForm').addEventListener('submit', e => {
 
 /* Files and links */
 function give(ext, type, bytes) {
-  const blob = new Blob([bytes], { type }), name = `kolorytm-${S.shapes.map(count).join('-')}-${S.bpm}bpm.${ext}`;
+  const blob = new Blob([bytes], { type }), name = `kolorytm-${S.shapes.map(count).join('-')}-${tempo()}bpm.${ext}`;
   const a = make('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 on('xMidi', () => { const e = exportSpan(S.shapes, S.bpm, 600); if (!e.whole) toast(W.part); give('mid', 'audio/midi', midiFile(S.shapes, S.bpm, e.beats)); });
@@ -1242,6 +1268,13 @@ on('xLink', async () => { try { await navigator.clipboard.writeText(location.hre
 let toastTimer; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
 
 /* ---------- Showing the state in the controls ---------- */
+/** A note as it is written: a head, a stem, and a flag for each halving after a quarter. */
+function drawNote(el, n) {
+  const key = JSON.stringify(n); if (el.dataset.key === key) return; el.dataset.key = key;
+  if (!n || n.ratio) { el.textContent = n?.ratio ?? ''; return; }
+  const flags = Math.max(0, Math.log2(n.note) - 2), high = 5 + Math.max(0, flags - 2) * -2;
+  el.innerHTML = `<svg viewBox="0 0 20 26" aria-hidden="true"><ellipse cx="6.5" cy="21" rx="${n.note > 2 ? 5 : 4.3}" ry="${n.note > 2 ? 3.6 : 2.9}" transform="rotate(-22 6.5 21)"${n.note > 2 ? ' class="full"' : ''}/>${n.note > 1 ? `<path d="M10.9 19.500V${high - 2}"/>` : ''}${Array.from({ length: flags }, (_, i) => `<path d="M10.9 ${high - 1.5 + i * 4}c1 3.2 5 3.6 4.4 7.6"/>`).join('')}${n.dot ? '<circle class="full" cx="16" cy="21" r="1.7"/>' : ''}</svg>${n.tuplet ? `<sup>${n.tuplet}</sup>` : ''}`;
+}
 const attr = (el, k, v) => el.setAttribute(k, v);
 /** The form of a word that goes with a number. All forms lie on top of one another and one is seen, so the width never changes and nothing beside it moves. */
 function wordFor(el, forms, n) {
@@ -1267,15 +1300,15 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  wordFor($('wInSteps'), W.steps1, s.hits.length);
+  wordFor($('wInSteps'), W.steps1, s.hits.length); drawNote($('stepNote'), stepNote(S.shapes, s)); $('nBpmIn').classList.toggle('long', $('nBpmIn').value.length > 4); drawNote($('tempoNote'), { note: 4, dot: tempoNote(S.shapes).shown > 1 });
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
   $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2; $('bEven').disabled = count(s) < 2 || isEven(s);
   $('bAdd').disabled = $('bCopy').disabled = S.shapes.length >= MAX_SHAPES;
   $('free').checked = !snap;
-  const C = cycleOf(S.shapes), form = plural(+C.toFixed(3)), t = span(C * 60 / S.bpm).replace(/ /g, '\u00a0');
-  $('meet').textContent = !Number.isFinite(C) ? W.never : (S.shapes.length > 1 ? W.meet : W.alone)(fmt(C), t, form);
+  const C = cycleOf(S.shapes), beats = +(C * pace()).toFixed(3), form = plural(beats), t = span(C * 60 / S.bpm).replace(/ /g, '\u00a0');
+  $('meet').textContent = !Number.isFinite(C) ? W.never : (S.shapes.length > 1 ? W.meet : W.alone)(fmt(beats), t, form);
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
@@ -1322,7 +1355,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { if (e.target.closest('button')) return; e.preventDefault(); if (!e.repeat) toggle(); }
   else if (e.code === 'KeyT') { if (!e.repeat) tap(e.timeStamp); }
   else if (e.code === 'KeyD') throwDice();
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.target.closest('input,[popover]')) return; e.preventDefault(); edit('bpm', () => setBpm(S.bpm + (e.key === 'ArrowUp' ? 1 : -1))); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.target.closest('input,[popover]')) return; e.preventDefault(); const by = e.key === 'ArrowUp' ? 1 : -1; setTempo(tempo() + by, by); }
   else if (/^[1-6]$/.test(e.key)) mute(e.key - 1);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sharp = 0; paint(); layout(); });

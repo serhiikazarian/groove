@@ -48,6 +48,10 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it, and is never missing. Until a metre is chosen by hand, `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from the hits of all shapes with that loop.
 - **One beat for the whole board.** An eighth is equally long in every signature, so they can be compared. A length that is no whole number of notes on the common beat has no signature; then only the beats are counted. This is rare: a dotted board, or more than 32 counts.
 - **Choosing a metre never changes the speed or loses hits.** Hits placed by hand stay where they sound in their bar; a plain row takes the pulse of the new metre; a polyrhythm keeps its steps and spreads over the new bar. All changes start from the pattern as it was when the window opened, so 9/8 → 7/8 → 9/8 brings back everything. The switch *One metre for all shapes* is on when the shapes already share one; switching it off gives the others back what they had.
+- **The tempo names the note it counts,** a quarter or, when every shape is in 6/8, 9/8 or 12/8 grouped in threes, a dotted quarter. Up to 1.14 there was no note, and 12/8 at 104 could be two different speeds. The number may change with the metre (♩ 96 becomes ♩. 64), the speed does not. The tempo in the state, `bpm`, still counts the beats a loop is measured in; `tempoNote` says what is shown, and only `tempo` and `setTempo` convert. Hits alone never change the note, or a tap on a step would change the number.
+- **A step is shown as the note it is,** by its count, with the figure of a tuplet if it is one: three steps in 4/4 are half-note triplets. It tells a grid from a polyrhythm at a glance, without words. Where no note fits, a ratio stands there, 6:5. *Steps* was not renamed to *bars*: a bar is the whole loop.
+- **The page opens in one metre.** 4, 3 and 8 steps in one bar of 4/4 show what steps do. Up to 1.14 a third shape in 5/8 put a polyrhythm and a polymeter into the first picture.
+- **Names tell a polyrhythm from a polymeter.** *Five on four* is five even hits in the bar; a 7/16 bar over 4/4 is *Seven sixteenths*, not *Seven against four*.
 - **Beats are marked by numbers along the top, not by lines.** Lines through the arches cluttered the picture. All numbers are easy to read at any number of steps; strong beats are only larger and bolder.
 - **A signature stands once, where the count begins,** as in sheet music, for all shapes that share it; another metre has its own count and signature. Beside every shape it took too much room. It opens the window for the chosen shape if that one shares it. The owner was shown two others: a small one under each name, and one only at the chosen shape or under the mouse, which a phone does not have.
 - **A beat cut into five, seven and so on** is a lower number of its own: 13/20 is thirteen steps, five to a beat (`note` in the code). It is typed in the window; a ready pattern and *Surprise me* show that it exists. It took the place of the control *beats | division*, which nobody could read.
@@ -87,6 +91,12 @@ Rules worth keeping:
 11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. A button that has nothing to do is dimmed, not hidden. The scale of the heights (`longestJump`) counts neither drift nor swing, so they leave the other shapes alone.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
+
+## Where the other metres come from
+
+- **What a signature and a tempo count:** in 6/8, 9/8 and 12/8 the upper number counts divisions and the beat is a dotted quarter ([Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/compound-meters-and-time-signatures/)).
+- **Kolomyika, 2/4:** [Wikipedia](https://en.wikipedia.org/wiki/Kolomyika). Fourteen syllables, 4+4+6, make four bars.
+- **After Reich, 12/8:** [Wikipedia](https://en.wikipedia.org/wiki/Clapping_Music); [Jason Yust](https://people.bu.edu/jyust/reich_final.pdf) writes that the pattern can also be heard in 6/4 and 3/2. The score itself has not been seen.
 
 ## Where the Armenian rhythms come from
 

@@ -2,6 +2,18 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.15
+
+Metre, steps and tempo now speak one language, that of written notes.
+
+- The tempo says which note it counts: a quarter, or a dotted quarter in 6/8, 9/8 and 12/8. Two patterns in 12/8 at the same tempo are now always equally fast. Choosing another metre still leaves the speed as it was
+- Tapping the tempo in 6/8, 9/8 and 12/8 follows the beat you feel, two, three or four to a bar
+- Beside the number of steps stands the note that one step is: a quarter, an eighth, or a triplet when three go into four
+- A MIDI file opens in its own metre, 12/8 as 12/8, with eighths that are eighths
+- The page opens with one bar cut three ways, instead of two metres at once
+- Kolomyika is in 2/4, as it is written. *After Reich* is in plain 12/8 and a hair faster. *Seven against four* is now *Seven sixteenths*, since it is a 7/16 bar over 4/4 and not seven even hits in a bar
+- Saved patterns and shared links keep working and sound the same
+
 ## 1.14
 
 More room for the rhythm, and what 1.13 took away is back in a calmer form.

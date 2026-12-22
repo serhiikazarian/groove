@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote stepNote'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -54,6 +54,11 @@ eq(m(s({hits:'2001001010',beats:10})),'5/4 3+2');eq(x.count(to(s(x.turn('tick','
 // a link made before 1.09 counts steps to a beat; signatures of one board are built on one beat, or have none
 eq(x.unpack(btoa('[100,[0,"2001010",-4,80,0,0,0,1,{}],[2,"110110",-3,80,0,0,0,1,{}]]')).shapes.map(v=>m(v)+' '+v.beats),['7/16 3+2+2 1.75','6/8 3+3 2']);
 const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'step',div:4})];eq(odd.map(v=>x.metreOf(odd,v).top||0),[13,15])}
+// a signature at one tempo is always equally fast, a step is written as a musician would, and a MIDI file opens in the metre and the speed that are heard
+{const bell=x.cleanGroove(x.PRESETS.find(p=>p.en==='Twelve-eight bell')).shapes,row=s(x.turn('tick','2111',4)),by=(top,per,sh=row)=>s(x.inMetre(sh,x.metreOf([sh],sh),top,per)),note=(hits,beats)=>{const v=s(x.turn('tick',hits,beats)),n=x.stepNote([v],v);return n.ratio||n.note+(n.dot?'.':'')+(n.tuplet?'/'+n.tuplet:'')};
+eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1]].map(([beat,shown])=>({beat,shown})));
+eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
+const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // the page stays light: 65 KB as sent when this was written
 const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<70000,'index.html has grown to '+sent+' bytes as sent');
 console.log('ok');
