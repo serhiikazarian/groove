@@ -6,4 +6,4 @@ version=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## //')
 if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
 notes=$(mktemp)
 awk '/^## /{ n++; next } n == 1' CHANGELOG.md | sed '/./,$!d' > "$notes"
-gh release create "v$version" index.html --target "$GITHUB_SHA" --title "Kolo $version" --notes-file "$notes" --latest
+gh release create "v$version" index.html --target "$GITHUB_SHA" --title "Kolorytm $version" --notes-file "$notes" --latest

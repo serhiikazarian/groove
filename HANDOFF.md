@@ -1,4 +1,4 @@
-# Kolo: handoff
+# Kolorytm: handoff
 
 Everything needed to carry on in a new project. How to use the page is in `README.md`.
 
@@ -20,6 +20,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 ## What was decided, and why
 
 - **A quirky metronome, not a drummer simulator.** No drum kit, no samples, no mixer.
+- **The name is Колоритм, in English Kolorytm.** Up to 1.06 it was Коло, Kolo. The old name stays in the storage keys (`kolo.`) and in `window.kolo`, which the tests use: renaming the keys would lose people's saved patterns. In Ukrainian the word *коло* still means a loop.
 - **A web page in one file.** No app, account, build step or network. It works offline.
 - **Shapes bounce, they do not roll.** The first version had polygons rolling along a line. It was too convoluted.
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.
@@ -29,10 +30,11 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **Drift is shown quietly.** Once a hit has sounded for the last time in one place, its mark slides to the next, so a mark ahead of the shape is always where it will land. The bar by the name takes one step a loop until the next move. Rings, coloured trails, a bar that crept all the time and a demonstration when Drift was set were tried in 1.02, and the owner found them overdone.
 - **The first beat starts clean.** Nothing is drawn before it: no fade of the floor, no shape fading in. Only the end of a loop is soft.
 - **Mirror turns round what is seen.** While a drifting shape plays, that is the pattern where drift has brought it, not as it was written.
-- **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it. `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from where the hits fall. It is only shown: it changes no sound and is not saved. Twelve eighths that do not fall in even pairs are always counted 3+3+3+3, and five, seven, nine, ten or eleven steps to a beat have no signature unless the loop is a whole number of beats.
+- **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it. `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from where the hits fall. It is only shown: it changes no sound and is not saved. Five, seven, nine, ten or eleven steps to a beat have no signature unless the loop is a whole number of beats; then only the beats are counted. The count and its lines are never missing: they used to be drawn only for whole beats and vanished at 13 steps, which looked like a fault.
 - **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
+- **The icon is Ararat as seen from Armenia:** Little Ararat on the left, Great Ararat on the right, the sun going down between them. Do not mirror it.
 
 ## How the code is laid out
 
