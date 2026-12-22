@@ -18,4 +18,5 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## GitHub
 
 - A push to `main` goes live at once, even if the tests fail.
-- Cloud sessions get a 403 when editing release notes or the repository's description and website. Those edits need `gh` on the owner's computer.
+- To ship a version, add it with its notes at the top of `CHANGELOG.md` and push to `main`. Once the tests pass, GitHub makes the tag and the release itself.
+- Cloud sessions get a 403 when making or editing releases directly, or editing the repository's description and website. Those need `gh` on the owner's computer.

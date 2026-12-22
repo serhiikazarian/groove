@@ -42,3 +42,17 @@ jobs:
       - run: node test/browser.test.cjs
         env:
           ENGINE: ${{ matrix.engine }}
+
+  # A new version at the top of CHANGELOG.md is released once every test has passed on main
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [core, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tools/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

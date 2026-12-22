@@ -1,16 +1,18 @@
-# Kolo 1.01: handoff
+# Kolo: handoff
 
 Everything needed to carry on in a new project. How to use the page is in `README.md`.
 
 ## Where it stands
 
-Version 1.01 is complete: no feature is half-built and no code is left over from earlier versions. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
+The current version is at the top of `CHANGELOG.md`. It is complete: no feature is half-built and no code is left over from earlier versions. It lives at <https://serhiikazarian.github.io/groove/>, served from `main` by GitHub Pages. A push to `main` is online in a minute or two.
 
 | File | What it is |
 |---|---|
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs all three |
+| `CHANGELOG.md` | Versions and what changed. The newest one becomes the release on GitHub |
+| `tools/release.sh` | Makes that release. Run by GitHub after the tests pass on `main` |
 | `LICENSE` | MIT, for the code |
 | `font/OFL.txt` | Licence of the typeface, Jost. It must travel with the font, and stays out of the top folder so that GitHub does not take it for the licence of the whole project |
 
