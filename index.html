@@ -89,7 +89,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-#lanes { position: absolute; inset: 30px 0 0; display: grid; grid-auto-rows: 1fr; }
+#lanes { position: absolute; inset: 18px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
 .head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
 .pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
@@ -105,15 +105,17 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .slip i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 28%, transparent); --part: calc(100% / var(--loops)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); }
 .slip u { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); } .lane:first-child > .sign { top: -26px; }
+.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); }
 .crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
-.crown .sign { position: relative; width: 146px; height: 80px; border-radius: 28px; } .crown .metre { width: 104px; height: 66px; font-size: 42px; line-height: 38px; font-weight: 700; letter-spacing: -1.5px; } .crown .metre b { width: 50px; } .crown .metre i { height: 84px; width: 2.5px; }
+.crown .sign { position: relative; width: 172px; height: 94px; border-radius: 34px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
+.crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
+.crown .metre { width: 124px; height: 78px; font-size: 51px; line-height: 45px; font-weight: 700; letter-spacing: -2px; } .crown .metre b { width: 60px; } .crown .metre i { height: 98px; width: 3px; box-shadow: none; }
 /* A metre that changes: a signature for each bar. A short line is under the chosen one, and the one that is playing stands out. */
-.crown { display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 132px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
+.crown { display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 132px; height: 80px; border-radius: 28px; } header:not([data-bars="1"]) .metre { width: 104px; height: 66px; font-size: 42px; line-height: 38px; } header:not([data-bars="1"]) .metre b { width: 50px; } header:not([data-bars="1"]) .metre i { height: 84px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
 [data-bars="2"] { --half: 137px; } [data-bars="3"] { --half: 208px; } [data-bars="4"] { --half: 279px; }
-.crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: currentColor; }
+.crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); }
 /* 4/20 */
-#leaf { display: none; position: absolute; left: calc(50% + var(--half, 73px) - 27px); top: -14px; width: 74px; height: 74px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 10s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
+#leaf { display: none; position: absolute; left: calc(50% + var(--half, 86px) - 27px); top: -14px; width: 74px; height: 74px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 10s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
 @keyframes peek { 0%, 100% { transform: translate(-37px, 42px) scale(.5); } 6%, 32%, 58%, 95% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 100% { visibility: hidden; } }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -247,13 +249,13 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
-  .crown .sign { width: 124px; height: 56px; border-radius: 24px; } .crown .metre { width: 88px; height: 50px; font-size: 33px; line-height: 29px; } .crown .metre b { width: 42px; } .crown .metre i { height: 66px; } header { --half: 62px; } header:not([data-bars="1"]) .crown .sign { width: 112px; } .crown { gap: 6px; } [data-bars="2"] { --half: 115px; } [data-bars="3"] { --half: 160px; } [data-bars="4"] { --half: 160px; }
-  [data-bars="4"] .crown .metre { width: 66px; height: 42px; font-size: 26px; line-height: 24px; } [data-bars="4"] .crown .metre b { width: 32px; } [data-bars="4"] .crown .metre i { height: 54px; }
+  .crown .sign { width: 150px; height: 68px; border-radius: 28px; } .crown .metre { width: 108px; height: 60px; font-size: 40px; line-height: 35px; } .crown .metre b { width: 52px; } .crown .metre i { height: 80px; } header { --half: 75px; } header:not([data-bars="1"]) .crown .sign { width: 112px; height: 68px; } header:not([data-bars="1"]) .metre { width: 88px; height: 52px; font-size: 34px; line-height: 30px; } header:not([data-bars="1"]) .metre b { width: 42px; } header:not([data-bars="1"]) .metre i { height: 68px; } .crown { gap: 6px; } [data-bars="2"] { --half: 115px; } [data-bars="3"] { --half: 160px; } [data-bars="4"] { --half: 160px; }
+  [data-bars="4"] .crown .metre.metre { width: 66px; height: 42px; font-size: 26px; line-height: 24px; } [data-bars="4"] .crown .metre.metre b { width: 32px; } [data-bars="4"] .crown .metre.metre i { height: 54px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
-  .slip { position: static; } .sign { width: 60px; height: 36px; } .lane > .sign, .lane:first-child > .sign { top: 3px; left: auto; right: calc(var(--gut) + 38px); } .metre { height: 28px; } .metre i { height: 36px; }
+  .slip { position: static; } .sign { width: 60px; height: 36px; } .lane > .sign { top: 3px; left: auto; right: calc(var(--gut) + 38px); } .metre { height: 28px; } .metre i { height: 36px; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
@@ -922,7 +924,7 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 30, PAD = 32;      // room for the beat numbers; room under a floor for its marks
+const TOP = 18, PAD = 32;      // room under the signature; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
 let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, slim, settle, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
 const dents = [], last = [];
@@ -972,7 +974,7 @@ function layout() {
     lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = (row ? headH ? headH + 18 : 14 : 2 - TOP / 2); lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : 14; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;

@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.25
+
+The time signature stands out, and the strokes come down to the arches.
+
+- The time signature above everything is larger, light on the dark ground and dark on the light one
+- The strokes of the beats stand right above the arches, like a scale on the track
+
 ## 1.24
 
 Fewer numbers above the arches, and they no longer run out.
