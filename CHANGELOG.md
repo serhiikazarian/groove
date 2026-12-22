@@ -9,6 +9,7 @@ Livelier Ukrainian wording, written by the owner.
 **Play it:** https://serhiikazarian.github.io/groove/
 
 - The Ukrainian help is now called «Як воно робе», and its lines about tapping steps and moving hits between them are shorter and more playful
+- In Ukrainian an accent is now «сильний удар», a strong hit, and a soft hit is «химерний удар», a quirky one. Screen readers say the same names
 - The switch for hits between steps is reworded in Ukrainian
 - The English text, the sound and saved patterns are unchanged
 
