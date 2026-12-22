@@ -1,4 +1,4 @@
-# Kolo: handoff
+# Kolorytm: handoff
 
 Everything needed to carry on in a new project. How to use the page is in `README.md`.
 
@@ -20,6 +20,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 ## What was decided, and why
 
 - **A quirky metronome, not a drummer simulator.** No drum kit, no samples, no mixer.
+- **The name is Колоритм, in English Kolorytm.** Up to 1.06 it was Коло, Kolo. The old name stays in the storage keys (`kolo.`) and in `window.kolo`, which the tests use: renaming the keys would lose people's saved patterns. In Ukrainian the word *коло* still means a loop.
 - **A web page in one file.** No app, account, build step or network. It works offline.
 - **Shapes bounce, they do not roll.** The first version had polygons rolling along a line. It was too convoluted.
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.

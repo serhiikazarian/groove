@@ -1,4 +1,4 @@
-# Kolo
+# Kolorytm
 
 Read `HANDOFF.md` first: what the project is, what was decided and why, how the code is laid out, and what a cloud session cannot do.
 

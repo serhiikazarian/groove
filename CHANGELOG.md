@@ -2,6 +2,20 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.07
+
+A new name, Kolorytm, and a new icon.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Kolo is now Kolorytm, in Ukrainian Колоритм: *kolo*, "circle", and *rytm*, "rhythm". The address is the same, and saved patterns and shared links keep working
+- New icon: the sun goes down between Little and Great Ararat, as seen from Armenia
+- Exported MIDI and WAV files start with the new name
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.06
 
 Two Armenian rhythms, and a page that keeps still.

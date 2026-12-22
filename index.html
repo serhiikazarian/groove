@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kolo</title>
-<meta name="claude:search" content="A quirky visual metronome for polyrhythms, polymeters and odd drum patterns. Each rhythm is a coloured shape that bounces along its own strip of floor: every landing is a hit, and a longer gap means a higher jump. You set hits, steps and loop length, tap or drag hits, and save or export the pattern. Flat Bauhaus shapes and arches on a warm light or dark ground. Similar in spirit to a circular rhythm wheel or a Euclidean sequencer. English and Ukrainian.">
-<meta name="description" content="A metronome where rhythms are shapes that bounce. Every landing is a hit.">
+<title>Kolorytm</title>
+<meta name="claude:search" content="Kolorytm (Колоритм), a visual polyrhythmic sequencer that also works as a metronome, for polyrhythms, polymeters and odd drum patterns. Each rhythm is a coloured shape that bounces along its own strip of floor: every landing is a hit, and a longer gap means a higher jump. You set hits, steps and loop length, tap or drag hits, and save or export the pattern. Flat Bauhaus shapes and arches on a warm light or dark ground. Similar in spirit to a circular rhythm wheel or a Euclidean sequencer. English and Ukrainian.">
+<meta name="description" content="A visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
 <meta name="theme-color" content="#e8e4da" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f2b600' d='M2 28Q11-8 20 28z'/%3E%3Cpath fill='%231d4ea6' d='M20 28q5-22 10 0z'/%3E%3Ccircle cx='11' cy='7' r='6' fill='%23d1352a'/%3E%3C/svg%3E">
@@ -199,13 +199,14 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .seg button { padding: 0 2px; font-size: 13px; white-space: nowrap; letter-spacing: -.2px; } .tempo input { font-size: 34px; } }
+@media (max-width: 360px) { h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 data-t="title">Kolo</h1>
+  <h1 data-t="title">Kolorytm</h1>
   <button class="pill" id="bOpen" popovertarget="patterns" data-t="patterns">Patterns</button>
   <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="pill icon" id="bRedo" data-l="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
@@ -498,7 +499,7 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 /* ---------- Words ---------- */
 const WORDS = {
   en: {
-    title: 'Kolo', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
+    title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
     hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, byTurn: 'beats per loop', byStep: 'steps per beat', length: 'Loop length', fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
@@ -511,7 +512,7 @@ const WORDS = {
     help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the wait for the next hit, the higher the jump.'], ['Beats per loop', 'Any number of hits in the same time: a polyrhythm.'], ['Steps per beat', 'Steps equally long, loops of different length: a polymeter.'], ['Drift', 'Every few loops the hits move earlier. The bar by the name shows when they move next.'], ['Keys', 'Space plays, T taps the tempo, ↑ ↓ change it, 1–6 mute, D surprises, Ctrl Z undoes. On a step, arrows move and Enter changes it.']],
   },
   uk: {
-    title: 'Коло', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
+    title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, byTurn: 'долі на коло', byStep: 'кроки на долю', length: 'Довжина кола', fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
@@ -1002,7 +1003,7 @@ $('saveForm').addEventListener('submit', e => {
 let saver = null;
 if (framed) { $('xLink').hidden = $('takeAway').hidden = true; window.claude?.use?.('downloads').then(d => { if (d) { saver = d; $('takeAway').hidden = false; } }).catch(() => {}); }
 async function give(ext, type, bytes) {
-  const blob = new Blob([bytes], { type }), name = `kolo-${S.shapes.map(count).join('-')}-${S.bpm}bpm.${ext}`;
+  const blob = new Blob([bytes], { type }), name = `kolorytm-${S.shapes.map(count).join('-')}-${S.bpm}bpm.${ext}`;
   if (saver) { try { await saver.save({ filename: name, data: blob }); } catch { toast(W.noFile); } return; }
   const a = make('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
