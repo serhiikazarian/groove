@@ -9,7 +9,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 | File | What it is |
 |---|---|
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
-| `sw.js`, `app/` | A copy for when there is no network; icons and names for the home screen |
+| `sw.js`, `app/` | A copy for when there is no network; icons and names for the home screen; `link.png`, the picture messengers show for a link |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs Chrome's and Safari's |
 | `CLAUDE.md` | How to work here: tests, shipping, several sessions at once |
