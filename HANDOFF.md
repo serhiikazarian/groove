@@ -26,6 +26,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **A web page in one file.** No app, account, build step or network. It works offline.
 - **Few controls in sight:** steps, sound, tempo, and the metre by the count. The rest is behind Fine-tune and ⋯.
 - **One way to do one thing.** Hits are set on the floor and nowhere else, the metre is opened from the signature by the count. Up to 1.12 there was also a counter of hits, a second signature among the controls and the numbers of hits and steps under each name; the owner found that confusing. Do not bring them back. What the counter did, spreading hits evenly, is one button in Fine-tune, *Evenly*: it takes the hits there are. Sliding along empty steps fills many at once.
+- **On a phone the settings of the chosen shape are one row above Play,** always in sight: steps, sound, Fine-tune. Before 1.17 they were under the board, off the screen, and tapping a name seemed to do nothing. The sounds and Fine-tune open over the row, one at a time (`pickSound`, `showFine`), and `seeChosen` keeps the shape in sight. *Remove* moves beside *Copy* there. Held sideways, a phone has no height for it, and the row stays under the board.
 - **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
 - **Few words.** Nothing on the screen explains itself except under ⋯, where each line says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`). Words are plain, Ukrainian and English equal.
 
@@ -93,7 +94,8 @@ Rules worth keeping:
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
 11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. A button that has nothing to do is dimmed, not hidden. The scale of the heights (`longestJump`) counts neither drift nor swing, so they leave the other shapes alone.
 12. **Read the saved patterns afresh before every change to them.** Another tab may have changed them.
-13. **A message (`toast`) is shown anew each time,** so that it lies above an open window.
+13. **Whether it is a phone is asked of `phone`,** the same condition as in the styles, never of `innerWidth`: a phone that has just been turned tells another number, and the page broke.
+14. **A message (`toast`) is shown anew each time,** so that it lies above an open window.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 

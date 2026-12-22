@@ -127,6 +127,11 @@ const parts = {
     const swipe = async (a, z) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [a] }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (z.x - a.x) * i / 6, y: a.y + (z.y - a.y) * i / 6 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(150); };
     await swipe(await at(3), await at(5)); assert.equal(await hits(), '20000110');
     const a = await at(5); await swipe({ x: a.x, y: a.y + 100 }, { x: a.x + 3, y: a.y - 200 }); assert.equal(await hits(), '20000110', 'scrolling over the board changes nothing'); assert(await p.evaluate(() => scrollY) > 20);
+    // turned on its side and back, the page is as it was; what the row above Play opens leaves the chosen shape in sight
+    const board = () => p.evaluate(() => { const r = document.getElementById('lanes').getBoundingClientRect(); return [innerWidth, r.width, r.height].join(); }), was = await board();
+    for (const [width, height] of [[844, 340], [390, 640]]) { await p.setViewportSize({ width, height }); await p.waitForTimeout(200); } assert.equal(await board(), was, 'turned and back');
+    await p.tap('#bSound'); await p.tap('#sounds button:nth-child(5)'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].snd), 'ding');
+    await p.evaluate(() => document.querySelector('.lane:last-child .pick').click()); await p.tap('#bFine'); await p.waitForTimeout(600); assert(await p.evaluate(() => document.querySelector('.sel').getBoundingClientRect().bottom <= document.getElementById('panel').getBoundingClientRect().top + 1), 'the chosen shape is in sight');
   },
 };
 

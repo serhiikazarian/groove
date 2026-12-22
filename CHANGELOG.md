@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.17
+
+On a phone, everything for the chosen shape is at hand.
+
+- One row stays above Play: steps, sound and Fine-tune. The six sounds and Fine-tune open over it, and the chosen shape stays in sight. It used to take scrolling to find them
+- Remove is now in Fine-tune, beside Copy. On a computer nothing has moved
+- A phone turned on its side and back no longer shows a broken page
+- Scrolling with a finger that starts on a hit no longer chooses that shape or moves the hit
+
 ## 1.16
 
 Patterns no longer get lost, and what goes wrong says so.
