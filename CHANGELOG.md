@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.38
+
+- **Every pill is 5% smaller,** the time signatures, Play and the tempo too. Under a finger they are as easy to hit as before, or easier
+- **Pills no longer climb onto one another.** Under the mouse each grows by the same few pixels, however long it is, and the small time signature stands clear of the button that mutes the shape, also when there are many shapes
+- The word on **Fine-tune** no longer seems to jump up when it is opened: it goes down together with the button
+- Under the number of steps stands only the word **Steps**. Rest on it for a second, with a finger too, and a hint springs up in the colour of the shape: sixteenths, *Triplet: 3 steps to a quarter note*, or 6 steps to 5 counts
+- When one more bar does not fit, the page says why: at most 32 steps, or 32 quarter notes
+- Every nine seconds or so **clack** tilts a little and rocks to rest
+
 ## 1.37
 
 - **Where the metre changes, a short line shows the bar that is playing.** It is under the time signature of that bar and glides to the next one with the music. The signatures no longer turn pale, and the line is gone when nothing plays
