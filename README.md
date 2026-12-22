@@ -17,9 +17,11 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a step | nothing → hit → accent → soft |
 | Drag a hit | moves it; hold Shift to land between steps |
 | Tap a shape's name | chooses it; its settings are below |
-| **beats per loop** | any number of hits in the same time: a polyrhythm (3 against 4) |
-| **steps per beat** | equal steps, loops of different length: a polymeter (7/16 over 4/4) |
+| **beats** | how many fit in the loop: any number of hits in the same time: a polyrhythm (3 against 4) |
+| **division** | how many steps make a beat: equal steps, loops of different length: a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, mirroring, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
+
+Each loop is a bar, so every shape shows its own time signature, such as 4/4, 6/8 or 9/8. The count above it has the strong beat big, the relatively strong one bold and the weak ones pale. In uneven metres the grouping, such as 2+2+2+3, follows the hits.
 
 The line under the board says when all the shapes meet again.
 
