@@ -4,7 +4,7 @@ A visual polyrhythmic sequencer that also works as a metronome.
 
 Each rhythm is a shape that bounces along its own strip of floor. Every landing is a hit, and the longer the wait for the next one, the higher the jump. You can see how a pattern is built and where several rhythms part and meet, with no notation to read.
 
-**[Open Kolorytm](https://serhiikazarian.github.io/groove/)** in any modern browser. There is nothing to install. It is one file, `index.html`, and a downloaded copy works offline.
+**[Open Kolorytm](https://serhiikazarian.github.io/groove/)** in any modern browser. There is nothing to install. After the first visit it opens without a network too, and a phone can keep it on the home screen. The page itself is one file, `index.html`, and a downloaded copy works offline.
 
 *Kolorytm* (Колоритм) is made of two Ukrainian words, *kolo*, "circle", and *rytm*, "rhythm", and it sounds close to *koloryt*, "colour". In the Ukrainian version *kolo* is also the word for a loop.
 

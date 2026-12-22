@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.19
+
+It opens without a network.
+
+- After the first visit the page opens and plays offline. With a network you still get the newest version at once
+- It can be added to the home screen of a phone, with its icon, and then opens in its own window
+
 ## 1.18
 
 The metre stands above everything.

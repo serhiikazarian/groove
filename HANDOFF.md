@@ -9,6 +9,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 | File | What it is |
 |---|---|
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
+| `sw.js`, `app/` | A copy for when there is no network; icons and names for the home screen |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
 | `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs Chrome's and Safari's |
 | `CLAUDE.md` | How to work here: tests, shipping, several sessions at once |
@@ -23,7 +24,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 
 - **A quirky metronome, not a drummer simulator.** No drum kit, samples or mixer.
 - **The name is Колоритм, in English Kolorytm.** Up to 1.06 it was Коло, Kolo. The storage keys (`kolo.`) and `window.kolo`, which the tests use, keep the old name: new keys would lose people's saved patterns. In the Ukrainian texts *коло* still means a loop.
-- **A web page in one file.** No app, account, build step or network. It works offline.
+- **A web page in one file.** No account, build step or network. `sw.js` and `app/` only let the live page open offline and stand on the home screen (the owner's choice in December 2026); without them `index.html` works as before. `sw.js` always asks for the newest page first and shows its copy only after three seconds without an answer, so a release reaches everyone at once. On an iPhone the home screen version keeps its own saved patterns, apart from Safari's.
 - **Few controls in sight:** steps, sound, tempo, and the metre by the count. The rest is behind Fine-tune and ⋯.
 - **One way to do one thing.** Hits are set on the floor and nowhere else, the metre is opened from its signature. Up to 1.12 there was also a counter of hits, a second signature among the controls and the numbers of hits and steps under each name; the owner found that confusing. Do not bring them back. What the counter did, spreading hits evenly, is one button in Fine-tune, *Evenly*: it takes the hits there are. Sliding along empty steps fills many at once.
 - **On a phone the settings of the chosen shape are one row above Play,** always in sight: steps, sound, Fine-tune. Before 1.17 they were under the board, off the screen, and tapping a name seemed to do nothing. The sounds and Fine-tune open over the row, one at a time (`pickSound`, `showFine`), and `seeChosen` keeps the shape in sight. *Remove* moves beside *Copy* there. Held sideways, a phone has no height for it, and the row stays under the board.
