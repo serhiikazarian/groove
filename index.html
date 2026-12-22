@@ -155,7 +155,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 #stepNote { min-width: 32px; } #tempoNote { width: 22px; margin: 0 5px 2px 0; } #tempoNote svg { height: 30px; }      /* room for the widest note, so that nothing beside it moves */
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
 .stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
-@media (min-width: 761px) { .roomy > .lane > .sign { width: 74px; height: 46px; } .roomy > .lane .metre { width: 52px; height: 35px; font-size: 19px; line-height: 17px; } .roomy > .lane .metre b { width: 24px; } .roomy > .lane .metre i { height: 43px; } #lanes:not(.roomy) > .lane > .sign { height: 25px; top: 0; } #lanes:not(.roomy) > .lane .metre { width: 40px; height: 23px; font-size: 13px; line-height: 12px; } #lanes:not(.roomy) > .lane .metre b { width: 18px; } #lanes:not(.roomy) > .lane .metre i { height: 27px; } }
+/* The signature of a shape stands in its strip with air above and below. Scaled, for a browser may refuse small letters. */
+#lanes .metre { width: 52px; height: 35px; font-size: 19px; line-height: 17px; } #lanes .metre b { width: 24px; } #lanes .metre i { height: 43px; }
+@media (min-width: 761px) { .lane > .sign { width: 74px; height: 40px; top: 6px; } #lanes:not(.roomy) > .lane > .sign { width: 58px; height: 30px; margin-left: 8px; } #lanes:not(.roomy) .metre { scale: .7; } }
 .stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
@@ -259,7 +261,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
-  .slip { position: static; margin-top: 1px; } .sign { width: 60px; height: 36px; } .lane > .sign { top: 3px; left: auto; right: calc(var(--gut) + 38px); } .metre { height: 28px; } .metre i { height: 36px; }
+  .slip { position: static; margin-top: 1px; } .sign { width: 60px; height: 36px; } .lane > .sign { top: 5px; height: 32px; left: auto; right: calc(var(--gut) + 38px); } .metre { height: 28px; } .metre i { height: 36px; } #lanes .metre { scale: .82; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
@@ -720,8 +722,8 @@ const PRESETS = [
   { uk: 'П’ять проти чотирьох', en: 'Five against four', bpm: 84, shapes: [turn('knock', '2111', 4), turn('thud', '21111', 4)] },
   { uk: 'Драбина', en: 'Ladder', bpm: 66, shapes: [turn('thud', '21', 4), turn('tick', '211', 4), turn('knock', '2111', 4), turn('clack', '21111', 4), turn('ding', '211111', 4)] },
   { uk: 'Тресильйо', en: 'Tresillo', bpm: 100, shapes: [turn('thud', '20010010', 4), turn('knock', '2111', 4), turn('hiss', '1313131313131313', 4, { vol: 60 })] },
-  { uk: 'Клаве сон 3–2', en: 'Son clave 3–2', bpm: 100, shapes: [turn('clack', '1001001000101000', 4), turn('thud', '2111', 4, { vol: 65 })] },
-  { uk: 'Дванадцять восьмих', en: 'Twelve-eight bell', bpm: 104, shapes: [turn('ding', '101011010101', 4, { metre: { groups: [3, 3, 3, 3], per: 3 } }), turn('thud', '2111', 4), turn('clack', '211', 4, { vol: 50 })] },
+  { uk: 'Клаве сон', en: 'Son clave', bpm: 100, shapes: [turn('clack', '1001001000101000', 4), turn('thud', '2111', 4, { vol: 65 })] },
+  { uk: 'Бембе', en: 'Bembé', bpm: 104, shapes: [turn('ding', '101011010101', 4, { metre: { groups: [3, 3, 3, 3], per: 3 } }), turn('thud', '2111', 4), turn('clack', '211', 4, { vol: 50 })] },
   { uk: 'Джурджуна', en: 'Jurjuna', bpm: 132, shapes: [step('thud', '2001010100', 2), step('tick', '1313131313', 2, { vol: 55 })] },
   { uk: 'Тамзара', en: 'Tamzara', bpm: 100, shapes: [step('thud', '201010220', 2), step('tick', '131313113', 2, { vol: 55 })] },
   { uk: 'Далдала', en: 'Daldala', bpm: 112, shapes: [step('knock', '20110201102011020100', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
@@ -937,7 +939,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 18, PAD = 32;      // room under the signature; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
+let w, x0, x1, ppb, laneH, headH, size, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface'], box = document.createElement('div');
@@ -971,7 +973,7 @@ function layout() {
     + Math.max(...[...$('panel').children].filter(e => e.offsetHeight && !(narrow && (e.id === 'fine' || e.id === 'sounds'))).map(e => e.getBoundingClientRect().bottom)) - (narrow ? $('bFine') : $('panel')).getBoundingClientRect().top + (narrow ? 10 : 0);      // what opens on a phone does not squeeze the floors
   const play = document.querySelector('.transport').offsetHeight; root.style.setProperty('--play', play + 'px'); root.style.setProperty('--foot', play + $('panel').offsetHeight + 'px');
   headH = narrow ? 32 : 0;
-  laneH = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 126 : 72, narrow ? 170 : 260));
+  laneH = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : 84, narrow ? 170 : 260)); tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
@@ -985,10 +987,11 @@ function layout() {
     lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : 14; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
+  lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - lane.y - 16 - size * SIZE[s.snd] / 2; if (lane.counted) rise = Math.min(rise, Math.max(9, room / (longestJump(s) / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
   const h = TOP + n * laneH; board.style.height = h + 'px';
   fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
   drawn = ''; wake();
@@ -1083,10 +1086,11 @@ function drawFloor(turns, now) {
 function drawCounts({ scale, y }, row, now) {
   const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now);
   scale.forEach((c, i) => {
-    const long = f => [9, 15, 25][f], from = long(old ? old[i] : c.force);
-    stroke(R, c, at, from + (long(c.force) - from) * e); if (c.shown) numeral(R, c.n, c.force, c.x + c.gap, at + 1, c.large, 'left');
+    const from = long(old ? old[i] : c.force);
+    stroke(R, c, at, from + (long(c.force) - from) * e); if (c.shown) numeral(R, c.n, c.force, c.x + c.gap, at + middle(), c.large, 'left');
   });
 }
+const middle = () => 13.5 - 12.5 * tall, long = force => [9, 15, 25][force] * tall;      // in a low strip they are shorter
 function stroke(c, { x, force }, y, long) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .6; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
 /** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first and the last of every bar have one, if there is room. */
 function scaleOf({ signs, k }) {
@@ -1099,7 +1103,7 @@ function scaleOf({ signs, k }) {
 /** While it plays, the stroke of the count that has just come shoots up and sinks back, and on the first beat of a bar the signature above gives a hop, as the shapes do. */
 function drawBeat(row, beat) {
   const { scale, y } = lanes[row], b = mod(beat, scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
-  const up = Math.exp(-(b - c.at) * 60 / S.bpm / .12); if (up > .03) stroke(G, c, TOP + row * laneH + y, [9, 15, 25][c.force] + 9 * up);
+  const up = Math.exp(-(b - c.at) * 60 / S.bpm / .12); if (up > .03) stroke(G, c, TOP + row * laneH + y, long(c.force) + 9 * up);
   if (row !== crowned || i === lanes[row].now) return; lanes[row].now = i;
   if (c.n === 1 && up > .3) $('crown').children[S.shapes[mainOnes()[0]].bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
 }
@@ -1233,7 +1237,7 @@ function placeSteps(turns) {
 /** The strokes of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
 function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
-    const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + 'px');
+    const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + middle() - 1 + 'px');
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
     all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
     const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;

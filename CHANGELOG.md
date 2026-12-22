@@ -11,6 +11,8 @@ What the page says and what it plays are now true to music.
 - **Silence** says that it counts loops, and while it is on, the line under the board says so
 - In 12/16 the tempo counts a dotted eighth. The speed is the same as before
 - A long tempo, such as 117.3, is no longer cut off
+- In a low window the small time signature of a shape no longer sticks to the top edge of its strip, and the strokes of the beats no longer lie on the arches
+- No digits in the names of patterns: *Son clave 3–2* is **Son clave**, and *Twelve-eight bell* has its own name, **Bembé**
 
 ## 1.27
 

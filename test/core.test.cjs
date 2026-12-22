@@ -58,7 +58,7 @@ const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'
 {const late=(hits,beats,metre)=>x.hitsOf(x.cleanGroove({shapes:[{snd:'tick',hits,beats,swing:.5,metre}]}).shapes[0],0).map(h=>+h.beat.toFixed(3));
 eq([late('1111',4),late('111',4).length,late('111111',4)[1],late('11111',2.5,{groups:[2,3],per:2}),late('11111111',4).slice(0,4)],[[0,1,2,3],3,.667,[0,.5,1,1.5,2],[0,.75,1,1.75]])}
 // a signature at one tempo is always equally fast, a step is written as a musician would, and a MIDI file opens in the metre and the speed that are heard
-{const bell=x.cleanGroove(x.PRESETS.find(p=>p.en==='Twelve-eight bell')).shapes,row=s(x.turn('tick','2111',4)),by=(top,per,sh=row)=>s(x.inMetre(sh,x.metreOf([sh],sh),top,per)),note=(hits,beats)=>{const v=s(x.turn('tick',hits,beats)),n=x.stepNote([v],v);return n.ratio||n.note+(n.dot?'.':'')+(n.tuplet?'/'+n.tuplet:'')};
+{const bell=x.cleanGroove(x.PRESETS.find(p=>p.en==='Bembé')).shapes,row=s(x.turn('tick','2111',4)),by=(top,per,sh=row)=>s(x.inMetre(sh,x.metreOf([sh],sh),top,per)),note=(hits,beats)=>{const v=s(x.turn('tick',hits,beats)),n=x.stepNote([v],v);return n.ratio||n.note+(n.dot?'.':'')+(n.tuplet?'/'+n.tuplet:'')};
 eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])],[by(12,4)],[by(12,4),by(4,1)]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1],[1,.75],[1,1]].map(([beat,shown])=>({beat,shown})));
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
