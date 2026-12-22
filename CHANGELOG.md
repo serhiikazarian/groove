@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.33
+
+For practice, under ⋯ beside Silence. Everything is off until you choose it.
+
+- **Count-in:** one or two bars are counted before the start, in the large time signature and with its strong beats. The shapes wait, and the count you hear lights up above the first arches. The page remembers this choice
+- **Speeding up:** the tempo rises by one with every bar, by 2 or 5 every four bars, or by 5 or 10 every eight, exactly on the first beat of a bar, up to the tempo you set. The number at the bottom is always the tempo you hear
+- When you stop, the pattern's own tempo is back. Change the tempo by hand on the way, and it goes on from there
+- MIDI, WAV and links hold the pattern alone, without a count-in or a rising tempo
+
 ## 1.32
 
 Wishes of a musician who sits down to it for the first time.

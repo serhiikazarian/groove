@@ -28,7 +28,7 @@ In the metre window, tap a ready time signature, or use + and − for any other.
 
 **Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Every bar has its signature above, and the one that is playing stands out. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one with a short line under it.
 
-While Silence is on, the line under the board says how many loops are heard and how many are not.
+While Silence is on, the line under the board says how many loops are heard and how many are not. While the tempo is set to rise, it says by how much, how often and up to what.
 
 To start from something ready, open **Patterns**. It has a plain metronome, a triplet against four beats, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
 
