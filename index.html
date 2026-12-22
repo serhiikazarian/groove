@@ -205,7 +205,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <h1 data-t="title">Kolo</h1>
   <button class="pill" id="bOpen" popovertarget="patterns" data-t="patterns">Patterns</button>
   <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button class="pill icon" id="bRedo" data-l="redo" hidden><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+  <button class="pill icon" id="bRedo" data-l="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
   <button class="pill icon" id="bMenu" popovertarget="menu" data-l="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
 </header>
 
@@ -1031,7 +1031,7 @@ function paint() {
   attr($('byTurn'), 'aria-checked', s.by === 'turn'); attr($('byStep'), 'aria-checked', s.by === 'step');
   for (const b of document.querySelectorAll('[role=radio]')) b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
-  $('bUndo').disabled = !past.length; $('bRedo').hidden = !future.length; $('bRemove').disabled = S.shapes.length < 2;
+  $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2;
   $('bAdd').disabled = $('bCopy').disabled = S.shapes.length >= MAX_SHAPES;
   $('free').checked = !snap;
   const C = cycleOf(S.shapes), form = plural(+C.toFixed(3)), t = span(C * 60 / S.bpm).replace(/ /g, '\u00a0');
