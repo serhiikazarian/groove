@@ -175,7 +175,11 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (min-width: 1240px) { .fine { grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; gap: 0 24px; } .levels { display: contents; } .line { grid-template-columns: max-content minmax(0, 1fr) 36px; } }
-@media (max-width: 1239px) { .panel { grid-template: "nums acts" auto "sounds sounds" auto "fine fine" auto / auto 1fr; } .sounds { justify-content: start; } }
+@media (max-width: 1239px) { .panel { grid-template: "nums acts" auto "sounds sounds" auto "fine fine" auto / auto 1fr; } .sounds { justify-content: start; }
+  /* the two rows of Drift share their columns: word, stepper, word; and their lines with Volume and Swing */
+  .levels { display: grid; gap: 8px; }
+  .walk { grid-template-columns: max-content max-content minmax(0, 1fr); align-items: center; gap: 8px 12px; } .walk > div, .walk p { display: contents; } .walk .forms { justify-self: start; justify-items: start; }
+}
 @media (max-width: 760px) {
   .panel { grid-template: "nums" "sounds" "acts" "fine" / minmax(0, 1fr); }
   .sounds { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; justify-content: stretch; } #acts { justify-content: start; }
@@ -184,7 +188,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
   .seg { width: 100%; } .seg button { padding: 0 2px; }
   header { flex-wrap: wrap; }
-  .walk { grid-template-columns: 84px minmax(0, 1fr); }
+  .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; justify-content: flex-end; } .pick b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
