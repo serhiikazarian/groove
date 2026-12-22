@@ -79,26 +79,19 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 #lanes { position: absolute; inset: 24px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
 .head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
-.pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; display: grid; align-content: center; grid-template-columns: auto 1fr; column-gap: 10px; min-width: 144px; }
-.pick > span { grid-area: 2 / 1 / 3 / 3; }
-/* As wide as the longest words can be, however large the browser makes them, so that the floor beside them never moves. */
-.pick > span::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; }
+.pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 44px; height: 32px; font-weight: 600; font-size: 16px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .metre b { position: absolute; width: 20px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
 .sign { display: flex; align-items: center; justify-content: center; gap: 10px; width: 66px; height: 44px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
-/* As large as the numbers beside it, with room for 15/16; the arrow says that it opens. */
-#bMetre { width: 136px; height: 58px; } #bMetre .metre { width: 80px; height: 48px; font-size: 30px; line-height: 26px; letter-spacing: -1px; } #bMetre .metre b { width: 36px; } #bMetre .metre i { width: 2px; height: 56px; }
-#bMetre svg { flex: none; width: 18px; height: 18px; stroke-width: 2.5; }
 /* Drift: an arrow, and a bar with a part for every loop until the next move */
-.slip { align-self: center; display: flex; align-items: center; gap: 4px; width: 62px; }
+.slip { position: absolute; left: 8px; bottom: -1px; display: flex; align-items: center; gap: 4px; width: 62px; }
 .slip svg { flex: none; width: 13px; height: 13px; stroke-width: 2.6; }
 .slip i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 28%, transparent); --part: calc(100% / var(--loops)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); }
 .slip u { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-.pick span { font-size: 14px; line-height: 18px; color: var(--muted); white-space: nowrap; }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 22px; height: 22px; }
@@ -118,17 +111,17 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 #meet { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 
 /* The chosen shape */
-.panel { display: grid; grid-template: "nums sounds acts" auto "fine fine fine" auto / auto auto auto; gap: 12px 24px; align-items: start; align-content: start; justify-content: space-between; padding: 12px var(--gut) 6px; background: var(--surface); border-top: 1px solid var(--sunk); }
-.sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 62px); gap: 4px; }
+.panel { display: grid; grid-template: "nums sounds acts" auto "fine fine fine" auto / auto minmax(0, 1fr) auto; gap: 12px 24px; align-items: start; align-content: start; padding: 12px var(--gut) 6px; background: var(--surface); border-top: 1px solid var(--sunk); }
+.sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 62px); justify-content: center; gap: 4px; }
 .sounds button { height: 66px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .sounds [aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); font-weight: 600; }
-.nums { grid-area: nums; display: flex; gap: 14px; align-items: start; }
-.num { display: grid; justify-items: center; gap: 4px; }
+.num { grid-area: nums; display: grid; justify-items: center; gap: 4px; }
 .num > span { font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
 .stepper { display: flex; align-items: center; height: 58px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
 .stepper button { width: 42px; height: 48px; border-radius: 99px; font-size: 26px; line-height: 1; flex: none; }
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
 .stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
+@media (min-width: 761px) { .head .sign { width: 78px; height: 48px; } .head .metre { width: 54px; height: 36px; font-size: 20px; line-height: 18px; } .head .metre b { width: 25px; } .head .metre i { height: 44px; } }
 .stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
@@ -140,6 +133,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .walk p { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #acts { grid-area: acts; align-content: start; justify-content: end; }
+/* With a mouse there is Shift for this, so the switch is only for fingers. */
+@media not all and (any-pointer: coarse) { .check.touch { display: none; } }
+#bLang { margin-top: 24px; }
 .pill[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 .check { margin-top: 16px; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .check input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); cursor: pointer; }
@@ -203,19 +199,15 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 #toast.on { opacity: 1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-@media (min-width: 1240px) { .fine { grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; gap: 0 24px; } .levels { display: contents; } .line { grid-template-columns: max-content minmax(0, 1fr) 36px; } }
-@media (max-width: 1239px) { .panel { grid-template: "nums acts" auto "sounds sounds" auto "fine fine" auto / auto 1fr; } .sounds { justify-content: start; }
+@media (min-width: 1340px) { .fine { grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; gap: 0 24px; } .levels { display: contents; } .line { grid-template-columns: max-content minmax(0, 1fr) 36px; } }
+@media (max-width: 900px) { .panel { grid-template: "nums acts" auto "sounds sounds" auto "fine fine" auto / auto 1fr; } .sounds { justify-content: start; } }
+@media (max-width: 1339px) {
   /* the two rows of Drift share their columns: word, stepper, word; and their lines with Volume and Swing */
   .levels { display: grid; gap: 8px; }
   .walk { grid-template-columns: max-content max-content minmax(0, 1fr); align-items: center; gap: 8px 12px; } .walk > div, .walk p { display: contents; } .walk .forms { justify-self: start; justify-items: start; }
 }
 @media (max-width: 760px) {
-  .panel { grid-template: "nums" "sounds" "acts" "fine" / minmax(0, 1fr); }
-  .sounds { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; justify-content: stretch; } #acts { justify-content: start; }
-  .nums { justify-content: space-between; gap: 6px; }
-  .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
-  .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
-  #bMetre { width: 100%; margin: 0; gap: 4px; } #bMetre .metre { width: 73px; font-size: 27px; } #bMetre .metre b { width: 32px; }
+  .sounds { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; justify-content: stretch; } .panel { column-gap: 8px; } #acts { min-height: 58px; align-content: center; } .panel .acts { gap: 6px; } .panel .acts .pill { padding: 0 11px; } .pill.move { gap: 4px; }
   #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template-areas: "now now" "picks picks" "bridge bridge"; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
@@ -223,16 +215,15 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
-  .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; } .pick > span::after { display: none; }
-  .pick > span { display: flex; flex-wrap: wrap; height: 1lh; overflow: hidden; }      /* the number of steps goes first when there is no room */
-  .slip { margin-left: auto; margin-right: 6px; } .sign { width: 60px; height: 36px; margin-top: 3px; } .metre { height: 28px; } .metre i { height: 36px; }
+  .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
+  .slip { position: static; } .sign { width: 60px; height: 36px; margin-top: 3px; } .metre { height: 28px; } .metre i { height: 36px; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } .num .stepper button { width: 34px; } .num .stepper input { font-size: 28px; } }
-@media (max-width: 360px) { .num .stepper button { width: 32px; } .num .stepper input { font-size: 24px; } .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } #bMetre { gap: 0; } #bMetre .metre { width: 63px; font-size: 24px; } #bMetre .metre b { width: 28px; } #bMetre svg { width: 14px; height: 14px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } .num .stepper button { width: 36px; } }
+@media (max-width: 360px) { .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -258,15 +249,11 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </div>
 
 <section class="panel" id="panel" data-l="shape">
-  <div class="nums">
-    <div class="num"><div class="stepper" id="nHits"></div><span id="wHits"></span></div>
-    <div class="num"><div class="stepper" id="nSteps"></div><span id="wInSteps"></span></div>
-    <div class="num"><button class="sign" id="bMetre" aria-expanded="false" aria-controls="metre"><span class="metre"><b></b><i></i><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><span data-t="metre">metre</span></div>
-  </div>
+  <div class="num"><div class="stepper" id="nSteps"></div><span class="forms" id="wInSteps"></span></div>
   <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
   <div class="acts" id="acts">
     <button class="pill" id="bFine" aria-expanded="false" aria-controls="fine" data-t="fine">Fine-tune</button>
-    <button class="pill" id="bCopy" data-t="copy">Copy</button><button class="pill" id="bRemove" data-t="remove">Remove</button>
+    <button class="pill" id="bRemove" data-t="remove">Remove</button>
   </div>
   <div class="fine" id="fine" hidden>
     <div class="levels">
@@ -274,7 +261,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
       <label class="line"><span data-t="swing">Swing</span><input type="range" id="rSwing" min="50" max="75"><output id="oSwing"></output></label>
     </div>
     <div class="walk"><span data-t="walk">Drift</span><div><p><span class="stepper small" id="nWalk"></span> <span class="forms" id="wSteps"></span></p><p><span class="forms" id="wPer"></span> <span class="stepper small" id="nEvery"></span> <span class="forms" id="wTurns"></span></p></div></div>
-    <div class="acts"><button class="pill move" id="bEarlier"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-t="earlier">Earlier</span></button><button class="pill move" id="bLater"><span data-t="later">Later</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="pill" id="bMirror" data-t="mirror">Mirror</button></div>
+    <div class="acts"><button class="pill move" id="bEarlier"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-t="earlier">Earlier</span></button><button class="pill move" id="bLater"><span data-t="later">Later</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="pill" id="bMirror" data-t="mirror">Mirror</button><button class="pill" id="bCopy" data-t="copy">Copy</button></div>
   </div>
 </section>
 </main>
@@ -303,11 +290,10 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 <div popover id="menu" role="dialog" data-l="more">
   <div><h2 data-t="silence">Silence</h2>
   <div class="col"><select id="gap" data-l="silence"></select></div>
-  <label class="check"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
+  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <h2 data-t="take">Take it with you</h2>
   <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div>
-  <h2 data-t="lang">Language</h2>
-  <div class="acts"><button class="pill" id="lUk" lang="uk">Українська</button><button class="pill" id="lEn" lang="en">English</button></div></div>
+  <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
 </div>
@@ -331,11 +317,6 @@ function even(k, n) {
   const a = Array(n).fill('0');
   for (let i = 0; i < k; i++) a[Math.ceil(i * n / k)] = i ? '1' : '2';
   return a.join('');
-}
-function isEven(s) {
-  if (Object.keys(s.nudge).length) return false;
-  const n = s.hits.length, k = count(s), want = even(k, n).replace(/[^0]/g, '1'), have = s.hits.replace(/[^0]/g, '1');
-  return (want + want).includes(have);
 }
 /** A length in beats as a fraction, so that lengths can be compared exactly. */
 const fraction = v => { let d = 1; while (d < MAX_DIV && Math.abs(v * d - Math.round(v * d)) > 1e-6) d++; return [Math.round(v * d), d]; };
@@ -641,29 +622,29 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', forAll: 'One metre for all shapes', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', forAll: 'One metre for all shapes', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
-    part: 'The full cycle is too long, so this is a part of it', how: 'How it works', lang: 'Language', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
+    part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape to choose another. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many equal parts the bar is cut into.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape to choose another. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', forAll: 'Один розмір для всіх фігур', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', forAll: 'Один розмір для всіх фігур', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
     free: 'Зміщені удари можна ставити між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
-    part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', lang: 'Мова', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
+    part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури й обери інший. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'На скільки рівних частин поділено такт.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури й обери інший. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -891,7 +872,7 @@ function drawFloor(turns) {
     for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
     R.restore();
     R.fillStyle = colors.ink;
-    for (let j = 0; j < lane.n; j++) { R.globalAlpha = .5; dot(R, x0 + j * lane.wide / lane.n, y + 16, 1.8); R.fill(); }
+    for (let j = 0; j < lane.n; j++) { R.globalAlpha = .55; dot(R, x0 + j * lane.wide / lane.n, y + 16, Math.min(2.8, lane.wide / lane.n * .12)); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
     if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, X(h.beat), y, 1, faint, colors.ink, paperOf(row));
   });
@@ -1027,18 +1008,22 @@ function stepUnder(row, clientX) {
   const near = seen.map(h => ({ i: h.i, d: Math.abs(h.at * lane.k - x) })).sort((a, b) => a.d - b.d)[0];
   return near && near.d < Math.max(len / 2, 9) ? near.i : mod(clamp(Math.round(x / len), 0, lane.n - 1) + shiftOf(row), lane.n);
 }
-let grab = null;
+const fingers = matchMedia('(any-pointer: coarse)'); let grab = null;
 $('lanes').addEventListener('pointerdown', e => {
   const b = e.target.closest('.step'); if (!b || e.button) return;
   const row = rowOf(b), i = stepUnder(row, e.clientX), s = S.shapes[row];
-  grab = { row, i, x: e.clientX, y: e.clientY, moved: false, hits: s.hits, nudge: { ...s.nudge }, key: 'drag' + e.timeStamp, id: e.pointerId };
+  grab = { row, i, x: e.clientX, y: e.clientY, moved: false, hits: s.hits, nudge: { ...s.nudge }, shift: shiftOf(row), key: 'drag' + e.timeStamp, id: e.pointerId };
 });
 $('lanes').addEventListener('pointermove', e => {
   if (!grab || e.pointerId !== grab.id) return;
   const g = grab, by = (e.clientX - g.x) / (lanes[g.row].wide / g.hits.length);
   if (!g.moved) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) return; g.moved = true; try { $('lanes').setPointerCapture(e.pointerId); } catch {} $('lanes').classList.add('drag'); }
-  if (g.hits[g.i] === '0') return;
-  const free = snap === e.shiftKey, n = g.hits.length, q = g.i + by + (free ? g.nudge[g.i] || 0 : 0), to = mod(Math.round(q), n), off = free ? q - Math.round(q) : 0;
+  const n = g.hits.length;
+  if (g.hits[g.i] === '0') {      // from an empty step: every empty one on the way gets a hit
+    const a = mod(g.i - g.shift, n), b = clamp(Math.round(a + by), 0, n - 1); if (a === b && S.shapes[g.row].hits === g.hits) return;
+    sel = g.row; edit(g.key, () => { cur().hits = [...g.hits].map((c, i) => { const j = mod(i - g.shift, n); return c === '0' && a !== b && j >= Math.min(a, b) && j <= Math.max(a, b) ? '1' : c; }).join(''); }); return;
+  }
+  const free = (!snap && fingers.matches) !== e.shiftKey, q = g.i + by + (free ? g.nudge[g.i] || 0 : 0), to = mod(Math.round(q), n), off = free ? q - Math.round(q) : 0;
   sel = g.row;
   edit(g.key, () => { const s = cur(); s.hits = g.hits; s.nudge = { ...g.nudge }; const v = s.hits[g.i]; setHit(s, g.i, 0); setHit(s, to, v); delete s.nudge[to]; if (off) s.nudge[to] = off; });
 });
@@ -1075,6 +1060,7 @@ function drawing(shapes) {
 }
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
+const SIGN = '<span class="metre"><b></b><i></i><b></b></span>';
 const steppers = {};
 /** − number +, with hold to repeat and typing. */
 function stepper(id, label, get, set) {
@@ -1093,28 +1079,8 @@ function stepper(id, label, get, set) {
   const show = () => { const v = get(); input.value = v == null ? '–' : fmt(v, 1).replace(/\s/g, ''); };
   steppers[id] = { show() { if (document.activeElement !== input || input.value === '' || !/[.,]$/.test(input.value)) show(); const t = label(); input.setAttribute('aria-label', t); minus.setAttribute('aria-label', `${t}: ${W.less}`); plus.setAttribute('aria-label', `${t}: ${W.moreOf}`); }, able(on) { for (const e of [minus, plus, input]) e.disabled = !on; box.style.opacity = on ? '' : .45; } };
 }
-/** Hand-made patterns survive: a hit is added in the widest gap or taken from the end; only evenly spread ones are spread anew. */
-function setHits(v) {
-  edit('hits' + sel, () => {
-    const s = cur(), n = s.hits.length, k = count(s); v = clamp(Math.round(v), 0, MAX_STEPS);
-    if (v === k) return;
-    if (v > n || k === n && v > 0) {      // where every step is a hit, the steps follow
-      s.hits = even(v, v); s.nudge = {}; return; }
-    if (isEven(s) || Math.abs(v - k) > 1) { s.hits = v ? even(v, n) : '0'.repeat(n); s.nudge = {}; return; }
-    if (v < k) { setHit(s, Math.max(...[...s.hits].map((c, i) => c === '0' ? -1 : i)), 0); return; }
-    const on = [...s.hits].flatMap((c, i) => c === '0' ? [] : [i]); if (!on.length) { setHit(s, 0, 2); return; }
-    let best = 0, at = 0; on.forEach((a, q) => { const len = q + 1 < on.length ? on[q + 1] - a : on[0] + n - a; if (len > best) { best = len; at = a; } });
-    setHit(s, mod(at + Math.floor(best / 2), n), 1);
-  });
-}
-function setSteps(v) {
-  edit('steps' + sel, () => {
-    const s = cur(), n = s.hits.length; v = clamp(Math.round(v), 1, MAX_STEPS); if (v === n) return;
-    if (isEven(s) && count(s)) { s.hits = even(Math.min(count(s), v), v); return; }
-    s.hits = v < n ? s.hits.slice(0, v) : s.hits.padEnd(v, '0');
-  });
-}
-stepper('nHits', () => W.hitsWord, () => count(cur()), setHits);
+/** A step more is an empty one at the end, a step less takes the last. What is on the others stays. */
+const setSteps = v => edit('steps' + sel, () => { const s = cur(); v = clamp(Math.round(v), 1, MAX_STEPS); s.hits = s.hits.slice(0, v).padEnd(v, '0'); });
 stepper('nSteps', () => W.stepsWord, () => cur().hits.length, setSteps);
 stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }));
 stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }));
@@ -1174,18 +1140,18 @@ stepper('nBottom', () => W.bottom, () => metreNow().bottom, v => {      // 2, 4,
 $('mAll').addEventListener('change', e => {      // switched off, the others get back what they had
   together = e.target.checked; if (together ? !alike() : begun?.touched && begun.made === JSON.stringify(S.shapes)) again(); paint();
 });
-for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: $('bMetre').firstChild.outerHTML, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
+for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
 
 $('piers').addEventListener('click', e => { const b = e.target.closest('button'), m = metreNow(); if (b) setMetre('pier' + b.dataset.i, m.top, m.bottom || 8, prop(m.groups, +b.dataset.i)); });
 $('piers').addEventListener('keydown', e => {
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
   const all = [...$('piers').children].filter(b => !b.disabled), next = all[mod(all.indexOf(e.target) + d, all.length)]; for (const b of all) b.tabIndex = b === next ? 0 : -1; next.focus();
 });
-/** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape or the controls. */
+/** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape. */
 function placeMetre() {
   const gut = gutter(), beside = innerWidth > 760 && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
   const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
-  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, ((beside || opener === $('bMetre')) ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
+  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
 const metreBox = $('metre');
 let opener;
@@ -1196,7 +1162,6 @@ function showMetre(on, by, keys) {
   paint(); if (!on) { metreBox.hidePopover(); if (back) opener.focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
-$('bMetre').addEventListener('click', e => showMetre(!isOpen, $('bMetre'), !e.detail));
 document.addEventListener('pointerdown', e => { if (isOpen && !e.target.closest('#metre,.sign,.transport,#bUndo,#bRedo')) showMetre(false); });
 
 const spans = new Map, piers = new Map, DECK = 78, END = 14, bridge = $('bridge'), B = bridge.getContext('2d'); let scale, before = 0;      // how far each arch and each support has risen, from 0 to 1
@@ -1266,21 +1231,21 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: () => { sel = i; changed(); } }, make('b'), make('span'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: $('bMetre').firstChild.outerHTML, onclick: e => { const here = isOpen && sel === i; showMetre(false); sel = i; changed(); if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: () => { sel = i; changed(); } }, make('b'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => { const here = isOpen && sel === i; showMetre(false); sel = i; changed(); if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
     const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, g, p), make('div', { className: 'steps' })); attr(lane, 'role', 'group'); box.append(lane);
   }
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length; lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
-    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; p.children[1].replaceChildren(make('span', { textContent: say(k, W.hits1) }), make('span', { textContent: k === n ? '' : ', ' + say(n, W.steps1) })); p.children[1].dataset.wide = `${say(28, W.hits1)}, ${say(28, W.steps1)}`; attr(p, 'aria-pressed', i === sel);
+    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; attr(p, 'aria-label', `${W[s.snd]}: ${say(k, W.hits1)}, ${say(n, W.steps1)}`); attr(p, 'aria-pressed', i === sel);
     showSign(lane.querySelector('.sign'), metreFor(s), isOpen && i === sel);
-    p.children[2].hidden = !s.walk; p.children[2].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
+    p.children[1].hidden = !s.walk; p.children[1].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  $('wHits').textContent = W.hits1[plural(count(s))]; $('wInSteps').textContent = W.steps1[plural(s.hits.length)];
+  wordFor($('wInSteps'), W.steps1, s.hits.length);
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
@@ -1294,10 +1259,9 @@ function paint() {
 function showSign(button, m, open) {
   const [over, , below] = button.firstChild.children; over.textContent = m.top; below.textContent = m.bottom ?? '–'; attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); if (open != null) attr(button, 'aria-expanded', open);
 }
-/** The signature in the panel, and what stands in the window. */
+/** What stands in the window of the metre. */
 function paintMetre() {
-  const m = metreNow(); showSign($('bMetre'), m, isOpen);
-  if (!isOpen) return; together &&= alike();
+  if (!isOpen) return; const m = metreNow(); together &&= alike();
   const box = $('piers'), at = starts(m.groups); box.style.setProperty('--end', END + 'px');
   while (box.children.length > m.top) box.lastChild.remove();
   while (box.children.length < m.top) { const b = make('button', { type: 'button', tabIndex: -1 }); b.dataset.i = box.children.length; box.append(b); }
@@ -1313,9 +1277,10 @@ function speak(l) {
   for (const e of document.querySelectorAll('[data-l]')) { attr(e, 'aria-label', W[e.dataset.l]); if (e.tagName === 'BUTTON') e.title = W[e.dataset.l]; if (e.id === 'saveName') e.placeholder = W.saveName; }
   $('help').replaceChildren(...W.help.map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
   $('gap').replaceChildren(...GAPS.map(([a, b], i) => make('option', { value: i, textContent: b ? W.gap(a, b) : W.gapOff }))); $('gap').value = GAPS.indexOf(gap);
+  $('bLang').textContent = l === 'uk' ? 'English' : 'Українська'; $('bLang').lang = l === 'uk' ? 'en' : 'uk';
   paint(); layout();
 }
-for (const [id, l] of [['lUk', 'uk'], ['lEn', 'en']]) on(id, () => { store.set('lang', l); speak(l); });
+on('bLang', () => { const l = lang === 'uk' ? 'en' : 'uk'; store.set('lang', l); speak(l); });
 
 /* A group of choices is one tab stop, and arrows choose within it. */
 document.addEventListener('keydown', e => {

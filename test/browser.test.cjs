@@ -58,11 +58,14 @@ const parts = {
     await p.focus('.lane:nth-child(1) .step'); for (const k of ['ArrowRight', 'ArrowRight', 'Enter']) await p.keyboard.press(k); await wait(60); assert.equal(await hits(0), '2121');
     const drag = async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, a[1]); await p.mouse.move(...b); await p.mouse.up(); await wait(30); };
     await use(4); await drag(await at(0, 3), await at(0, 4)); assert.equal(await hits(0), '20001010');
+    // a slide along empty steps fills them and leaves the rest; a step more is an empty one
+    await drag(await at(0, 7), await at(0, 1)); assert.equal(await hits(0), '21111111'); await p.click('#bUndo'); assert.equal(await hits(0), '20001010');
+    await p.click('#nSteps button:last-child'); assert.equal(await hits(0), '200010100'); await p.click('#bUndo'); await wait(30);
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
-    await p.click('#bMetre'); await p.click('#piers button:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
+    await p.click('.lane .sign'); await p.click('#piers button:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
     await p.click('#mAll'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[2,2,2,3]]]');
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
@@ -74,7 +77,7 @@ const parts = {
   /** Every word on the page changes with the language, and nothing is left empty. */
   async words({ p, use }) {
     await use(4); await p.click('#bFine'); const words = () => p.evaluate(() => [...document.querySelectorAll('[data-t],.pick,#help dt,#meet')].map(e => e.textContent)), en = await words();
-    await p.click('#bMenu'); await p.click('#lUk'); const uk = await words();
+    await p.click('#bMenu'); await p.click('#bLang'); const uk = await words();
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
   async files({ p, c, url, state, use, wait, errors }) {
@@ -89,19 +92,19 @@ const parts = {
   },
   /** On a laptop and on a phone: nothing is wider than the window, three shapes need no scrolling on a laptop, and no control moves when a number beside it changes. */
   async fit({ p, use, wait }) {
-    await p.click('#bMenu'); await p.click('#lUk'); await p.keyboard.press('Escape');
+    await p.click('#bMenu'); await p.click('#bLang'); await p.keyboard.press('Escape');
     for (const [width, height] of [[1280, 620], [390, 844]]) {
       await p.setViewportSize({ width, height }); await use(4); await wait(300);
       const [over, down] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.equal(over, 0, `${width} wide`); if (width > 1000) assert(down <= 0, `${down} px too tall`);
       assert.deepEqual(await p.evaluate(() => {
         const where = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(' '), moved = [];
-        for (const id of ['nSteps', 'nHits', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
+        for (const id of ['nSteps', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
         return moved;
       }), [], `moved, ${width} wide`);
     }
   },
   async touch({ b, url, errors }) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(200);
+    const c = await b.newContext({ viewport: { width: 390, height: 640 }, hasTouch: true, isMobile: true, locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(200);
     await p.tap('#bOpen'); await p.tap(preset(4)); await p.waitForTimeout(80);
     const cdp = await c.newCDPSession(p), hits = () => p.evaluate(() => kolo.state.shapes[0].hits), at = async j => { const r = await (await p.$(`.lane:nth-child(1) .step:nth-child(${j + 1})`)).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height - 20 }; };
     const swipe = async (a, z) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [a] }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (z.x - a.x) * i / 6, y: a.y + (z.y - a.y) * i / 6 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(150); };

@@ -15,11 +15,12 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | | |
 |---|---|
 | Tap a step | nothing → hit → accent → soft |
+| Slide along empty steps | fills them with hits |
 | Drag a hit | moves it; hold Shift to land between steps |
 | Tap a shape's name | chooses it; its settings are below |
-| **steps** | into how many equal parts the bar is cut. Another number of them in the same bar makes a polyrhythm (3 against 4) |
-| **metre** | opens a window where the time signature is chosen, for all shapes or for one. Bars of different metres make a polymeter (7/16 over 4/4) |
-| **Fine-tune** | volume, swing, shifting, mirroring, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
+| **steps** | into how many equal parts the bar is cut. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
+| Tap a time signature | opens a window where it is chosen, for all shapes or for one. Bars of different metres make a polymeter (7/16 over 4/4) |
+| **Fine-tune** | volume, swing, shifting, mirroring, copying the shape, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
 Each loop is a bar, so every shape shows its own time signature, such as 4/4, 6/8 or 9/8. The count above it has the strong beat big, the relatively strong one bold and the weak ones pale. Until you choose a metre yourself, the grouping of an uneven one, such as 2+2+2+3, follows the hits.
 

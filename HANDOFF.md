@@ -24,7 +24,9 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **A quirky metronome, not a drummer simulator.** No drum kit, samples or mixer.
 - **The name is Колоритм, in English Kolorytm.** Up to 1.06 it was Коло, Kolo. The storage keys (`kolo.`) and `window.kolo`, which the tests use, keep the old name: new keys would lose people's saved patterns. In the Ukrainian texts *коло* still means a loop.
 - **A web page in one file.** No app, account, build step or network. It works offline.
-- **Few controls in sight:** hits, steps, metre, sound, tempo. The rest is behind Fine-tune and ⋯.
+- **Few controls in sight:** steps, sound, tempo, and the metre beside each shape. The rest is behind Fine-tune and ⋯.
+- **One way to do one thing.** Hits are set on the floor and nowhere else, the metre is opened from the signature beside the shape. Up to 1.12 there was also a counter of hits, a second signature among the controls and the numbers of hits and steps under each name; the owner found that confusing. Do not bring them back. What the counter did, spreading hits evenly, is done by tapping, and sliding along empty steps fills many at once.
+- **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
 - **Few words.** Nothing on the screen explains itself except under ⋯, where each line says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`). Words are plain, Ukrainian and English equal.
 
 **The picture**
@@ -38,15 +40,15 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **Things to press have depth, music is flat.** Buttons are raised, fields are wells, open and pressed ones sink, no outlines. All of it comes from the `--shadow-*` and `--emboss` variables, after the owner's Recorder Design System. Shapes, arches and supports stay flat, like Bauhaus. Warm light and dark grounds, Jost.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **The icon is Ararat as seen from Armenia:** Little Ararat on the left, Great Ararat on the right, the sun going down between them. Do not mirror it.
-- **Text may be larger than we set it.** The owner's browser seems to have a smallest font size of 18 (Safari has that setting). The column beside the floor is as wide as its longest words, measured in `layout`; on a phone the number of steps gives way first. To see it so: Chromium with `--blink-settings=minimumFontSize=18`.
+- **Text may be larger than we set it.** The owner's browser seems to have a smallest font size of 18 (Safari has that setting). The column beside the floor is measured in `layout`. To see it so: Chromium with `--blink-settings=minimumFontSize=18`.
 
 **Metre**
 
-- **Hits, steps, metre: nothing else sets a shape's time.** The metre says how long the bar is, and steps cut it into equal parts. So steps never change the metre: to go from 13/8 to 14/8 one changes the metre.
+- **Steps and metre: nothing else sets a shape's time.** The metre says how long the bar is, and steps cut it into equal parts. So steps never change the metre: to go from 13/8 to 14/8 one changes the metre.
 - **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it, and is never missing. Until a metre is chosen by hand, `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from the hits of all shapes with that loop.
 - **One beat for the whole board.** An eighth is equally long in every signature, so they can be compared. A length that is no whole number of notes on the common beat has no signature; then only the beats are counted.
 - **Choosing a metre never changes the speed or loses hits.** Hits placed by hand stay where they sound in their bar; a plain row takes the pulse of the new metre; a polyrhythm keeps its steps and spreads over the new bar. All changes start from the pattern as it was when the window opened, so 9/8 → 7/8 → 9/8 brings back everything. The switch *One metre for all shapes* is on when the shapes already share one; switching it off gives the others back what they had.
-- **A signature is written on a slant, in a button of its own,** as the owner drew it. The button always has room for 15/16, so nothing moves, and it opens the window of the metre. The one among the controls is as large as the numbers beside it and has an arrow.
+- **A signature is written on a slant, in a button of its own,** as the owner drew it. The button always has room for 15/16, so nothing moves, and it opens the window of the metre.
 - **The metre window must be clear at a glance.** It has ready signatures, one stepper (+ and − change the upper number; both can be typed), one switch that is a whole sentence, and the bridge. The first one had four steppers, *all shapes / this one*, and buttons to match supports and hits. Nobody could tell them apart: do not bring them back.
 - **The bridge.** The arches are the groups and stand on supports (*опори*, the owner's word for strong beats). Numbers that can be tapped are raised keys, and a support presses its key down. No two supports stand side by side: a new one pushes its neighbours along, so one tap turns 2+2+3 into 3+2+2.
 - **The window covers nothing it belongs to.** In a wide window it stands to the right of the signatures and above the controls.
@@ -115,6 +117,6 @@ Found the hard way in December 2026. These limits change, so check before relyin
 
 - **Not tried on a real iPhone or Android phone.** Tested in the engines of Chrome and Safari on a computer; touch and files only in Chrome's.
 - The sounds were checked as numbers, not by ear, and the grouping of Kolomyika (4+4+6) needs a musician's ear.
-- On a phone, 16 steps or more make narrow targets. Hits can still be dragged or set with − and +.
+- On a phone, 16 steps or more make narrow targets. Hits can still be dragged, and a slide along empty steps fills them.
 - Five or six shapes, or a very low window, need scrolling.
 - At most 6 shapes and 32 steps. MIDI stops at 10 minutes and WAV at 2 if the full cycle is longer.
