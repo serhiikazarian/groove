@@ -12,6 +12,7 @@ The tempo says exactly which note it counts. Nothing plays faster or slower than
 - **Tap**, + and −, and a typed number count the same note
 - The large time signature is a little smaller
 - No digits in **Patterns**: the time signatures under the names are gone
+- *Three against four* and *Five against four* are now **Triplet** and **Quintuplet**. A number in a name is always the metre shown at the top
 
 ## 1.30
 

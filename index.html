@@ -727,8 +727,8 @@ function wavFile(shapes, bpm, beats, rate = 44100) {
 /* A loop so many beats long, or of steps that go so many to a beat */
 const turn = (snd, hits, beats, more) => ({ snd, hits, beats, ...more }), step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
 const PRESETS = [
-  { uk: 'Три проти чотирьох', en: 'Three against four', bpm: 96, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4)] },
-  { uk: 'П’ять проти чотирьох', en: 'Five against four', bpm: 84, shapes: [turn('knock', '2111', 4), turn('thud', '21111', 4)] },
+  { uk: 'Тріоль', en: 'Triplet', bpm: 96, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4)] },
+  { uk: 'Квінтоль', en: 'Quintuplet', bpm: 84, shapes: [turn('knock', '2111', 4), turn('thud', '21111', 4)] },
   { uk: 'Драбина', en: 'Ladder', bpm: 66, shapes: [turn('thud', '21', 4), turn('tick', '211', 4), turn('knock', '2111', 4), turn('clack', '21111', 4), turn('ding', '211111', 4)] },
   { uk: 'Тресильйо', en: 'Tresillo', bpm: 100, shapes: [turn('thud', '20010010', 4), turn('knock', '2111', 4), turn('hiss', '1313131313131313', 4, { vol: 60 })] },
   { uk: 'Клаве сон', en: 'Son clave', bpm: 100, shapes: [turn('clack', '1001001000101000', 4), turn('thud', '2111', 4, { vol: 65 })] },

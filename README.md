@@ -30,7 +30,7 @@ In the metre window, tap a ready time signature, or use + and − for any other.
 
 The line under the board says after how long everything repeats. While Silence is on, it says how many loops are heard and how many are not.
 
-To start from something ready, open **Patterns**. It has three against four, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
+To start from something ready, open **Patterns**. It has a triplet against four beats, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
 
 Your own patterns are saved in the browser. Under ⋯ you can export one as MIDI or WAV, or copy a link that holds all of it.
 
