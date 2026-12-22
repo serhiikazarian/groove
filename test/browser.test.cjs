@@ -32,6 +32,17 @@ const parts = {
     });
     await q.goto(url); await q.waitForSelector('html.ready'); await q.click('#play'); await q.waitForFunction(() => __at.length); await q.waitForTimeout(100);
     assert.deepEqual(await q.evaluate(() => __at.map(t => +(t - __at[0]).toFixed(4))), [0, .25, .5, .75, 1, 1.25, 1.5, 1.75]);
+    // a change made right at a hit neither doubles nor loses it. The clock is set by hand, to the edge up to which the booked sounds are kept
+    const e = await c.newPage(); await e.addInitScript(() => {
+      localStorage.setItem('kolo.now', '{"bpm":120,"shapes":[{"snd":"knock","hits":"1111","beats":4}]}'); window.__now = 1; window.__on = new Set(); window.Worker = class { terminate() {} };
+      Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => __now });
+      AudioBufferSourceNode.prototype.start = function (t) { this.t = t; __on.add(this); }; AudioBufferSourceNode.prototype.stop = function () { if (this.t > __now) __on.delete(this); };
+    });
+    await e.goto(url); await e.waitForSelector('html.ready'); await e.click('#play'); await e.waitForFunction(() => __on.size);
+    assert.deepEqual(await e.evaluate(() => {
+      const vol = document.getElementById('rVol'); for (let i = 0; i < 40; i++) { __now = 1.09 + i / 2 - .03; vol.value = 60 + i; vol.dispatchEvent(new Event('input')); }
+      const beats = [...__on].map(n => Math.round((n.t - 1.09) * 2)); return Array.from({ length: 40 }, (_, i) => beats.filter(b => b === i).length).join('');
+    }), '1'.repeat(40));
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {

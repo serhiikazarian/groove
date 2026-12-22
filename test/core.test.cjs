@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -46,9 +46,14 @@ eq(m(tamzara),'9/8 2+2+2+3');let t=to(tamzara,9,2,[3,3,3]);eq([m(t),t.hits],['9/
 t=to(s(x.turn('clack','1001001000101000',4)),7,2);eq([m(t),t.hits,t.beats],['7/8 3+2+2','10010010001010',3.5]);t=to(s(x.turn('tick','2111',4)),7,2);eq([m(t),t.hits],['7/8 2+2+3','2313133']);
 t=to(s(x.turn('tick','211',4)),5,1);eq([m(t),t.hits,t.beats],['5/4 3+2','211',5]);for(const g of [[t],[s(x.step('hiss','21010',4)),tamzara]])eq(x.unpack(x.pack(x.cleanGroove({shapes:g}))).shapes,x.cleanGroove({shapes:g}).shapes);
 eq([[2,2,3],[2,2,2,3],[3,3,3],[2,2,2,2]].map((g,i)=>x.prop(g,[3,3,2,3][i]).join('+')),['3+2+2','3+2+2+2','2+2+2+3','3+3+2']);
+// hits spread evenly keep their first place and their strength; a beat cut into five has a signature, which can be left, come back to and sent
+eq([x.spread(s({hits:'21300000'})),x.spread(s({hits:'0121'}))],['20010030','1102']);eq([x.isEven(s({hits:'20010030'})),x.isEven(s({hits:'21300000'}))],[true,false]);
+{const five=s(x.step('clack','2010020100201',5)),by20=s(x.inMetre(s(x.turn('tick','2111',4)),x.metreOf([five],s(x.turn('tick','2111',4))),13,5,null,20));eq([m(five),m(by20),by20.beats],['13/20 5+5+3','13/20 5+5+3',2.6]);eq(x.unpack(x.pack(x.cleanGroove({shapes:[by20]}))).shapes[0],by20)}
+// two bars of 5/4 are not one of 10/8, and a hit halfway between two new steps leaves room for the next one
+eq(m(s({hits:'2001001010',beats:10})),'5/4 3+2');eq(x.count(to(s(x.turn('tick','0110000000000000',4)),9,1)),2);
 // a link made before 1.09 counts steps to a beat; signatures of one board are built on one beat, or have none
 eq(x.unpack(btoa('[100,[0,"2001010",-4,80,0,0,0,1,{}],[2,"110110",-3,80,0,0,0,1,{}]]')).shapes.map(v=>m(v)+' '+v.beats),['7/16 3+2+2 1.75','6/8 3+3 2']);
-const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'step',div:4})];eq(odd.map(v=>x.metreOf(odd,v).top||0),[0,15])}
+const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'step',div:4})];eq(odd.map(v=>x.metreOf(odd,v).top||0),[13,15])}
 // the page stays light: 65 KB as sent when this was written
 const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<70000,'index.html has grown to '+sent+' bytes as sent');
 console.log('ok');

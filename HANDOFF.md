@@ -24,8 +24,8 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **A quirky metronome, not a drummer simulator.** No drum kit, samples or mixer.
 - **The name is Колоритм, in English Kolorytm.** Up to 1.06 it was Коло, Kolo. The storage keys (`kolo.`) and `window.kolo`, which the tests use, keep the old name: new keys would lose people's saved patterns. In the Ukrainian texts *коло* still means a loop.
 - **A web page in one file.** No app, account, build step or network. It works offline.
-- **Few controls in sight:** steps, sound, tempo, and the metre beside each shape. The rest is behind Fine-tune and ⋯.
-- **One way to do one thing.** Hits are set on the floor and nowhere else, the metre is opened from the signature beside the shape. Up to 1.12 there was also a counter of hits, a second signature among the controls and the numbers of hits and steps under each name; the owner found that confusing. Do not bring them back. What the counter did, spreading hits evenly, is done by tapping, and sliding along empty steps fills many at once.
+- **Few controls in sight:** steps, sound, tempo, and the metre by the count. The rest is behind Fine-tune and ⋯.
+- **One way to do one thing.** Hits are set on the floor and nowhere else, the metre is opened from the signature by the count. Up to 1.12 there was also a counter of hits, a second signature among the controls and the numbers of hits and steps under each name; the owner found that confusing. Do not bring them back. What the counter did, spreading hits evenly, is one button in Fine-tune, *Evenly*: it takes the hits there are. Sliding along empty steps fills many at once.
 - **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
 - **Few words.** Nothing on the screen explains itself except under ⋯, where each line says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`). Words are plain, Ukrainian and English equal.
 
@@ -46,8 +46,10 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 
 - **Steps and metre: nothing else sets a shape's time.** The metre says how long the bar is, and steps cut it into equal parts. So steps never change the metre: to go from 13/8 to 14/8 one changes the metre.
 - **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it, and is never missing. Until a metre is chosen by hand, `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from the hits of all shapes with that loop.
-- **One beat for the whole board.** An eighth is equally long in every signature, so they can be compared. A length that is no whole number of notes on the common beat has no signature; then only the beats are counted.
+- **One beat for the whole board.** An eighth is equally long in every signature, so they can be compared. A length that is no whole number of notes on the common beat has no signature; then only the beats are counted. This is rare: a dotted board, or more than 32 counts.
 - **Choosing a metre never changes the speed or loses hits.** Hits placed by hand stay where they sound in their bar; a plain row takes the pulse of the new metre; a polyrhythm keeps its steps and spreads over the new bar. All changes start from the pattern as it was when the window opened, so 9/8 → 7/8 → 9/8 brings back everything. The switch *One metre for all shapes* is on when the shapes already share one; switching it off gives the others back what they had.
+- **A signature stands once, where the count begins,** as in sheet music, for all shapes that share it; another metre has its own count and signature. Beside every shape it took too much room. It opens the window for the chosen shape if that one shares it. The owner was shown two others: a small one under each name, and one only at the chosen shape or under the mouse, which a phone does not have.
+- **A beat cut into five, seven and so on** is a lower number of its own: 13/20 is thirteen steps, five to a beat (`note` in the code). It is typed in the window; a ready pattern and *Surprise me* show that it exists. It took the place of the control *beats | division*, which nobody could read.
 - **A signature is written on a slant, in a button of its own,** as the owner drew it. The button always has room for 15/16, so nothing moves, and it opens the window of the metre.
 - **The metre window must be clear at a glance.** It has ready signatures, one stepper (+ and − change the upper number; both can be typed), one switch that is a whole sentence, and the bridge. The first one had four steppers, *all shapes / this one*, and buttons to match supports and hits. Nobody could tell them apart: do not bring them back.
 - **The bridge.** The arches are the groups and stand on supports (*опори*, the owner's word for strong beats). Numbers that can be tapped are raised keys, and a support presses its key down. No two supports stand side by side: a new one pushes its neighbours along, so one tap turns 2+2+3 into 3+2+2.
@@ -66,7 +68,7 @@ A shape is:
 - `hits` has one digit per step: `0` nothing, `1` hit, `2` accent, `3` soft.
 - `nudge` moves a hit off its step, in steps.
 - `beats` is the length of the loop and need not be whole: 7/8 is 3.5. Patterns saved up to 1.08 may have `by: 'step'` and `div`, steps to a beat, instead; `cleanShape` turns them into `beats`.
-- `metre` is there only if chosen by hand: how the counts are grouped, and how many counts make a beat. `inMetre` moves a shape into another metre, `prop` puts up or takes away a support.
+- `metre` is there only if chosen by hand: how the counts are grouped, how many counts make a beat, and `note`, the lower number, only when it is not 2, 4, 8, 16 or 32. `inMetre` moves a shape into another metre, `prop` puts up or takes away a support.
 - `walk` and `every` are Drift: so many steps ahead, every so many loops. In the code a loop is called a *turn*.
 
 Rules worth keeping:
