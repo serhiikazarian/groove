@@ -129,7 +129,7 @@ const parts = {
     const before = await state(); await p.reload(); await wait(200); assert.deepEqual(await state(), before);
   },
   async live({ p, state, wait }) {
-    await p.click('#nBpm button:last-child'); const v = (await state()).bpm; await p.keyboard.press('Space'); await wait(300);
+    await p.click('#nBpm button:last-child'); const v = (await state()).bpm; await p.keyboard.press('Space'); await p.waitForFunction(() => kolo.context?.currentTime > .3);
     assert.equal((await state()).bpm, v, 'Space plays even after a button was clicked'); assert.equal(await p.getAttribute('#play', 'aria-label'), 'Stop');
     for (let i = 0; i < 60; i++) { await p.keyboard.press('d'); await wait(25); }
     await p.evaluate(() => { for (let i = 0; i < 5; i++) setTimeout(() => document.getElementById('tap').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), i * 400); }); await wait(1900); assert(Math.abs((await state()).bpm - 150) < 6);
@@ -138,7 +138,7 @@ const parts = {
   /** One loop loud, one silent: nothing sounds in the second, while the page goes on playing. */
   async silence({ p, use, wait }) {
     await use(1); await p.fill('#nBpmIn', '240'); await p.keyboard.press('Enter'); await p.click('#bMenu'); await p.selectOption('#gap', '3'); await p.keyboard.press('Escape');
-    await p.click('#play'); await wait(4300); const t = await p.evaluate(() => __s.map(x => x[0])), loops = new Set(t.map(x => Math.floor(x - t[0] + 1e-6)));
+    await p.click('#play'); await p.waitForFunction(() => kolo.context?.currentTime > 4.6, null, { timeout: 15000 }); const t = await p.evaluate(() => __s.map(x => x[0])), loops = new Set(t.map(x => Math.floor(x - t[0] + 1e-6)));
     assert.deepEqual([...loops], [0, 2, 4]);
   },
   /** Drift explains itself: setting it shows the move once, and while it plays a bar fills until the next move. */
