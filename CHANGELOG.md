@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.39
+
+- **At its limit every + and − answers.** The button is dimmed, and a press gives the number a small springy push against the wall. It is the same for steps, tempo, metre, Drift and the tempo to speed up to, for the arrow keys, and when a number out of range is typed. Hold the button down, and it happens once
+- *Add a shape*, *Copy* and *Add a bar* are dimmed too when no more will fit, and a press says why
+
 ## 1.38
 
 - **Every pill is 5% smaller,** the time signatures, Play and the tempo too. Under a finger they are as easy to hit as before, or easier
