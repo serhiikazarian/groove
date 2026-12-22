@@ -2,6 +2,21 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.04
+
+Tidier inside, and steadier over a long practice.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Playing for a long time in a hidden tab no longer makes the picture freeze when you come back
+- After Stop the page rests completely, which saves a little battery
+- The help on Drift no longer mentions the rings, which were removed in 1.03
+- The drawing code is split into clear parts. It looks and sounds the same
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.03
 
 Quieter drift, and a clean first beat.
