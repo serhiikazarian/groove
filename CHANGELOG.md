@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.22
+
+A link to Kolorytm shows a picture in messengers and social networks.
+
 ## 1.21
 
 The metre can change from bar to bar: 4/4, then 7/8.
