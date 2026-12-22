@@ -110,15 +110,15 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .lane > .like:not([aria-expanded=true]) { color: var(--muted); background: color-mix(in srgb, var(--sunk) 45%, transparent); box-shadow: none; } .like .metre { font-weight: 500; }
 .lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); }
 .crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
-.crown .sign { position: relative; width: 138px; height: 75px; border-radius: 27px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
+.crown .sign { position: relative; width: 122px; height: 66px; border-radius: 24px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
 .crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
-.crown .metre { width: 99px; height: 62px; font-size: 41px; line-height: 36px; font-weight: 700; letter-spacing: -1.6px; } .crown .metre b { width: 48px; } .crown .metre i { height: 78px; width: 2.5px; box-shadow: none; }
+.crown .metre { width: 87px; height: 55px; font-size: 36px; line-height: 32px; font-weight: 700; letter-spacing: -1.4px; } .crown .metre b { width: 42px; } .crown .metre i { height: 69px; width: 2.5px; box-shadow: none; }
 /* A metre that changes: a signature for each bar. A short line is under the chosen one, and the one that is playing stands out. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 106px; height: 64px; border-radius: 22px; } header:not([data-bars="1"]) .metre { width: 83px; height: 53px; font-size: 34px; line-height: 30px; } header:not([data-bars="1"]) .metre b { width: 40px; } header:not([data-bars="1"]) .metre i { height: 67px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
-[data-bars="2"] { --half: 110px; } [data-bars="3"] { --half: 166px; } [data-bars="4"] { --half: 223px; }
+.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 94px; height: 57px; border-radius: 20px; } header:not([data-bars="1"]) .metre { width: 74px; height: 47px; font-size: 30px; line-height: 27px; } header:not([data-bars="1"]) .metre b { width: 36px; } header:not([data-bars="1"]) .metre i { height: 59px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
+[data-bars="2"] { --half: 98px; } [data-bars="3"] { --half: 149px; } [data-bars="4"] { --half: 199px; }
 .crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); }
 /* 4/20 */
-#leaf { display: none; position: absolute; left: calc(50% + var(--half, 69px) - 22px); top: -11px; width: 59px; height: 59px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 10s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
+#leaf { display: none; position: absolute; left: calc(50% + var(--half, 61px) - 22px); top: -11px; width: 59px; height: 59px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 10s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
 @keyframes peek { 0%, 100% { transform: translate(-30px, 34px) scale(.5); } 6%, 32%, 58%, 95% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 100% { visibility: hidden; } }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -214,8 +214,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2 { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
 .card { position: relative; }
-.card > button:first-child { width: 100%; padding: 10px 6px 10px; border-radius: 16px; display: grid; justify-items: center; gap: 8px; font-size: 14px; line-height: 18px; align-content: start; height: 100%; }
-.card small { margin-top: -6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.card > button:first-child { width: 100%; padding: 10px 6px 10px; border-radius: 16px; display: grid; justify-items: center; gap: 8px; font-size: 14px; line-height: 1.25; align-content: start; height: 100%; }
 .card > button:first-child:hover { background: var(--sunk); }
 .card > .back:first-child { align-content: center; color: var(--muted); }
 #mine { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -256,7 +255,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
-  .crown .sign { width: 120px; height: 54px; border-radius: 22px; } .crown .metre { width: 86px; height: 48px; font-size: 32px; line-height: 28px; } .crown .metre b { width: 42px; } .crown .metre i { height: 64px; } header { --half: 60px; } header:not([data-bars="1"]) .crown .sign { width: 90px; height: 54px; } header:not([data-bars="1"]) .metre { width: 70px; height: 42px; font-size: 27px; line-height: 24px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 54px; } .crown { gap: 6px; } [data-bars="2"] { --half: 92px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
+  .crown .sign { width: 106px; height: 48px; border-radius: 20px; } .crown .metre { width: 76px; height: 42px; font-size: 28px; line-height: 25px; } .crown .metre b { width: 37px; } .crown .metre i { height: 56px; } header { --half: 53px; } header:not([data-bars="1"]) .crown .sign { width: 80px; height: 48px; } header:not([data-bars="1"]) .metre { width: 62px; height: 37px; font-size: 24px; line-height: 21px; } header:not([data-bars="1"]) .metre b { width: 30px; } header:not([data-bars="1"]) .metre i { height: 48px; } .crown { gap: 6px; } [data-bars="2"] { --half: 83px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
   [data-bars="4"] .crown .metre.metre { width: 53px; height: 34px; font-size: 21px; line-height: 19px; } [data-bars="4"] .crown .metre.metre b { width: 26px; } [data-bars="4"] .crown .metre.metre i { height: 43px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
@@ -354,7 +353,7 @@ input[type=range]:disabled { opacity: .4; }
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.30</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.31</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -475,14 +474,22 @@ const settle = shapes => { const all = shapes.map(s => metreOf(shapes, s)); retu
 const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap((g, q) => Array.from({ length: g }, (_, i) => ({ force: i ? 0 : q ? 1 : 2 })))
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
-/** Whether the bar goes in beats of three eighths, as 6/8, 9/8 and 12/8 usually do, or of three sixteenths, as 12/16. */
-const compound = (m, bottom = 8) => m.bottom === bottom && m.groups.every(g => g % 3 === 0);
-/** What the tempo counts, in quarters: 1, 1.5 for a dotted quarter, or .75 for a dotted eighth. `beat` is a beat as it is kept here, `shown` the note a musician counts in that metre, so that 12/8 at 100 is always equally fast.
-    Bars of both kinds on one board share the beat they are kept in. The hits alone never change it: a metre in eighths has to be chosen by hand. */
+/** The metre of a bar, also where no note fits: then every step is a count. */
+const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 32), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
+const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), m.groups, s.bars && m.bars].join(':'); }).join('+');
+/** The rows of the shapes in the main metre: the one that most shapes without a metre of their own share, or else that of the first. */
+function mainOf(shapes) {
+  const by = {}, many = a => shapes[a[0]].bars ? 9 : a.length, none = shapes.every(s => s.own); shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
+}
+/** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. A lower number like 20 is no note one could draw, so there it is a quarter. */
+function beatNote({ top, bottom, groups }) {
+  if (!Number.isInteger(Math.log2(bottom))) return 1; const fit = n => groups.every(g => g % n === 0);
+  if (top > 3 && fit(3)) return 12 / bottom;
+  let n = 1; if (top > 4) while (bottom / n > 4 && fit(2 * n)) n *= 2; return 4 * n / bottom;
+}
+/** What the tempo counts, in quarters: `shown` is the beat of the main metre, the large one above, and where that changes, of its first bar, as in a score. `beat` is a beat as it is kept here, by that metre too, so 12/8 at 100 is always equally fast. */
 function tempoNote(shapes) {
-  shapes = flat(shapes); const beat = eighths(shapes) === 3 ? 1.5 : 1, all = shapes.map(s => metreOf(shapes, s)), threes = all.filter(m => compound(m)).length;
-  if (all.every(m => compound(m, 16)) && shapes.every(chosen)) return { beat, shown: .75 };
-  return { beat, shown: threes === all.length && (beat > 1 || shapes.every(chosen)) ? 1.5 : threes ? beat : 1 };
+  const m = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0)), beat = m.top ? 4 * m.per / m.bottom : eighths(shapes) / 2; return { beat, shown: m.top ? beatNote(m) : beat };
 }
 /** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. */
 function stepNote(shapes, s) {
@@ -658,7 +665,7 @@ function midiFile(shapes, bpm, beats) {
   const str = s => [...s].map(c => c.charCodeAt(0)), u32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8, n & 255];
   const vlq = n => { const o = [n & 127]; while (n >>= 7) o.unshift(n & 127 | 128); return o; };
   const { beat } = tempoNote(shapes), ticks = beat * PPQ, end = Math.round(beats * ticks), signs = shapes.map(s => pieces(s).map(p => metreOf(shapes, p))), key = row => row.map(m => [m.top, m.bottom, row.length > 1 && m.bars]).join(), same = signs.every(row => key(row) === key(signs[0])) && signs[0].every(m => Number.isInteger(Math.log2(m.bottom))) ? signs[0] : [];
-  const turns = []; for (let t = 0; same.length && t < (same.length > 1 ? beats : 1e-6);) for (const m of same) { if (t < beats) turns.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), compound(m) ? 36 : compound(m, 16) ? 18 : 24, 8]]); t += m.top * m.unit * m.bars; }
+  const turns = []; for (let t = 0; same.length && t < (same.length > 1 ? beats : 1e-6);) for (const m of same) { if (t < beats) turns.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), 24 * beatNote(m), 8]]); t += m.top * m.unit * m.bars; }
   const chunk = (events) => {
     events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const bytes = []; let at = 0;
@@ -891,7 +898,7 @@ function unbook() {
 }
 /** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
 const pace = () => { const { beat, shown } = tempoNote(S.shapes); return beat / shown; };
-const tempo = () => +(S.bpm * pace()).toFixed(1);
+const tempo = () => { const v = S.bpm * pace(); return +v.toFixed(v < 1000 ? 1 : 0); };
 const setTempo = (v, by = 0) => edit('bpm', () => setBpm((by > 0 ? Math.floor(v) : by < 0 ? Math.ceil(v) : v) / pace()));
 /** Only after `unbook`, or the new tempo waits for what is booked. */
 function setBpm(v) {
@@ -1009,11 +1016,7 @@ function placeCrown(main) {
   all.forEach((m, q) => { const b = box.children[q + 1], on = mine && barNow() === q; showSign(b, m, isOpen && !solo && on); attr(b, 'aria-current', all.length > 1 && on); }); if (all.length < 2) box.lastChild.classList.remove('rest');
   box.parentNode.dataset.bars = all.length; box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
 }
-/** The rows of the shapes in the common metre: the one that most shapes without a metre of their own share, or else that of the first. */
-function mainOnes(shapes = S.shapes) {
-  const by = {}, many = a => shapes[a[0]].bars ? 9 : a.length, none = shapes.every(s => s.own); shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
-}
-const signsOf = (s, shapes = S.shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), m.groups, s.bars && m.bars].join(':'); }).join('+');
+const mainOnes = (shapes = S.shapes) => mainOf(shapes);
 /** Where the metre changes, the signature of the bar that is playing stands out. */
 function lightBar(beat) {
   const s = S.shapes[mainOnes()[0]], at = playing && s.bars ? mod(beat, s.beats) + 1e-6 : -1; let from = 0;
@@ -1409,8 +1412,7 @@ for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i')
 let isOpen = false, begun = null, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre
 const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
-const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 32), unit: s.beats / n, bars: 1 }; }, metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
-const signOf = m => m.top + '/' + m.bottom;
+const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
 function begin() {
   const made = JSON.stringify(S.shapes), q = barNow(); if (begun?.sel === sel && begun.q === q && begun.solo === solo && begun.made === made) return begun;
   const shapes = JSON.parse(made); return begun = { sel, q, solo, main: mainOnes(), made, shapes, metres: shapes.map(s => metreOf(shapes, piece(s, Math.min(q, barsOf(s).length - 1)))), known: {} };
@@ -1467,8 +1469,8 @@ document.addEventListener('pointerdown', e => { if (isOpen && !e.target.closest(
 
 /* Patterns */
 function use(g) { edit('use' + performance.now(), () => { const c = cleanGroove(g); S.shapes = settle(c.shapes); setBpm(c.bpm); sel = chosenBar = 0; last.length = 0; }); $('patterns').hidePopover(); }
-function card(name, g, drop) {      // under the name stands the metre that will be above everything
-  const { shapes } = cleanGroove(g), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }), make('small', { textContent: pieces(shapes[mainOnes(shapes)[0]]).map(p => { const m = metreIn(shapes, p); return m.bottom ? signOf(m) : ''; }).join(' ') })));
+function card(name, g, drop) {      // the metre is said, not shown: no digits in this window
+  const { shapes } = cleanGroove(g), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }))); attr(c.firstChild, 'aria-label', [name, ...pieces(shapes[mainOnes(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom).map(signOf)].join(', '));
   if (drop) { const b = make('button', { type: 'button', className: 'drop', textContent: '×', onclick: drop }); b.setAttribute('aria-label', `${W.drop}: ${name}`); c.append(b); }
   return c;
 }
@@ -1543,7 +1545,7 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  wordFor($('wInSteps'), W.steps1, curBar().hits.length); drawNote($('stepNote'), stepNote(S.shapes, curBar())); $('nBpmIn').classList.toggle('long', $('nBpmIn').value.length > 4); const { shown } = tempoNote(S.shapes); drawNote($('tempoNote'), { note: shown < 1 ? 8 : 4, dot: shown !== 1 });
+  wordFor($('wInSteps'), W.steps1, curBar().hits.length); drawNote($('stepNote'), stepNote(S.shapes, curBar())); $('nBpmIn').classList.toggle('long', /\d{4}|.{5}/.test($('nBpmIn').value)); const { shown } = tempoNote(S.shapes), dot = Number.isInteger(Math.log2(shown / 3)); drawNote($('tempoNote'), { note: (dot ? 6 : 4) / shown, dot });
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = sw > 50 ? sw + '%' : W.straight;

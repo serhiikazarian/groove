@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote stepNote addBar piece'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -59,7 +59,12 @@ const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'
 eq([late('1111',4),late('111',4).length,late('111111',4)[1],late('11111',2.5,{groups:[2,3],per:2}),late('11111111',4).slice(0,4)],[[0,1,2,3],3,.667,[0,.5,1,1.5,2],[0,.75,1,1.75]])}
 // a signature at one tempo is always equally fast, a step is written as a musician would, and a MIDI file opens in the metre and the speed that are heard
 {const bell=x.cleanGroove(x.PRESETS.find(p=>p.en==='Bembé')).shapes,row=s(x.turn('tick','2111',4)),by=(top,per,sh=row)=>s(x.inMetre(sh,x.metreOf([sh],sh),top,per)),note=(hits,beats)=>{const v=s(x.turn('tick',hits,beats)),n=x.stepNote([v],v);return n.ratio||n.note+(n.dot?'.':'')+(n.tuplet?'/'+n.tuplet:'')};
-eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])],[by(12,4)],[by(12,4),by(4,1)]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1],[1,.75],[1,1]].map(([beat,shown])=>({beat,shown})));
+eq([bell,[by(12,2)],[row],[by(7,2)],[by(7,2),by(4,1)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])],[by(12,4)],[by(12,4),by(4,1)]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,.5],[1,.5],[1,1.5],[1.5,1],[1,.75],[1,.75]].map(([beat,shown])=>({beat,shown})));
+const beat=(sign,groups)=>{const [top,low]=sign.split('/').map(Number),per=low/4;return x.tempoNote([s({hits:'1'.repeat(top),beats:top/per,metre:{groups:groups||x.usual(top,low),per,...low===20&&{note:20}}})]).shown};
+eq(['2/2','3/2','4/4','3/4','5/4','7/4','6/4','3/8','4/8','6/8','9/8','5/8','10/8','5/16','7/16','8/16','10/16','6/16','13/20'].map(v=>beat(v)),[2,2,1,1,1,1,3,.5,.5,1.5,1.5,.5,.5,.25,.25,1,.5,.75,1]);eq([beat('8/8',[2,2,2,2]),beat('8/8'),beat('9/8',[2,2,2,3]),beat('6/4',[2,2,2])],[1,.5,.5,1]);
+// every metre, alone and beside another: the note and the number of the tempo are what sounds, and the note falls on every strong beat
+for(let top=1;top<18;top++)for(const low of [2,4,8,16,32,20])for(const [old,per] of [[row,low/4],[bell[0],low*3/8]]){const a=low===20||top/per>32?0:x.inMetre(old,x.metreOf([old],old),top,per);if(!a)continue;const v=s(a),m=x.metreOf([v],v),{beat,shown}=x.tempoNote([v]),[p,q]=x.hitsBetween({...v,hits:'1'.repeat(top*m.bars),nudge:{}},0,2*v.beats).map(h=>h.beat),counts=shown*low/4;let at=0;
+A(Math.abs(counts*(q-p)*beat/shown-1)<1e-6&&m.groups.every(g=>Number.isInteger(at/counts)&&(at+=g)),top+'/'+low);eq(x.tempoNote([v,{...bell[0],own:true},{...row,own:true}]),{beat,shown})}
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up

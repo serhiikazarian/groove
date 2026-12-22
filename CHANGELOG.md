@@ -2,6 +2,17 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.31
+
+The tempo says exactly which note it counts. Nothing plays faster or slower than before, only the note and the number change.
+
+- The note is always the beat of the large time signature: a quarter in 4/4, a half in 2/2, a dotted quarter in 6/8, 9/8 and 12/8, a dotted half in 6/4, an eighth in 3/8 and 4/8
+- In uneven metres it is the short note all their beats have in common: an eighth in 5/8, 7/8, 10/8 and 9/8 = 2+2+2+3, a sixteenth in 7/16. **Jurjuna** now says ♪ = 264 instead of ♩ = 132
+- A shape with a metre of its own no longer changes that note. Where the metre changes from bar to bar, the first bar gives it
+- **Tap**, + and −, and a typed number count the same note
+- The large time signature is a little smaller
+- No digits in **Patterns**: the time signatures under the names are gone
+
 ## 1.30
 
 - **Drift** is shown by two bold angles in the colour of the shape, in place of the plain arrow. They draw together as the shift comes near, and exactly on it run to the left, one for every step of the shift, up to four. If your system asks for less motion, they stay still
