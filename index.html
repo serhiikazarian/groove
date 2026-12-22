@@ -68,7 +68,7 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-button:disabled { opacity: .35; cursor: default; }
+button:disabled, [aria-disabled=true] { opacity: .35; cursor: default; }
 :focus-visible { outline: 2px solid var(--knock); outline-offset: 2px; }
 [hidden] { display: none !important; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -79,7 +79,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 /* What can be pressed answers the hand like a spring, under a pointer too: every button but the steps and strokes of the board, which light up. In .sounds it is the shape that grows. */
 button:not(.step, .count), .sounds i { transition: scale var(--spring); }
 @media (hover: hover) { button:not(.step, .count, .sounds *):hover { scale: var(--grow, 1.06); } }
-button:not(.step, .count):active { scale: .94; } button:disabled { scale: none !important; }
+button:not(.step, .count):active { scale: .94; } button:disabled { scale: none !important; } button[aria-disabled=true] { --grow: 1 !important; }      /* at its limit: dimmed, but it still answers a press */
 .stepper button { --grow: 1.22; } .crown .sign, .card > button, #bLang { --grow: 1.04; } .drop.drop { --grow: 1.2; } .mute { --grow: 1.12; } .pick { transform-origin: 0 50%; }
 .pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
 .pill.move { display: inline-flex; align-items: center; gap: 6px; }
@@ -371,7 +371,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
    A shape: { snd, hits: "2010" (one digit per step: 0 none, 1 hit, 2 accent, 3 soft), nudge: {step: ±0.5 of a step},
    beats: how long the loop is, not always whole, swing (0…0.5 of a step), walk, every, vol, mute, metre: { groups, per } if chosen by hand } */
 const SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
-const MAX_SHAPES = 6, MAX_STEPS = 32, MAX_BEATS = 32, MAX_DIV = 12;
+const MAX_SHAPES = 6, MAX_STEPS = 32, MAX_BEATS = 32, MAX_DIV = 12, MAX_EVERY = 16;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mod = (a, n) => ((a % n) + n) % n;
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
@@ -700,7 +700,7 @@ function cleanShape(s) {
   return {
     snd: SOUNDS.includes(s.snd) ? s.snd : 'tick', hits, nudge, beats: cleanBeats(div ? T : s.beats),
     swing: Number.isFinite(+s.swing) ? clamp(+s.swing, 0, .5) : 0,
-    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, 16, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
+    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, MAX_EVERY, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
   };
 }
 const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 100) / 100, 20, 300) : 96;
@@ -1449,30 +1449,32 @@ const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.cr
 
 const SIGN = '<span class="metre"><b></b><i></i><b></b></span>';
 const steppers = {};
-/** − number +, with hold to repeat and typing. */
-function stepper(id, label, get, set) {
+/** − number +, with hold to repeat and typing. `can` says if there is anywhere to go that way. If not, the button is dimmed, and a press pushes the number against the wall, once for as long as it is held. */
+function stepper(id, label, get, set, can) {
   const box = $(id), minus = make('button', { type: 'button', textContent: '−' }), plus = make('button', { type: 'button', textContent: '+' }), input = make('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off', id: id + 'In' });
   box.append(minus, input, plus);
+  const push = d => { input.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', `${d * 7}px`, `${d * -2}px`, '0'] }, { duration: 280, easing: 'ease-out' }); $('live').textContent = `${label()}: ${input.value}`; };
+  const press = (d, again) => { if (can(d)) { set(get() + d); return true; } if (!again) push(d); };
   for (const [b, d] of [[minus, -1], [plus, 1]]) {
     let hold, held = false; const stop = () => clearTimeout(hold);
-    b.addEventListener('pointerdown', () => { held = false; const run = () => { held = true; set(get() + d); hold = setTimeout(run, 75); }; hold = setTimeout(run, 420); });
+    b.addEventListener('pointerdown', () => { held = false; const run = () => { held = true; if (press(d)) hold = setTimeout(run, 75); }; hold = setTimeout(run, 420); });
     for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, stop);
     b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('click', () => { if (!held) set(get() + d); held = false; });
+    b.addEventListener('click', () => { if (!held) press(d); held = false; }); b.addEventListener('keydown', e => { if (e.repeat && !can(d)) e.preventDefault(); });
   }
   input.addEventListener('focus', () => input.select());
-  input.addEventListener('change', () => { const v = parseFloat(input.value.replace(',', '.')); if (Number.isFinite(v)) set(v, true); show(); });
-  input.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); set(get() + d); input.select(); } if (e.key === 'Enter') input.blur(); });
+  input.addEventListener('change', () => { const v = parseFloat(input.value.replace(',', '.')); if (Number.isFinite(v)) set(v, true); show(); const over = v - get(); if (Math.abs(over) >= 1) push(Math.sign(over)); });
+  input.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); press(d, e.repeat); input.select(); } if (e.key === 'Enter') input.blur(); });
   const show = () => { const v = get(); input.value = v == null ? '–' : fmt(v, 1).replace(/\s/g, ''); };
-  steppers[id] = { show() { if (document.activeElement !== input || input.value === '' || !/[.,]$/.test(input.value)) show(); const t = label(); input.setAttribute('aria-label', t); minus.setAttribute('aria-label', `${t}: ${W.less}`); plus.setAttribute('aria-label', `${t}: ${W.moreOf}`); }, able(on) { for (const e of [minus, plus, input]) e.disabled = !on; box.style.opacity = on ? '' : .45; } };
+  steppers[id] = { press, show() { if (document.activeElement !== input || input.value === '' || !/[.,]$/.test(input.value)) show(); const t = label(); input.setAttribute('aria-label', t); minus.setAttribute('aria-label', `${t}: ${W.less}`); plus.setAttribute('aria-label', `${t}: ${W.moreOf}`); for (const [b, d] of [[minus, -1], [plus, 1]]) attr(b, 'aria-disabled', !can(d)); }, able(on) { for (const e of [minus, plus, input]) e.disabled = !on; box.style.opacity = on ? '' : .45; } };
 }
 /** A step more is an empty one at the end, a step less takes the last. What is on the others stays. */
 const setSteps = v => edit('steps' + sel + barNow(), () => { const s = cur(), p = { ...curBar() }, n = p.hits.length; v = clamp(Math.round(v), 1, MAX_STEPS - s.hits.length + n); p.hits = p.hits.slice(0, v).padEnd(v, '0'); p.nudge = Object.fromEntries(Object.entries(p.nudge).filter(([i]) => i < v)); if (s.bars) S.shapes[sel] = inBar(s, barNow(), p); else s.hits = p.hits; });
-stepper('nSteps', () => W.stepsWord, () => curBar().hits.length, setSteps);
-stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }));
-stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }));
-stepper('nBpm', () => W.tempo, tempo, (v, typed) => setTempo(v, typed ? 0 : v - tempo()));
-stepper('nGoal', () => W.goal, () => shownAs(goalBpm()), v => setClimb(() => { aim = cleanBpm(Math.max(v, Math.floor(shownAs(S.bpm)) + 1) / pace()); }));
+stepper('nSteps', () => W.stepsWord, () => curBar().hits.length, setSteps, d => d > 0 ? cur().hits.length < MAX_STEPS : curBar().hits.length > 1);
+stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }), d => d > 0 ? cur().walk < cur().hits.length - 1 : cur().walk > 0);
+stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }), d => d > 0 ? cur().every < MAX_EVERY : cur().every > 1);
+stepper('nBpm', () => W.tempo, tempo, (v, typed) => setTempo(v, typed ? 0 : v - tempo()), d => d > 0 ? bpmNow() < 300 : bpmNow() > 20);
+stepper('nGoal', () => W.goal, () => shownAs(goalBpm()), v => setClimb(() => { aim = cleanBpm(Math.max(v, Math.floor(shownAs(S.bpm)) + 1) / pace()); }), d => d > 0 ? goalBpm() < 300 : shownAs(goalBpm()) > Math.floor(shownAs(S.bpm)) + 1);
 $('nBpm').firstChild.after(make('span', { id: 'tempoNote', className: 'notation' }));
 
 /** Every hit goes to the step that `to` names, and takes its nudge along; `side` -1 turns the nudges the other way. */
@@ -1515,12 +1517,13 @@ let isOpen = false, left = null, opener, solo = false;      // solo: the change 
 const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
 const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
-function setMetre(key, top, bottom, groups) {
+/** `dry` only asks if it can be done. */
+function setMetre(key, top, bottom, groups, dry) {
   const { shapes } = S, q = barNow(), main = mainOnes(), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
   if (Math.abs(cleanBeats(top / per) - top / per) > 1e-9) return;
   const move = (s, groups) => { const p = piece(s, q); return remetre(p, metreOf(shapes, p), top, per, groups, note); }, mine = move(cur(), groups); if (!mine) return;
   const next = shapes.map((s, i) => i === sel && solo ? { ...mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
-  if (next.includes(null)) return;
+  if (next.includes(null)) return; if (dry) return true;
   if (left?.sel !== sel || left.made !== made) left = null; if (solo && main.includes(sel)) left = { sel, shape: cur() };
   metred(key + sel, () => { S.shapes = next; }); if (left) left.made = JSON.stringify(S.shapes);
 }
@@ -1533,10 +1536,11 @@ function rejoin() {
   metred('metre' + sel, () => { S.shapes[sel] = back || { ...old, beats: like.beats, metre: like.metre, ...like.bars && { bars: like.bars, hits: like.hits, nudge: {} } }; }); left = null;
 }
 on('bSame', rejoin);
-stepper('nTop', () => W.top, () => metreNow().top, v => { const m = metreNow(); v = clamp(Math.round(v), 1, MAX_STEPS); if (v !== m.top || !m.bottom) setMetre('metre', v, m.bottom || 8); });
+const isBottom = v => whole(v) && v >= 2 && v <= 4 * MAX_DIV;
+stepper('nTop', () => W.top, () => metreNow().top, v => { const m = metreNow(); v = clamp(Math.round(v), 1, MAX_STEPS); if (v !== m.top || !m.bottom) setMetre('metre', v, m.bottom || 8); }, d => { if (!isOpen) return true; const m = metreNow(), v = m.top + d; return v >= 1 && v <= MAX_STEPS && !!setMetre('', v, m.bottom || 8, undefined, true); });
 stepper('nBottom', () => W.bottom, () => metreNow().bottom, (v, typed) => {      // arrows go to the next of 2, 4, 8, 16, 32; any other that makes a loop we can count is typed
-  const m = metreNow(), now = m.bottom, to = typed || !now ? Math.max(2, Math.round(v) || 8) : v > now ? now * 2 : now / 2; if (whole(to) && to >= 2 && to <= 4 * MAX_DIV && to !== now) setMetre('metre', m.top, to);
-});
+  const m = metreNow(), now = m.bottom, to = typed || !now ? Math.max(2, Math.round(v) || 8) : v > now ? now * 2 : now / 2; if (isBottom(to) && to !== now) setMetre('metre', m.top, to);
+}, d => { if (!isOpen) return true; const m = metreNow(), to = !m.bottom ? 8 : d > 0 ? m.bottom * 2 : m.bottom / 2; return isBottom(to) && !!setMetre('', m.top, to, undefined, true); });
 for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
 
 /** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape. */
@@ -1656,7 +1660,7 @@ function paint() {
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = able ? sw + '%' : W.noSwing;
   $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2; $('bEven').disabled = count(s) < 2 || isEven(s);
-  $('bAdd').disabled = $('bCopy').disabled = S.shapes.length >= MAX_SHAPES;
+  for (const id of ['bAdd', 'bCopy']) attr($(id), 'aria-disabled', S.shapes.length >= MAX_SHAPES);      // at a limit a button still answers, with the reason
   $('free').checked = !snap;
   const on = [gap[1] && `${W.silence}:\n${W.gap(...gap)}`, rate[0] && `${W.climb(...rate)},\n${W.goalWord} ${shownAs(goalBpm())}`].filter(Boolean);
   $('meet').textContent = on[1] ? on.map(t => t.replace('\n', ' ')).join('.\n') : on[0] || (count(s) ? '' : W.empty);
@@ -1669,7 +1673,7 @@ function showSign(button, m, open) {
 function paintMetre() {
   if (!isOpen) return; const m = metreNow(), main = mainOnes();
   metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14); $('bSame').textContent = `${W.same}: ${pieces(S.shapes[main[0]]).map(p => signOf(metreFor(p))).join(' + ')}`; $('bSame').disabled = main.includes(sel);
-  const many = barsOf(cur()).length, ours = main.includes(sel) && !!m.bottom; $('bMore').disabled = !ours || many >= MAX_BARS; $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
+  const many = barsOf(cur()).length, ours = main.includes(sel) && !!m.bottom; $('bMore').disabled = !ours; attr($('bMore'), 'aria-disabled', ours && !addBar(main.map(i => S.shapes[i]))); $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
   READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
 }
 const mute = i => { if (S.shapes[i]) edit('mute' + i, () => { S.shapes[i].mute = !S.shapes[i].mute; }); };
@@ -1704,7 +1708,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { if (e.target.closest('button')) return; e.preventDefault(); if (!e.repeat) toggle(); }
   else if (e.code === 'KeyT') { if (!e.repeat) tap(e.timeStamp); }
   else if (e.code === 'KeyD') throwDice();
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.target.closest('input,[popover]')) return; e.preventDefault(); const by = e.key === 'ArrowUp' ? 1 : -1; setTempo(tempo() + by, by); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.target.closest('input,[popover]')) return; e.preventDefault(); steppers.nBpm.press(e.key === 'ArrowUp' ? 1 : -1, e.repeat); }
   else if (/^[1-6]$/.test(e.key)) mute(e.key - 1);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sharp = 0; paint(); layout(); });
