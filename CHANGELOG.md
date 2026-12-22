@@ -2,6 +2,25 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.09
+
+The time signature can be chosen by hand, on a bridge that stands on its strong beats.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Tap a time signature and a window opens where the bar is a small bridge. Its arches are the groups of beats and stand on supports, the strong beats. Tap a number to move a support, and 2+2+3 becomes 3+2+2. The hits keep their places in time, and the speed stays the same
+- The metre can be set for all shapes or for one only, so 7/16 can run over 4/4. One button puts supports under the hits, another puts hits on the supports
+- "Metre" takes the place of the control for steps per beat and beats per loop, which was hard to understand
+- An eighth is now equally long in every signature on the board. Before, two shapes of nearly the same length could show signatures as far apart as 26/32 and 15/16
+- Signatures are written with a long slanting stroke. Beside each shape the signature lies in a button of its own, always the same width
+- Buttons, wells and windows have more depth: light from above, a pressed state, words set into the surface. Shapes and arches stay flat
+- Two-digit numbers are no longer cut off on narrow phones
+- Saved patterns and shared links keep working and sound the same
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.08
 
 Livelier Ukrainian wording, written by the owner.
