@@ -2,6 +2,18 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.13
+
+Fewer controls, and one way to do each thing.
+
+- Hits are set by tapping the steps, and the counter of hits is gone. Slide along empty steps to fill them all
+- A new step is always an empty one at the end, and the hits you have placed keep their steps. Empty steps are easier to see
+- The time signature is beside each shape only, and larger on a computer. The second one, among the controls, is gone, and so are the numbers of hits and steps under the names
+- Hits are no longer spread evenly for you: tap them in, or start from a ready pattern
+- Copy has moved to Fine-tune, and one button changes the language
+- With a mouse, hold Shift to drop a hit between steps. The switch for it is now only on touch screens
+- Saved patterns and shared links keep working and sound the same
+
 ## 1.12
 
 Steadier sound, and nothing lost to a shared link.
