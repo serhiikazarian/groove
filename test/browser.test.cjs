@@ -63,7 +63,7 @@ const parts = {
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
     await p.click('#bMetre'); await p.click('#piers button:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
-    await p.click('#mOne'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[2,2,2,3]]]');
+    await p.click('#mAll'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[2,2,2,3]]]');
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');

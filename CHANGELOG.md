@@ -2,6 +2,22 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.10
+
+A metre window that is clear at a glance.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Ten ready time signatures, from 2/4 to 7/16, are one tap away. For any other, tap + and −, or type the numbers
+- The numbers under the bridge are keys now: a raised one can take a support, and a support presses its key down
+- One switch, "One metre for all shapes", takes the place of "all shapes / this one". The buttons "Supports under hits" and "Hits on supports" are gone
+- The window no longer covers the signatures and the controls it belongs to
+- Names and numbers beside the floor no longer run under the time signature when the browser makes small text larger
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.09.1
 
 A small repair to 1.09, which lets you choose the time signature by hand.

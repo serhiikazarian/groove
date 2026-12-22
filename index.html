@@ -64,7 +64,7 @@ button:disabled { opacity: .35; cursor: default; }
 
 .pill { min-height: 42px; padding: 0 15px; font-size: 15px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
 .pill:active:not(:disabled), .sign:active { box-shadow: var(--shadow-pressed); background: var(--sunk); }
-.pill, .sign, .stepper, .seg, .sounds { text-shadow: var(--emboss); }
+.pill, .sign, .stepper, .sounds { text-shadow: var(--emboss); }
 .pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
 .pill.move { display: inline-flex; align-items: center; gap: 6px; }
 .pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -79,15 +79,17 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 #lanes { position: absolute; inset: 24px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
-.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: 258px; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
+.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
 .pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; display: grid; align-content: center; }
-.pick { grid-template-columns: auto 1fr; column-gap: 10px; } .pick span { grid-area: 2 / 1 / 3 / 3; }
+.pick { grid-template-columns: auto 1fr; column-gap: 10px; min-width: 144px; } .pick > span { grid-area: 2 / 1 / 3 / 3; }
+/* As wide as the longest words can be, however large the browser makes them, so that the floor beside them never moves. */
+.pick > span::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 44px; height: 32px; font-weight: 600; font-size: 16px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .metre b { position: absolute; width: 20px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
-.metre i, .over::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
+.metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
 .sign { display: flex; align-items: center; justify-content: center; gap: 10px; width: 66px; height: 44px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
-.sign[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
+.sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 #bMetre { width: 136px; height: 58px; } #bMetre .metre { width: 46px; height: 40px; font-size: 19px; line-height: 19px; } #bMetre .metre b { width: 23px; } #bMetre .metre i { height: 50px; } .sign canvas { flex: none; }
 /* Drift: an arrow, and a bar with a part for every loop until the next move */
 .slip { align-self: center; display: flex; align-items: center; gap: 4px; width: 62px; }
@@ -161,28 +163,23 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
 #menu { width: min(360px, calc(100vw - 32px)); }
-#metre { inset: var(--y, 0) auto auto var(--gut); width: min(700px, calc(100vw - 32px)); padding: 16px 20px 16px 16px; grid-template: "sign bridge" auto "sign ways" auto / 200px minmax(0, 1fr); gap: 12px 20px; align-items: center; }
+#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "now picks" 96px "all bridge" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
+#metre.lone { grid-template-areas: "now picks" "bridge bridge"; }
 #metre:popover-open { display: grid; }
-/* The same signature, large. Both halves are alike, one turned round against the other: + and − stand on the outside. */
-.over { --button: 40px; --digits: 66px; grid-area: sign; position: relative; height: 152px; border-radius: 28px; background: var(--sunk); box-shadow: var(--shadow-well); }
-.over::before { width: 3px; height: 172px; }
-.over .stepper { position: absolute; left: 0; top: 6px; height: 84px; padding: 0; display: grid; grid-template: "plus digits" 42px "minus digits" 42px / var(--button) var(--digits); background: none; box-shadow: none; }
-.over .stepper:last-child { left: auto; top: auto; right: 0; bottom: 6px; grid-template: "digits plus" 42px "digits minus" 42px / var(--digits) var(--button); }
-.over .stepper button { grid-area: plus; width: 100%; height: 100%; } .over .stepper button:first-child { grid-area: minus; }
-.over .stepper input { grid-area: digits; align-self: start; width: 100%; font-size: 54px; line-height: 62px; font-weight: 700; letter-spacing: -2px; } .over .stepper:last-child input { align-self: end; }
-.bridge { grid-area: bridge; position: relative; height: 124px; }
-.bridge canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The metre as it is now, large, in a stepper like all others. */
+.now { --digits: 58px; grid-area: now; align-self: stretch; position: relative; border-radius: 28px; background: var(--sunk); box-shadow: var(--shadow-well); }
+.now::before { width: 2.5px; height: 116px; }
+.now .stepper { display: contents; } .now .stepper button { position: absolute; top: 0; left: 0; width: 46px; height: 100%; border-radius: 28px; } .now .stepper button:last-child { left: auto; right: 0; } #nBottom button { display: none; }
+.now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 42px; line-height: 44px; font-weight: 700; letter-spacing: -1.5px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
+.picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .picks .sign { width: 100%; }
+.all { grid-area: all; margin: 0; font-size: 14px; line-height: 20px; text-wrap: balance; } .lone .all { display: none; }
+.bridge { grid-area: bridge; position: relative; height: 132px; }
+.bridge canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #piers { position: absolute; inset: 0 var(--end) 0 var(--end); }
 #piers button { position: absolute; top: 0; bottom: 0; translate: -50% 0; border-radius: 10px; }
-#piers button::after { content: ''; position: absolute; left: 50%; top: 80px; width: 5px; height: 20px; translate: -50% 0; background: var(--ink); opacity: 0; }
-@media (hover: hover) { #piers button:not(:disabled):hover::after { opacity: .25; } }
-.ways { grid-area: ways; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.ways .pill { min-height: 38px; font-size: 14px; padding: 0 13px; }
-.seg { display: grid; grid-template-columns: auto auto; }
-.seg button { font-size: 14px; line-height: 20px; min-height: 38px; padding: 0 12px; border-radius: 99px; color: var(--muted); white-space: nowrap; }
-/* room for the bold word is kept even while it is not bold */
-.seg button::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
-.seg [aria-checked=true] { color: var(--ink); font-weight: 600; background: var(--sunk); box-shadow: var(--shadow-well); }
+/* A count that can become a support, or stop being one, is a key: raised, or pressed down by the support on it. */
+#piers button::after { content: ''; position: absolute; left: 50%; top: 115px; width: var(--key); height: var(--key); translate: -50% -50%; border-radius: 50%; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
+#piers button[aria-pressed=true]::after { background: var(--sunk); box-shadow: var(--shadow-well); } #piers button:active::after { background: var(--sunk); box-shadow: var(--shadow-pressed); } #piers button:disabled::after { display: none; }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2, #takeAway { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -216,19 +213,22 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
   #bMetre { width: 100%; height: 58px; margin: 0; gap: 6px; } #bMetre .metre { width: 40px; height: 36px; font-size: 17px; line-height: 17px; } #bMetre .metre b { width: 20px; } #bMetre .metre i { height: 44px; }
-  #metre { grid-template: "sign ways" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 8px 12px; padding: 14px; } .over { --button: 36px; --digits: 58px; } .over .stepper.stepper { width: auto; } .over .stepper input { font-size: 48px; } .ways { flex-direction: column; align-items: stretch; } .ways .pill { padding: 0 6px; }
+  #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template-areas: "now now" "picks picks" "bridge bridge"; }
+  .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
-  .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; } .sign { width: 60px; height: 36px; margin-top: 3px; } .metre { height: 28px; } .metre i { height: 36px; }
-  .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name, as in .seg */ .pick > b { font-size: 16px; }
+  .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; } .pick > span::after { display: none; }
+  .pick > span { display: flex; flex-wrap: wrap; height: 1lh; overflow: hidden; }      /* the number of steps goes first when there is no room */
+  .slip { margin-left: auto; margin-right: 6px; } .sign { width: 60px; height: 36px; margin-top: 3px; } .metre { height: 28px; } .metre i { height: 36px; }
+  .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .seg button { padding: 0 4px; font-size: 13px; letter-spacing: -.2px; } .ways .pill { font-size: 13px; } .tempo input { font-size: 34px; } .num .stepper button { width: 34px; } .num .stepper input { font-size: 28px; } }
-@media (max-width: 360px) { .num .stepper button { width: 32px; } .num .stepper input { font-size: 24px; } .tempo input { font-size: 28px; } #metre { grid-template-columns: 140px minmax(0, 1fr); gap: 8px; padding: 10px; } .over { --button: 32px; --digits: 48px; } .over .stepper input { font-size: 40px; } .sign canvas { display: none; } .ways .seg button { font-size: 12px; padding: 0 2px; } .ways .pill { font-size: 12px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } .num .stepper button { width: 34px; } .num .stepper input { font-size: 28px; } }
+@media (max-width: 360px) { .num .stepper button { width: 32px; } .num .stepper input { font-size: 24px; } .tempo input { font-size: 28px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } .sign canvas { display: none; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -282,12 +282,10 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </footer>
 
 <div popover="manual" id="metre" role="dialog" data-l="metre">
-  <div class="over"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
-  <div class="bridge"><canvas id="bridge" aria-hidden="true"></canvas><div id="piers" role="group" data-l="metre"></div></div>
-  <div class="ways">
-    <div class="seg" role="radiogroup" data-l="scope"><button role="radio" id="mAll" data-t="forAll"></button><button role="radio" id="mOne" data-t="forOne"></button></div>
-    <button class="pill" id="mUnder" data-t="under"></button><button class="pill" id="mOnto" data-t="onto"></button>
-  </div>
+  <div class="now"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
+  <div class="picks" id="picks" role="radiogroup" data-l="metre"></div>
+  <label class="check all"><input type="checkbox" role="switch" id="mAll"><span data-t="forAll"></span></label>
+  <div class="bridge"><div id="piers" role="group" data-l="metre"></div><canvas id="bridge" aria-hidden="true"></canvas></div>
 </div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
@@ -638,7 +636,7 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', scope: 'Which shapes', forAll: 'all shapes', forOne: 'this one', under: 'Supports under hits', onto: 'Hits on supports', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', forAll: 'One metre for all shapes', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
@@ -651,7 +649,7 @@ const WORDS = {
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', scope: 'Для яких фігур', forAll: 'усі фігури', forOne: 'лише ця', under: 'Опори під удари', onto: 'Удари на опори', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', forAll: 'Один розмір для всіх фігур', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
@@ -801,7 +799,8 @@ function layout() {
   headH = narrow ? 36 : 0;
   laneH = Math.floor(clamp((innerHeight - other - TOP) / n, narrow ? 134 : 72, narrow ? 170 : 260));
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
-  x0 = gut + (narrow ? 16 : 286); x1 = w - gut;
+  const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
+  x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
   const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
   // Floors share one scale of time. Only one too short to be touched is stretched.
   lanes = S.shapes.map(s => { const T = turnOf(s), n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)); return { T, n, wide, k: wide / T, fade: Math.min(narrow ? 44 : 72, wide / n * .6), true: Math.abs(wide - T * ppb) < 1 }; });
@@ -1128,6 +1127,7 @@ for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i')
 /* A bar is a bridge: every group of beats is an arch, and it stands on supports, the strong beat and the relatively strong ones. The higher the arch, the longer the group, as on the board.
    Every change is made from the pattern as it was when the window opened, so a visit to 7/8 and back loses nothing. */
 let isOpen = false, together = true, begun = null;
+const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
 const metreFor = s => { const m = metreOf(S.shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 8), unit: s.beats / n, bars: 1 }; }, metreNow = () => metreFor(cur());
 const signOf = m => m.top + '/' + m.bottom, alike = () => new Set(S.shapes.map(s => { const m = metreOf(S.shapes, s); return signOf(m) + m.groups; })).size === 1;
@@ -1147,22 +1147,21 @@ stepper('nTop', () => W.top, () => metreNow().top, v => { const m = metreNow(); 
 stepper('nBottom', () => W.bottom, () => metreNow().bottom, v => {      // 2, 4, 8, 16, 32: a step up or down is the next of them
   const m = metreNow(), now = m.bottom, to = !now ? v > 0 ? 8 : 4 : v === now + 1 ? now * 2 : v === now - 1 ? now / 2 : 2 ** Math.round(Math.log2(Math.max(2, v))); if (to >= 2 && to <= 32 && to !== now) setMetre('metre', m.top, to);
 });
-on('mAll', () => { together = true; if (!alike()) again(); paint(); });
-on('mOne', () => { together = false; if (begun?.touched && begun.made === JSON.stringify(S.shapes)) again(); paint(); });      // the others get back what they had
-const underHits = m => byHits(S.shapes.filter(s => Math.abs(s.beats - cur().beats) < 1e-9), m.bars, m.top, m.bottom || 8);
-on('mUnder', () => { const m = metreNow(); setMetre('under', m.top, m.bottom || 8, underHits(m)); });
-const ontoSupports = m => inMetre({ ...cur(), hits: '0'.repeat(cur().hits.length) }, metreOf(S.shapes, cur()), m.top, m.per || 2, m.groups);
-on('mOnto', () => { const s = ontoSupports(metreNow()); if (s) edit('onto' + sel, () => { S.shapes[sel] = s; }); });
+$('mAll').addEventListener('change', e => {      // switched off, the others get back what they had
+  together = e.target.checked; if (together ? !alike() : begun?.touched && begun.made === JSON.stringify(S.shapes)) again(); paint();
+});
+for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: $('bMetre').firstChild.outerHTML, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
 
 $('piers').addEventListener('click', e => { const b = e.target.closest('button'), m = metreNow(); if (b) setMetre('pier' + b.dataset.i, m.top, m.bottom || 8, prop(m.groups, +b.dataset.i)); });
 $('piers').addEventListener('keydown', e => {
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
   const all = [...$('piers').children].filter(b => !b.disabled), next = all[mod(all.indexOf(e.target) + d, all.length)]; for (const b of all) b.tabIndex = b === next ? 0 : -1; next.focus();
 });
-/** The window lies beside the strip of the chosen shape, under it or over it, so that the strip stays in sight. */
+/** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape or the controls. */
 function placeMetre() {
-  const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, floor = $('nBpm').getBoundingClientRect().top - 14, y = lane.bottom + 6 + h <= floor ? lane.bottom + 6 : lane.top - 6 - h >= 8 ? lane.top - 6 - h : floor - h;
-  metreBox.style.setProperty('--y', Math.max(8, y) + 'px');
+  const gut = parseFloat(getComputedStyle($('panel')).paddingLeft), beside = innerWidth > 760 && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
+  const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
+  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, ((beside || opener === $('bMetre')) ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
 const metreBox = $('metre');
 let opener;
@@ -1193,10 +1192,10 @@ function drawBridge(now, beat) {
   B.restore(); B.fillStyle = colors.ink; B.globalAlpha = 1; B.fillRect(X(0) - 4, DECK, X(m.top) - X(0) + 8, 2);
   for (const [i, v] of piers) { const w = i ? 5 : 9; B.fillRect(X(i) - w / 2, DECK + 2, w, 20 * v); }
   B.globalAlpha = .22; B.fillRect(X(m.top) - 4.5, DECK + 2, 9, 20);      // here the next bar begins
-  const room = X(1) - X(0), least = room >= (m.top > 9 ? 19 : 14) ? 0 : 1; B.textAlign = 'center'; B.textBaseline = 'middle';
+  B.globalAlpha = 1; $('piers').style.setProperty('--key', clamp((wide - 2 * END) / m.top - 3, 9, 30) + 'px');
+  const room = X(1) - X(0), least = room >= (m.top > 9 ? 18 : 14) ? 0 : 1; B.textAlign = 'center'; B.textBaseline = 'middle';
   for (let i = 0; i < m.top; i++) {
-    const force = at.includes(i) ? i ? 1 : 2 : 0; B.fillStyle = colors.ink; B.globalAlpha = i > 1 && i < m.top - 1 ? .5 : .2; if (!force) { dot(B, X(i), DECK + 11, 1.8); B.fill(); }
-    B.globalAlpha = 1; if (force >= least) { B.font = ['400 13px', '600 15px', '700 19px'][force] + ' Jost, Futura, sans-serif'; B.fillStyle = force ? colors.ink : colors.muted; B.fillText(i + 1, X(i), 112); }
+    const force = at.includes(i) ? i ? 1 : 2 : 0; if (force >= least) { B.font = ['400 13px', '600 15px', '700 19px'][force] + ' Jost, Futura, sans-serif'; B.fillStyle = force ? colors.ink : colors.muted; B.fillText(i + 1, X(i), 116); }
   }
   const d = 24 * SIZE[s.snd], g = m.groups[q], u = calm.matches ? 0 : (count - at[q]) / g, up = Math.max(0, rise(g) - d / 2) * 4 * u * (1 - u), x = calm.matches ? X(at[q]) : X(count), gone = playing ? clamp(1 + (x - X(m.top)) / 18, 0, 1) : 0;
   B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK - up, d); return moving;
@@ -1255,7 +1254,7 @@ function paint() {
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length; lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
-    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; p.children[1].textContent = say(k, W.hits1) + (k === n ? '' : ', ' + say(n, W.steps1)); attr(p, 'aria-pressed', i === sel);
+    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; p.children[1].replaceChildren(make('span', { textContent: say(k, W.hits1) }), make('span', { textContent: k === n ? '' : ', ' + say(n, W.steps1) })); p.children[1].dataset.wide = `${say(28, W.hits1)}, ${say(28, W.steps1)}`; attr(p, 'aria-pressed', i === sel);
     showSign(lane.querySelector('.sign'), metreFor(s), isOpen && i === sel);
     p.children[2].hidden = !s.walk; p.children[2].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
   });
@@ -1264,7 +1263,7 @@ function paint() {
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
   $('wHits').textContent = W.hits1[plural(count(s))]; $('wInSteps').textContent = W.steps1[plural(s.hits.length)];
   paintMetre();
-  for (const b of document.querySelectorAll('[role=radio]')) b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
+  for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
   $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2;
   $('bAdd').disabled = $('bCopy').disabled = S.shapes.length >= MAX_SHAPES;
@@ -1274,7 +1273,7 @@ function paint() {
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
-  const [over, , below] = button.firstChild.children; over.textContent = m.top; below.textContent = m.bottom ?? '–'; attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); attr(button, 'aria-expanded', open);
+  const [over, , below] = button.firstChild.children; over.textContent = m.top; below.textContent = m.bottom ?? '–'; attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); if (open != null) attr(button, 'aria-expanded', open);
 }
 /** The bar in the panel as a small bridge, and what stands in the window. */
 function paintMetre() {
@@ -1283,19 +1282,18 @@ function paintMetre() {
   for (const n of m.groups) { g.globalAlpha = .3; arch(g, x, x + n * wide, 19, 17 * Math.sqrt(n / most)); g.fill(); g.globalAlpha = 1; g.fillRect(x - (x > 1 ? .75 : 1), 19, x > 1 ? 1.5 : 3, 7); x += n * wide; }
   g.fillRect(0, 18.5, 58, 1.5); sign.lastChild.replaceWith(c);
   if (!isOpen) return; together &&= alike();
-  const box = $('piers'), at = m.groups.map((_, q) => total(m.groups.slice(0, q))), s = ontoSupports(m); box.style.setProperty('--end', END + 'px');
+  const box = $('piers'), at = m.groups.map((_, q) => total(m.groups.slice(0, q))); box.style.setProperty('--end', END + 'px');
   while (box.children.length > m.top) box.lastChild.remove();
   while (box.children.length < m.top) { const b = make('button', { type: 'button', tabIndex: -1 }); b.dataset.i = box.children.length; box.append(b); }
   [...box.children].forEach((b, i) => { b.disabled = i < 2 || i > m.top - 2; b.style.left = i / m.top * 100 + '%'; b.style.width = 100 / m.top + '%'; attr(b, 'aria-pressed', at.includes(i)); attr(b, 'aria-label', W.beatAt(i + 1, at.includes(i))); });
   const free = [...box.children].filter(b => !b.disabled); if (free.length && !free.some(b => b.tabIndex === 0)) free[0].tabIndex = 0;
-  attr($('mAll'), 'aria-checked', together); attr($('mOne'), 'aria-checked', !together); $('mAll').disabled = $('mOne').disabled = S.shapes.length < 2;
-  $('mUnder').disabled = String(underHits(m)) === String(m.groups); $('mOnto').disabled = !s || s.hits === cur().hits && !Object.keys(cur().nudge).length;
+  $('mAll').checked = together; metreBox.classList.toggle('lone', S.shapes.length < 2);
+  READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
 }
 const mute = i => { if (S.shapes[i]) edit('mute' + i, () => { S.shapes[i].mute = !S.shapes[i].mute; }); };
 function speak(l) {
   lang = l; W = WORDS[l]; root.lang = l; document.title = W.title;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = W[e.dataset.t];
-  for (const id of ['mAll', 'mOne']) $(id).dataset.wide = $(id).textContent;
   for (const e of document.querySelectorAll('[data-l]')) { attr(e, 'aria-label', W[e.dataset.l]); if (e.tagName === 'BUTTON') e.title = W[e.dataset.l]; if (e.id === 'saveName') e.placeholder = W.saveName; }
   $('help').replaceChildren(...W.help.map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
   $('gap').replaceChildren(...GAPS.map(([a, b], i) => make('option', { value: i, textContent: b ? W.gap(a, b) : W.gapOff }))); $('gap').value = GAPS.indexOf(gap);

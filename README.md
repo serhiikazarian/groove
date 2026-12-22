@@ -23,7 +23,7 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 
 Each loop is a bar, so every shape shows its own time signature, such as 4/4, 6/8 or 9/8. The count above it has the strong beat big, the relatively strong one bold and the weak ones pale. Until you choose a metre yourself, the grouping of an uneven one, such as 2+2+2+3, follows the hits.
 
-In the metre window a bar is a small bridge. Its arches are the groups of beats, and it stands on supports: the strong beat and the relatively strong ones. Tap a number to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. **Supports under hits** groups the bar by its hits; **Hits on supports** does the reverse and plays the metre.
+In the metre window, tap a ready time signature, or use + and − for any other. Below it the bar stands as a small bridge: its arches are the groups of beats, and its supports are the strong beat and the relatively strong ones. The numbers under it are keys: tap one to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. **One metre for all shapes** keeps them together; switch it off for a polymeter.
 
 The line under the board says when all the shapes meet again.
 
