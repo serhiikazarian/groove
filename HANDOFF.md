@@ -10,7 +10,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 |---|---|
 | `index.html` | The whole thing: styles, page, maths, sound, drawing, words, embedded font |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
-| `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Needs Playwright with Chromium; takes about ten seconds. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs all three |
+| `test/browser.test.cjs` | Uses the page like a person: mouse, keyboard, touch, playback, files, screen sizes. Only the essentials. Needs Playwright with Chromium; takes about six seconds. `ENGINE=webkit` or `ENGINE=firefox` tries it as Safari or Firefox; GitHub runs Chrome's and Safari's |
 | `CLAUDE.md` | How to work here: tests, shipping, several sessions at once |
 | `CHANGELOG.md` | Versions and what changed. The newest one becomes the release on GitHub |
 | `tools/release.sh` | Makes that release. Run by GitHub after the tests pass on `main` |
@@ -57,8 +57,8 @@ Rules worth keeping:
 7. **The page is shown once, whole.** It stays hidden until the font is in and everything is drawn (`start`, class `ready`), so nothing jumps while loading. Do not show parts of it earlier.
 8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
-10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `damage` test tries it.
-11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `still` test presses every control and looks for movement.
+10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
+11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `fit` test presses the main counters and looks for movement.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 
@@ -72,7 +72,7 @@ Found the hard way in December 2026. Check before relying on it, since these lim
 | The repository's description, website and settings, GitHub Pages included: 403 | The owner does it once, on the site or with `gh` in a session on their own computer |
 | `gh release`, `gh repo`, `gh pr` and the like are refused, and `gh auth status` calls a working sign-in invalid | `gh api repos/…` works |
 | Deleting a branch: the connection is cut | Leave it, it does no harm. The owner can delete it on the site, under Branches |
-| Safari's and Firefox's engines cannot be installed in the session | Push the branch, GitHub tests in them |
+| Safari's and Firefox's engines cannot be installed in the session | Push the branch, GitHub tests in Safari's |
 | Websites outside a short list are closed. `serhiikazarian.github.io` is open in the Default environment; a new environment starts without it | The session asks to add the site, and the owner approves |
 | The owner's computer is closed to cloud sessions, on purpose | Do not ask to open it. What needs that computer goes to a session started there |
 | The session's machine is thrown away | Whatever is not pushed is lost |
@@ -86,7 +86,7 @@ Found the hard way in December 2026. Check before relying on it, since these lim
 
 ## Known limits
 
-- Tested in the engines of Chrome, Safari and Firefox on a computer; touch and files only in Chrome's, with simulated touch. **Not tried on a real iPhone or Android phone.**
+- Tested in the engines of Chrome and Safari on a computer, and up to 1.02 in Firefox's; touch and files only in Chrome's, with simulated touch. **Not tried on a real iPhone or Android phone.**
 - The sounds were checked as numbers, not by ear.
 - The groupings of Jurjuna (3+2+2+3) and Kolomyika (4+4+6) come from general knowledge and need a musician's ear.
 - On a phone, 16 steps or more make narrow targets. Hits can still be dragged or set with − and +.

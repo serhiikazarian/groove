@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: [chromium, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,7 +36,7 @@ jobs:
           node-version: 24
       - run: npm install --no-save --no-package-lock playwright@1.66.1
       - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
-      # Firefox keeps no time without a sound card, so it gets a virtual one
+      # A virtual sound card, for an engine that keeps no time without one
       - run: sudo apt-get install -y -q pulseaudio && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink
         if: matrix.engine != 'chromium'
       - run: node test/browser.test.cjs

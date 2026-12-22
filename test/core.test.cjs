@@ -22,7 +22,7 @@ const reich=x.PRESETS.find(p=>p.en==='After Reich'),g=x.cleanGroove(reich);
 eq(x.cycleOf(g.shapes),6*8*12);
 const bits=(sh,k)=>{const h=x.hitsBetween(sh,k*6,k*6+6).map(h=>Math.round((h.beat-k*6)*2));return Array.from({length:12},(_,i)=>h.includes(i)?1:0).join('')};
 eq(bits(g.shapes[1],7),'111011010110');eq(bits(g.shapes[1],8),'110110101101');eq(bits(g.shapes[0],8),'111011010110');
-for(const p of x.PRESETS){const g=x.cleanGroove(p);eq(g.shapes.map(s=>s.hits),p.shapes.map(s=>s.hits),p.en);console.log(p.en.padEnd(20),'cycle',x.cycleOf(g.shapes),'beats',(x.cycleOf(g.shapes)*60/g.bpm).toFixed(1)+'s')}
+for(const p of x.PRESETS){const g=x.cleanGroove(p);eq(g.shapes.map(s=>s.hits),p.shapes.map(s=>s.hits),p.en)}
 // every landing is a hit and every hit is a landing, with drift, swing and nudges too
 for(let r=0;r<300;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes){if(r%2){sh.walk=1;sh.every=1+r%3}if(r%3===0)sh.swing=.3;for(let i=0;i<sh.hits.length;i++)if(sh.hits[i]!=='0'&&Math.random()<.3)sh.nudge[i]=Math.random()*.8-.4;
  const want=x.hitsBetween(sh,1e-6,24).map(h=>h.beat).filter((b,i,a)=>!i||b-a[i-1]>1e-9),land=[];let b=1e-6;while(b<24){const j=x.jumpAt(sh,b);A(j&&j.from<=b+1e-9&&j.to>b);if(j.to<24)land.push(j.to);b=j.to+1e-8}
