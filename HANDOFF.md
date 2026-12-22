@@ -28,6 +28,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **No greetings or explanations on the screen.** Only the name stands beside the top buttons. How things work is told under ⋯, in as few words as possible.
 - **Drift is shown quietly.** Once a hit has sounded for the last time in one place, its mark slides to the next, so a mark ahead of the shape is always where it will land. The bar by the name takes one step a loop until the next move. Rings, coloured trails, a bar that crept all the time and a demonstration when Drift was set were tried in 1.02, and the owner found them overdone.
 - **The first beat starts clean.** Nothing is drawn before it: no fade of the floor, no shape fading in. Only the end of a loop is soft.
+- **Mirror turns round what is seen.** While a drifting shape plays, that is the pattern where drift has brought it, not as it was written.
 - **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
@@ -59,7 +60,7 @@ Rules worth keeping:
 8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
-11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `fit` test presses the main counters and looks for movement.
+11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `fit` test presses the main counters and looks for movement. A button that has nothing to do is dimmed, not hidden, and the scale of the heights (`longestJump`) is the same for a pattern and its mirror.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 

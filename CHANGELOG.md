@@ -2,6 +2,23 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.05
+
+Mirror turns the pattern round and moves nothing else, and the first beat has more room.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- The top buttons stay in place. Redo used to vanish after a change made straight after Undo, and Patterns and Undo jumped into its place. Now it is dimmed when there is nothing to redo
+- With Drift or Swing, Mirror could make the other shapes jump higher or lower. Now they keep their height
+- While a drifting shape is playing, Mirror turns round the pattern as you see it, not as it was written
+- After a change, only a hit that has really just sounded lights up
+- A long jump made by Drift no longer rises out of its own strip
+- In wide windows the first beat stands further from the mute buttons, so the shapes no longer crowd them
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.04
 
 Tidier inside, and steadier over a long practice.

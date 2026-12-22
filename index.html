@@ -350,6 +350,8 @@ function jumps(s, k) {
   const T = turnOf(s), all = [-2, -1, 0, 1, 2].flatMap(d => hitsOf(s, k + d)).sort((a, b) => a.beat - b.beat);
   return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T + 1e-9 && j.from < (k + 1) * T - 1e-9);
 }
+/** The longest jump of a shape, by which all heights are scaled. Swing counts in full and drift not at all, so that Mirror, Earlier and Later leave the other shapes as they are. */
+const longestJump = s => { const most = Math.max(0, ...jumps({ ...s, swing: 0, walk: 0 }, 0).map(j => j.to - j.from)); return most && most + s.swing * turnOf(s) / s.hits.length; };
 /** The jump under way at a beat. The first one starts from rest at the beginning. */
 function jumpAt(s, beat) {
   const j = jumps(s, loopAt(turnOf(s), beat)).find(j => j.from <= beat + 1e-9 && j.to > beat + 1e-9);
@@ -648,7 +650,7 @@ function readColors() {
   document.body.append(box); names.forEach((n, i) => { colors[n] = getComputedStyle(box.children[i]).color; }); box.remove();
 }
 const floorY = row => TOP + (row + 1) * laneH - PAD;
-const height = beats => Math.max(Math.min(9, rise), rise * (beats / wait) ** .5);
+const height = beats => Math.max(Math.min(9, rise), rise * Math.min(1, beats / wait) ** .5);      // drift now and then makes a longer jump, which must not leave its strip
 function layout() {
   const narrow = innerWidth <= 760, n = S.shapes.length, gut = parseFloat(getComputedStyle($('panel')).paddingLeft) || 16; w = board.clientWidth;
   const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 + Math.max(...[...$('panel').children].map(e => e.offsetTop + e.offsetHeight)) - $('panel').offsetTop - 6;
@@ -659,7 +661,7 @@ function layout() {
   const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
   // Floors share one scale of time. Only one too short to be touched is stretched.
   lanes = S.shapes.map(s => { const T = turnOf(s), n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)); return { T, n, wide, k: wide / T, fade: Math.min(narrow ? 44 : 72, wide / n * .6), true: Math.abs(wide - T * ppb) < 1 }; });
-  wait = Math.max(...S.shapes.map(s => Math.max(0, ...jumps(s, 0).map(j => j.to - j.from)))) || 1;
+  wait = Math.max(...S.shapes.map(longestJump)) || 1;
   const h = TOP + n * laneH; board.style.height = h + 'px';
   const dpr = Math.min(3, devicePixelRatio || 1);
   if (dpr !== sharp) { sharp = dpr; drawIcons(); }
@@ -730,13 +732,15 @@ function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   if (h.level === 3) { c.lineWidth = Math.min(2, r * .6); dot(c, x, y + 16, r - c.lineWidth / 2); c.stroke(); } else { dot(c, x, y + 16, r); c.fill(); }
 }
 
+/** Whether a hit that has sounded is still where it sounded. After an edit another one may bear its number, and must not light up for it. */
+const stands = (s, h) => s.hits[h.i] > 0 && Math.abs(h.k * turnOf(s) + hitAt(s, h.i, h.k) - h.beat) < 1e-6;
 /** The marks of a drifting shape. Each lights up where it sounded, like any other, and only then goes quietly to its next place. */
 const REST = .15, GLIDE = .22;      // seconds
 function drawDrift(row, beat, glow, hush) {
   const s = S.shapes[row], lane = lanes[row], y = floorY(row), faint = strength(s), paper = paperOf(row);
   [...s.hits].forEach((c, i) => {
     if (c === '0') return;
-    const h = { level: +c }, lit = last[row]?.i === i ? glow : 0;
+    const h = { level: +c }, lit = last[row]?.i === i && stands(s, last[row]) ? glow : 0;
     for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * S.bpm / 60, REST * S.bpm / 60])) : slide(s, i, 0, 0))
       mark(G, lane, h, x0 + m.at * lane.k, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paper);
   });
@@ -809,8 +813,8 @@ function drawGround(row, now) {
 }
 /** The mark that has just sounded, in a shape without drift. */
 function drawLanding(row, glow, hush) {
-  const s = S.shapes[row], lane = lanes[row], h = hitsOf(s, 0).find(h => h.i === last[row].i); if (!h) return;
-  mark(G, lane, h, x0 + h.beat * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row));
+  const s = S.shapes[row], lane = lanes[row], { i } = last[row]; if (!stands(s, last[row])) return;
+  mark(G, lane, { level: +s.hits[i] }, x0 + hitAt(s, i, 0) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row));
 }
 const SETTLE = 380;      // milliseconds
 /** The shape itself. It leaves at the end of the floor, and stands whole at the start on the first beat, never before. After a stop it glides home. */
@@ -955,7 +959,8 @@ on('bAdd', () => { const used = S.shapes.map(count), k = [3, 5, 4, 7, 2, 6].find
 on('bCopy', () => addShape({ ...structuredClone(cur()), snd: freeSound() }));
 on('bRemove', () => edit('remove' + performance.now(), () => { last.splice(sel, 1); S.shapes.splice(sel, 1); if (sel) sel--; }));
 on('bEarlier', () => rearrange('rotate' + sel, i => i - 1)); on('bLater', () => rearrange('rotate' + sel, i => i + 1));
-on('bMirror', () => rearrange('mirror' + performance.now(), i => -i, -1));
+// what is mirrored is the pattern as it is seen, which drift may have moved
+on('bMirror', () => { const moved = shiftOf(sel); rearrange('mirror' + performance.now(), i => 2 * moved - i, -1); });
 on('bUndo', () => travel(past, future)); on('bRedo', () => travel(future, past));
 const throwDice = () => edit('dice' + performance.now(), () => { S.shapes = dice(); sel = Math.min(1, S.shapes.length - 1); last.length = 0; });
 on('byTurn', () => edit('by', () => { const s = cur(); if (s.by !== 'turn') { s.beats = Math.max(1, Math.round(turnOf(s))); s.by = 'turn'; } }));

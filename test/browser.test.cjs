@@ -60,6 +60,11 @@ const parts = {
     await use(4); await drag(await at(0, 3), await at(0, 4)); assert.equal(await hits(0), '20001010');
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
+    // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
+    await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
+    await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => kolo.context.suspend()); await wait(50);
+    const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
+    assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
   /** Every word on the page changes with the language, and nothing is left empty. */
   async words({ p, use }) {
