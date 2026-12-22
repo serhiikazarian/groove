@@ -50,7 +50,7 @@ A shape is:
 Rules worth keeping:
 
 1. **Every change goes through `edit(key, fn)`.** That is what makes it undoable, checked, saved and drawn.
-2. **Beats are computed from the loop number, never added up,** so timing cannot wander. `hitsBetween` drives sound, MIDI and WAV; `jumps` drives the picture, and `seats` says where the marks of a drifting shape are. Tests hold them together.
+2. **Beats are computed from the loop number, never added up,** so timing cannot wander. `hitsBetween` drives sound, MIDI and WAV; `jumps` drives the picture, and `seats` says where the marks of a drifting shape are. All of them ask `loopAt` which loop a beat is in and `shiftAt` how far drift has got; do not work either out anywhere else. Tests hold them together.
 3. **Anything from a link or from storage passes through `cleanGroove`.**
 4. **Every word is in `WORDS`, in both languages.** A test catches gaps.
 5. **Both canvases are decoration.** The buttons in `#lanes` do the work, for mouse, keys and screen readers.
