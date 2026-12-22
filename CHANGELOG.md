@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.30
+
+- **Drift** is shown by two bold angles in the colour of the shape, in place of the plain arrow. They draw together as the shift comes near, and exactly on it run to the left, one for every step of the shift, up to four. If your system asks for less motion, they stay still
+
 ## 1.29
 
 - The menu says at the bottom, in small grey letters, which version this is
