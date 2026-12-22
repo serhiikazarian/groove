@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, drift, still, fit, touch.
+// Parts run side by side: load, damage, sleep, first, time, steps, drag, controls, files, live, silence, drift, clean, still, fit, touch.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
@@ -141,15 +141,29 @@ const parts = {
     await p.click('#play'); await p.waitForFunction(() => kolo.context?.currentTime > 4.6, null, { timeout: 15000 }); const t = await p.evaluate(() => __s.map(x => x[0])), loops = new Set(t.map(x => Math.floor(x - t[0] + 1e-6)));
     assert.deepEqual([...loops], [0, 2, 4]);
   },
-  /** Drift explains itself: setting it shows the move once, and while it plays a bar fills until the next move. */
-  async drift({ p, state, use, wait }) {
-    await use(4); assert(!await p.isVisible('.lane:nth-child(1) .slip')); if (!await p.isVisible('#fine')) await p.click('#bFine');
-    const picture = () => p.evaluate(() => document.getElementById('air').toDataURL()), before = await picture();
-    await p.click('#nWalk button:last-child'); assert(await p.isVisible('.lane:nth-child(1) .slip')); await wait(700); const shown = await picture(); await wait(1200); const after = await picture();
-    assert.notEqual(shown, after, 'the move is shown'); await wait(200); assert.equal(await picture(), after, 'and is over'); assert.notEqual(before, after);
-    await p.fill('#nEveryIn', '2'); await p.keyboard.press('Enter'); await p.click('#play');
-    const bar = () => p.evaluate(() => +document.querySelector('.lane:nth-child(1) .slip u').style.transform.match(/[\d.]+/)[0]); await p.waitForFunction(() => kolo.context?.currentTime > 1.5);
-    const a = await bar(); await wait(500); const b = await bar(); assert(a > .1 && b > a && b < 1, `${a} ${b}`); await p.click('#play'); await wait(60); assert.equal(await bar(), 0);
+  /** Drift is quiet: setting it plays no show, its marks travel in plain ink, and the bar takes one step a loop. */
+  async drift({ p, use, wait }) {
+    await use(4); assert(!await p.isVisible('.lane:nth-child(1) .slip')); if (!await p.isVisible('#fine')) await p.click('#bFine'); await wait(700);
+    const picture = () => p.evaluate(() => document.getElementById('air').toDataURL());
+    await p.click('#nWalk button:last-child'); assert(await p.isVisible('.lane:nth-child(1) .slip')); assert(!await p.isVisible('.lane:nth-child(1) .slip i'), 'nothing to count');
+    await wait(100); const set = await picture(); await wait(300); assert.equal(await picture(), set, 'nothing plays, nothing moves');
+    await p.fill('#nEveryIn', '2'); await p.keyboard.press('Enter'); assert(await p.isVisible('.lane:nth-child(1) .slip i')); await p.click('#play');
+    const bar = () => p.evaluate(() => +document.querySelector('.lane:nth-child(1) .slip u').style.transform.match(/[\d.]+/)[0]); await p.waitForFunction(() => kolo.context?.currentTime > .8);
+    const seen = new Set(); for (let i = 0; i < 40; i++) { seen.add(await bar()); await wait(100); } assert.deepEqual([...seen].sort(), [.5, 1]);
+    await p.click('#play'); await wait(60); assert.equal(await bar(), 0);
+  },
+  /** The first beat starts clean: while it is about to come, the ground before it is bare. */
+  async clean({ p }) {
+    await p.addInitScript(() => localStorage.setItem('kolo.now', '{"bpm":120,"shapes":[{"snd":"knock","hits":"2111","by":"turn","beats":4}]}')); await p.reload(); await p.waitForSelector('html.ready .lane'); await p.click('#play');
+    const drawn = await p.evaluate(() => new Promise(done => {
+      const air = document.getElementById('air'), step = document.querySelector('.step'), first = step.getBoundingClientRect().left + parseFloat(step.style.getPropertyValue('--mark')) - air.getBoundingClientRect().left, r = devicePixelRatio, out = [];
+      const look = () => {
+        const c = kolo.context, at = c && __s.length ? (c.currentTime - (c.outputLatency || c.baseLatency || 0) - __s[0][0]) % 2 : 0;      // a loop is two seconds
+        if (at > 1.95 && at < 1.99) { const d = air.getContext('2d').getImageData(Math.round((first - 40) * r), 0, Math.round(38 * r), air.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; out.push(n); }
+        out.length < 5 ? requestAnimationFrame(look) : done(out);
+      }; look();
+    }));
+    assert.deepEqual(drawn, [0, 0, 0, 0, 0]);
   },
   /** Nothing moves under the hand: whatever is pressed below the board, every control stays where it is, though words and numbers change their width. */
   async still({ b, url, errors }) {

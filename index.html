@@ -81,7 +81,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 /* Drift: an arrow, and a bar with a part for every loop until the next move */
 .slip { align-self: center; display: flex; align-items: center; gap: 4px; width: 62px; }
 .slip svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.slip i { flex: 1; height: 5px; background: color-mix(in srgb, currentColor 28%, transparent); --part: calc(100% / var(--loops)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); }
+.slip i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 28%, transparent); --part: calc(100% / var(--loops)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); }
 .slip u { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
 .pick b { font-weight: 500; font-size: 17px; line-height: 22px; }
 .pick span { font-size: 14px; line-height: 18px; color: var(--muted); }
@@ -186,7 +186,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
-  .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; } .pick b { font-size: 16px; }
+  .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; justify-content: flex-end; } .pick b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
@@ -315,17 +315,17 @@ const placed = (s, i, k) => mod(i - (s.walk ? Math.floor(k / s.every) * s.walk :
 const hitAt = (s, i, k) => { const j = placed(s, i, k); return (j + (s.nudge[i] || 0) + (j % 2 ? s.swing : 0)) * turnOf(s) / s.hits.length; };
 
 /** The mark of hit i on its way from its place in loop k to its place in loop k + 1. `p` is how far it has got, from 0 to 1.
-    Drift only moves it to the left. One that falls off the start leaves there and comes in at the end, `came` from 0 to 1. */
+    Drift only moves it to the left. One that falls off the start fades where it stands and comes in at the end, `came` from 0 to 1. */
 function slide(s, i, k, p, came = p) {
-  const from = hitAt(s, i, k), to = hitAt(s, i, k + 1), e = p * p * (3 - 2 * p), moving = p < 1 && from !== to;
-  if (placed(s, i, k + 1) <= placed(s, i, k)) return [{ at: from + (to - from) * e, a: 1, from, moving }];
-  return [{ at: from - turnOf(s) / s.hits.length * e / 2, a: 1 - e, from, moving }, { at: to, a: came, from: to, moving: came < 1 }].filter(m => m.a > 0);
+  const from = hitAt(s, i, k), to = hitAt(s, i, k + 1), e = p * p * (3 - 2 * p);
+  if (placed(s, i, k + 1) <= placed(s, i, k)) return [{ at: from + (to - from) * e, a: 1 }];
+  return [{ at: from, a: 1 - e }, { at: to, a: came }].filter(m => m.a > 0);
 }
-/** Where the mark of hit i is seen at a beat, in beats from the start of the loop. As soon as it has sounded for the last time in one place, it goes to the place where it will sound next. `glide` is how many beats that takes. */
-function seats(s, i, beat, glide) {
+/** Where the mark of hit i is seen at a beat, in beats from the start of the loop. As soon as it has sounded for the last time in one place, it goes to the place where it will sound next. `glide` is how many beats that takes, after a `rest` where it is. */
+function seats(s, i, beat, glide, rest = 0) {
   const T = turnOf(s), now = Math.floor(beat / T + 1e-9), part = b => glide > 0 ? clamp(b / glide, 0, 1) : +(b >= 0);
   let k = now + 1; while (k >= 0 && k * T + hitAt(s, i, k) > beat + 1e-9) k--;
-  return k < 0 ? slide(s, i, 0, 0) : slide(s, i, k, part(Math.max(0, beat - k * T - hitAt(s, i, k))), part(beat - (k + 1) * T));
+  return k < 0 ? slide(s, i, 0, 0) : slide(s, i, k, part(Math.max(0, beat - k * T - hitAt(s, i, k) - rest)), part(beat - (k + 1) * T));
 }
 
 /** Every hit with from <= beat < to. Beats are computed from the turn number, never added up, so nothing drifts. */
@@ -341,10 +341,10 @@ function hitsBetween(s, from, to) {
 
 /** The hits of loop k in order. Unlike hitsBetween this also works before the start, where k is negative. */
 const hitsOf = (s, k) => [...s.hits].flatMap((c, i) => c === '0' ? [] : [{ beat: k * turnOf(s) + hitAt(s, i, k), i, k, level: +c }]).sort((a, b) => a.beat - b.beat);
-/** The jumps from hit to hit that are seen during loop k, including those that come in from the loop before or go on into the next. `spill` looks a few beats further on both sides. */
-function jumps(s, k, spill = 0) {
+/** The jumps from hit to hit that are seen during loop k, including those that come in from the loop before or go on into the next. */
+function jumps(s, k) {
   const T = turnOf(s), all = [-2, -1, 0, 1, 2].flatMap(d => hitsOf(s, k + d)).sort((a, b) => a.beat - b.beat);
-  return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T - spill + 1e-9 && j.from < (k + 1) * T + spill - 1e-9);
+  return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T + 1e-9 && j.from < (k + 1) * T - 1e-9);
 }
 /** The jump under way at a beat. The first one starts from rest at the beginning. */
 function jumpAt(s, beat) {
@@ -655,10 +655,10 @@ function layout() {
   for (const c of [R, G]) c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawn = ''; wake();
 }
-/** A floor has no hard ends. It fades in just before the first beat, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
+/** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
 const soft = (c, color, { wide, fade }) => {
-  const g = c.createLinearGradient(x0 - 14, 0, x0 + wide, 0), all = wide + 14, none = color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, 'rgba($1,$2,$3,0)');
-  g.addColorStop(0, none); g.addColorStop(14 / all, color); g.addColorStop(1 - fade / all, color); g.addColorStop(1, none); return g;
+  const g = c.createLinearGradient(x0, 0, x0 + wide, 0), none = color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, 'rgba($1,$2,$3,0)');
+  g.addColorStop(0, color); g.addColorStop(1 - fade / wide, color); g.addColorStop(1, none); return g;
 };
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
 const markSize = (lane, level) => Math.min({ 1: 6, 2: 9.5, 3: 5 }[level], Math.max(2.5, lane.wide / lane.n * .42 * (level === 2 ? 1.2 : 1)));
@@ -701,14 +701,13 @@ function drawFloor(turns) {
     const lane = lanes[row], y = floorY(row), k = turns[row], from = k * lane.T, X = b => x0 + (b - from) * lane.k, faint = s.mute ? .4 : 1;
     R.fillStyle = colors.ink;
     if (Number.isInteger(lane.T)) for (let b = 0; b < lane.T; b++) { R.globalAlpha = .13; R.fillRect(x0 + b * lane.k - .5, TOP + row * laneH + headH, 1, laneH - headH); }
-    R.save(); R.beginPath(); R.rect(x0 - 14, 0, lane.wide + 14, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane); R.globalAlpha = (s.snd === 'tick' ? .5 : .34) * faint;
-    for (const j of jumps(s, k, 14 / lane.k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
+    R.save(); R.beginPath(); R.rect(x0, 0, lane.wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane); R.globalAlpha = (s.snd === 'tick' ? .5 : .34) * faint;
+    for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
     R.restore();
     R.fillStyle = colors.ink;
     for (let j = 0; j < lane.n; j++) { R.globalAlpha = .5; dot(R, x0 + j * lane.wide / lane.n, y + 16, 1.8); R.fill(); }
-    // the marks of a drifting shape move, so they are drawn in every frame; what stays is a ring where each began
-    if (s.walk) for (const h of hitsOf(s, 0)) { R.globalAlpha = .55 * faint; R.strokeStyle = colors.ink; R.lineWidth = 1.5; dot(R, x0 + h.beat * lane.k, y + 16, markSize(lane, h.level) + 3.5); R.stroke(); }
-    else for (const h of hitsOf(s, k)) mark(R, lane, h, X(h.beat), y, 1, faint, colors.ink, row === sel ? colors.surface : colors.ground);
+    // the marks of a drifting shape move, so they are drawn in every frame
+    if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, X(h.beat), y, 1, faint, colors.ink, row === sel ? colors.surface : colors.ground);
   });
   R.globalAlpha = 1;
 }
@@ -718,22 +717,18 @@ function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   if (h.level === 3) { c.lineWidth = Math.min(2, r * .6); dot(c, x, y + 16, r - c.lineWidth / 2); c.stroke(); } else { dot(c, x, y + 16, r); c.fill(); }
 }
 
-/** The marks of a drifting shape. One on the move is in the colour of its sound and leaves a trail. */
-const GLIDE = .45;      // seconds
-let shown = null;       // a drift that has just been set, shown once while nothing plays
-function drawDrift(row, beat, now, glow) {
-  const s = S.shapes[row], lane = lanes[row], y = floorY(row), faint = s.mute ? .4 : 1, paper = row === sel ? colors.surface : colors.ground, t = shown?.row === row ? (now - shown.at) / 1000 : 9;
-  const out = clamp(t / GLIDE, 0, 1) - clamp((t - GLIDE - .6) / GLIDE, 0, 1);
+/** The marks of a drifting shape. Each lights up where it sounded, like any other, and only then goes quietly to its next place. */
+const REST = .15, GLIDE = .22;      // seconds
+function drawDrift(row, beat, glow, hush) {
+  const s = S.shapes[row], lane = lanes[row], y = floorY(row), faint = s.mute ? .4 : 1, paper = row === sel ? colors.surface : colors.ground;
   [...s.hits].forEach((c, i) => {
     if (c === '0') return;
     const h = { level: +c }, lit = last[row]?.i === i ? glow : 0;
-    for (const m of playing ? seats(s, i, beat, calm.matches ? 0 : GLIDE * S.bpm / 60) : slide(s, i, s.every - 1, out)) {
-      const x = Math.max(x0 + m.at * lane.k, x0 - 20), r = markSize(lane, h.level);      // the names are further left
-      if (m.moving && m.at !== m.from) { G.globalAlpha = .45 * m.a * faint; G.strokeStyle = colors[s.snd]; G.lineWidth = r; G.lineCap = 'round'; G.beginPath(); G.moveTo(x0 + m.from * lane.k, y + 16); G.lineTo(x, y + 16); G.stroke(); G.lineCap = 'butt'; }
-      mark(G, lane, h, x, y, 1 + .6 * lit, m.a * faint, (m.moving && m.at !== m.from || lit > .3) ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paper);
-    }
+    for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * S.bpm / 60, REST * S.bpm / 60])) : slide(s, i, 0, 0))
+      mark(G, lane, h, x0 + m.at * lane.k, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paper);
   });
-  const bar = $('lanes').children[row]?.querySelector('.slip u'); if (bar) bar.style.transform = `scaleX(${playing ? mod(beat / lane.T, s.every) / s.every : 0})`;
+  // one piece of the bar for every loop played since the last move
+  const bar = $('lanes').children[row]?.querySelector('.slip u'); if (bar) bar.style.transform = `scaleX(${playing ? (mod(Math.floor(beat / lane.T + 1e-9), s.every) + 1) / s.every : 0})`;
 }
 
 const audible = () => ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
@@ -765,32 +760,31 @@ function frame(now) {
     const lane = lanes[row], y = floorY(row), p = spots[row], hit = last[row], age = hit ? now - hit.at : 1e9, hush = s.mute || (playing && quiet(beat)), end = lane.wide;
     // the jump being made lights up; near the ends of the floor it is seen on both sides, unless drift makes the next loop different
     if (p.j && !calm.matches && !hush) {
-      G.save(); G.beginPath(); G.rect(x0 - 14, 0, end + 14, 9999); G.clip(); G.fillStyle = soft(G, colors[s.snd], lane); G.globalAlpha = .3;
+      G.save(); G.beginPath(); G.rect(x0, 0, end, 9999); G.clip(); G.fillStyle = soft(G, colors[s.snd], lane); G.globalAlpha = .3;
       const a = (p.j.from - p.k * lane.T) * lane.k, b = (p.j.to - p.k * lane.T) * lane.k;
-      for (const o of s.walk ? [0] : [0, end, -end]) if (a + o < end && b + o > -14) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
+      for (const o of s.walk ? [0] : [0, end, -end]) if (a + o < end && b + o > 0) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
       G.restore();
     }
     // the floor gives a little under each landing
     G.strokeStyle = soft(G, colors.ink, lane); G.lineWidth = 2; G.globalAlpha = s.mute ? .4 : 1; G.beginPath();
     const mine = calm.matches ? [] : dents.filter(d => d.row === row);
-    if (mine.length) for (let x = -14; x <= end; x += 3) { let v = y + 1; for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); } G.lineTo(x0 + x, v); }
-    else { G.moveTo(x0 - 14, y + 1); G.lineTo(x0 + end, y + 1); }
+    if (mine.length) for (let x = 0; x <= end; x += 3) { let v = y + 1; for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); } G.lineTo(x0 + x, v); }
+    else { G.moveTo(x0, y + 1); G.lineTo(x0 + end, y + 1); }
     G.stroke();
     // the mark that has just sounded
     const glow = Math.exp(-age / 120);
-    if (s.walk) drawDrift(row, beat, now, glow > .03 ? glow : 0);
+    if (s.walk) drawDrift(row, beat, glow > .03 ? glow : 0, hush);
     else if (hit && glow > .03) { const h = hitsOf(s, 0).find(h => h.i === hit.i); if (h) mark(G, lane, h, x0 + h.beat * lane.k, y, 1 + .6 * glow, s.mute ? .4 : 1, glow > .3 && !hush ? colors[s.snd] : colors.ink, row === sel ? colors.surface : colors.ground); }
     // the shape itself
     let { x, up } = p; const d = size * SIZE[s.snd];
     if (settle) { const q = Math.min(1, (now - settle.at) / 380), e = (1 - q) ** 3, was = settle.spots[row]; if (was) { x = was.x * e; up = was.up * e; } if (q === 1 && row === S.shapes.length - 1) settle = null; }
     const spin = p.h > 20 && SPIN[s.snd] ? SPIN[s.snd] * p.u : 0, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[hit?.level ?? 1];
-    // it leaves at the end of the floor while it comes in at the start
+    // it leaves at the end of the floor, and stands whole at the start on the first beat, never before
     const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = playing ? clamp(1 + (x - end) / edge, 0, 1) : 0;
-    for (const [o, a] of [[0, 1 - gone], [-end, gone]]) if (a > 0) { G.globalAlpha = a * faint; figure(G, s.snd, x0 + x + o, y - up, d, { spin, squash, hollow: hush }); }
+    if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, y - up, d, { spin, squash, hollow: hush }); }
   });
   G.globalAlpha = 1;
-  if (shown && (playing || now - shown.at > (2 * GLIDE + .6) * 1000)) shown = null;
-  if (playing || settle || shown || dents.length || last.some(h => h && now - h.at < 600)) wake();
+  if (playing || settle || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
 
 /* ---------- Touching the board ---------- */
@@ -907,7 +901,7 @@ function setSteps(v) {
 stepper('nHits', () => W.hitsWord, () => count(cur()), setHits);
 stepper('nSteps', () => W.stepsWord, () => cur().hits.length, setSteps);
 stepper('nLen', () => cur().by === 'turn' ? W.byTurn : W.byStep, () => cur().by === 'turn' ? cur().beats : cur().div, v => edit('len' + sel, () => { if (cur().by === 'turn') cur().beats = v; else cur().div = v; }));
-stepper('nWalk', () => W.walk, () => cur().walk, v => { edit('walk' + sel, () => { cur().walk = v; }); if (!playing && !calm.matches && cur().walk) { shown = { row: sel, at: performance.now() }; wake(); } });
+stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }));
 stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }));
 stepper('nBpm', () => W.tempo, () => S.bpm, v => edit('bpm', () => setBpm(v)));
 
@@ -988,7 +982,7 @@ function paint() {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length; lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
     p.firstChild.textContent = W[s.snd]; p.children[1].textContent = say(k, W.hits1) + (k === n ? '' : ', ' + say(n, W.steps1)); attr(p, 'aria-pressed', i === sel);
-    p.children[2].hidden = !s.walk; p.children[2].style.setProperty('--loops', s.every);
+    p.children[2].hidden = !s.walk; p.children[2].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
