@@ -6,4 +6,10 @@ version=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## //')
 if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is out already"; exit 0; fi
 notes=$(mktemp)
 awk '/^## /{ n++; next } n == 1' CHANGELOG.md | sed '/./,$!d' > "$notes"
+cat >> "$notes" <<'END'
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+It is one file. Download `index.html` and it works offline. Not yet tried on real phones.
+END
 gh release create "v$version" index.html --target "$GITHUB_SHA" --title "Kolorytm $version" --notes-file "$notes" --latest

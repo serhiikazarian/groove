@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven cycleOf hitsBetween turnOf cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop'.split(' ');
+const names='even isEven cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -29,7 +29,7 @@ for(let r=0;r<300;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes
  A.equal(land.length,want.length);want.forEach((v,i)=>A(Math.abs(v-land[i])<1e-6))}
 A.equal(x.jumpAt(s({hits:'0000'}),1),undefined);
 // a mark lies where its hit sounds, from well before the loop reaches it until it sounds; it never stands where nothing will sound in this loop
-for(let r=0;r<200;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes){const T=x.turnOf(sh),n=sh.hits.length;sh.walk=r%4&&r%n;sh.every=1+r%3;
+for(let r=0;r<200;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes){const T=sh.beats,n=sh.hits.length;sh.walk=r%4&&r%n;sh.every=1+r%3;
  for(const h of x.hitsBetween(sh,1e-6,7*T)){const m=x.seats(sh,h.i,h.beat-1e-7,.01);A(m.some(v=>v.a>.999&&Math.abs(v.at-(h.beat-h.k*T))<1e-6),J(sh))}
  for(let b=.013;b<5*T;b+=T/7.3){const k=Math.floor(b/T);[...sh.hits].forEach((c,i)=>{if(c==='0')return;for(const v of x.seats(sh,i,b,0)){A.equal(v.a,1);const here=k*T+v.at;if(here>b+1e-6&&here<(k+1)*T)A(x.hitsBetween(sh,here-1e-6,here+1e-6).some(h=>h.i===i))}})}}
 // hostile input

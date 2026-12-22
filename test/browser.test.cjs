@@ -31,7 +31,7 @@ const parts = {
       const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __at.push(t); return start.call(this, t); };
     });
     await q.goto(url); await q.waitForSelector('html.ready'); await q.click('#play'); await q.waitForFunction(() => __at.length); await q.waitForTimeout(100);
-    assert.deepEqual(await q.evaluate(() => __at.map(t => +(t - __at[0]).toFixed(4))), [0, .25, .5]);
+    assert.deepEqual(await q.evaluate(() => __at.map(t => +(t - __at[0]).toFixed(4))), [0, .25, .5, .75, 1, 1.25, 1.5, 1.75]);
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
@@ -78,9 +78,10 @@ const parts = {
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
   async files({ p, c, url, state, use, wait, errors }) {
-    await use(14); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state();
+    await use(14); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use(1); const was = (await state()).shapes; await p.click('#bMenu');
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForTimeout(200);
     const key = g => g.shapes.map(s => [s.snd, s.hits, s.beats, s.metre, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
+    await q.click('#bUndo'); assert.deepEqual(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state.shapes))), was, 'Undo brings back what the link replaced');
     await q.goto(url + '#g=garbage'); await q.close();
     for (const [id, head] of [['#xMidi', 'MThd'], ['#xWav', 'RIFF']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); assert.equal(fs.readFileSync(await d.path()).subarray(0, 4).toString(), head); }
     await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card span'), '<b>моє</b>');
@@ -118,7 +119,8 @@ const parts = {
     const errors = [], opened = [], own = { newContext: async o => { const c = await b.newContext(o); opened.push(c); return c; } };
     try {
       const c = await own.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
-      await c.addInitScript(() => { window.__s = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __s.push([t, this.context.currentTime, this.buffer.duration]); return start.call(this, t); }; });
+      await c.addInitScript(() => { window.__s = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (t) { __s.push([t, this.context.currentTime, this.buffer.duration, this]); return start.call(this, t); };
+        const stop = AudioBufferSourceNode.prototype.stop; AudioBufferSourceNode.prototype.stop = function () { __s = __s.filter(x => x[3] !== this || x[0] <= this.context.currentTime); return stop.call(this); }; });      // what is taken back before its time is never heard
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
       let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck for half a minute')), 30000); });
