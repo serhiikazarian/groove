@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.18
+
+The metre stands above everything.
+
+- One large time signature at the top, for all shapes that share it. Tap it to choose another. A shape in another metre keeps a small one of its own
+- Each beat has a short stroke beside its number, longer on the strong beats, as on the scale of an old Braun device
+- One time signature has a small surprise
+
 ## 1.17
 
 On a phone, everything for the chosen shape is at hand.

@@ -70,7 +70,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .pill.move svg { width: 16px; height: 16px; }
 
 /* Top */
-header { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
+header { position: relative; min-height: calc(98px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
 h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
@@ -80,7 +80,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .lane { position: relative; }
 .head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
 .pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
-/* The time signature: a long stroke, one number above it on the left, the other below it on the right. As in sheet music it stands once, where the count begins, for all shapes that share it. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
+/* The time signature: a long stroke, one number above it on the left, the other below it on the right. The one that most shapes share stands above everything, large; a shape in another metre has a small one where its count begins. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 44px; height: 32px; font-weight: 600; font-size: 16px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .metre b { position: absolute; width: 20px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
@@ -93,6 +93,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .slip u { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
 .lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); } .lane:first-child > .sign { top: -26px; }
+.crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
+.crown .sign { position: relative; width: 146px; height: 80px; border-radius: 28px; } .crown .metre { width: 104px; height: 66px; font-size: 42px; line-height: 38px; font-weight: 700; letter-spacing: -1.5px; } .crown .metre b { width: 50px; } .crown .metre i { height: 84px; width: 2.5px; }
+/* 4/20 */
+#leaf { display: none; position: absolute; left: calc(50% + 46px); top: -14px; width: 74px; height: 74px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 4s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
+@keyframes peek { 0%, 100% { transform: translateY(60px) scale(.6); } 14%, 80% { transform: none; } 30% { transform: rotate(7deg); } 48% { transform: rotate(-5deg); } 64% { transform: rotate(4deg); } }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 22px; height: 22px; }
@@ -227,7 +232,8 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template-areas: "now now" "picks picks" "bridge bridge"; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
-  header { flex-wrap: wrap; }
+  header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
+  .crown .sign { width: 124px; height: 56px; border-radius: 24px; } .crown .metre { width: 88px; height: 50px; font-size: 33px; line-height: 29px; } .crown .metre b { width: 42px; } .crown .metre i { height: 66px; } #leaf { left: calc(50% + 34px); }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
@@ -241,6 +247,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 /* Held sideways, a phone has no room for it. */
 @media (max-width: 760px) and (min-height: 481px) { #lanes *, .under * { scroll-margin-bottom: var(--foot, 160px); } .panel { position: sticky; bottom: var(--play, 82px); z-index: 2; } }
 @media (max-width: 760px) and (max-height: 480px) { .fine { max-height: none; } #lanes *, .under * { scroll-margin-bottom: var(--play, 82px); } }
+@media (max-width: 640px) { header { min-height: auto; } .crown { position: relative; order: 1; flex: 0 0 100%; margin-top: -4px; left: auto; top: auto; translate: none; display: grid; justify-items: center; } }      /* no room beside the name */
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } }
 @media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 23px; width: 3.8ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -254,6 +261,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="pill icon" id="bRedo" data-l="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
   <button class="pill icon" id="bMenu" popovertarget="menu" data-l="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
+  <div class="crown" id="crown"><svg id="leaf" viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(0 50 78)" d="M50 78C41 45.6 43.7 27.6 50 6C56.3 27.6 59 45.6 50 78z"/><path transform="rotate(-32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(-64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(-98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path transform="rotate(98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path d="M50 78q1 10-3 20l3 0q3-10 1-20z"/></svg><button class="sign" id="bMetre"></button></div>
 </header>
 
 <main>
@@ -690,7 +698,7 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature by the count to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', '']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', '']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -703,7 +711,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля ліку й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', '']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', '']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -878,8 +886,8 @@ function layout() {
   const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 - 6
     + Math.max(...[...$('panel').children].filter(e => e.offsetHeight && !(narrow && (e.id === 'fine' || e.id === 'sounds'))).map(e => e.getBoundingClientRect().bottom)) - (narrow ? $('bFine') : $('panel')).getBoundingClientRect().top + (narrow ? 10 : 0);      // what opens on a phone does not squeeze the floors
   const play = document.querySelector('.transport').offsetHeight; root.style.setProperty('--play', play + 'px'); root.style.setProperty('--foot', play + $('panel').offsetHeight + 'px');
-  headH = narrow ? 36 : 0;
-  laneH = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 134 : 72, narrow ? 170 : 260));
+  headH = narrow ? 32 : 0;
+  laneH = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 126 : 72, narrow ? 170 : 260));
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
@@ -895,8 +903,13 @@ function layout() {
   fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
   drawn = ''; wake();
 }
-/** A signature is seen where a count begins. */
-function placeSigns() { lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); g.hidden = !lane.counted; showSign(g, metreFor(S.shapes[row]), isOpen && lanes[sel].owner === row); }); }
+/** The metre that most shapes share, or else that of the first, stands above everything. Another one is seen where its count begins. */
+function placeSigns() {
+  const main = mainOnes(), m = metreFor(S.shapes[main[0]]); showSign($('bMetre'), m, isOpen && main.includes(sel)); $('crown').classList.toggle('puff', m.top === 4 && m.bottom === 20);
+  lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); g.hidden = !lane.counted || main.includes(row); showSign(g, metreFor(S.shapes[row]), isOpen && lanes[sel].owner === row); });
+}
+/** The rows of the shapes in that metre. */
+function mainOnes() { const by = {}; S.shapes.forEach((s, i) => { const m = metreFor(s); (by[signOf(m) + ':' + m.groups] ??= []).push(i); }); return Object.values(by).reduce((a, b) => b.length > a.length ? b : a); }
 /** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
 const soft = (c, color, { wide, fade }) => {
   const g = c.createLinearGradient(x0, 0, x0 + wide, 0), none = color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, 'rgba($1,$2,$3,0)');
@@ -909,9 +922,9 @@ function fit(c, g, wide, high) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); return dpr;
 }
 /** The number of a count. All are easy to read, and the stronger the beat (2, 1, 0), the larger and bolder. */
-function numeral(c, n, force, x, y, large = 1) {
+function numeral(c, n, force, x, y, large = 1, align = 'center') {
   c.font = `${force ? 700 : 600} ${[18, 19, 21][force] * large}px Jost, Futura, sans-serif`; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .8;
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y); c.globalAlpha = 1;
+  c.textAlign = align; c.textBaseline = 'middle'; c.fillText(n, x, y); c.globalAlpha = 1;
 }
 const veil = snd => snd === 'tick' ? .5 : .34;      // how strongly an arch is coloured; yellow is the palest
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
@@ -962,10 +975,13 @@ function drawFloor(turns) {
   });
   R.globalAlpha = 1;
 }
-/** The count above a floor is all that marks the beats: no lines run through the arches. Where it is tight the numbers get smaller, and only then the weak ones go. */
+/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Where it is tight the numbers get smaller, then the weak ones go; the strokes stay. */
 function drawCounts({ counts, metre, k }, y) {
-  const step = metre.unit * k, room = metre.top > 9 ? 27 : 18, least = step >= room * .66 ? 0 : step * Math.min(...metre.groups) >= room * .66 ? 1 : 2;
-  for (const c of counts) if (c.force >= least) numeral(R, c.n, c.force, x0 + c.at * k, y, least ? .9 : clamp(step / room, .75, 1) * 1.15);
+  const step = metre.unit * k, room = metre.top > 9 ? 32 : 24, least = step >= room * .7 ? 0 : step * Math.min(...metre.groups) >= room * .7 ? 1 : 2;
+  for (const { n, at, force } of counts) {
+    const x = x0 + at * k, long = [9, 15, 25][force], thick = force > 1 ? 2 : 1.2; R.fillStyle = colors.ink; R.globalAlpha = force ? 1 : .6; R.fillRect(x - thick / 2, y + 13 - long, thick, long); R.globalAlpha = 1;
+    if (force >= least) numeral(R, n, force, x + (step < room ? 3 : 5), y + 1, least ? .85 : clamp(step / room, .75, 1) * .95, 'left');
+  }
 }
 function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   const r = markSize(lane, h.level) * scale; c.globalAlpha = 1; c.fillStyle = paper; dot(c, x, y + 16, r); c.fill();
@@ -1224,7 +1240,7 @@ function setMetre(key, top, bottom, groups) {
   const { shapes, metres, known } = begin(), per = bottom * (eighths(shapes) === 3 ? 3 : 2) / 8, sign = signOf({ top, bottom }), note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
   if (Math.abs(cleanBeats(top / per) - top / per) > 1e-9) return;
   const mine = inMetre(shapes[sel], metres[sel], top, per, groups || known[sign], note); if (!mine) return;
-  const next = shapes.map((s, i) => i === sel ? mine : together ? inMetre(s, metres[i], top, per, mine.metre.groups, note) : chosen(s) || !metres[i].top ? s : { ...s, metre: { groups: metres[i].groups, per: metres[i].per, note: metres[i].note } });
+  const next = shapes.map((s, i) => i === sel ? mine : together || others.includes(i) ? inMetre(s, metres[i], top, per, mine.metre.groups, note) : chosen(s) || !metres[i].top ? s : { ...s, metre: { groups: metres[i].groups, per: metres[i].per, note: metres[i].note } });
   if (next.includes(null)) return;
   known[sign] = mine.metre.groups; edit(key + sel, () => { S.shapes = next; }); begun.made = JSON.stringify(S.shapes); begun.touched = true;
 }
@@ -1250,14 +1266,15 @@ function placeMetre() {
   const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
 const metreBox = $('metre');
-let opener;
+let opener, others = [];      // opened from above, the window changes all shapes that share that metre
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on;
-  if (on) { opener = by; begun = null; spans.clear(); piers.clear(); scale = null; together = alike(); }
-  paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('lanes').children[lanes[sel].owner].querySelector('.sign') : opener).focus(); return; }
+  if (on) { opener = by; begun = null; spans.clear(); piers.clear(); scale = null; together = alike(); others = by === $('bMetre') && !together ? mainOnes() : []; }
+  paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
+$('bMetre').innerHTML = SIGN; $('bMetre').onclick = e => { const main = mainOnes(), here = isOpen && main.includes(sel); showMetre(false); if (!main.includes(sel)) { sel = main[0]; changed(); } if (!here) showMetre(true, $('bMetre'), !e.detail); };
 document.addEventListener('pointerdown', e => { if (isOpen && !e.target.closest('#metre,.sign,.transport,#bUndo,#bRedo')) showMetre(false); });
 
 const spans = new Map, piers = new Map, DECK = 78, END = 14, bridge = $('bridge'), B = bridge.getContext('2d'); let scale, before = 0;      // how far each arch and each support has risen, from 0 to 1
