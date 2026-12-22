@@ -4,7 +4,7 @@ Everything needed to carry on in a new project. How to use the page is in `READM
 
 ## Where it stands
 
-The current version is at the top of `CHANGELOG.md`. No feature is half-built. It lives at <https://serhiikazarian.github.io/groove/>, served by GitHub Pages. A push to `main` is online a few minutes later, once the tests pass (`publish` in `.github/workflows/tests.yml`). Everything in the repository goes to the site except the tests, tools and notes.
+The current version is at the top of `CHANGELOG.md`. No feature is half-built. It lives at <https://serhiikazarian.github.io/groove/>, served by GitHub Pages. A push to `main` is online a few minutes later, once the tests pass (`publish` in `.github/workflows/tests.yml`). A commit that has passed on its branch is not tested again on `main` (`passed`, there); any other is tested in full first. Everything in the repository goes to the site except the tests, tools and notes.
 
 | File | What it is |
 |---|---|

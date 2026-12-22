@@ -172,10 +172,11 @@ const parts = {
   const server = http.createServer((q, r) => { const own = q.url.match(/^\/live\/((sw\.js|app\/[\w.-]+)?)$/);      // only under /live/ are the other files there, as on the real site
     if (own?.[1]) { r.setHeader('content-type', { js: 'text/javascript', png: 'image/png' }[own[1].split('.').pop()] || 'application/manifest+json'); return r.end(fs.readFileSync(path.join(__dirname, '..', own[1]))); }
     r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
-  const b = await browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), only = process.argv.slice(2); let bad = 0;
-  let before = Promise.resolve();                                     // only Chromium copes with all parts at once
+  // Chromium copes with all parts at once in one window. Other engines get two, each with one part at a time
+  const windows = await Promise.all(Array.from({ length: chrome ? 1 : 2 }, () => browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}))), free = [...windows], queue = [], only = process.argv.slice(2); let bad = 0;
+  const take = () => free.length ? free.shift() : new Promise(ok => queue.push(ok)), give = b => queue.length ? queue.shift()(b) : free.push(b);
   await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
-    const mine = before; let done; if (!chrome) { before = new Promise(ok => { done = ok; }); await mine; }
+    const b = chrome ? windows[0] : await take();
     const errors = [], opened = [], own = { newContext: async o => { const c = await b.newContext(o); opened.push(c); return c; } };
     try {
       const c = await own.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', acceptDownloads: true, permissions: chrome ? ['clipboard-read', 'clipboard-write'] : [] });
@@ -190,7 +191,7 @@ const parts = {
       assert.deepEqual(errors, []);
     } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 8).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
     for (const c of opened) await c.close().catch(() => {});      // or its pages go on playing and slow the other parts down
-    done?.();
+    if (!chrome) give(b);
   }));
-  if (!bad) console.log('ok'); await b.close(); server.close(); process.exit(bad ? 1 : 0);
+  if (!bad) console.log('ok'); await Promise.all(windows.map(b => b.close())); server.close(); process.exit(bad ? 1 : 0);
 })();
