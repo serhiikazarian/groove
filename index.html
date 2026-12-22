@@ -788,7 +788,7 @@ function tap(at) {
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 24, PAD = 32;      // room for the beat numbers; room under a floor for its marks
-const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 };
+const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
 let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, settle, raf = 0, drawn = '', sharp = 0;
 const dents = [], last = [];
 function readColors() {
@@ -840,6 +840,7 @@ function reach(snd, d, a) {
 }
 /** One of the six shapes, standing on y. Each has its own outline, so colour is never the only difference. */
 function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) {
+  spin += TILT[snd] || 0;
   const r = d / 2; c.save(); c.translate(x, y); c.scale(1 + squash * .7, 1 - squash);
   c.translate(0, -reach(snd, d, spin)); c.rotate(spin); c.beginPath();
   if (snd === 'knock') c.rect(-r, -r, d, d);

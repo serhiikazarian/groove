@@ -2,6 +2,18 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.11.1
+
+A livelier cross.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- The cross, the shape of the "hiss" sound, leans a little to the right wherever it is drawn, and lands on its corner
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.11
 
 Shorter explanations in a wider menu, and a time signature you can read among the controls.
