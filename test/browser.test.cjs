@@ -73,7 +73,7 @@ const parts = {
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
   async files({ p, c, url, state, use, wait, errors }) {
-    await use(12); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state();
+    await use(14); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state();
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForTimeout(200);
     const key = g => g.shapes.map(s => [s.snd, s.hits, s.by, s.div, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
     await q.goto(url + '#g=garbage'); await q.close();

@@ -2,6 +2,21 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.06
+
+Two Armenian rhythms, and a page that keeps still.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- New in Patterns: Tamzara 9/8, counted 2+2+2+3 with the two accents at the end, and Daldala 5/8, a dance from Karin (Erzurum), with the rhythm of its refrain
+- The line "All meet every…" stays in place. It used to jump sideways whenever Drift, tempo or length changed its numbers. Now it starts beside "Add a shape", and on a phone it always takes two lines
+- Swing no longer changes the height of the other shapes' arches
+- On a phone, the arrow of Drift and the number of hits beside a name no longer move sideways
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.05
 
 Mirror turns the pattern round and moves nothing else, and the first beat has more room.

@@ -64,6 +64,14 @@ Rules worth keeping:
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 
+## Where the Armenian rhythms come from
+
+Names, metres, groupings and accents are from the sources; the choice of sounds and the quiet layer are ours. The tempos are measured on two unaccompanied songs, so they are a singer's, not a rule for dancing.
+
+- **Tamzara, 9/8, 2+2+2+3, accents on 7 and 8** (Թամզարա). Metre and grouping: [Karin Folk Group](https://karinfolk.am/en/dance/tamzara/) and Houshamadyan ([Palu](https://www.houshamadyan.org/mapottomanempire/vilayetdiyarbekir/palu/local-characteristics/dance-tamzara.html), where the stamps fall on 7 and 8). Bedros Alahaidoyan's score of the song has a short note on 7 and a long one on 8. Also danced by Pontic Greeks, Turks, Assyrians and Azerbaijanis.
+- **Daldala, 5/8, 2+3** (Տալ տալա, in Western Armenian pronounced *dal dala*). A dance [from Karin, spread as far as Van](https://www.houshamadyan.org/mapottomanempire/vilayet-of-erzurum/kaza-of-erzurum/local-charachteristics/dance-daldala.html). The blue square is the rhythm of the words in the refrain of [Alahaidoyan's score](https://www.houshamadyan.org/mapottomanempire/vilayetdiyarbekir/palu/local-characteristics/song-and-dance.html): three bars of 2+1+2 and one of 2+3. In the verses the singer sometimes stretches or shortens a bar; the preset does not. Houshamadyan's page on the dance writes it as 5/4, Tom Bozigian as 5/8: the same five beats.
+- **Jurjuna, 10/8, 3+2+2+3** was here before them. The grouping is confirmed by the [Society of Folk Dance Historians](https://www.sfdh.us/encyclopedia/international_folk_dance_rhythms_oakes.html).
+
 ## What a cloud session of Claude Code cannot do
 
 Found the hard way in December 2026. Check before relying on it, since these limits change.
@@ -90,7 +98,7 @@ Found the hard way in December 2026. Check before relying on it, since these lim
 
 - Tested in the engines of Chrome and Safari on a computer, and up to 1.02 in Firefox's; touch and files only in Chrome's, with simulated touch. **Not tried on a real iPhone or Android phone.**
 - The sounds were checked as numbers, not by ear.
-- The groupings of Jurjuna (3+2+2+3) and Kolomyika (4+4+6) come from general knowledge and need a musician's ear.
+- The grouping of Kolomyika (4+4+6) comes from general knowledge and needs a musician's ear.
 - On a phone, 16 steps or more make narrow targets. Hits can still be dragged or set with − and +.
 - Five or six shapes, or a very low window, need scrolling.
 - At most 6 shapes and 32 steps. MIDI stops at 10 minutes and WAV at 2 if the full cycle is longer.
