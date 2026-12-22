@@ -1,10 +1,16 @@
-# Коло · Kolo
+# Kolo
 
-A quirky visual metronome. Each rhythm is a shape that bounces along its own strip of floor. Every landing is a hit, and the longer the wait for the next one, the higher the jump.
+A visual polyrhythmic sequencer that also works as a metronome.
 
-It is one file, `index.html`. Open it in any modern browser; it needs no installation, build or network.
+Each rhythm is a shape that bounces along its own strip of floor. Every landing is a hit, and the longer the wait for the next one, the higher the jump. You can see how a pattern is built and where several rhythms part and meet, with no notation to read.
 
-## Playing with it
+**[Open Kolo](https://serhiikazarian.github.io/groove/)** in any modern browser. There is nothing to install. It is one file, `index.html`, and a downloaded copy works offline.
+
+*Kolo* is Ukrainian for "circle". In the Ukrainian version it is also the word for a loop.
+
+## Making a pattern
+
+A pattern has up to six shapes, each with its own sound and up to 32 steps. You edit the hits right under the arches.
 
 | | |
 |---|---|
@@ -14,14 +20,22 @@ It is one file, `index.html`. Open it in any modern browser; it needs no install
 | **beats per loop** | any number of hits in the same time: a polyrhythm (3 against 4) |
 | **steps per beat** | equal steps, loops of different length: a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, mirroring, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
-| **Silence** (in ⋯) | the sound drops out for some loops while the shapes keep bouncing, to test your own time |
-| Space, T | start and stop, tap tempo |
-
-Everything works from the keyboard: Tab reaches each row of steps, arrows move along it, Enter changes a step.
 
 The line under the board says when all the shapes meet again.
 
-Patterns stay in the browser. MIDI, WAV and a link that holds the whole pattern are under ⋯. The interface is in Ukrainian and English.
+To start from something ready, open **Patterns**. It has three on four, the 3–2 son clave, the Armenian dances Tamzara and Daldala, the Ukrainian kolomyika and others. **Surprise me** makes up a new pattern.
+
+Your own patterns are saved in the browser. Under ⋯ you can export one as MIDI or WAV, or copy a link that holds all of it.
+
+## Practising with it
+
+| | |
+|---|---|
+| Space | start and stop |
+| T | tap the tempo |
+| **Silence** (in ⋯) | the sound drops out for some loops while the shapes keep bouncing, to test your own time |
+
+Everything works from the keyboard: Tab reaches each row of steps, arrows move along it, Enter changes a step. The interface is in English and Ukrainian.
 
 ## Changing it
 
