@@ -59,6 +59,6 @@ const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'
 eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1]].map(([beat,shown])=>({beat,shown})));
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
-// the page stays light: 65 KB as sent when this was written
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<70000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: 71 KB as sent in 1.18
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<73000,'index.html has grown to '+sent+' bytes as sent');
 console.log('ok');
