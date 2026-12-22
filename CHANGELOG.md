@@ -2,6 +2,20 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.14
+
+More room for the rhythm, and what 1.13 took away is back in a calmer form.
+
+- The time signature stands once, where the count begins, as in sheet music, for all shapes that share it. A shape in another metre has its own count and signature. Tracks are longer on a computer
+- Beats are marked by large numbers along the top. The lines that ran through the arches are gone
+- Evenly, in Fine-tune, spreads the hits you have over the steps: three over 8 become 3+3+2
+- Both numbers of a time signature can be typed, even unusual ones. 13/20 is thirteen steps, five to a beat. There is a new pattern to try it, Thirteen twentieths
+- A change made right at a hit no longer sounds that hit twice, and changing the metre no longer loses a hit that has room
+- If a phone puts the sound to sleep, a tap wakes it
+- A first hit moved earlier has its dot where it sounds, at the end of the track. With Drift, the last arch always leads to where the next hit falls
+- Dragging is lighter on slow devices, and a hit no longer follows the mouse after the button is let go outside the window
+- Saved patterns and shared links keep working
+
 ## 1.13
 
 Fewer controls, and one way to do each thing.

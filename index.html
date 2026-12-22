@@ -76,7 +76,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-#lanes { position: absolute; inset: 24px 0 0; display: grid; grid-auto-rows: 1fr; }
+#lanes { position: absolute; inset: 30px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
 .head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
 .pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
@@ -92,7 +92,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .slip i { flex: 1; height: 3px; background: color-mix(in srgb, currentColor 28%, transparent); --part: calc(100% / var(--loops)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--part) - 1.5px), #0000 0 var(--part)); }
 .slip u { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); } .lane:first-child > .sign { top: -20px; }
+.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); } .lane:first-child > .sign { top: -26px; }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 22px; height: 22px; }
@@ -800,7 +800,7 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 24, PAD = 32;      // room for the beat numbers; room under a floor for its marks
+const TOP = 30, PAD = 32;      // room for the beat numbers; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
 let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, settle, raf = 0, drawn = '', sharp = 0;
 const dents = [], last = [];
@@ -826,7 +826,7 @@ function layout() {
   // The count stands over the first of the shapes that share it, and is not repeated under it.
   const told = new Map; lanes.forEach((lane, row) => { const m = lane.metre = metreOf(S.shapes, S.shapes[row]), key = JSON.stringify([m, lane.k]); lane.counts = countsOf(m); lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key); });
   box.classList.toggle('roomy', laneH >= 100); placeSigns();
-  if (narrow && lanes.some((lane, row) => row && lane.counted)) rise -= 12;      // on a phone the count of a lower shape stands between its name and its arches
+  if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
   const h = TOP + n * laneH; board.style.height = h + 'px';
   fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
@@ -845,10 +845,10 @@ function fit(c, g, wide, high) {
   if (c.width !== across || c.height !== down) { c.width = across; c.height = down; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); return dpr;
 }
-/** The number of a count: 2 big for the strong beat, 1 bold, 0 pale. */
-function numeral(c, n, force, x, y) {
-  c.font = ['400 13px', '600 15px', '700 19px'][force] + ' Jost, Futura, sans-serif'; c.fillStyle = force ? colors.ink : colors.muted;
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y);
+/** The number of a count. All are easy to read, and the stronger the beat (2, 1, 0), the larger and bolder. */
+function numeral(c, n, force, x, y, large = 1) {
+  c.font = `${force ? 700 : 600} ${[18, 19, 21][force] * large}px Jost, Futura, sans-serif`; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .8;
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y); c.globalAlpha = 1;
 }
 const veil = snd => snd === 'tick' ? .5 : .34;      // how strongly an arch is coloured; yellow is the palest
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
@@ -885,12 +885,10 @@ const strength = s => s.mute ? .4 : 1, paperOf = row => row === sel ? colors.sur
 function drawFloor(turns) {
   R.clearRect(0, 0, w, 9999);
   R.fillStyle = colors.surface; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
-  lanes.forEach((lane, row) => { if (lane.counted) drawCounts(lane, row ? TOP + row * laneH + (headH ? headH + 19 : 11) : TOP / 2 + 2); });
+  lanes.forEach((lane, row) => { if (lane.counted) drawCounts(lane, row ? TOP + row * laneH + (headH ? headH + 18 : 14) : TOP / 2 + 2); });
   S.shapes.forEach((s, row) => {
     const lane = lanes[row], y = floorY(row), k = turns[row], from = k * lane.T, X = b => x0 + (b - from) * lane.k, faint = strength(s);
     R.fillStyle = colors.ink;
-    // a line for every beat, or for every group where beats are uneven; the first of a bar is the clearest
-    for (const c of lane.counts) if (c.force || lane.metre.unit === 1) { R.globalAlpha = [.1, .2, .32][c.force]; R.fillRect(x0 + c.at * lane.k - .5, TOP + row * laneH + headH, 1, laneH - headH); }
     R.save(); R.beginPath(); R.rect(x0, 0, lane.wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane); R.globalAlpha = veil(s.snd) * faint;
     for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
     R.restore();
@@ -901,10 +899,10 @@ function drawFloor(turns) {
   });
   R.globalAlpha = 1;
 }
-/** The count above a floor, as at a music lesson: the strong beat is big, the relatively strong one bold, the weak ones pale. Where it is too tight for all, the weak ones go first. */
+/** The count above a floor is all that marks the beats: no lines run through the arches. Where it is tight the numbers get smaller, and only then the weak ones go. */
 function drawCounts({ counts, metre, k }, y) {
-  const room = metre.top > 9 ? 19 : 14, least = metre.unit * k >= room ? 0 : metre.unit * k * Math.min(...metre.groups) >= room ? 1 : 2;
-  R.globalAlpha = 1; for (const c of counts) if (c.force >= least) numeral(R, c.n, c.force, x0 + c.at * k, y);
+  const step = metre.unit * k, room = metre.top > 9 ? 27 : 18, least = step >= room * .66 ? 0 : step * Math.min(...metre.groups) >= room * .66 ? 1 : 2;
+  for (const c of counts) if (c.force >= least) numeral(R, c.n, c.force, x0 + c.at * k, y, least ? .9 : clamp(step / room, .75, 1) * 1.15);
 }
 function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   const r = markSize(lane, h.level) * scale; c.globalAlpha = 1; c.fillStyle = paper; dot(c, x, y + 16, r); c.fill();
@@ -1207,7 +1205,7 @@ function drawBridge(now, beat) {
   B.globalAlpha = .22; B.fillRect(X(m.top) - 4.5, DECK + 2, 9, 20);      // here the next bar begins
   B.globalAlpha = 1; $('piers').style.setProperty('--key', clamp((wide - 2 * END) / m.top - 3, 9, 30) + 'px');
   const room = X(1) - X(0), least = room >= (m.top > 9 ? 18 : 14) ? 0 : 1;
-  for (let i = 0; i < m.top; i++) {    const force = at.includes(i) ? i ? 1 : 2 : 0; if (force >= least) numeral(B, i + 1, force, X(i), 116); }
+  for (let i = 0; i < m.top; i++) {    const force = at.includes(i) ? i ? 1 : 2 : 0; if (force >= least) numeral(B, i + 1, force, X(i), 116, .85); }
   const d = 24 * SIZE[s.snd], g = m.groups[q], u = calm.matches ? 0 : (count - at[q]) / g, up = Math.max(0, rise(g) - d / 2) * 4 * u * (1 - u), x = calm.matches ? X(at[q]) : X(count), gone = playing ? clamp(1 + (x - X(m.top)) / 18, 0, 1) : 0;
   B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK - up, d); return moving;
 }
