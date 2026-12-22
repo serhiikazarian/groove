@@ -113,8 +113,8 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 [data-bars="2"] { --half: 137px; } [data-bars="3"] { --half: 208px; } [data-bars="4"] { --half: 279px; }
 .crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: currentColor; }
 /* 4/20 */
-#leaf { display: none; position: absolute; left: calc(50% + var(--half, 73px) - 27px); top: -14px; width: 74px; height: 74px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 4s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
-@keyframes peek { 0%, 100% { transform: translateY(60px) scale(.6); } 14%, 80% { transform: none; } 30% { transform: rotate(7deg); } 48% { transform: rotate(-5deg); } 64% { transform: rotate(4deg); } }
+#leaf { display: none; position: absolute; left: calc(50% + var(--half, 73px) - 27px); top: -14px; width: 74px; height: 74px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 10s cubic-bezier(.3, 1.4, .5, 1) both; } .puff #leaf { display: block; }
+@keyframes peek { 0%, 100% { transform: translate(-37px, 42px) scale(.5); } 6%, 32%, 58%, 95% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 100% { visibility: hidden; } }
 .sel .pick > b { font-weight: 700; }
 .mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 22px; height: 22px; }
@@ -126,10 +126,10 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .step::after { content: ''; position: absolute; left: var(--mark); bottom: 0; width: var(--ring); height: 32px; translate: -50% 0; border-radius: 99px; }
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .sign:hover:not(:active) { scale: 1.06; } .crown .sign:hover b { translate: -4px -3px; } .crown .sign:hover b:last-child { translate: 4px 3px; } .sounds button:hover i { scale: 1.16; }
-  .step:hover::after, .count:hover:not(:disabled)::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
-/* The count over the arches. A number is a button that makes its beat strong. */
+  .step:hover::after, .count:hover::after { background: light-dark(#0000001f, #ffffff2e); opacity: 1; } .pick:hover, .mute:hover { background: var(--sunk); } }
+/* The count over the arches. A stroke is a button that makes its beat strong; under a pointer it shows its number. */
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
-.count { position: absolute; height: 28px; } .count:disabled { opacity: 1; } .count::after { content: ''; position: absolute; inset: 1px 0; max-width: 34px; border-radius: 9px; }
+.count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } .count::after { content: attr(data-n); position: absolute; top: 1px; height: 26px; left: calc(50% - 6px); min-width: min(30px, 100%); padding: 0 6px 0 11px; border-radius: 9px; text-align: left; font-weight: 600; font-size: 17px; line-height: 28px; opacity: 0; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; } .drag .step::after { background: none !important; }
 
 .under .pill { flex: none; }
@@ -753,7 +753,7 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. Tap a number above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -766,7 +766,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Тапни число над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -968,8 +968,8 @@ function layout() {
     return { T, n, wide, k, at, len: Math.min(...at.slice(1).map((x, j) => x - at[j])), fade: Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6), true: Math.abs(wide - T * ppb) < 1 }; });
   // The count stands over the first of the shapes that share it, and is not repeated under it.
   const told = new Map; lanes.forEach((lane, row) => {
-    const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), sign = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }), key = sign + lane.k;
-    lane.counted = !told.has(key); lane.told = told.has(sign); told.set(sign, row); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
+    const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
+    lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = (row ? headH ? headH + 18 : 14 : 2 - TOP / 2); lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
@@ -1064,7 +1064,7 @@ function drawFloor(turns, now) {
   });
   R.globalAlpha = 1;
 }
-/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. The numbers are written once, where a metre begins; its other bars, and a floor of another scale, have only the strokes. Where it is tight the numbers get smaller, then the weak ones go; the strokes stay. */
+/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Only the first and the last beat of a bar have a number, and every bar has them. Where it is tight the numbers get smaller, then the last one goes, then the first; the strokes stay. */
 function drawCounts({ scale, y }, row, now) {
   const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now);
   scale.forEach((c, i) => {
@@ -1073,12 +1073,11 @@ function drawCounts({ scale, y }, row, now) {
   });
 }
 function stroke(c, { x, force }, y, long) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .6; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
-/** Every count above a floor: where it stands, which bar it is in, and whether its number is written. */
-function scaleOf({ signs, k, told }) {
-  let from = 0, before = ''; const all = signs.flatMap((m, q) => {
-    const step = m.unit * k, room = m.top > 9 ? 32 : 24, least = step >= room * .7 ? 0 : step * Math.min(...m.groups) >= room * .7 ? 1 : 2, known = told || before === (before = signOf(m) + m.groups), start = from;
-    from += m.top * m.unit * m.bars || lanes[0].T;
-    return countsOf(m).map(({ n, at, force }, i) => ({ n, force, q, step, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: !known && i < m.top && force >= least, gap: step < room ? 3 : 5, large: least ? .85 : clamp(step / room, .75, 1) * .95 }));
+/** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first and the last of every bar have one, if there is room. */
+function scaleOf({ signs, k }) {
+  let from = 0; const all = signs.flatMap((m, q) => {
+    const step = m.unit * k, large = clamp(step / (m.top > 9 ? 32 : 24), .75, 1) * .95, gap = step < 24 ? 3 : 5, start = from, room = n => (n > 9 ? 20 : 10) * large + gap; from += m.top * m.unit * m.bars || lanes[0].T;
+    return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: n === 1 ? step * m.top >= room(1) : n === m.top && step >= room(n) }));
   });
   all.end = from; return all;
 }
@@ -1214,12 +1213,12 @@ function placeSteps(turns) {
     [...box.children].forEach((b, j) => { const left = j ? (at[j] + at[j - 1]) / 2 : -lead; b.style.width = (at[j] + at[j + 1]) / 2 - left + 'px'; b.style.setProperty('--mark', at[j] - left + 'px'); const i = mod(j + shift, lane.n); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
   });
 }
-/** The numbers of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
+/** The strokes of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
 function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
     const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + 'px');
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
-    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - 2}px;width:${c.step}px`; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
     const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
   });
 }

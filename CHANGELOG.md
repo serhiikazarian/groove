@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.24
+
+Fewer numbers above the arches, and they no longer run out.
+
+- Only the first and the last beat have a number, in every bar: 4/4 reads 1, 4, 1, 4, and 3/4 reads 1, 3, 1, 3
+- To make a beat strong, tap its stroke. Under a mouse the stroke shows its number
+- The surprise at 4/20 goes away after ten seconds. Before, a piece of it stayed below the signature
+
 ## 1.23
 
 A little livelier, and a simpler metre window.
