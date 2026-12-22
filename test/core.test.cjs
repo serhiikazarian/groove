@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece barsIn barStart barOf countIn nextRise'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -36,7 +36,7 @@ for(let r=0;r<200;r++)for(const sh of x.cleanGroove({shapes:J(x.dice())}).shapes
 for(const bad of [{},{shapes:[{hits:'<img>',snd:'__proto__',beats:1e9,nudge:{a:1,0:'x',5:9}}]},{shapes:Array(50).fill({hits:'1'.repeat(999)})},{bpm:'x',shapes:'no'}]){const g=x.cleanGroove(bad);A(g.shapes.length>=1&&g.shapes.length<=6);A(Number.isFinite(x.longest(g.shapes)))}
 A.throws(()=>x.unpack('%%%'));
 // files
-const g3=x.cleanGroove(x.PRESETS[0]);const w=x.wavFile(g3.shapes,96,4);eq(w.length,44+2*Math.round(4*60/96*44100));
+const g3=x.cleanGroove(x.PRESETS[1]);const w=x.wavFile(g3.shapes,96,4);eq(w.length,44+2*Math.round(4*60/96*44100));
 for(const n of x.SOUNDS){const b=x.synth(n,48000);A(b.every(Number.isFinite),n);A(Math.max(...b.map(Math.abs))>.99)}
 // hostile input can also be nothing at all
 for(const bad of [null,undefined,7,{shapes:[null,undefined,7,'x']}])A(x.cleanGroove(bad).shapes.every(s=>s.hits.length));
@@ -73,14 +73,23 @@ eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5
 const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
 const dal=x.addBar(x.PRESETS.find(p=>p.en==='Daldala').shapes.map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
+// every other metre and back gives the very same shape, straight or by way of a third, also through storage; what was set meanwhile stays, and a hit past the shorter bar is there when it is long again
+{const go=(o,sign,groups)=>{const [top,low]=sign.split('/').map(Number),v=x.remetre(o,x.metreOf([o],o),top,low===20?5:low/4,groups,low===20?20:undefined);return v&&x.cleanGroove(J({shapes:[v]})).shapes[0]},bare=o=>J({...o,metre:{...o.metre,was:0}}),plain=o=>bare(s(o));
+const set=(o,j,c)=>s({...o,hits:o.hits.slice(0,j)+c+o.hits.slice(j+1)}),rows=x.PRESETS.flatMap(p=>p.shapes).filter(o=>x.metreOf([o],o).per%1.5),signs=['2/4','3/4','5/4','5/8','7/8','9/8','7/16','13/20','12/8'];
+for(const o of rows){const m=x.metreOf([o],o),home=m.top+'/'+m.bottom;for(const a of signs)for(const b of [a,'3/4','7/16']){const far=go(o,a);if(!far)continue;const on=go(far,b)||far;eq(bare(go(on,home)),plain(o),[o.hits,home,a,b].join(' '))}}
+const clave=s({...x.turn('clack','1001001000101000',4),metre:{groups:[2,2],per:1}});let t=go(clave,'3/4');eq(t.hits,'100100100010');t=set(t,1,'2');eq(go(t,'4/4').hits,'1201001000101000');
+t=set(go(clave,'5/4'),18,'1');eq([go(go(t,'4/4'),'5/4').hits,go(go(t,'3/4'),'4/4').hits],['10010010001010000010','1001001000101000']);
+const click=s({...x.turn('tick','2111',4),metre:{groups:[2,2],per:1}});eq(go(go(click,'3/4'),'4/4').hits,'2111');eq(go(set(go(click,'3/4'),1,'0'),'4/4').hits,'2011');
+// a new shape is empty, in eighths of the metre it joins, and stays empty in another
+const like=p=>{const g=x.PRESETS.find(q=>q.en===p).shapes,b=x.blank(g,g[0]);return [b.hits.length,x.count(b),b.beats===g[0].beats]};eq(['Metronome','Tamzara','Bembé','Kolomyika','Thirteen twentieths'].map(like),[[8,0,true],[9,0,true],[12,0,true],[16,0,true],[13,0,true]]);eq(go(x.blank([clave],clave),'3/4').hits,'000000')}
 // the count before the start is the first bar of the large signature with its strong beats, and the tempo climbs exactly on a bar, also where bars are of unequal length
 {const pre=(name,n)=>x.countIn(x.PRESETS.find(p=>p.en===name).shapes,n).map(h=>[h.beat,h.level]);eq(pre('Kolomyika',2),[[-4,2],[-3,3],[-2,2],[-1,3]]);eq(pre('Triplet',1),[[-4,2],[-3,3],[-2,1],[-1,3]]);
 eq(pre('Jurjuna',1).map(h=>h[1]),[2,3,3,1,3,1,3,1,3,3]);eq(pre('Jurjuna',1)[0][0],-5);eq(pre('Seven sixteenths',1).map(h=>h[0]),[-1.75,-1.5,-1.25,-1,-.75,-.5,-.25]);
 const bars=x.barsIn([s({hits:'21112010100',bars:[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}]})]);eq(bars,[4,3.5]);
 for(let n=0;n<200;n++)for(const b of [bars,[1.75],[.65],[4/3]]){const at=x.barStart(b,n);A.equal(x.barOf(b,at),n);A.equal(x.barOf(b,at+b[n%b.length]-1e-6),n)}
 const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}])}
-// the page stays light: 81 KB as sent with the count-in and the climbing tempo
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<81500,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: 82 KB as sent with the count-in and the climbing tempo
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<83000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

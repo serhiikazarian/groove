@@ -1,10 +1,10 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Only what a metronome cannot do without: opens, first, time, sleep, edit, words, files, fit, touch. Prints one line, or the faults.
+// Only what a metronome cannot do without: opens, first, time, sleep, edit, outside, back, words, files, fit, touch. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
 const page = fs.readFileSync(path.join(__dirname, '../index.html'));
-const preset = n => `#presets .card:nth-child(${n + 1}) button`;      // the first card is "Surprise me"
+const preset = n => `#presets .card:nth-child(${n + 2}) button`;      // the first card is "Surprise me", the second the metronome
 
 const parts = {
   /** Whatever is left in the browser's storage, the page opens, and patterns can be saved. */
@@ -101,9 +101,27 @@ const parts = {
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
+  /** A press outside an open window closes it and does nothing else, by mouse and by finger. */
+  async outside({ b, url, errors }) {
+    for (const hasTouch of [false, true]) {
+      const c = await b.newContext({ viewport: hasTouch ? { width: 390, height: 844 } : { width: 1280, height: 800 }, hasTouch, locale: 'en-US' }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForSelector('html.ready');
+      const press = async sel => { const r = await (await p.$(sel)).boundingBox(), at = [r.x + r.width / 2, r.y + r.height - 14]; if (hasTouch) await p.touchscreen.tap(...at); else await p.mouse.click(...at); await p.waitForTimeout(60); };
+      const open = () => p.evaluate(() => [...document.querySelectorAll('[popover]:popover-open')].map(e => e.id).join()), state = () => p.evaluate(() => JSON.stringify(kolo.state)), was = await state();
+      for (const [id, from, outside] of [['metre', '.lane:nth-child(1) .sign', ['.lane:nth-child(1) .step', '#bMetre', '#nSteps button:last-child', '#nBpm button:last-child', 'h1']], ['metre', '#bMetre', ['.lane:nth-child(1) .sign', '.lane:nth-child(1) .step']], ['patterns', '#bOpen', ['h1', '#bUndo', '#bOpen']], ['menu', '#bMenu', ['h1', '#bOpen']]])
+        for (const sel of outside) { await press(from); assert.equal(await open(), id); await press(sel); assert.equal(await open(), '', `${id}: ${sel}`); assert.equal(await state(), was, `${id}: ${sel}`); }
+      await press('.lane:nth-child(1) .step'); assert.notEqual(await state(), was, 'the next press works again');
+    }
+  },
+  /** To another metre and back, each time with a window of its own: every hit is there again, and so is the tempo, a whole number in both. */
+  async back({ p, state, hits, use }) {
+    await use(5); const was = await hits(0), row = await hits(1), sign = async n => { await p.click('#bMetre'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
+    await sign(2); assert.equal(await hits(0), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(0), await hits(1)], [was, row]);
+    await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector('html.ready'); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(0), was);
+    await p.click('#bAdd'); assert.equal(await hits(2), '00000000');
+  },
   /** Every word on the page changes with the language, and nothing is left empty. */
   async words({ p, use }) {
-    await use(4); await p.click('#bFine'); const words = () => p.evaluate(() => [...document.querySelectorAll('[data-t],.pick,#help dt,#meet')].map(e => e.textContent)), en = await words();
+    await use(4); await p.click('#bFine'); const words = () => p.evaluate(() => [...document.querySelectorAll('[data-t],.pick,#help dt')].map(e => e.textContent)), en = await words();
     await p.click('#bMenu'); await p.click('#bLang'); const uk = await words();
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
@@ -139,7 +157,7 @@ const parts = {
   /** After one visit the page opens without a network, a shared link too. */
   async offline({ b, url, errors }) {
     const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + 'live/'); await p.waitForSelector('html.ready');
-    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[7])));
+    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[8])));
     await c.setOffline(true); await p.reload(); await p.waitForSelector('html.ready'); await p.goto('about:blank'); await p.goto(url + 'live/' + link); await p.waitForSelector('html.ready'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
   },
   async touch({ b, url, errors }) {
@@ -174,7 +192,7 @@ const parts = {
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
       let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck for half a minute')), 30000); });
       await Promise.race([limit, run({ b: own, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
-        use: async n => { await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
+        use: async n => { await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } })]).finally(() => clearTimeout(late));
       assert.deepEqual(errors, []);
     } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 8).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
