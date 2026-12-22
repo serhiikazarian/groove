@@ -43,6 +43,13 @@ const parts = {
       const vol = document.getElementById('rVol'); for (let i = 0; i < 40; i++) { __now = 1.09 + i / 2 - .03; vol.value = 60 + i; vol.dispatchEvent(new Event('input')); }
       const beats = [...__on].map(n => Math.round((n.t - 1.09) * 2)); return Array.from({ length: 40 }, (_, i) => beats.filter(b => b === i).length).join('');
     }), '1'.repeat(40));
+    // one bar is counted, then the tempo climbs by one with every bar, up to the goal. The pattern's own stays, and an edit on the way neither doubles nor loses a sound
+    await e.reload(); await e.waitForSelector('html.ready');
+    const [times, shown, own] = await e.evaluate(async () => {
+      const $ = id => document.getElementById(id), pick = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }; pick('lead', 1); pick('climb', 1); pick('nGoalIn', 122); __now = 1; $('play').click(); while (!__on.size) await new Promise(done => setTimeout(done, 5));
+      const vol = $('rVol'); for (let i = 0; i < 110; i++) { __now += .1; vol.value = 60 + i % 9; vol.dispatchEvent(new Event('input')); } const shown = $('nBpmIn').value; __now += .01; $('play').click(); return [[...__on].map(n => n.t - 1.09).sort((a, b) => a - b), shown, [kolo.state.bpm, $('nBpmIn').value]];
+    }), want = [0]; for (const bpm of [120, 120, 121, 122, 122]) for (let i = 0; i < 4; i++) want.push(want.at(-1) + 60 / bpm);
+    assert(times.length > 19); times.slice(0, 20).forEach((t, i) => assert(Math.abs(t - want[i]) < 1e-3, `${i}: ${t}, not ${want[i]}`)); assert.equal(shown, '122'); assert.deepEqual(own, [120, '120']);
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
