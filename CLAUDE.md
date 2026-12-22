@@ -7,15 +7,16 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 - Make ordinary choices yourself and report the result. No pointless questions.
 - Keep replies very short and in plain words. The owner is not a programmer: say what changed on the page, not in the code.
 - If a step only the owner can do is unavoidable, work out everything it needs first, so that it happens once.
-- Look at the result yourself, in pictures, on a wide window and a phone-sized one, before saying it is done.
+- When the look changes, check it yourself in one picture of a wide window and one of a phone-sized one before saying it is done.
 
 ## Tests
 
 - `node test/core.test.cjs` needs only Node.
 - `node test/browser.test.cjs` needs Playwright with Chromium. If it is missing, use `npm install --no-save --no-package-lock playwright`.
-- GitHub runs both on every push, on any branch, in the engines of Chrome, Safari and Firefox (`.github/workflows/tests.yml`). It takes three to five minutes.
-- A new fault gets a test that fails before the fix.
-- The browser parts `time`, `silence` and `drag` depend on real time and can fail on a slow or busy computer. Run a failed part alone, `node test/browser.test.cjs drag`, before looking for a bug.
+- The two take about seven seconds together and print one line each. Run them once, when the work is done; while fixing, run only the part that failed, `node test/browser.test.cjs edit`.
+- GitHub runs both on every push, in the engines of Chrome and Safari (`.github/workflows/tests.yml`). Wait for it only when shipping.
+- The tests are kept few on purpose, at the owner's request. Add one only for a fault in timing, sound, editing, or saved patterns and links. Looks and animation get no tests.
+- The part `time` depends on real time and can fail on a busy computer. Run it alone before looking for a bug.
 
 ## Shipping
 
@@ -27,4 +28,4 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 - Almost everything is in `index.html`, so two sessions changing it at the same time will collide. Give parallel sessions work that does not meet there (looking for faults, research, tests, notes), or let them take turns.
 - Each session has its own branch and starts from the newest `main`. It sees only what others have pushed.
 - One session ships. The others never touch `main` or `CHANGELOG.md`; they report what their branch does.
-- Before merging a branch, bring the newest `main` into it and run the tests again.
+- Before merging a branch, bring the newest `main` into it and run the tests once.
