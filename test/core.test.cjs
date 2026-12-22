@@ -54,9 +54,12 @@ eq(m(s({hits:'2001001010',beats:10})),'5/4 3+2');eq(x.count(to(s(x.turn('tick','
 // a link made before 1.09 counts steps to a beat; signatures of one board are built on one beat, or have none
 eq(x.unpack(btoa('[100,[0,"2001010",-4,80,0,0,0,1,{}],[2,"110110",-3,80,0,0,0,1,{}]]')).shapes.map(v=>m(v)+' '+v.beats),['7/16 3+2+2 1.75','6/8 3+3 2']);
 const odd=[s({hits:'1'.repeat(26),by:'step',div:12}),s({hits:'1'.repeat(15),by:'step',div:4})];eq(odd.map(v=>x.metreOf(odd,v).top||0),[13,15])}
+// swing makes late only what lies between the counts: neither the counts themselves nor triplets
+{const late=(hits,beats,metre)=>x.hitsOf(x.cleanGroove({shapes:[{snd:'tick',hits,beats,swing:.5,metre}]}).shapes[0],0).map(h=>+h.beat.toFixed(3));
+eq([late('1111',4),late('111',4).length,late('111111',4)[1],late('11111',2.5,{groups:[2,3],per:2}),late('11111111',4).slice(0,4)],[[0,1,2,3],3,.667,[0,.5,1,1.5,2],[0,.75,1,1.75]])}
 // a signature at one tempo is always equally fast, a step is written as a musician would, and a MIDI file opens in the metre and the speed that are heard
 {const bell=x.cleanGroove(x.PRESETS.find(p=>p.en==='Twelve-eight bell')).shapes,row=s(x.turn('tick','2111',4)),by=(top,per,sh=row)=>s(x.inMetre(sh,x.metreOf([sh],sh),top,per)),note=(hits,beats)=>{const v=s(x.turn('tick',hits,beats)),n=x.stepNote([v],v);return n.ratio||n.note+(n.dot?'.':'')+(n.tuplet?'/'+n.tuplet:'')};
-eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1]].map(([beat,shown])=>({beat,shown})));
+eq([bell,[by(12,2)],[row],[by(7,2)],[by(6,2),by(4,1)],[by(4,1.5,bell[0])],[by(12,4)],[by(12,4),by(4,1)]].map(v=>x.tempoNote(v)),[[1.5,1.5],[1,1.5],[1,1],[1,1],[1,1],[1.5,1],[1,.75],[1,1]].map(([beat,shown])=>({beat,shown})));
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up

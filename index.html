@@ -188,7 +188,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #play { width: 66px; height: 66px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
 #play svg { width: 29px; height: 29px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 37px; }
-.tempo { height: 66px; } .tempo .long { font-size: 30px; width: 3.8ch; }
+.tempo { height: 66px; } .tempo .long { font-size: 28px; width: 4.1ch; }
 #tap { min-height: 52px; margin-bottom: 7px; padding: 0 22px; font-size: 17px; }
 
 /* Panels that open from the top */
@@ -273,8 +273,10 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 @media (max-width: 950px) { [data-bars="3"] { min-height: auto; flex-wrap: wrap; } [data-bars="3"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
 @media (max-width: 1090px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } }
-@media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 23px; width: 3.8ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 21px; width: 4.1ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } #metre { animation: none !important; } }
+input[type=range]:disabled { opacity: .4; }
+.line:has(:disabled) { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -342,10 +344,10 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 <div popover id="menu" role="dialog" data-l="more">
   <div><h2 data-t="silence">Silence</h2>
   <div class="col"><select id="gap" data-l="silence"></select></div>
-  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <h2 data-t="take">Take it with you</h2>
   <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div>
   <input id="xUrl" readonly hidden data-l="link">
+  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
@@ -469,12 +471,13 @@ const settle = shapes => { const all = shapes.map(s => metreOf(shapes, s)); retu
 const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap((g, q) => Array.from({ length: g }, (_, i) => ({ force: i ? 0 : q ? 1 : 2 })))
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
-/** Whether the bar goes in beats of three eighths, as 6/8, 9/8 and 12/8 usually do. */
-const compound = m => m.bottom === 8 && m.groups.every(g => g % 3 === 0);
-/** What the tempo counts, in quarters: 1, or 1.5 for a dotted quarter. `beat` is a beat as it is kept here, `shown` the note a musician counts in that metre, so that 12/8 at 100 is always equally fast.
+/** Whether the bar goes in beats of three eighths, as 6/8, 9/8 and 12/8 usually do, or of three sixteenths, as 12/16. */
+const compound = (m, bottom = 8) => m.bottom === bottom && m.groups.every(g => g % 3 === 0);
+/** What the tempo counts, in quarters: 1, 1.5 for a dotted quarter, or .75 for a dotted eighth. `beat` is a beat as it is kept here, `shown` the note a musician counts in that metre, so that 12/8 at 100 is always equally fast.
     Bars of both kinds on one board share the beat they are kept in. The hits alone never change it: a metre in eighths has to be chosen by hand. */
 function tempoNote(shapes) {
-  shapes = flat(shapes); const beat = eighths(shapes) === 3 ? 1.5 : 1, all = shapes.map(s => metreOf(shapes, s)), threes = all.filter(compound).length;
+  shapes = flat(shapes); const beat = eighths(shapes) === 3 ? 1.5 : 1, all = shapes.map(s => metreOf(shapes, s)), threes = all.filter(m => compound(m)).length;
+  if (all.every(m => compound(m, 16)) && shapes.every(chosen)) return { beat, shown: .75 };
   return { beat, shown: threes === all.length && (beat > 1 || shapes.every(chosen)) ? 1.5 : threes ? beat : 1 };
 }
 /** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. */
@@ -525,7 +528,7 @@ function inMetre(s, was, top, per, groups, note) {
   if (long(bars, r)) return null;
   const len = top * r, k = per * r / fine, stay = Math.abs(k - 1) < 1e-6, hits = Array(bars * len).fill('0'), nudge = {};      // steps in a bar, and new steps in an old one
   if (!plain) [...s.hits].forEach((c, i) => {
-    const b = Math.floor(i / wide), x = stay ? i - b * wide : (i - b * wide + (s.nudge[i] || 0) + (i % 2 ? s.swing : 0)) * k; if (c === '0' || b >= bars || x > len - 1e-6) return;
+    const b = Math.floor(i / wide), x = stay ? i - b * wide : (i - b * wide + (s.nudge[i] || 0) + (i % 2 && swings(s, barsOf(s)[0]) ? s.swing : 0)) * k; if (c === '0' || b >= bars || x > len - 1e-6) return;
     const near = Math.ceil(x - .500001); let at = mod(b * len + near, hits.length), off = stay ? s.nudge[i] || 0 : x - near;      // halfway between two steps it takes the left one, and leaves the right one to the next hit
     if (hits[at] !== '0' && off > .499) { at = mod(at + 1, hits.length); off--; }
     if (hits[at] === '0') { hits[at] = c; if (Math.abs(off) > .001) nudge[at] = off; }
@@ -559,8 +562,10 @@ const shiftAt = (s, k) => s.walk ? Math.floor(k / s.every) * s.walk : 0;
 const placed = (s, i, k) => mod(i - shiftAt(s, k), s.hits.length);
 /** Which bar step j is in, the first step of that bar, and when it begins. */
 function barAt(s, j) { let q = 0, from = 0, start = 0; for (const { n, beats } of barsOf(s)) { if (j < from + n) break; q++; from += n; start += beats; } return [q, from, start]; }
+/** Swing makes the second of two steps late, so it is only for steps that cut a count in two, in four and so on. Counts themselves never move, and triplets have none. */
+const swings = (s, b) => { const v = b.n / b.beats / ((b.metre || s.metre)?.per || 1) / 2; return whole(v) && whole(Math.log2(v)); };
 /** When that hit sounds, in beats from the start of its turn. */
-const hitAt = (s, i, k) => { const j = placed(s, i, k), [q, from, start] = barAt(s, j), { n, beats } = barsOf(s)[q]; return start + (j - from + (s.nudge[i] || 0) + ((j - from) % 2 ? s.swing : 0)) * beats / n; };
+const hitAt = (s, i, k) => { const j = placed(s, i, k), [q, from, start] = barAt(s, j), b = barsOf(s)[q]; return start + (j - from + (s.nudge[i] || 0) + ((j - from) % 2 && swings(s, b) ? s.swing : 0)) * b.beats / b.n; };
 
 /** The mark of hit i on its way from its place in loop k to its place in loop k + 1. `p` is how far it has got, from 0 to 1.
     Drift only moves it to the left. One that falls off the start fades where it stands and comes in at the end, `came` from 0 to 1. */
@@ -649,7 +654,7 @@ function midiFile(shapes, bpm, beats) {
   const str = s => [...s].map(c => c.charCodeAt(0)), u32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8, n & 255];
   const vlq = n => { const o = [n & 127]; while (n >>= 7) o.unshift(n & 127 | 128); return o; };
   const { beat } = tempoNote(shapes), ticks = beat * PPQ, end = Math.round(beats * ticks), signs = shapes.map(s => pieces(s).map(p => metreOf(shapes, p))), key = row => row.map(m => [m.top, m.bottom, row.length > 1 && m.bars]).join(), same = signs.every(row => key(row) === key(signs[0])) && signs[0].every(m => Number.isInteger(Math.log2(m.bottom))) ? signs[0] : [];
-  const turns = []; for (let t = 0; same.length && t < (same.length > 1 ? beats : 1e-6);) for (const m of same) { if (t < beats) turns.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), compound(m) ? 36 : 24, 8]]); t += m.top * m.unit * m.bars; }
+  const turns = []; for (let t = 0; same.length && t < (same.length > 1 ? beats : 1e-6);) for (const m of same) { if (t < beats) turns.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), compound(m) ? 36 : compound(m, 16) ? 18 : 24, 8]]); t += m.top * m.unit * m.bars; }
   const chunk = (events) => {
     events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const bytes = []; let at = 0;
@@ -756,10 +761,10 @@ const WORDS = {
     stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Only this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', evenly: 'Evenly', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
-    silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
+    silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, straight: 'off',
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
-    never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
+    never: 'It practically\nnever repeats', meet: t => `It all repeats\nevery ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
     help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
@@ -768,17 +773,16 @@ const WORDS = {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Лише ця фігура', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', evenly: 'Рівно', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
-    tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
-    silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
-    free: 'Зміщені удари можна ставити між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
+    tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
+    silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, straight: 'ні',
+    free: 'Перетягнуті удари можна ставити між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна', moreBar: 'Додати такт', lessBar: 'Прибрати такт', noRoom: 'Ще один такт не вміститься',
-    never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
+    never: 'Практично ніколи\nне повториться', meet: t => `Усе повторюється\nчерез ${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
     help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Малий дріб біля вибраної фігури — лише для неї. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
   },
 };
-const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
 let lang = [store.get('lang'), navigator.languages?.some(l => /^uk/i.test(l)) ? 'uk' : 'en'].find(l => ['uk', 'en'].includes(l));
 let W = WORDS[lang];
 // These two are slow to build, so each is built once.
@@ -1368,7 +1372,7 @@ $('free').addEventListener('change', e => { snap = !e.target.checked; store.set(
 const showFine = on => { $('fine').hidden = !on; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); layout(); if (on) seeChosen(); };
 on('bFine', () => { const open = $('fine').hidden; if (!slim) store.set('fine', open); showFine(open); });
 on('bSound', () => { const open = !$('panel').classList.contains('picking'); if (open) showFine(false); pickSound(open); layout(); if (open) seeChosen(); });
-$('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); });
+$('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
@@ -1510,15 +1514,15 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  wordFor($('wInSteps'), W.steps1, curBar().hits.length); drawNote($('stepNote'), stepNote(S.shapes, curBar())); $('nBpmIn').classList.toggle('long', $('nBpmIn').value.length > 4); drawNote($('tempoNote'), { note: 4, dot: tempoNote(S.shapes).shown > 1 });
+  wordFor($('wInSteps'), W.steps1, curBar().hits.length); drawNote($('stepNote'), stepNote(S.shapes, curBar())); $('nBpmIn').classList.toggle('long', $('nBpmIn').value.length > 4); const { shown } = tempoNote(S.shapes); drawNote($('tempoNote'), { note: shown < 1 ? 8 : 4, dot: shown !== 1 });
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
-  $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
+  $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = sw > 50 ? sw + '%' : W.straight;
   $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2; $('bEven').disabled = count(s) < 2 || isEven(s);
   $('bAdd').disabled = $('bCopy').disabled = S.shapes.length >= MAX_SHAPES;
   $('free').checked = !snap;
-  const C = cycleOf(S.shapes), beats = +(C * pace()).toFixed(3), form = plural(beats), t = span(C * 60 / S.bpm).replace(/ /g, '\u00a0');
-  $('meet').textContent = !Number.isFinite(C) ? W.never : (S.shapes.length > 1 ? W.meet : W.alone)(fmt(beats), t, form);
+  const C = cycleOf(S.shapes);
+  $('meet').textContent = gap[1] ? `${W.silence}:\n${W.gap(...gap)}` : Number.isFinite(C) ? W.meet(span(C * 60 / S.bpm).replace(/ /g, '\u00a0')) : W.never;
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
@@ -1566,7 +1570,7 @@ document.addEventListener('keydown', e => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sharp = 0; paint(); layout(); });
 addEventListener('resize', () => { if (!lanes.length) return; layout(); if (isOpen) placeMetre(); });
-addEventListener('hashchange', () => { const g = linked(); if (g === null) toast(W.badLink); if (!g) return; welcome(g); edit('link' + performance.now(), () => { S.shapes = g.shapes; setBpm(g.bpm); sel = 0; }); });
+addEventListener('hashchange', () => { const g = linked(); if (g === null) toast(W.badLink); if (!g) return; welcome(g); edit('link' + performance.now(), () => { S.shapes = settle(g.shapes); setBpm(g.bpm); sel = 0; }); });
 
 /* ---------- Start ---------- */
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */

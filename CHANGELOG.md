@@ -2,6 +2,16 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.28
+
+What the page says and what it plays are now true to music.
+
+- The line under the board says after how long everything repeats. It used to say that all shapes meet, which was often untrue
+- **Swing** works only where steps cut a beat in two or four, and is dimmed elsewhere. Before, with four steps in 4/4 it made the second and the fourth beat late. A saved pattern with such a swing now plays it straight
+- **Silence** says that it counts loops, and while it is on, the line under the board says so
+- In 12/16 the tempo counts a dotted eighth. The speed is the same as before
+- A long tempo, such as 117.3, is no longer cut off
+
 ## 1.27
 
 A shape's own time signature is always in sight, and the large one changes only when you change it.
