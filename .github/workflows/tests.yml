@@ -31,6 +31,8 @@ jobs:
     # Both engines and all they need are already in it: Ubuntu's download server is at times so slow that installing them takes over ten minutes
     container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 15
+    env:
+      HOME: /root      # the sound server runs only from a home folder of its own user
     steps:
       - uses: actions/checkout@v7
       - run: npm install --no-save --no-package-lock playwright@1.66.1      # the same version as the container
