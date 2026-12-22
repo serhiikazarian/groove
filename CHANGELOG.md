@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.26
+
+Drift says what it is, and the buttons in the metre window stay where they are.
+
+- A drifting shape has the word **drift** by its name, an arrow, and a stroke for every loop until the hits move. The strokes light up towards the arrow, and the long one is the last loop before the move. Tap it to change Drift
+- **Add a bar** no longer jumps away after a tap, so it can be tapped again in the same place
+
 ## 1.25
 
 The time signature stands out, and the strokes come down to the arches.
