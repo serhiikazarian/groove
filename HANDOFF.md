@@ -60,7 +60,7 @@ Rules worth keeping:
 8. **When playing starts, `pump` comes before any drawing,** or the first beat is late on a slow phone.
 9. **Do not build `Intl` formatters or icons on every change.** They were most of the cost of an edit.
 10. **What comes from storage may be damaged.** Read it so that the page opens anyway; the `opens` test tries it.
-11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `fit` test presses the main counters and looks for movement. A button that has nothing to do is dimmed, not hidden, and the scale of the heights (`longestJump`) is the same for a pattern and its mirror.
+11. **Nothing moves under the hand.** Words that change with a number go through `wordFor`, which keeps room for the longest form. The `fit` test presses the main counters and looks for movement. A button that has nothing to do is dimmed, not hidden, and the scale of the heights (`longestJump`) counts neither drift nor swing, so they and Mirror leave the other shapes alone. A line whose length changes (`#meet`) is held at its start, not at its end. Hits, steps and length do change that scale: the longest jump on the board fills its strip.
 
 The embedded font is Jost cut down to the letters listed in `unicode-range` and to weights 400–700. A bolder or lighter weight, or a new letter, needs a new cut from the original.
 

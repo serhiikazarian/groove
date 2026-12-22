@@ -100,7 +100,8 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 
 .under .pill { flex: none; }
 .under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
-#meet { margin: 0 0 0 auto; text-align: right; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+/* It begins beside the button, so that its start stays put when the numbers in it change. */
+#meet { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 
 /* The chosen shape */
 .panel { display: grid; grid-template: "nums sounds acts" auto "fine fine fine" auto / auto auto auto; gap: 12px 24px; align-items: start; align-content: start; justify-content: space-between; padding: 12px var(--gut) 6px; background: var(--surface); border-top: 1px solid var(--sunk); }
@@ -190,7 +191,9 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
-  .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; justify-content: flex-end; } .pick b { font-size: 16px; }
+  #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
+  .pick { min-height: 40px; display: flex; align-items: center; gap: 10px; } .slip { margin-left: auto; margin-right: 6px; }
+  .pick b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name, as in .seg */ .pick b { font-size: 16px; }
   .transport { gap: 12px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
@@ -350,8 +353,8 @@ function jumps(s, k) {
   const T = turnOf(s), all = [-2, -1, 0, 1, 2].flatMap(d => hitsOf(s, k + d)).sort((a, b) => a.beat - b.beat);
   return all.slice(1).map((h, q) => ({ from: all[q].beat, to: h.beat })).filter(j => j.to > j.from + 1e-9 && j.to > k * T + 1e-9 && j.from < (k + 1) * T - 1e-9);
 }
-/** The longest jump of a shape, by which all heights are scaled. Swing counts in full and drift not at all, so that Mirror, Earlier and Later leave the other shapes as they are. */
-const longestJump = s => { const most = Math.max(0, ...jumps({ ...s, swing: 0, walk: 0 }, 0).map(j => j.to - j.from)); return most && most + s.swing * turnOf(s) / s.hits.length; };
+/** The longest jump of a shape as it is written, by which all heights are scaled. Swing and drift do not count, so that they, Mirror, Earlier and Later leave the other shapes as they are. */
+const longestJump = s => Math.max(0, ...jumps({ ...s, swing: 0, walk: 0 }, 0).map(j => j.to - j.from));
 /** The jump under way at a beat. The first one starts from rest at the beginning. */
 function jumpAt(s, beat) {
   const j = jumps(s, loopAt(turnOf(s), beat)).find(j => j.from <= beat + 1e-9 && j.to > beat + 1e-9);
@@ -500,7 +503,7 @@ const WORDS = {
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', lang: 'Language', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit',
-    never: 'They practically never all meet', meet: (n, t) => `All meet every ${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop: ${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
+    never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
     help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the wait for the next hit, the higher the jump.'], ['Beats per loop', 'Any number of hits in the same time: a polyrhythm.'], ['Steps per beat', 'Steps equally long, loops of different length: a polymeter.'], ['Drift', 'Every few loops the hits move earlier. The bar by the name shows when they move next.'], ['Keys', 'Space plays, T taps the tempo, ↑ ↓ change it, 1–6 mute, D surprises, Ctrl Z undoes. On a step, arrows move and Enter changes it.']],
@@ -513,7 +516,7 @@ const WORDS = {
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
     free: 'Перетягнуті удари можуть ставати між кроками', take: 'Забрати із собою', link: 'Скопіювати посилання', linked: 'Посилання скопійовано', noCopy: 'Браузер не дозволив скопіювати', noFile: 'Файл не збережено',
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як це працює', lang: 'Мова', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна',
-    never: 'Усі разом практично ніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'} ${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло: ${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
+    never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['порожньо', 'удар', 'акцент', 'тихо'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
     help: [['Тапнути крок', 'Нічого, удар, акцент, тихо.'], ['Перетягнути удар', 'Пересуває його. З Shift він стане між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Долі на коло', 'Скільки завгодно ударів за той самий час — поліритмія.'], ['Кроки на долю', 'Кроки однакові, а кола різної довжини — поліметрія.'], ['Зсув', 'Що кілька кіл удари стають раніше. Смужка біля назви показує, коли вони рушать далі.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
@@ -650,7 +653,7 @@ function readColors() {
   document.body.append(box); names.forEach((n, i) => { colors[n] = getComputedStyle(box.children[i]).color; }); box.remove();
 }
 const floorY = row => TOP + (row + 1) * laneH - PAD;
-const height = beats => Math.max(Math.min(9, rise), rise * Math.min(1, beats / wait) ** .5);      // drift now and then makes a longer jump, which must not leave its strip
+const height = beats => Math.max(Math.min(9, rise), rise * Math.min(1, beats / wait) ** .5);      // drift and swing can make a longer jump, which must not leave its strip
 function layout() {
   const narrow = innerWidth <= 760, n = S.shapes.length, gut = parseFloat(getComputedStyle($('panel')).paddingLeft) || 16; w = board.clientWidth;
   const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 + Math.max(...[...$('panel').children].map(e => e.offsetTop + e.offsetHeight)) - $('panel').offsetTop - 6;
@@ -1026,7 +1029,7 @@ function paint() {
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length; lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
-    p.firstChild.textContent = W[s.snd]; p.children[1].textContent = say(k, W.hits1) + (k === n ? '' : ', ' + say(n, W.steps1)); attr(p, 'aria-pressed', i === sel);
+    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; p.children[1].textContent = say(k, W.hits1) + (k === n ? '' : ', ' + say(n, W.steps1)); attr(p, 'aria-pressed', i === sel);
     p.children[2].hidden = !s.walk; p.children[2].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
