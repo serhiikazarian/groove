@@ -73,35 +73,39 @@ button:disabled, [aria-disabled=true] { opacity: .35; cursor: default; }
 [hidden] { display: none !important; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.pill { min-height: 42px; padding: 0 15px; font-size: 15px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
+.pill { position: relative; min-height: 40px; padding: 0 14px; font-size: 14.25px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
 .pill:active:not(:disabled), .sign:active { box-shadow: var(--shadow-pressed); background: var(--sunk); }
 .pill, .sign, .stepper, .sounds { text-shadow: var(--emboss); }
-/* What can be pressed answers the hand like a spring, under a pointer too: every button but the steps and strokes of the board, which light up. In .sounds it is the shape that grows. */
+/* To the eye a sunk button stands lower. Its words go down with it, or they seem to jump up. */
+.pill:active:not(:disabled), .pill[aria-expanded=true], .sign:active, .sign:is([aria-expanded=true], [aria-checked=true]) { padding-top: 2px; }
+/* What can be pressed answers the hand like a spring, under a pointer too: every button but the steps and strokes of the board, which light up. In .sounds it is the shape that grows. What has edges grows by the same few pixels whatever its width (`pointerover`). */
 button:not(.step, .count), .sounds i { transition: scale var(--spring); }
 @media (hover: hover) { button:not(.step, .count, .sounds *):hover { scale: var(--grow, 1.06); } }
 button:not(.step, .count):active { scale: .94; } button:disabled { scale: none !important; } button[aria-disabled=true] { --grow: 1 !important; }      /* at its limit: dimmed, but it still answers a press */
-.stepper button { --grow: 1.22; } .crown .sign, .card > button, #bLang { --grow: 1.04; } .drop.drop { --grow: 1.2; } .mute { --grow: 1.12; } .pick { transform-origin: 0 50%; }
-.pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
+.stepper button { --grow: 1.22; } .drop.drop { --grow: 1.2; } .mute { --grow: 1.12; } .pick { transform-origin: 0 50%; }
+.pill.icon { width: 40px; padding: 0; display: inline-grid; place-items: center; }
 .pill.move { display: inline-flex; align-items: center; gap: 6px; }
-.pill svg { width: 20px; height: 20px; }
-.pill.move svg { width: 16px; height: 16px; }
+.pill svg { width: 19px; height: 19px; }
+.pill.move svg { width: 15px; height: 15px; }
+/* For a finger about 44px answer, though less is seen. */
+@media (any-pointer: coarse) { :is(.pill, .lane > .sign, .picks .sign, .stepper button, .mute)::after { content: ''; position: absolute; inset: -4px -3px; } .stepper button::after { inset: -3px -5px; } .mute::after { inset: -1px; } .now button::after { display: none; } }
 
 /* Top */
-header { position: relative; min-height: calc(82px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
-h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; letter-spacing: -.6px; }
+header { position: relative; min-height: calc(79px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
+h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 #lanes { position: absolute; inset: 18px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
-.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 2px; }
-.pick { min-height: 46px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
+.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
+.pick { min-height: 44px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. The one that most shapes share stands above everything, large; a shape in another metre has a small one where its count begins. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
-.metre { position: relative; flex: none; width: 44px; height: 32px; font-weight: 600; font-size: 16px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
-.metre b { position: absolute; width: 20px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
-.metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 40px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
-.sign { display: flex; align-items: center; justify-content: center; gap: 10px; width: 66px; height: 44px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
+.metre { position: relative; flex: none; width: 42px; height: 30.4px; font-weight: 600; font-size: 15.2px; line-height: 15.2px; text-align: center; font-variant-numeric: tabular-nums; }
+.metre b { position: absolute; width: 19px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
+.metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 38px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
+.sign { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 63px; height: 42px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 /* Drift: its name, two angles that point to where the hits go, and a stroke for every loop until they do. The strokes light up one after another towards the angles, and the long one is the last loop before the move. */
 .slip { position: absolute; left: 8px; bottom: -5px; height: 18px; display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 16px; color: var(--ink); }
@@ -112,22 +116,22 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
 /* The chosen shape in the common metre shows it pale: tap it to give the shape another. */
 .lane > .like:not([aria-expanded=true]) { color: var(--muted); background: color-mix(in srgb, var(--sunk) 45%, transparent); box-shadow: none; } .like .metre { font-weight: 500; }
-.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 74px); }
+.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 70px); }
 .crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
-.crown .sign { position: relative; width: 122px; height: 66px; border-radius: 24px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
+.crown .sign { width: 116px; height: 63px; border-radius: 23px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
 .crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
-.crown .metre { width: 87px; height: 55px; font-size: 36px; line-height: 32px; font-weight: 700; letter-spacing: -1.4px; } .crown .metre b { width: 42px; } .crown .metre i { height: 69px; width: 2.5px; box-shadow: none; }
+.crown .metre { width: 83px; height: 52px; font-size: 34.2px; line-height: 30.4px; font-weight: 700; letter-spacing: -1.3px; } .crown .metre b { width: 40px; } .crown .metre i { height: 65.5px; width: 2.4px; box-shadow: none; }
 /* A metre that changes: a signature for each bar. A short line is under the one that is playing, and glides along with the music. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 94px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 57px; border-radius: 20px; } header:not([data-bars="1"]) .metre { width: 74px; height: 47px; font-size: 30px; line-height: 27px; } header:not([data-bars="1"]) .metre b { width: 36px; } header:not([data-bars="1"]) .metre i { height: 59px; } .crown .metre b { transition: translate var(--spring); }
-[data-bars="2"] { --half: 98px; } [data-bars="3"] { --half: 149px; } [data-bars="4"] { --half: 199px; }
+.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { transition: translate var(--spring); }
+[data-bars="2"] { --half: 93px; } [data-bars="3"] { --half: 142px; } [data-bars="4"] { --half: 189px; }
 .crown::after { content: ''; position: absolute; left: calc(50% + (var(--at, 0) - (var(--bars, 1) - 1) / 2) * min(var(--one) + var(--gap), (100% + var(--gap)) / var(--bars, 1))); bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s, left 0s .15s; }
 .crown.plays::after { opacity: 1; transition: opacity .15s, left .24s cubic-bezier(.3, .9, .4, 1); }
 /* 4/20 */
-#leaf { display: none; position: absolute; left: calc(50% + var(--half, 61px) - 22px); top: -11px; width: 59px; height: 59px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; } .puff #leaf { display: block; }
+#leaf { display: none; position: absolute; left: calc(50% + var(--half, 58px) - 21px); top: -11px; width: 56px; height: 56px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; } .puff #leaf { display: block; }
 @keyframes peek { 0% { transform: translate(-30px, 34px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
 .sel .pick > b { font-weight: 700; }
-.mute { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
-.mute svg { width: 22px; height: 22px; }
+.mute { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.mute svg { width: 21px; height: 21px; }
 .mute[aria-pressed=true] { color: var(--ink); background: var(--sunk); box-shadow: var(--shadow-well); }
 .mute .off, .mute[aria-pressed=true] .on { display: none; } .mute[aria-pressed=true] .off { display: inline; }
 .off .pick > b { color: var(--muted); text-decoration: line-through; }
@@ -152,23 +156,26 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 62px); justify-content: center; gap: 4px; }
 .sounds button { height: 66px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .sounds [aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); font-weight: 600; }
-.num { grid-area: nums; display: grid; justify-items: center; gap: 4px; }
-.num > p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
-.stepper { display: flex; align-items: center; height: 58px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
-.stepper button { width: 42px; height: 48px; border-radius: 99px; font-size: 26px; line-height: 1; flex: none; }
+.num { grid-area: nums; position: relative; display: grid; justify-items: center; gap: 4px; }
+.num > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* What the steps are, a triplet or sixteenths: springs up in the colour of the shape when the pointer has rested on them for a second, or a finger on the word. */
+#hint { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px; color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; scale: .3; rotate: -9deg; transform-origin: 24px 100%; transition: opacity .12s; }
+#hint.on { opacity: 1; scale: 1; rotate: 0deg; transition: opacity .1s, scale var(--spring), rotate var(--spring); } #hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } #hint .notation { color: inherit; } #hint i:empty { display: none; }
+.stepper { display: flex; align-items: center; height: 55px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
+.stepper button { position: relative; width: 40px; height: 46px; border-radius: 99px; font-size: 24.7px; line-height: 1; flex: none; }
 .notation { flex: none; display: inline-flex; align-items: flex-start; color: var(--ink); font-size: 14px; font-weight: 600; } .notation svg { height: 22px; overflow: visible; stroke-width: 1.8; } .notation svg .full { fill: currentColor; } .notation sup { margin-left: -1px; font-size: 13px; line-height: 13px; }
-#stepNote { min-width: 32px; } #tempoNote { width: 22px; margin: 0 5px 2px 0; } #tempoNote svg { height: 30px; }      /* room for the widest note, so that nothing beside it moves */
+#tempoNote { width: 21px; margin: 0 5px 2px 0; } #tempoNote svg { height: 28.5px; }      /* room for the widest note, so that nothing beside it moves */
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
-.stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
+.stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 31.4px; line-height: 40px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
 /* The signature of a shape stands in its strip with air above and below. Scaled, for a browser may refuse small letters. */
-#lanes .metre { width: 52px; height: 35px; font-size: 19px; line-height: 17px; } #lanes .metre b { width: 24px; } #lanes .metre i { height: 43px; }
-@media (min-width: 761px) { .lane > .sign { width: 74px; height: 40px; top: 6px; } #lanes:not(.roomy) > .lane > .sign { width: 58px; height: 30px; margin-left: 8px; } #lanes:not(.roomy) .metre { scale: .7; } }
-.stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
+#lanes .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; } #lanes .metre b { width: 23px; } #lanes .metre i { height: 41px; }
+@media (min-width: 761px) { .lane > .sign { width: 70px; height: 38px; top: 6px; } #lanes:not(.roomy) > .lane > .sign { width: 55px; height: 28px; top: 3px; margin-left: 7px; } #lanes:not(.roomy) .metre { scale: .7; } }
+.stepper.small { height: 42px; } .stepper.small button { width: 38px; height: 38px; font-size: 19px; } .stepper.small input { font-size: 17px; line-height: 23px; letter-spacing: 0; width: 2.6ch; }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
-.line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
+.line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 42px; font-size: 14px; }
 .line output { text-align: right; font-variant-numeric: tabular-nums; }
 .walk { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; font-size: 14px; }
-.walk > span { line-height: 44px; }
+.walk > span { line-height: 42px; }
 .walk > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .forms { display: inline-grid; justify-items: center; } .forms > * { grid-area: 1 / 1; } .forms > :not(.on) { visibility: hidden; }
 .walk p { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
@@ -192,11 +199,11 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Transport */
 .transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-#play { width: 66px; height: 66px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
-#play svg { width: 29px; height: 29px; fill: currentColor; stroke: none; }
-.tempo input { width: 3.1ch; font-size: 37px; }
-.tempo { height: 66px; } .tempo .long { font-size: 28px; width: 4.1ch; }
-#tap { min-height: 52px; margin-bottom: 7px; padding: 0 22px; font-size: 17px; }
+#play { width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
+#play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
+.tempo input { width: 3.1ch; font-size: 35.2px; }
+.tempo { height: 63px; } .tempo .long { font-size: 26.6px; width: 4.1ch; }
+#tap { min-height: 50px; margin-bottom: 6.5px; padding-inline: 21px; font-size: 16.2px; }
 
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
@@ -204,15 +211,15 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
 #menu > :nth-child(2) { grid-row: span 2; } #version { align-self: end; }
-#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 96px "bars bars" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
-#metre.lone { grid-template: "now picks" 96px "bars bars" auto / 210px minmax(0, 1fr); }
+#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
+#metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
 #metre:popover-open { display: grid; animation: out var(--spring); } @keyframes out { from { scale: .93; opacity: 0; } }
 /* The metre as it is now, large, in a stepper like all others. */
-.now { --digits: 58px; grid-area: now; align-self: stretch; position: relative; border-radius: 28px; background: var(--sunk); box-shadow: var(--shadow-well); }
-.now::before { width: 2.5px; height: 116px; }
-.now .stepper { display: contents; } .now .stepper button { position: absolute; top: 0; left: 0; width: 46px; height: 100%; border-radius: 28px; } .now .stepper button:last-child { left: auto; right: 0; } #nBottom button { display: none; }
-.now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 42px; line-height: 44px; font-weight: 700; letter-spacing: -1.5px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
+.now { --digits: 55px; grid-area: now; align-self: stretch; position: relative; border-radius: 27px; background: var(--sunk); box-shadow: var(--shadow-well); }
+.now::before { width: 2.4px; height: 110px; }
+.now .stepper { display: contents; } .now .stepper button { position: absolute; top: 0; left: 0; width: 44px; height: 100%; border-radius: 27px; } .now .stepper button:last-child { left: auto; right: 0; } #nBottom button { display: none; }
+.now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 40px; line-height: 42px; font-weight: 700; letter-spacing: -1.4px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
 .picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .picks .sign { width: 100%; }
 .all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; line-height: 20px; } .all i { flex: none; } .lone .all, #metre:not(.solo) :is(.all i, #bSame), .solo :is(#bMore, #bLess) { display: none; }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
@@ -227,7 +234,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .card .drop:hover { background: var(--sunk); }
 .any { width: 96px; height: 68px; border-radius: 12px; background: var(--sunk); font-size: 34px; line-height: 68px; font-weight: 600; }
 .save { display: flex; gap: 8px; } #yours { margin-top: 24px; }
-#xUrl { margin-top: 8px; } .save input, #xUrl, select { height: 44px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well); flex: 1; width: 100%; font-size: 16px; }
+#xUrl { margin-top: 8px; } .save input, #xUrl, select { height: 42px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well); flex: 1; width: 100%; font-size: 16px; }
 .col { display: grid; gap: 10px; justify-items: stretch; }
 .goal { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; } .goal .stepper input { width: 3.4ch; } .goal.idle > * { opacity: .45; }
 .note { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
@@ -253,35 +260,35 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   body { grid-template-rows: auto auto 1fr auto auto; } .under { align-self: start; }
   .panel { grid-template: "fine fine fine" auto "sounds sounds sounds" auto "nums snd acts" auto / auto minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 10px var(--gut) 4px; box-shadow: 0 -4px 16px light-dark(#2822181f, #00000080); }
   .panel:not(.picking) .sounds { display: none; } .sounds, .fine { margin-bottom: 8px; } .fine { gap: 8px; max-height: calc(100dvh - 275px); overflow: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--gut)); padding: 0 var(--gut) 4px; }
-  .num { display: flex; align-items: center; gap: 8px; } .num > p { flex-direction: column; gap: 0; line-height: 18px; } .num .notation svg { height: 18px; } #stepNote { min-width: 0; height: 20px; }
-  .num .stepper { height: 46px; padding: 0 3px; } .num .stepper button { width: 36px; height: 40px; font-size: 22px; } .num .stepper input { font-size: 25px; line-height: 34px; }
-  #bSound { grid-area: snd; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; } #bSound i { flex: none; height: 25px; } #bSound span { overflow: hidden; }
-  .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding: 0 11px; } .pill.move { gap: 4px; }
-  #metre { grid-template: "all all" auto "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); } #bSame { white-space: normal; padding-block: 5px; min-width: 0; line-height: 20px; border-radius: 20px; } .bars .pill { flex: 1 1 auto;  min-height: 38px; padding: 0 8px; font-size: 14px; }
-  .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; }
+  .num { display: flex; align-items: center; gap: 8px; } .num > p { padding-block: 12px; }
+  .num .stepper { height: 44px; padding: 0 3px; } .num .stepper button { width: 34px; height: 38px; font-size: 21px; } .num .stepper input { font-size: 23.8px; line-height: 32px; }
+  #bSound { grid-area: snd; display: flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 6px; } #bSound i { flex: none; height: 24px; } #bSound span { overflow: hidden; }
+  .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
+  #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } #bSame { white-space: normal; padding-block: 5px; min-width: 0; line-height: 19px; border-radius: 19px; } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
+  .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
-  header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
-  .crown .sign { width: 106px; height: 48px; border-radius: 20px; } .crown .metre { width: 76px; height: 42px; font-size: 28px; line-height: 25px; } .crown .metre b { width: 37px; } .crown .metre i { height: 56px; } header { --half: 53px; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 48px; } header:not([data-bars="1"]) .metre { width: 62px; height: 37px; font-size: 24px; line-height: 21px; } header:not([data-bars="1"]) .metre b { width: 30px; } header:not([data-bars="1"]) .metre i { height: 48px; } .crown { --gap: 6px; --one: 80px; } [data-bars="2"] { --half: 83px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
-  [data-bars="4"] .crown .metre.metre { width: 53px; height: 34px; font-size: 21px; line-height: 19px; } [data-bars="4"] .crown .metre.metre b { width: 26px; } [data-bars="4"] .crown .metre.metre i { height: 43px; }
+  header { flex-wrap: wrap; min-height: calc(69px + env(safe-area-inset-top, 0px)); }
+  .crown .sign { width: 101px; height: 46px; border-radius: 19px; } .crown .metre { width: 72px; height: 40px; font-size: 26.6px; line-height: 23.8px; } .crown .metre b { width: 35px; } .crown .metre i { height: 53px; } header { --half: 50px; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 46px; } header:not([data-bars="1"]) .metre { width: 59px; height: 35px; font-size: 22.8px; line-height: 20px; } header:not([data-bars="1"]) .metre b { width: 28.5px; } header:not([data-bars="1"]) .metre i { height: 45.6px; } .crown { --gap: 8px; --one: 76px; } [data-bars="2"] { --half: 80px; } [data-bars="3"] { --half: 122px; } [data-bars="4"] { --half: 122px; }
+  [data-bars="4"] .crown .metre.metre { width: 50px; height: 32px; font-size: 20px; line-height: 18px; } [data-bars="4"] .crown .metre.metre b { width: 25px; } [data-bars="4"] .crown .metre.metre i { height: 41px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
-  .slip { position: static; margin-top: 1px; } .sign { width: 60px; height: 36px; } .lane > .sign { top: 5px; height: 32px; left: auto; right: calc(var(--gut) + 38px); } .metre { height: 28px; } .metre i { height: 36px; } #lanes .metre { scale: .82; }
+  .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .lane > .sign { top: 6px; height: 30px; left: auto; right: calc(var(--gut) + 42px); } .metre { height: 26.6px; } .metre i { height: 34px; } #lanes .metre { scale: .82; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; }
-  .tempo button { width: 44px; } #tap { padding: 0 18px; }
+  .tempo button { width: 42px; } #tap { padding-inline: 17px; }
   #toast { bottom: calc(var(--foot, 160px) + 12px); }
 }
 /* Held sideways, a phone has no room for it. */
 @media (max-width: 760px) and (min-height: 481px) { #lanes *, .under * { scroll-margin-bottom: var(--foot, 160px); } .panel { position: sticky; bottom: var(--play, 82px); z-index: 2; } }
 @media (max-width: 760px) and (max-height: 480px) { .fine { max-height: none; } #lanes *, .under * { scroll-margin-bottom: var(--play, 82px); } }
-@media (max-width: 640px) { header { min-height: auto; } .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }      /* no room beside the name */
-@media (max-width: 810px) { [data-bars="2"] { min-height: auto; flex-wrap: wrap; } [data-bars="2"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
-@media (max-width: 950px) { [data-bars="3"] { min-height: auto; flex-wrap: wrap; } [data-bars="3"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
-@media (max-width: 1090px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
-@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } }
-@media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 21px; width: 4.1ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 640px) { header { min-height: auto; } .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }      /* no room beside the name */
+@media (max-width: 810px) { [data-bars="2"] { min-height: auto; flex-wrap: wrap; } [data-bars="2"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
+@media (max-width: 950px) { [data-bars="3"] { min-height: auto; flex-wrap: wrap; } [data-bars="3"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
+@media (max-width: 1090px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
+@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding-inline: 11px; } #tap { padding-inline: 13px; } .tempo input { font-size: 32.3px; } }
+@media (max-width: 360px) { #bSound span { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 30px; } .tempo input { font-size: 26.6px; } .tempo .long { font-size: 20px; width: 4.1ch; } .tempo button { width: 32px; } #tempoNote { width: 19px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 139px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 30px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding-inline: 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre { animation: none !important; } button, .sounds i { scale: none !important; } }
 /* Where Swing cannot work, the reason stands in place of the slider. */
 .line:has(:disabled) { color: var(--muted); } .line :disabled { display: none; } .line :disabled + output { grid-column: span 2; text-align: left; }
@@ -310,7 +317,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </div>
 
 <section class="panel" id="panel" data-l="shape">
-  <div class="num"><div class="stepper" id="nSteps"></div><p><span class="forms" id="wInSteps"></span> <span class="notation" id="stepNote"></span></p></div>
+  <div class="num"><div class="stepper" id="nSteps"></div><p data-t="stepsWord">Steps</p><div id="hint" role="tooltip"><i class="notation"></i><span></span></div></div>
   <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
   <button class="pill" id="bSound" aria-expanded="false" aria-controls="sounds"><i></i><span></span></button>
   <div class="acts" id="acts">
@@ -360,7 +367,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.37</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.38</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -428,11 +435,13 @@ function piece(s, q) {
   return { ...rest, hits: s.hits.slice(from, from + n), nudge: Object.fromEntries(Object.entries(s.nudge).filter(([i]) => i >= from && i < from + n).map(([i, v]) => [i - from, v])), beats, metre };
 }
 const pieces = s => barsOf(s).map((_, q) => piece(s, q)), flat = shapes => shapes.flatMap(pieces);
-/** The bars put together again. Nothing comes back if that is more than a loop can hold. */
+/** The bars put together again. Nothing comes back if that is more than a loop can hold, and `full` is then the limit that was met. */
+let full = null;
 function join(s, all) {
   const { bars, metre, ...rest } = s, hits = all.map(p => p.hits).join(''), beats = +total(all.map(p => p.beats)).toFixed(9), nudge = {}; let from = 0;
   for (const p of all) { for (const i in p.nudge) nudge[+i + from] = p.nudge[i]; from += p.hits.length; }
-  if (hits.length > MAX_STEPS || beats > MAX_BEATS || all.length > MAX_BARS || Math.abs(cleanBeats(beats) - beats) > 1e-6) return null;
+  const m = metreOf(all, all[0]); full = hits.length > MAX_STEPS ? [MAX_STEPS, 'steps1'] : beats > MAX_BEATS ? [MAX_BEATS, 4 * m.per / m.bottom === 1.5 ? 'dotted1' : 'quarters1'] : all.length > MAX_BARS ? [MAX_BARS, 'bars1'] : null;
+  if (full || Math.abs(cleanBeats(beats) - beats) > 1e-6) return null;
   return { ...rest, hits, nudge, beats, ...all.length > 1 ? { bars: all.map(p => ({ n: p.hits.length, beats: p.beats, metre: p.metre })) } : { metre: all[0].metre } };
 }
 /** Shapes with one bar more at the end, like their last one. Loops of the same metre but of different length are first made equally long. */
@@ -498,13 +507,13 @@ function beatNote({ top, bottom, groups }) {
 function tempoNote(shapes) {
   const m = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0)), beat = m.top ? 4 * m.per / m.bottom : eighths(shapes) / 2; return { beat, shown: m.top ? beatNote(m) : beat };
 }
-/** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. */
+/** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. `lasts` is how long a whole tuplet is, in whole notes. */
 function stepNote(shapes, s) {
   const m = metreOf(shapes, s); if (!m.top) return null;
   const n = s.hits.length, counts = m.top * m.bars, two = v => Number.isInteger(Math.log2(v)), g = gcd(counts, m.bottom * n), num = counts / g, den = m.bottom * n / g;
   let odd = den; while (odd % 2 === 0) odd /= 2;
   const up = num, down = den / odd * (odd > 1 ? 2 ** Math.floor(Math.log2(odd)) : 1), h = gcd(up, down), a = up / h, b = down / h;      // a tuplet is written in the next longer note: three in the time of two
-  if (two(b) && b <= 64 && (a === 1 || a === 3 && b > 1)) return { note: a === 3 ? b / 2 : b, dot: a === 3, tuplet: odd > 1 ? odd : 0 };
+  if (two(b) && b <= 64 && (a === 1 || a === 3 && b > 1)) return { note: a === 3 ? b / 2 : b, dot: a === 3, tuplet: odd > 1 ? odd : 0, lasts: odd * num / den };
   const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q };
 }
 
@@ -836,7 +845,9 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', version: 'Version', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    stepsWord: 'Steps', counts1: { one: 'count', other: 'counts' }, tuplets: { 3: 'Triplet', 5: 'Quintuplet', 7: 'Septuplet' }, to: ' to ', aBar: 'the whole bar', aLoop: 'the loop', most: 'at most', bars1: { other: 'bars' }, quarters1: { other: 'quarter notes' }, dotted1: { other: 'dotted quarters' },
+    lengths: ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], areNotes: (i, dot) => `${dot ? 'dotted ' : ''}${W.lengths[i]} notes`, aNote: (i, dot) => `${dot ? 'a dotted' : i === 3 ? 'an' : 'a'} ${W.lengths[i]} note`,
+    hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a beat',
@@ -849,7 +860,9 @@ const WORDS = {
   },
   uk: {
     title: 'Колоритм', version: 'Версія', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    stepsWord: 'Кроки', counts1: { one: 'долю', few: 'долі', many: 'долей', other: 'долі' }, tuplets: { 3: 'Тріоль', 5: 'Квінтоль', 7: 'Септоль' }, to: ' на ', aBar: 'весь такт', aLoop: 'все коло', most: 'щонайбільше', bars1: { few: 'такти' }, quarters1: { few: 'чверті' }, dotted1: { few: 'чверті з крапкою' },
+    lengths: ['ціл', 'половинн', 'чверт', 'восьм', 'шістнадцят', 'тридцять друг', 'шістдесят четверт'], areNotes: (i, dot) => W.lengths[i] + 'і' + (dot ? ' з крапкою' : ''), aNote: (i, dot) => W.lengths[i] + (i === 2 ? 'ь' : 'у') + (dot ? ' з крапкою' : ''),
+    hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Вирівняти', mirror: 'Віддзеркалити', copy: 'Копіювати', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, noSwing: 'Треба два кроки на долю',
@@ -1434,6 +1447,9 @@ const drawIcons = () => { for (const b of $('sounds').children) icon(b.firstChil
 function showSound() { const b = $('bSound'), { snd } = cur(); b.lastChild.textContent = W[snd]; attr(b, 'aria-label', `${W.sound}: ${W[snd]}`); if (b.dataset.snd !== snd) { b.dataset.snd = snd; icon(b.firstChild, snd, 28, 25, 20); } }
 const pickSound = on => { $('panel').classList.toggle('picking', on); attr($('bSound'), 'aria-expanded', on); };
 /** Scrolls to the chosen shape, above what covers the foot of a phone. */
+/* Every nine seconds or so «цок» tips over one edge and rocks to rest on its flat side. Between times nothing runs. */
+const LEFT = '9% 97%', RIGHT = '91% 97%', ROCK = { rotate: [0, -10, 0, 0, 5, 0, 0, -2.5, 0, 0, 1, 0].map(a => a + 'deg'), offset: [0, .2, .4, .4, .54, .68, .68, .78, .88, .88, .94, 1], transformOrigin: [LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT, LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT], easing: ['ease-out', 'ease-in', 'linear'] };
+const rock = () => { setTimeout(rock, 8e3 + Math.random() * 2e3); const c = $('sounds').querySelector('[data-snd=clack] canvas'); if (c?.offsetWidth && !document.hidden && !calm.matches) c.animate(ROCK, 1300); }; setTimeout(rock, 8e3);
 const seeChosen = () => { if (slim) $('lanes').children[sel].scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
 /** A pattern as a small drawing: its arches, one floor above another. */
 function drawing(shapes) {
@@ -1471,6 +1487,18 @@ function stepper(id, label, get, set, can) {
 /** A step more is an empty one at the end, a step less takes the last. What is on the others stays. */
 const setSteps = v => edit('steps' + sel + barNow(), () => { const s = cur(), p = { ...curBar() }, n = p.hits.length; v = clamp(Math.round(v), 1, MAX_STEPS - s.hits.length + n); p.hits = p.hits.slice(0, v).padEnd(v, '0'); p.nudge = Object.fromEntries(Object.entries(p.nudge).filter(([i]) => i < v)); if (s.bars) S.shapes[sel] = inBar(s, barNow(), p); else s.hits = p.hits; });
 stepper('nSteps', () => W.stepsWord, () => curBar().hits.length, setSteps, d => d > 0 ? cur().hits.length < MAX_STEPS : curBar().hits.length > 1);
+/** What the steps are, in words. */
+function stepsAre() {
+  const bar = curBar(), n = stepNote(S.shapes, bar), m = metreOf(S.shapes, bar), say = (k, words) => `${k} ${words[plural(k)]}`, to = (k, what) => say(k, W.steps1) + W.to + what;
+  if (!n) return to(bar.hits.length, W.aLoop); if (n.ratio) { const [k, counts] = n.ratio.split(':'); return to(+k, say(+counts, W.counts1)); }
+  if (!n.tuplet) { const t = W.areNotes(Math.log2(n.note), n.dot); return t[0].toUpperCase() + t.slice(1); }
+  const dot = whole(Math.log2(n.lasts / 1.5)), i = -Math.log2(n.lasts / (dot ? 1.5 : 1)), name = W.tuplets[n.tuplet];
+  return (name ? name + ': ' : '') + to(n.tuplet, Math.abs(n.lasts - m.top / m.bottom) < 1e-9 ? W.aBar : W.lengths[Math.round(i)] ? W.aNote(Math.round(i), dot) : say(Math.round(n.lasts * m.bottom), W.counts1));
+}
+{ const box = $('hint').parentNode, word = $('hint').previousElementSibling; let wait; const tell = (on, ms) => { clearTimeout(wait); wait = setTimeout(() => $('hint').classList.toggle('on', on), ms); };
+  $('nStepsIn').setAttribute('aria-describedby', 'hint'); word.addEventListener('contextmenu', e => e.preventDefault());
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') tell(true, 1000); }); box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tell(false, 0); });
+  word.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') tell(true, 450); }); for (const t of ['pointerup', 'pointercancel']) word.addEventListener(t, e => { if (e.pointerType !== 'mouse') tell(false, $('hint').matches('.on') ? 2500 : 0); }); }
 stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }), d => d > 0 ? cur().walk < cur().hits.length - 1 : cur().walk > 0);
 stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }), d => d > 0 ? cur().every < MAX_EVERY : cur().every > 1);
 stepper('nBpm', () => W.tempo, tempo, (v, typed) => setTempo(v, typed ? 0 : v - tempo()), d => d > 0 ? bpmNow() < 300 : bpmNow() > 20);
@@ -1506,6 +1534,7 @@ $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v =
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
 const showFine = on => { $('fine').hidden = !on; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); layout(); if (on) seeChosen(); };
 on('bFine', () => { const open = $('fine').hidden; if (!slim) store.set('fine', open); showFine(open); });
+document.addEventListener('pointerover', e => { const b = e.target.closest?.('.pill, .sign, .pick, .card > :first-child, #play'); if (b) b.style.setProperty('--grow', 1 + (b.matches('.pick') ? 2 : 5) / b.offsetWidth); });
 on('bSound', () => { const open = !$('panel').classList.contains('picking'); if (open) showFine(false); pickSound(open); layout(); if (open) seeChosen(); });
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 $('lead').addEventListener('change', e => { lead = +e.target.value; store.set('lead', lead); });
@@ -1564,7 +1593,7 @@ function signButton(q) {
     chosenBar = q; if (was && here) showMetre(false); else { changed(); showMetre(true, b, !e.detail); }
   } }); if (!q) b.id = 'bMetre'; return b;
 }
-const metreEdit = (key, fn) => metred(key + performance.now(), () => { const main = mainOnes(), next = fn(main.map(i => S.shapes[i])); if (!next) return toast(W.noRoom); main.forEach((i, j) => { S.shapes[i] = next[j]; }); if (key === 'bar+') chosenBar = MAX_BARS; });
+const metreEdit = (key, fn) => metred(key + performance.now(), () => { const main = mainOnes(), next = fn(main.map(i => S.shapes[i])); if (!next) return toast(W.noRoom + (full ? `: ${W.most} ${full[0]} ${W[full[1]][plural(full[0])]}` : '')); main.forEach((i, j) => { S.shapes[i] = next[j]; }); if (key === 'bar+') chosenBar = MAX_BARS; });
 on('bMore', () => { metreEdit('bar+', addBar); chosenBar = barNow(); });
 on('bLess', () => { const q = barNow(); metreEdit('bar-', all => all.map(s => join(s, pieces(s).filter((_, i) => i !== q)))); chosenBar = Math.max(0, q - 1); changed(); });
 /* A press anywhere outside an open window closes it and does nothing else, so that no hit is changed by the way. Only Play also plays. */
@@ -1655,7 +1684,7 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  wordFor($('wInSteps'), W.steps1, curBar().hits.length); drawNote($('stepNote'), stepNote(S.shapes, curBar())); showTempo(); const { shown } = tempoNote(S.shapes), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
+  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(S.shapes), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = able ? sw + '%' : W.noSwing;

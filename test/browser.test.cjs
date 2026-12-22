@@ -152,6 +152,15 @@ const parts = {
         for (const id of ['nSteps', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
         return moved;
       }), [], `moved, ${width} wide`);
+      // no button touches another, also when it has grown under the pointer: six shapes, four bars, Fine-tune open, then the window of the metre from both of its places
+      for (let i = 0; i < 3; i++) await p.click('#bAdd'); for (let i = 0; i < 3; i++) { await p.click('#bMetre'); await p.click('#bMore', { force: true }); await p.keyboard.press('Escape'); } if (await p.isHidden('#fine')) await p.click('#bFine');
+      for (const open of [null, '#bMetre', '.sel .sign']) {
+        if (open) await p.click(open); await p.mouse.move(1, 1); await wait(600); assert.deepEqual(await p.evaluate(() => {
+          const all = [...document.querySelectorAll('.pill, .sign, .stepper, .mute, #play, .now')].filter(e => e.offsetWidth && !e.matches('.now *')), layer = e => e.closest('[popover], #panel, .transport');
+          const box = (e, grown) => { e.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); const r = e.getBoundingClientRect(), k = grown && e.matches('button') ? ((getComputedStyle(e).getPropertyValue('--grow') || 1.06) - 1) * 1.17 / 2 : 0; return [r.x - r.width * k, r.y - r.height * k, r.right + r.width * k, r.bottom + r.height * k]; };
+          return all.flatMap(a => { const p = box(a, true); return all.filter(b => a !== b && layer(a) === layer(b)).filter(b => { const q = box(b); return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; }).map(b => [a, b].map(e => e.id || e.className).join(' on ')); });
+        }), [], `one on another, ${width} wide, ${open || 'no window'}`); await p.keyboard.press('Escape');
+      }
     }
   },
   /** After one visit the page opens without a network, a shared link too. */
