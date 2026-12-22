@@ -2,6 +2,17 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.23
+
+A little livelier, and a simpler metre window.
+
+- The large time signature springs out under the pointer, and hops on the first beat while it plays
+- New arches and marks spring up when you change a hit, and buttons spring when pressed
+- While nothing plays, a shape hops when you touch its name or change its sound
+- While it plays, the stroke of every beat shoots up for a moment
+- The small bridge is gone from the metre window. To make a beat strong, tap its number above the arches: 2+2+3 becomes 3+2+2
+- All of this stays still if your system asks for less motion
+
 ## 1.22
 
 A link to Kolorytm shows a picture in messengers and social networks.
