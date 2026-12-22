@@ -832,8 +832,8 @@ function layout() {
   fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
   drawn = ''; wake();
 }
-/** A signature is seen where a count begins. */
-function placeSigns() { lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); g.hidden = !lane.counted; showSign(g, metreFor(S.shapes[row]), isOpen && lanes[sel].owner === row); }); }
+/** A signature is seen where a count begins. A resize may ask before the page is built. */
+function placeSigns() { lanes.forEach((lane, row) => { const g = $('lanes').children[row]?.querySelector('.sign'); if (!g) return; g.hidden = !lane.counted; showSign(g, metreFor(S.shapes[row]), isOpen && lanes[sel].owner === row); }); }
 /** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
 const soft = (c, color, { wide, fade }) => {
   const g = c.createLinearGradient(x0, 0, x0 + wide, 0), none = color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, 'rgba($1,$2,$3,0)');
