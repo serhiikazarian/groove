@@ -26,7 +26,7 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **The picture is the score.** Each rhythm has its own floor, one loop long, and hits are edited right under the arches.
 - **A longer gap is a higher jump.** Height grows with the square root of the gap, so short jumps stay visible.
 - **A track is gone exactly where its loop ends.** It used to run on into a piece of the next loop, which read as more track to come.
-- **No greetings or explanations on the screen.** Only the name stands beside the top buttons. How things work is told under ⋯, in as few words as possible.
+- **No greetings or explanations on the screen.** Only the name stands beside the top buttons. How things work is told under ⋯, in as few words as possible. The owner found the longer lines of 1.10 convoluted: each says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`).
 - **Drift is shown quietly.** Once a hit has sounded for the last time in one place, its mark slides to the next, so a mark ahead of the shape is always where it will land. The bar by the name takes one step a loop until the next move. Rings, coloured trails, a bar that crept all the time and a demonstration when Drift was set were tried in 1.02, and the owner found them overdone.
 - **The first beat starts clean.** Nothing is drawn before it: no fade of the floor, no shape fading in. Only the end of a loop is soft.
 - **Mirror turns round what is seen.** While a drifting shape plays, that is the pattern where drift has brought it, not as it was written.

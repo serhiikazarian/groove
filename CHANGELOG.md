@@ -2,6 +2,19 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.11
+
+Shorter explanations in a wider menu.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- The lines under "How it works" are shorter and say what to do, in both languages
+- The ⋯ menu is wide on a computer: settings on the left, how it works on the right, and it all fits without scrolling. On a phone they stand one under the other
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.10
 
 A metre window that is clear at a glance.

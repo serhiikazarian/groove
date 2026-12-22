@@ -162,7 +162,9 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
-#menu { width: min(360px, calc(100vw - 32px)); }
+#menu { width: min(860px, calc(100vw - 32px)); }
+/* What can be set on the left, how it works on the right; on a phone one under the other. */
+#menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
 #metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "now picks" 96px "all bridge" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
 #metre.lone { grid-template-areas: "now picks" "bridge bridge"; }
 #metre:popover-open { display: grid; }
@@ -193,9 +195,9 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 .save input, select { height: 44px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well); flex: 1; width: 100%; font-size: 16px; }
 .col { display: grid; gap: 10px; justify-items: stretch; }
 .note { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
-.help { margin: 0; display: grid; gap: 8px; font-size: 14px; line-height: 20px; }
-.help div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
-.help dt { font-weight: 600; } .help dd { margin: 0; }
+.help { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font-size: 16px; line-height: 1.4; }
+.help div { display: contents; }
+.help dt { font-weight: 600; } .help dd { margin: 0; text-wrap: pretty; }
 #toast { position: fixed; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; z-index: 3; padding: 10px 20px; border-radius: 99px; background: var(--ink); color: var(--ground); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100vw - 32px); text-align: center; }
 #toast.on { opacity: 1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -215,6 +217,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   #bMetre { width: 100%; height: 58px; margin: 0; gap: 6px; } #bMetre .metre { width: 40px; height: 36px; font-size: 17px; line-height: 17px; } #bMetre .metre b { width: 20px; } #bMetre .metre i { height: 44px; }
   #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template-areas: "now now" "picks picks" "bridge bridge"; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
+  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
@@ -297,15 +300,15 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 </div>
 
 <div popover id="menu" role="dialog" data-l="more">
-  <h2 data-t="silence">Silence</h2>
+  <div><h2 data-t="silence">Silence</h2>
   <div class="col"><select id="gap" data-l="silence"></select></div>
   <label class="check"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
   <div id="takeAway"><h2 data-t="take">Take it with you</h2>
     <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div></div>
-  <h2 data-t="how">How it works</h2>
-  <dl class="help" id="help"></dl>
   <h2 data-t="lang">Language</h2>
-  <div class="acts"><button class="pill" id="lUk" lang="uk">Українська</button><button class="pill" id="lEn" lang="en">English</button></div>
+  <div class="acts"><button class="pill" id="lUk" lang="uk">Українська</button><button class="pill" id="lEn" lang="en">English</button></div></div>
+  <div><h2 data-t="how">How it works</h2>
+  <dl class="help" id="help"></dl></div>
 </div>
 
 <div id="toast" role="status"></div>
@@ -645,7 +648,7 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the wait for the next hit, the higher the jump.'], ['Metre', 'The loop is a bar, and a bar stands on supports: the strong beat and the relatively strong ones. Tap a number under the bridge to put a support there or take it away.'], ['Steps', 'Into how many equal parts the bar is cut. Three against four is a polyrhythm; bars of different metres are a polymeter.'], ['Drift', 'Every few loops the hits move earlier. The bar by the name shows when they move next.'], ['Keys', 'Space plays, T taps the tempo, ↑ ↓ change it, 1–6 mute, D surprises, Ctrl Z undoes. On a step, arrows move and Enter changes it.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape to choose another. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many equal parts the bar is cut into.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–6: mute a shape. D: surprise me. Ctrl Z: undo.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -658,7 +661,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Розмір', 'Коло — це такт, і стоїть він на опорах: сильній долі та відносно сильних. Тапни число під мостом — там стане опора. Тапни ще раз — щезне.'], ['Кроки', 'На скільки рівних частин поділено такт. Три проти чотирьох — поліритмія, різні розміри — поліметрія.'], ['Зсув', 'Що кілька кіл удари стають раніше. Смужка біля назви показує, коли вони рушать далі.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури й обери інший. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'На скільки рівних частин поділено такт.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
