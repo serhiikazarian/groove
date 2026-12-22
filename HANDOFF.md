@@ -71,6 +71,7 @@ Found the hard way in December 2026. Check before relying on it, since these lim
 | Making or editing a release: 403 | GitHub does it, see Shipping in `CLAUDE.md`. The text of a release that is already out can be edited only by the owner, on the site |
 | The repository's description, website and settings, GitHub Pages included: 403 | The owner does it once, on the site or with `gh` in a session on their own computer |
 | `gh release`, `gh repo`, `gh pr` and the like are refused, and `gh auth status` calls a working sign-in invalid | `gh api repos/…` works |
+| Deleting a branch: the connection is cut | Leave it, it does no harm. The owner can delete it on the site, under Branches |
 | Safari's and Firefox's engines cannot be installed in the session | Push the branch, GitHub tests in them |
 | Websites outside a short list are closed. `serhiikazarian.github.io` is open in the Default environment; a new environment starts without it | The session asks to add the site, and the owner approves |
 | The owner's computer is closed to cloud sessions, on purpose | Do not ask to open it. What needs that computer goes to a session started there |
