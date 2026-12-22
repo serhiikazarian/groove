@@ -1,7 +1,7 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
 // Only what a metronome cannot do without: opens, first, time, sleep, edit, words, files, fit, touch. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
-const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch'];
+const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
 const page = fs.readFileSync(path.join(__dirname, '../index.html'));
 const preset = n => `#presets .card:nth-child(${n + 1}) button`;      // the first card is "Surprise me"
@@ -123,6 +123,12 @@ const parts = {
       }), [], `moved, ${width} wide`);
     }
   },
+  /** After one visit the page opens without a network, a shared link too. */
+  async offline({ b, url, errors }) {
+    const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + 'live/'); await p.waitForSelector('html.ready');
+    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[7])));
+    await c.setOffline(true); await p.reload(); await p.waitForSelector('html.ready'); await p.goto('about:blank'); await p.goto(url + 'live/' + link); await p.waitForSelector('html.ready'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
+  },
   async touch({ b, url, errors }) {
     const c = await b.newContext({ viewport: { width: 390, height: 640 }, hasTouch: true, isMobile: true, locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(200);
     await p.tap('#bOpen'); await p.tap(preset(4)); await p.waitForTimeout(80);
@@ -139,7 +145,9 @@ const parts = {
 };
 
 (async () => {
-  const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
+  const server = http.createServer((q, r) => { const own = q.url.match(/^\/live\/((sw\.js|app\/[\w.-]+)?)$/);      // only under /live/ are the other files there, as on the real site
+    if (own?.[1]) { r.setHeader('content-type', { js: 'text/javascript', png: 'image/png' }[own[1].split('.').pop()] || 'application/manifest+json'); return r.end(fs.readFileSync(path.join(__dirname, '..', own[1]))); }
+    r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
   const b = await browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), only = process.argv.slice(2); let bad = 0;
   let before = Promise.resolve();                                     // only Chromium copes with all parts at once
   await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
