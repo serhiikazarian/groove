@@ -4,12 +4,16 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.07
 
-A new name, Kolorytm, and a new icon.
+A new name, Kolorytm, a new icon, and time signatures with strong and weak beats.
 
 **Play it:** https://serhiikazarian.github.io/groove/
 
 - Kolo is now Kolorytm, in Ukrainian Колоритм: *kolo*, "circle", and *rytm*, "rhythm". The address is the same, and saved patterns and shared links keep working
 - New icon: the sun goes down between Little and Great Ararat, as seen from Armenia
+- Every shape shows its own time signature, such as 4/4, 6/8 or 13/8, because its loop is its bar. It is worked out from the length and the hits, so moving hits can turn 3/4 into 6/8; the sound does not change. Unusual divisions, such as 13 steps at 5 per beat, have only their beats counted
+- The count above the floor has the strong beat big, the relatively strong one bold and the weak ones pale. In uneven metres it is grouped by the hits: Tamzara is 2+2+2+3
+- The beat lines no longer vanish when the loop is not a whole number of beats, for example at 13 steps
+- The length says what it is in one line, "2 steps per beat" or "4 beats per loop", with a small switch under it: beats or division
 - Exported MIDI and WAV files start with the new name
 
 It is one file. Download `index.html` and it works offline.
