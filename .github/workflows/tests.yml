@@ -28,16 +28,14 @@ jobs:
       matrix:
         engine: [chromium, webkit]
     runs-on: ubuntu-latest
-    timeout-minutes: 30      # usually two; Ubuntu's download server is sometimes very slow, and a stopped run publishes nothing
+    # Both engines and all they need are already in it: Ubuntu's download server is at times so slow that installing them takes over ten minutes
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm install --no-save --no-package-lock playwright@1.66.1
-      - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
+      - run: npm install --no-save --no-package-lock playwright@1.66.1      # the same version as the container
       # A virtual sound card, for an engine that keeps no time without one
-      - run: sudo apt-get install -y -q pulseaudio && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink
+      - run: apt-get update -q && apt-get install -y -q --no-install-recommends pulseaudio && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink
         if: matrix.engine != 'chromium'
       - run: node test/browser.test.cjs
         env:
