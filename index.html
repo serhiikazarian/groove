@@ -655,7 +655,7 @@ function layout() {
   headH = narrow ? 30 : 0;
   laneH = Math.floor(clamp((innerHeight - other - TOP) / n, narrow ? 134 : 72, narrow ? 170 : 260));
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
-  x0 = gut + (narrow ? 16 : 190); x1 = w - gut;
+  x0 = gut + (narrow ? 16 : 214); x1 = w - gut;
   const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
   // Floors share one scale of time. Only one too short to be touched is stretched.
   lanes = S.shapes.map(s => { const T = turnOf(s), n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)); return { T, n, wide, k: wide / T, fade: Math.min(narrow ? 44 : 72, wide / n * .6), true: Math.abs(wide - T * ppb) < 1 }; });
