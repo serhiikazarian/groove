@@ -2,6 +2,21 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.03
+
+Quieter drift, and a clean first beat.
+
+**Play it:** https://serhiikazarian.github.io/groove/
+
+- Drift no longer shows off: the rings, the coloured trails and the demonstration are gone. A hit lights up where it sounds, then its dot slides briefly to its next place
+- The bar by the name takes one step a loop, and is not shown when the pattern moves in every loop
+- Each track starts exactly on the first beat, and the shape appears there whole, with no fade before it
+- In smaller windows the two rows of Drift line up with each other and with Volume and Swing
+
+It is one file. Download `index.html` and it works offline.
+
+Not yet tried on real phones.
+
 ## 1.02
 
 Drift you can see.
