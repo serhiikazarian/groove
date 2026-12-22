@@ -2,6 +2,21 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.32
+
+Wishes of a musician who sits down to it for the first time.
+
+- **Nothing is lost on the way to another metre and back.** From 4/4 to 3/4 and to 4/4 again, every hit and its strength are there as before, together with what you have changed meanwhile. The page remembers it after a reload too
+- **Add a shape** gives an empty row in the metre of the board, eight steps in 4/4, and the line beside it says what to do. It used to come with hits of its own
+- **Metronome**, a plain one, is the first of the ready patterns
+- After a change of metre the tempo is a whole number, and exactly that is played: ♩ = 88 becomes ♩. = 59, not 58.7. Back in the first metre it is 88 again
+- **A press anywhere outside an open window closes it** and does nothing else. It used to change a hit on the way, and some buttons kept the window open. Only Play also plays
+- **Swing** always shows a number, 50% when it is straight. Where it cannot work, the reason stands in place of the slider
+- **Earlier** and **Later** say what they do under a mouse, or when a finger rests on them
+- The two angles of **Drift** are smaller and softer, one after the other like a wake
+- Every button springs a little under the mouse
+- The line that said after how long everything repeats is gone
+
 ## 1.31
 
 The tempo says exactly which note it counts. Nothing plays faster or slower than before, only the note and the number change.
