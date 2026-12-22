@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.35
+
+- In Ukrainian, when no more bars fit, the page now says so in simpler words: «Ще один такт не влізе»
+
 ## 1.34
 
 - **The surprise at 4/20** stays for ten seconds, as it was meant to, and then fades away. It used to vanish all at once after five
