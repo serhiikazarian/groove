@@ -198,8 +198,8 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "now picks" 96px "all bars" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
-#metre.lone { grid-template-areas: "now picks" "bars bars"; }
+#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 96px "bars bars" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
+#metre.lone { grid-template: "now picks" 96px "bars bars" auto / 210px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
 #metre:popover-open { display: grid; animation: out var(--spring); } @keyframes out { from { scale: .93; opacity: 0; } }
 /* The metre as it is now, large, in a stepper like all others. */
@@ -208,7 +208,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 .now .stepper { display: contents; } .now .stepper button { position: absolute; top: 0; left: 0; width: 46px; height: 100%; border-radius: 28px; } .now .stepper button:last-child { left: auto; right: 0; } #nBottom button { display: none; }
 .now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 42px; line-height: 44px; font-weight: 700; letter-spacing: -1.5px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
 .picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .picks .sign { width: 100%; }
-.all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 20px; font-weight: 600; } .all i { flex: none; } .lone .all, #metre:not(.solo) :is(.all i, #bSame), .solo :is(#bMore, #bLess) { display: none; }
+.all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; line-height: 20px; } .all i { flex: none; } .lone .all, #metre:not(.solo) :is(.all i, #bSame), .solo :is(#bMore, #bLess) { display: none; }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2 { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -251,8 +251,8 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .num .stepper { height: 46px; padding: 0 3px; } .num .stepper button { width: 36px; height: 40px; font-size: 22px; } .num .stepper input { font-size: 25px; line-height: 34px; }
   #bSound { grid-area: snd; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; } #bSound i { flex: none; height: 25px; } #bSound span { overflow: hidden; }
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding: 0 11px; } .pill.move { gap: 4px; }
-  #metre { grid-template: "now all" 84px "picks picks" auto "bars bars" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; } .lone .bars .pill { min-height: 38px; padding: 0 8px; font-size: 14px; }
-  .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
+  #metre { grid-template: "all all" auto "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); } #bSame { white-space: normal; padding-block: 5px; min-width: 0; line-height: 20px; border-radius: 20px; } .bars .pill { flex: 1 1 auto;  min-height: 38px; padding: 0 8px; font-size: 14px; }
+  .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
   .crown .sign { width: 120px; height: 54px; border-radius: 22px; } .crown .metre { width: 86px; height: 48px; font-size: 32px; line-height: 28px; } .crown .metre b { width: 42px; } .crown .metre i { height: 64px; } header { --half: 60px; } header:not([data-bars="1"]) .crown .sign { width: 90px; height: 54px; } header:not([data-bars="1"]) .metre { width: 70px; height: 42px; font-size: 27px; line-height: 24px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 54px; } .crown { gap: 6px; } [data-bars="2"] { --half: 92px; } [data-bars="3"] { --half: 128px; } [data-bars="4"] { --half: 128px; }
@@ -329,10 +329,10 @@ input[type=range]:disabled { opacity: .4; }
 </footer>
 
 <div popover="manual" id="metre" role="dialog" data-l="metre">
+  <p class="all"><i></i><span></span></p>
   <div class="now"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
   <div class="picks" id="picks" role="radiogroup" data-l="metre"></div>
-  <p class="all"><i></i><span></span></p>
-  <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button><button class="pill" id="bSame" data-t="same"></button></div>
+  <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button><button class="pill" id="bSame"></button></div>
 </div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
@@ -760,7 +760,7 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Only this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', evenly: 'Evenly', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, straight: 'off',
@@ -773,7 +773,7 @@ const WORDS = {
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Лише ця фігура', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', evenly: 'Рівно', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, straight: 'ні',
@@ -1535,7 +1535,7 @@ function showSign(button, m, open) {
 /** What stands in the window of the metre. */
 function paintMetre() {
   if (!isOpen) return; const m = metreNow(), main = mainOnes();
-  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 28, 25, 20); $('bSame').disabled = main.includes(sel);
+  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14); $('bSame').textContent = `${W.same}: ${pieces(S.shapes[main[0]]).map(p => signOf(metreFor(p))).join(' + ')}`; $('bSame').disabled = main.includes(sel);
   const many = barsOf(cur()).length, ours = main.includes(sel) && !!m.bottom; $('bMore').disabled = !ours || many >= MAX_BARS; $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
   READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
 }

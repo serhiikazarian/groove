@@ -13,6 +13,7 @@ What the page says and what it plays are now true to music.
 - A long tempo, such as 117.3, is no longer cut off
 - In a low window the small time signature of a shape no longer sticks to the top edge of its strip, and the strokes of the beats no longer lie on the arches
 - In **Jurjuna** the quiet tick follows its beats, 3+2+2+3. It used to go in twos against them
+- The window of the metre has a small heading that says whose metre it is. It used to stand among the buttons and look like one. **Same as at the top** names the metre it will bring back
 - No digits in the names of patterns: *Son clave 3–2* is **Son clave**, and *Twelve-eight bell* has its own name, **Bembé**
 
 ## 1.27
