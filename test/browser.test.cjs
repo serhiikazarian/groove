@@ -76,8 +76,8 @@ const parts = {
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
-    await p.click('#bMetre'); await p.click('#piers button:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
-    await p.click('#mAll'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[2,2,2,3]]]');
+    await p.click('.count:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
+    await p.click('#bMetre'); await p.click('#mAll'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[3,2,2,2]]]');
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // from above, the metre changes for all shapes that share it, and for no other
     await use(11); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,4,4');

@@ -41,6 +41,7 @@
   --shadow-well: inset 0 2px 4px light-dark(#28221847, #000000b3), 0 1px 0 light-dark(#ffffffd9, #ffffff24);
   --shadow-pressed: inset 0 2px 5px light-dark(#28221859, #000000bf), 0 1px 0 light-dark(#ffffffd9, #ffffff24);
   --knob: linear-gradient(#f3f3f6, #c9cad1); --shadow-knob: 0 1px 3px #0006;
+  --spring: .5s linear(0, .27 6%, .66 13%, 1.02 21%, 1.17 29%, 1.15 37%, 1.05 47%, .98 57%, .97 66%, 1 80%, 1);
   --emboss: 0 1px 0 light-dark(#ffffffcc, #00000099);
   --font: "Jost", Futura, "Century Gothic", system-ui, sans-serif;
   --gut: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -67,6 +68,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .pill { min-height: 42px; padding: 0 15px; font-size: 15px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap; }
 .pill:active:not(:disabled), .sign:active { box-shadow: var(--shadow-pressed); background: var(--sunk); }
 .pill, .sign, .stepper, .sounds { text-shadow: var(--emboss); }
+/* What can be pressed answers the hand like a spring. */
+.pill, .sign, .sounds i, #play { transition: scale var(--spring); } .pill:active:not(:disabled), .sign:active, #play:active { scale: .94; }
 .pill.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; }
 .pill.move { display: inline-flex; align-items: center; gap: 6px; }
 .pill svg { width: 20px; height: 20px; }
@@ -99,7 +102,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
 .crown .sign { position: relative; width: 146px; height: 80px; border-radius: 28px; } .crown .metre { width: 104px; height: 66px; font-size: 42px; line-height: 38px; font-weight: 700; letter-spacing: -1.5px; } .crown .metre b { width: 50px; } .crown .metre i { height: 84px; width: 2.5px; }
 /* A metre that changes: a signature for each bar. A short line is under the chosen one, and the one that is playing stands out. */
-.crown { display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 132px; } .crown .metre { transition: opacity .12s; } .crown .rest .metre { opacity: .35; }
+.crown { display: flex; justify-content: center; gap: 10px; } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: 132px; } .crown .metre { transition: opacity .12s; } .crown .metre b { transition: translate var(--spring); } .crown .rest .metre { opacity: .35; }
 [data-bars="2"] { --half: 137px; } [data-bars="3"] { --half: 208px; } [data-bars="4"] { --half: 279px; }
 .crown .sign[aria-current=true]::after { content: ''; position: absolute; left: 50%; bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: currentColor; }
 /* 4/20 */
@@ -115,7 +118,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .step { position: relative; flex: none; touch-action: pan-y; }
 .step::after { content: ''; position: absolute; left: var(--mark); bottom: 0; width: var(--ring); height: 32px; translate: -50% 0; border-radius: 99px; }
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
-@media (hover: hover) { .step:hover::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
+@media (hover: hover) { .sign:hover:not(:active) { scale: 1.06; } .crown .sign:hover b { translate: -4px -3px; } .crown .sign:hover b:last-child { translate: 4px 3px; } .sounds button:hover i { scale: 1.16; }
+  .step:hover::after, .count:hover:not(:disabled)::after { background: light-dark(#0000001f, #ffffff2e); } .pick:hover, .mute:hover { background: var(--sunk); } }
+/* The count over the arches. A number is a button that makes its beat strong. */
+.counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
+.count { position: absolute; height: 28px; } .count:disabled { opacity: 1; } .count::after { content: ''; position: absolute; inset: 1px 0; max-width: 34px; border-radius: 9px; }
 .drag, .drag .step { cursor: grabbing; } .drag .step::after { background: none !important; }
 
 .under .pill { flex: none; }
@@ -166,8 +173,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Transport */
 .transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-#play { width: 66px; height: 66px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); transition: transform .12s; }
-#play:active { transform: scale(.95); }
+#play { width: 66px; height: 66px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
 #play svg { width: 29px; height: 29px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 37px; }
 .tempo { height: 66px; } .tempo .long { font-size: 30px; width: 3.8ch; }
@@ -178,10 +184,10 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "now picks" 96px "all bridge" auto "bars bridge" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
-#metre.lone { grid-template-areas: "now picks" "bars bridge" "bars bridge"; }
+#metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "now picks" 96px "all bars" auto / 210px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
+#metre.lone { grid-template-areas: "now picks" "bars bars"; }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
-#metre:popover-open { display: grid; }
+#metre:popover-open { display: grid; animation: out var(--spring); } @keyframes out { from { scale: .93; opacity: 0; } }
 /* The metre as it is now, large, in a stepper like all others. */
 .now { --digits: 58px; grid-area: now; align-self: stretch; position: relative; border-radius: 28px; background: var(--sunk); box-shadow: var(--shadow-well); }
 .now::before { width: 2.5px; height: 116px; }
@@ -189,13 +195,6 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 .now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 42px; line-height: 44px; font-weight: 700; letter-spacing: -1.5px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
 .picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .picks .sign { width: 100%; }
 .all { grid-area: all; margin: 0; font-size: 14px; line-height: 20px; text-wrap: balance; } .lone .all { display: none; }
-.bridge { grid-area: bridge; position: relative; height: 132px; }
-.bridge canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#piers { position: absolute; inset: 0 var(--end) 0 var(--end); }
-#piers button { position: absolute; top: 0; bottom: 0; translate: -50% 0; border-radius: 10px; }
-/* A count that can become a support, or stop being one, is a key: raised, or pressed down by the support on it. */
-#piers button::after { content: ''; position: absolute; left: 50%; top: 115px; width: var(--key); height: var(--key); translate: -50% -50%; border-radius: 50%; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
-#piers button[aria-pressed=true]::after { background: var(--sunk); box-shadow: var(--shadow-well); } #piers button:active::after { background: var(--sunk); box-shadow: var(--shadow-pressed); } #piers button:disabled::after { display: none; }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2 { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -237,7 +236,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .num .stepper { height: 46px; padding: 0 3px; } .num .stepper button { width: 36px; height: 40px; font-size: 22px; } .num .stepper input { font-size: 25px; line-height: 34px; }
   #bSound { grid-area: snd; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; } #bSound i { flex: none; height: 25px; } #bSound span { overflow: hidden; }
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding: 0 11px; } .pill.move { gap: 4px; }
-  #metre { grid-template: "now all" 84px "picks picks" auto "bridge bridge" auto "bars bars" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 84px "picks picks" auto "bridge bridge" auto / 176px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; } .lone .bars .pill { min-height: 38px; padding: 0 8px; font-size: 14px; }
+  #metre { grid-template: "now all" 84px "picks picks" auto "bars bars" auto / 176px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 84px "picks picks" auto / 176px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; } .lone .bars .pill { min-height: 38px; padding: 0 8px; font-size: 14px; }
   .now { --digits: 48px; } .now::before { height: 100px; } .now .stepper button { width: 42px; } .now .stepper input { font-size: 36px; line-height: 38px; } .all { gap: 10px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(72px + env(safe-area-inset-top, 0px)); }
@@ -262,7 +261,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 @media (max-width: 1090px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: -4px; } }
 @media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .tempo input { font-size: 34px; } }
 @media (max-width: 360px) { #bSound span, #wInSteps { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 32px; } .tempo input { font-size: 28px; } .tempo .long { font-size: 23px; width: 3.8ch; } .tempo button { width: 34px; } #tempoNote { width: 20px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 146px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 32px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } #metre { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -317,7 +316,6 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <div class="picks" id="picks" role="radiogroup" data-l="metre"></div>
   <label class="check all"><input type="checkbox" role="switch" id="mAll"><span data-t="forAll"></span></label>
   <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button></div>
-  <div class="bridge"><div id="piers" role="group" data-l="metre"></div><canvas id="bridge" aria-hidden="true"></canvas></div>
 </div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
@@ -457,7 +455,7 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
 /** Whether the bar goes in beats of three eighths, as 6/8, 9/8 and 12/8 usually do. */
-const compound = m => m.bottom === 8 && m.groups.every(g => g === 3);
+const compound = m => m.bottom === 8 && m.groups.every(g => g % 3 === 0);
 /** What the tempo counts, in quarters: 1, or 1.5 for a dotted quarter. `beat` is a beat as it is kept here, `shown` the note a musician counts in that metre, so that 12/8 at 100 is always equally fast.
     Bars of both kinds on one board share the beat they are kept in. The hits alone never change it: a metre in eighths has to be chosen by hand. */
 function tempoNote(shapes) {
@@ -474,7 +472,7 @@ function stepNote(shapes, s) {
   const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q };
 }
 
-/* The metre chosen by hand. A bar stands on its supports, the strong beat and the relatively strong ones, like a bridge. */
+/* The metre chosen by hand. A bar stands on its supports, the strong beat and the relatively strong ones. */
 /** The bar as hits: an accent on the strong beat, a hit on every other support, the weak beats soft. With several steps to a count every count is a hit, and what lies between is soft. */
 const pulse = (m, r) => countsOf(m).map(c => (c.force || r === 1 ? [3, 1, 2][c.force] : 1) + '3'.repeat(r - 1)).join('');
 /** Groups of a beat each, and what is left over; a single count joins the group before it. */
@@ -748,7 +746,7 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. Tap a number under the bridge to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. Tap a number above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -761,7 +759,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t) => `Одне коло:\n${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Тапни число під мостом — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Тапни число над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -816,7 +814,7 @@ function edit(key, fn) {
   changed();
 }
 function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); unbook(); S = JSON.parse(from.pop()); lastKey = ''; setBpm(S.bpm); changed(); }
-function changed() { sel = clamp(sel, 0, S.shapes.length - 1); remember(); pump(); paint(); layout(); }
+function changed() { const old = lanes; sel = clamp(sel, 0, S.shapes.length - 1); remember(); pump(); paint(); layout(); stirUp(old); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -919,7 +917,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 30, PAD = 32;      // room for the beat numbers; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, slim, settle, raf = 0, drawn = '', sharp = 0;
+let w, x0, x1, ppb, laneH, headH, size, rise, wait, lanes = [], colors = {}, slim, settle, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface'], box = document.createElement('div');
@@ -929,6 +927,20 @@ function readColors() {
 const gutter = () => parseFloat(getComputedStyle($('panel')).paddingLeft) || 16;
 const floorY = row => TOP + (row + 1) * laneH - PAD;
 const height = beats => Math.max(Math.min(9, rise), rise * Math.min(1, beats / wait) ** .5);      // drift and swing can make a longer jump, which must not leave its strip
+/* After an edit the arches that are new spring up, and so do the marks and strokes that have changed. `stir` holds, for each shape, when that began and what is new in it. */
+const SPRING = 520, bounce = t => t >= 1 ? 1 : 1 - Math.exp(-7 * t) * Math.cos(10 * t); let stir = [];
+const stirred = (row, now) => stir[row] && now - stir[row].at < SPRING ? bounce(Math.max(0, now - stir[row].at) / SPRING) : 1;
+const arcOf = (T, j) => Math.round(mod(j.from, T) * 1e3) % Math.round(T * 1e3) + ':' + Math.round((j.to - j.from) * 1e3);
+/** How far an arch has risen, 1 at rest. */
+const lift = (row, j, now = performance.now()) => stir[row]?.arcs.has(arcOf(lanes[row].T, j)) ? .4 + .6 * stirred(row, now) : 1;
+function stirUp(old) {
+  if (calm.matches) return stir = []; const at = performance.now(), looks = new Set(old.map(l => l.look));
+  stir = lanes.map((lane, row) => {
+    const was = old[row], going = stirred(row, at) < 1 ? stir[row] : null, force = lane.scale && was?.scale?.length === lane.scale.length ? was.scale.map(c => c.force) : null, moved = force?.some((f, i) => f !== lane.scale[i].force);
+    if (looks.has(lane.look) && !moved) return going; const same = was?.n === lane.n, before = new Set(was?.arcs);
+    return { at, force: moved ? force : null, arcs: new Set(looks.has(lane.look) ? [] : lane.arcs.filter(a => !before.has(a))), marks: new Set(looks.has(lane.look) ? [] : [...S.shapes[row].hits].flatMap((c, i) => same && was.hits[i] === c ? [] : [i])) };
+  });
+}
 function layout() {
   const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeCrown(mainOnes());
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
@@ -953,7 +965,8 @@ function layout() {
     lane.counted = !told.has(key); lane.told = told.has(sign); told.set(sign, row); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  box.classList.toggle('roomy', laneH >= 100); placeSigns();
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = (row ? headH ? headH + 18 : 14 : 2 - TOP / 2); lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
   const h = TOP + n * laneH; board.style.height = h + 'px';
@@ -962,7 +975,7 @@ function layout() {
 }
 /** The metre that most shapes share, or else that of the first, stands above everything. Another one is seen where its count begins. */
 function placeSigns() {
-  const main = mainOnes(); placeCrown(main);
+  const main = mainOnes(); placeCrown(main); crowned = lanes[main[0]].owner;
   lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); g.hidden = !lane.counted || main.includes(row); showSign(g, metreFor(S.shapes[row]), isOpen && lanes[sel].owner === row); });
 }
 function placeCrown(main) {
@@ -1027,34 +1040,47 @@ function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) 
 
 const strength = s => s.mute ? .4 : 1, paperOf = row => row === sel ? colors.surface : colors.ground;
 /** What stands still: beats, arches, marks. Redrawn when something changes or a drifting pattern takes its step. */
-function drawFloor(turns) {
+function drawFloor(turns, now) {
   R.clearRect(0, 0, w, 9999);
   R.fillStyle = colors.surface; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
-  lanes.forEach((lane, row) => { if (lane.counted) drawCounts(lane, row ? TOP + row * laneH + (headH ? headH + 18 : 14) : TOP / 2 + 2); });
+  lanes.forEach((lane, row) => { if (lane.counted) drawCounts(lane, row, now); });
   S.shapes.forEach((s, row) => {
     const lane = lanes[row], y = floorY(row), k = turns[row], from = k * lane.T, X = b => x0 + (b - from) * lane.k, faint = strength(s);
     R.fillStyle = colors.ink;
     R.save(); R.beginPath(); R.rect(x0, 0, lane.wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane); R.globalAlpha = veil(s.snd) * faint;
-    for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, height(j.to - j.from) + size * SIZE[s.snd] / 2); R.fill(); }
+    for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, (height(j.to - j.from) + size * SIZE[s.snd] / 2) * lift(row, j, now)); R.fill(); }
     R.restore();
     R.fillStyle = colors.ink;
     for (let j = 0; j < lane.n; j++) { R.globalAlpha = .55; dot(R, x0 + lane.at[j], y + 16, Math.min(2.8, lane.len * .12)); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
-    if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, 1, faint, colors.ink, paperOf(row));
+    if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row));
   });
   R.globalAlpha = 1;
 }
 /** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. The numbers are written once, where a metre begins; its other bars, and a floor of another scale, have only the strokes. Where it is tight the numbers get smaller, then the weak ones go; the strokes stay. */
-function drawCounts({ signs, k, told }, y) {
-  let from = 0, before = '';
-  for (const m of signs) {
-    const step = m.unit * k, room = m.top > 9 ? 32 : 24, least = step >= room * .7 ? 0 : step * Math.min(...m.groups) >= room * .7 ? 1 : 2, known = told || before === (before = signOf(m) + m.groups);
-    countsOf(m).forEach(({ n, at, force }, i) => {
-      const x = x0 + (from + at) * k, long = [9, 15, 25][force], thick = force > 1 ? 2 : 1.2; R.fillStyle = colors.ink; R.globalAlpha = force ? 1 : .6; R.fillRect(x - thick / 2, y + 13 - long, thick, long); R.globalAlpha = 1;
-      if (!known && i < m.top && force >= least) numeral(R, n, force, x + (step < room ? 3 : 5), y + 1, least ? .85 : clamp(step / room, .75, 1) * .95, 'left');
-    });
+function drawCounts({ scale, y }, row, now) {
+  const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now);
+  scale.forEach((c, i) => {
+    const long = f => [9, 15, 25][f], from = long(old ? old[i] : c.force);
+    stroke(R, c, at, from + (long(c.force) - from) * e); if (c.shown) numeral(R, c.n, c.force, c.x + c.gap, at + 1, c.large, 'left');
+  });
+}
+function stroke(c, { x, force }, y, long) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .6; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
+/** Every count above a floor: where it stands, which bar it is in, and whether its number is written. */
+function scaleOf({ signs, k, told }) {
+  let from = 0, before = ''; const all = signs.flatMap((m, q) => {
+    const step = m.unit * k, room = m.top > 9 ? 32 : 24, least = step >= room * .7 ? 0 : step * Math.min(...m.groups) >= room * .7 ? 1 : 2, known = told || before === (before = signOf(m) + m.groups), start = from;
     from += m.top * m.unit * m.bars || lanes[0].T;
-  }
+    return countsOf(m).map(({ n, at, force }, i) => ({ n, force, q, step, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: !known && i < m.top && force >= least, gap: step < room ? 3 : 5, large: least ? .85 : clamp(step / room, .75, 1) * .95 }));
+  });
+  all.end = from; return all;
+}
+/** While it plays, the stroke of the count that has just come shoots up and sinks back, and on the first beat of a bar the signature above gives a hop, as the shapes do. */
+function drawBeat(row, beat) {
+  const { scale, y } = lanes[row], b = mod(beat, scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
+  const up = Math.exp(-(b - c.at) * 60 / S.bpm / .12); if (up > .03) stroke(G, c, TOP + row * laneH + y, [9, 15, 25][c.force] + 9 * up);
+  if (row !== crowned || i === lanes[row].now) return; lanes[row].now = i;
+  if (c.n === 1 && up > .3) $('crown').children[S.shapes[mainOnes()[0]].bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -5px', '0 0', '0 -1px', '0 0'] }, { duration: 340, easing: 'ease-out' });
 }
 function mark(c, lane, h, x, y, scale, alpha, color, paper) {
   const r = markSize(lane, h.level) * scale; c.globalAlpha = 1; c.fillStyle = paper; dot(c, x, y + 16, r); c.fill();
@@ -1087,7 +1113,7 @@ function whereIs(row, beat) {
   // the same jump lasts for many frames, so it is kept with the lane, which is made anew after every change
   const j = playing && (lane.jump?.from <= beat && beat < lane.jump.to ? lane.jump : lane.jump = jumpAt(s, beat)); if (!j) return { k, x: at * lane.k, up: 0, u: 0 };
   if (calm.matches) return { k, x: (j.from - k * lane.T) * lane.k, up: 0, u: 0, j };
-  const u = clamp((beat - j.from) / (j.to - j.from), 0, 1), h = height(j.to - j.from);
+  const u = clamp((beat - j.from) / (j.to - j.from), 0, 1), h = height(j.to - j.from) * lift(row, j);
   return { k, x: at * lane.k, up: 4 * h * u * (1 - u), u, j, h };
 }
 const wake = () => { raf ||= requestAnimationFrame(frame); };
@@ -1095,8 +1121,9 @@ const wake = () => { raf ||= requestAnimationFrame(frame); };
 function frame(now) {
   raf = 0;
   const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat));
-  refreshFloor(spots); noteLandings(now);
+  refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
+  if (playing && !calm.matches) lanes.forEach((lane, row) => { if (lane.counted) drawBeat(row, beat); });
   S.shapes.forEach((s, row) => {
     const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
     if (p.j && !calm.matches && !hush) drawJump(row, p);
@@ -1107,13 +1134,13 @@ function frame(now) {
   G.globalAlpha = 1;
   if (settle && now - settle.at >= SETTLE) settle = null;
   if (S.shapes.some(s => s.bars)) lightBar(beat);
-  const building = isOpen && drawBridge(now, beat);
-  if (playing || building || settle || dents.length || last.some(h => h && now - h.at < 600)) wake();
+  hops.length = Math.min(hops.length, S.shapes.length);
+  if (playing || stirring || hops.some(Boolean) || settle || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
-function refreshFloor(spots) {
-  const turns = spots.map((p, row) => S.shapes[row].walk ? p.k : 0), key = turns.join(); if (key === drawn) return;
-  drawn = key; drawFloor(turns); placeSteps(turns);
+function refreshFloor(spots, now) {
+  const turns = spots.map((p, row) => S.shapes[row].walk ? p.k : 0), key = turns.join(), was = stirring; stirring = stir.some(s => s && now - s.at < SPRING);
+  if (key !== drawn || stirring || was) drawFloor(turns, now); if (key !== drawn) { drawn = key; placeSteps(turns); }
 }
 /** Takes the hits that have just been heard off the queue, to be shown. */
 function noteLandings(now) {
@@ -1148,12 +1175,18 @@ function drawLanding(row, glow, hush) {
   const s = S.shapes[row], lane = lanes[row], { i } = last[row]; if (!stands(s, last[row])) return;
   mark(G, lane, { level: +s.hits[i] }, x0 + mod(hitAt(s, i, 0), lane.T) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row));
 }
-const SETTLE = 380;      // milliseconds
+const SETTLE = 380, HOP = 300, hops = [];      // milliseconds
+/** While nothing plays, a shape hops where it stands when it is touched. */
+const hop = row => { if (playing || settle || calm.matches || !lanes[row] || hops[row]) return; hops[row] = performance.now(); wake(); };
 /** The shape itself. It leaves at the end of the floor, and stands whole at the start on the first beat, never before. After a stop it glides home. */
 function drawShape(row, p, now, age, hush) {
   const s = S.shapes[row], end = lanes[row].wide, d = size * SIZE[s.snd], was = settle?.spots[row]; let { x, up } = p;
   if (was) { const e = (1 - Math.min(1, (now - settle.at) / SETTLE)) ** 3; x = was.x * e; up = was.up * e; }
-  const spin = p.h > 20 && SPIN[s.snd] ? SPIN[s.snd] * p.u : 0, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[last[row]?.level ?? 1];
+  let spin = p.h > 20 && SPIN[s.snd] ? SPIN[s.snd] * p.u : 0, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[last[row]?.level ?? 1];
+  if (hops[row]) {
+    const t = now - hops[row], u = clamp(t / HOP, 0, 1); if (playing || t > HOP + 200) hops[row] = 0;
+    else if (u < 1) { up = rise * 2.2 * u * (1 - u); spin = (SPIN[s.snd] || 0) * u; } else { squash = .3 * Math.exp((HOP - t) / 45); if (!dents.some(d => d.row === row)) dents.push({ row, x: 0, amp: 5, at: now }); }
+  }
   const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = playing ? clamp(1 + (x - end) / edge, 0, 1) : 0;
   if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush }); }
 }
@@ -1174,6 +1207,15 @@ function placeSteps(turns) {
     [...box.children].forEach((b, j) => { const left = j ? (at[j] + at[j - 1]) / 2 : -lead; b.style.width = (at[j] + at[j + 1]) / 2 - left + 'px'; b.style.setProperty('--mark', at[j] - left + 'px'); const i = mod(j + shift, lane.n); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
   });
 }
+/** The numbers of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
+function placeCounts() {
+  lanes.forEach(({ scale, y }, row) => {
+    const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + 'px');
+    while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
+    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - 2}px;width:${c.step}px`; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
+  });
+}
 const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));
 /** The written step under a pointer. A hit moved off its step is found where it is seen, not where it was written. */
 function stepUnder(row, clientX) {
@@ -1185,6 +1227,15 @@ function stepUnder(row, clientX) {
 /** The step at a place on the floor, with a fraction: steps are not equally wide where the metre changes. */
 function stepAt({ at, n }, x) { let j = at.findLastIndex(a => a <= x); j = clamp(j, 0, n - 1); return j + (x - at[j]) / (at[j + 1] - at[j]); }
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
+$('lanes').addEventListener('click', e => {
+  const b = e.target.closest('.count'); if (!b) return; showMetre(false);
+  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], sign = signsOf(S.shapes[row]), own = signsOf(cur()) !== sign; if (own) sel = row; if (cur().bars) chosenBar = c.q; else if (own) chosenBar = 0;
+  together = false; others = S.shapes.flatMap((s, i) => signsOf(s) === sign ? [i] : []); const m = metreNow(); setMetre('pier' + c.n, m.top, m.bottom, prop(m.groups, c.n - 1));
+});
+$('lanes').addEventListener('keydown', e => {
+  const b = e.target.closest('.count'), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !d) return; e.preventDefault(); e.stopPropagation();
+  const all = [...b.parentNode.children].filter(b => !b.disabled), next = all[mod(all.indexOf(b) + d, all.length)]; for (const o of all) o.tabIndex = o === next ? 0 : -1; next.focus();
+});
 let grab = null;
 $('lanes').addEventListener('pointerdown', e => {
   const b = e.target.closest('.step'); if (!b || e.button) return;
@@ -1278,7 +1329,7 @@ const rearrange = (key, to, side = 1) => edit(key, () => {
   s.hits = hits.join(''); s.nudge = nudge;
 });
 const freeSound = () => SOUNDS.find(n => !S.shapes.some(s => s.snd === n)) || 'tick';
-const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); edit('add' + performance.now(), () => { S.shapes.push(s); sel = S.shapes.length - 1; }); seeChosen(); };
+const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); edit('add' + performance.now(), () => { S.shapes.push(s); sel = S.shapes.length - 1; }); hop(sel); seeChosen(); };
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('play', toggle);
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
@@ -1299,11 +1350,10 @@ const showFine = on => { $('fine').hidden = !on; attr($('bFine'), 'aria-expanded
 on('bFine', () => { const open = $('fine').hidden; if (!slim) store.set('fine', open); showFine(open); });
 on('bSound', () => { const open = !$('panel').classList.contains('picking'); if (open) showFine(false); pickSound(open); layout(); if (open) seeChosen(); });
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); });
-for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); }); $('sounds').append(b); }
+for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
-/* A bar is a bridge: every group of beats is an arch, and it stands on supports, the strong beat and the relatively strong ones. The higher the arch, the longer the group, as on the board.
-   Every change is made from the pattern as it was when the window opened, so a visit to 7/8 and back loses nothing. */
+/* Every change is made from the pattern as it was when the window opened, so a visit to 7/8 and back loses nothing. */
 let isOpen = false, together = true, begun = null;
 const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
@@ -1332,23 +1382,18 @@ $('mAll').addEventListener('change', e => {      // switched off, the others get
 });
 for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
 
-$('piers').addEventListener('click', e => { const b = e.target.closest('button'), m = metreNow(); if (b) setMetre('pier' + b.dataset.i, m.top, m.bottom || 8, prop(m.groups, +b.dataset.i)); });
-$('piers').addEventListener('keydown', e => {
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
-  const all = [...$('piers').children].filter(b => !b.disabled), next = all[mod(all.indexOf(e.target) + d, all.length)]; for (const b of all) b.tabIndex = b === next ? 0 : -1; next.focus();
-});
 /** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape. */
 function placeMetre() {
   const gut = gutter(), beside = !onPhone() && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
   const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
-  const roof = Math.max(8, $('bMetre').getBoundingClientRect().bottom + 4), fits = floor => ways.find(y => y >= roof && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
+  const roof = Math.max(8, $('crown').getBoundingClientRect().bottom + 4), fits = floor => ways.find(y => y >= roof && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
 const metreBox = $('metre');
 let opener, others = [];      // opened from above, the window changes all shapes that share that metre
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on;
-  if (on) { opener = by; begun = null; spans.clear(); piers.clear(); scale = null; together = alike(); others = by.closest('#crown') && !together ? mainOnes() : []; }
+  if (on) { opener = by; begun = null; together = alike(); others = by.closest('#crown') && !together ? mainOnes() : []; }
   paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
@@ -1356,36 +1401,13 @@ function showMetre(on, by, keys) {
 function signButton(q) {
   const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => {
     const main = mainOnes(), here = main.includes(sel) && barNow() === q, was = isOpen; if (!main.includes(sel)) { showMetre(false); sel = main[0]; }
-    chosenBar = q; if (was && here) showMetre(false); else { if (isOpen) { spans.clear(); piers.clear(); scale = null; } changed(); showMetre(true, b, !e.detail); }
+    chosenBar = q; if (was && here) showMetre(false); else { changed(); showMetre(true, b, !e.detail); }
   } }); if (!q) b.id = 'bMetre'; return b;
 }
 const metreEdit = (key, fn) => edit(key + performance.now(), () => { const main = mainOnes(), next = fn(main.map(i => S.shapes[i])); if (!next) return toast(W.noRoom); main.forEach((i, j) => { S.shapes[i] = next[j]; }); if (key === 'bar+') chosenBar = MAX_BARS; });
 on('bMore', () => { metreEdit('bar+', addBar); chosenBar = barNow(); });
 on('bLess', () => { const q = barNow(); metreEdit('bar-', all => all.map(s => join(s, pieces(s).filter((_, i) => i !== q)))); chosenBar = Math.max(0, q - 1); changed(); });
 document.addEventListener('pointerdown', e => { if (isOpen && !e.target.closest('#metre,.sign,.transport,#bUndo,#bRedo')) showMetre(false); });
-
-const spans = new Map, piers = new Map, DECK = 78, END = 14, bridge = $('bridge'), B = bridge.getContext('2d'); let scale, before = 0;      // how far each arch and each support has risen, from 0 to 1
-/** The bridge. Arches and supports rise and sink, and the bar stretches, in about a fifth of a second. While it plays, the shape goes over it from support to support. Tells whether anything is still moving. */
-function drawBridge(time, beat) {
-  const s = cur(), m = metreNow(), wide = bridge.clientWidth, high = bridge.clientHeight, at = starts(m.groups), want = { top: m.top, most: Math.max(...m.groups) };
-  fit(bridge, B, wide, high); B.clearRect(0, 0, wide, high);
-  const step = calm.matches ? 1 : 1 - Math.exp(-Math.min(50, time - before) / 55); before = time; let moving = false; scale ??= { ...want };
-  const ease = (v, to) => Math.abs(to - v) < .004 ? to : (moving = true, v + (to - v) * step);
-  for (const k in want) scale[k] = ease(scale[k], want[k]);
-  const grow = (map, keys) => { for (const k of keys) if (!map.has(k)) map.set(k, 0); for (const [k, v] of map) { const to = ease(v, +keys.includes(k)); if (to || keys.includes(k)) map.set(k, to); else map.delete(k); } };
-  grow(spans, at.map((a, q) => a + ' ' + m.groups[q])); grow(piers, at);
-  const X = i => END + i * (wide - 2 * END) / scale.top, rise = g => 64 * Math.sqrt(g / scale.most), local = mod(beat, s.beats) - barAt(s, total(barsOf(s).slice(0, barNow()).map(b => b.n)))[2], here = playing && (!s.bars || local > -1e-6 && local < curBar().beats - 1e-6), count = here ? mod((s.bars ? local : beat) / m.unit + 1e-6, m.top) : 0, q = at.findLastIndex(a => a <= count);
-  B.save(); B.beginPath(); B.rect(0, 0, X(m.top) + 1, high); B.clip(); B.fillStyle = colors[s.snd];
-  for (const [k, v] of spans) { const [a, g] = k.split(' ').map(Number); B.globalAlpha = veil(s.snd) + (here && a === at[q] && g === m.groups[q] ? .3 : 0); arch(B, X(a), X(a + g), DECK, rise(g) * v); B.fill(); }
-  B.restore(); B.fillStyle = colors.ink; B.globalAlpha = 1; B.fillRect(X(0) - 4, DECK, X(m.top) - X(0) + 8, 2);
-  for (const [i, v] of piers) { const w = i ? 5 : 9; B.fillRect(X(i) - w / 2, DECK + 2, w, 20 * v); }
-  B.globalAlpha = .22; B.fillRect(X(m.top) - 4.5, DECK + 2, 9, 20);      // here the next bar begins
-  B.globalAlpha = 1; $('piers').style.setProperty('--key', clamp((wide - 2 * END) / m.top - 3, 9, 30) + 'px');
-  const room = X(1) - X(0), least = room >= (m.top > 9 ? 18 : 14) ? 0 : 1;
-  for (let i = 0; i < m.top; i++) {    const force = at.includes(i) ? i ? 1 : 2 : 0; if (force >= least) numeral(B, i + 1, force, X(i), 116, .85); }
-  const d = 24 * SIZE[s.snd], g = m.groups[q], u = calm.matches ? 0 : (count - at[q]) / g, up = Math.max(0, rise(g) - d / 2) * 4 * u * (1 - u), x = calm.matches ? X(at[q]) : X(count), gone = here ? clamp(1 + (x - X(m.top)) / 18, 0, 1) : 0;
-  B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK - up, d); return moving;
-}
 
 /* Patterns */
 function use(g) { edit('use' + performance.now(), () => { const c = cleanGroove(g); S.shapes = c.shapes; setBpm(c.bpm); sel = chosenBar = 0; last.length = 0; }); $('patterns').hidePopover(); }
@@ -1451,13 +1473,13 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: () => { sel = i; changed(); } }, make('b'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => { const mine = lanes[sel].owner === i, here = isOpen && mine; showMetre(false); if (!mine) { sel = i; changed(); } if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: () => { sel = i; changed(); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => { const mine = lanes[sel].owner === i, here = isOpen && mine; showMetre(false); if (!mine) { sel = i; changed(); } if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
-    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), g, make('div', { className: 'steps' })); attr(lane, 'role', 'group'); box.append(lane);
+    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), g, make('div', { className: 'steps' }), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
   }
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
-    attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
+    attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(lane.lastChild, 'aria-label', W.metre); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
     p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; attr(p, 'aria-label', `${W[s.snd]}: ${say(k, W.hits1)}, ${say(n, W.steps1)}, ${W.metre} ${signs.map(m => m.top + '/' + (m.bottom ?? '–')).join(' + ')}`); attr(p, 'aria-pressed', i === sel);
     p.children[1].hidden = !s.walk; p.children[1].style.setProperty('--loops', s.every); p.querySelector('.slip i').hidden = s.every === 1;      // with a move in every loop there is nothing to count
   });
@@ -1481,11 +1503,6 @@ function showSign(button, m, open) {
 /** What stands in the window of the metre. */
 function paintMetre() {
   if (!isOpen) return; const m = metreNow(); together &&= alike();
-  const box = $('piers'), at = starts(m.groups); box.style.setProperty('--end', END + 'px');
-  while (box.children.length > m.top) box.lastChild.remove();
-  while (box.children.length < m.top) { const b = make('button', { type: 'button', tabIndex: -1 }); b.dataset.i = box.children.length; box.append(b); }
-  [...box.children].forEach((b, i) => { b.disabled = i < 2 || i > m.top - 2; b.style.left = i / m.top * 100 + '%'; b.style.width = 100 / m.top + '%'; attr(b, 'aria-pressed', at.includes(i)); attr(b, 'aria-label', W.beatAt(i + 1, at.includes(i))); });
-  const free = [...box.children].filter(b => !b.disabled); if (free.length && !free.some(b => b.tabIndex === 0)) free[0].tabIndex = 0;
   $('mAll').checked = together; metreBox.classList.toggle('lone', S.shapes.length < 2 || !!cur().bars);
   const many = barsOf(cur()).length, ours = mainOnes().includes(sel) && !!m.bottom; $('bMore').hidden = !ours; $('bMore').disabled = many >= MAX_BARS; $('bLess').hidden = !ours || many < 2;
   READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
