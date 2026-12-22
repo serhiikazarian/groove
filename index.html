@@ -358,7 +358,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.35</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.36</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1081,6 +1081,7 @@ function layout() {
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3).map(c => c.x);
   box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
@@ -1164,7 +1165,8 @@ function drawFloor(turns, now) {
     R.save(); R.beginPath(); R.rect(x0, 0, lane.wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane); R.globalAlpha = veil(s.snd) * faint;
     for (const j of jumps(s, k)) { arch(R, X(j.from), X(j.to), y, (height(j.to - j.from) + size * SIZE[s.snd] / 2) * lift(row, j, now)); R.fill(); }
     R.restore();
-    R.fillStyle = colors.ink;
+    R.fillStyle = colors.ink; R.globalAlpha = .8;
+    for (const x of lane.lines) { const top = headH && lane.y - 12; R.fillRect(x - 1, TOP + row * laneH + top, 2, laneH - top); }      // the bar line, as in written music
     for (let j = 0; j < lane.n; j++) { R.globalAlpha = .55; dot(R, x0 + lane.at[j], y + 16, Math.min(2.8, lane.len * .12)); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
     if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row));

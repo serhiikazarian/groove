@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.36
+
+- **A line where one bar ends and the next begins,** through the whole track, as in written music. Shapes that share the metre share the line; a shape in another metre has its own
+
 ## 1.35
 
 - In Ukrainian, when no more bars fit, the page now says so in simpler words: «Ще один такт не влізе»
