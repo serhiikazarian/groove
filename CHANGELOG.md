@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.34
+
+- **The surprise at 4/20** stays for ten seconds, as it was meant to, and then fades away. It used to vanish all at once after five
+
 ## 1.33
 
 For practice, under ⋯ beside Silence. Everything is off until you choose it.
