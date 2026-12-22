@@ -70,4 +70,6 @@ const dal=x.addBar(x.PRESETS.find(p=>p.en==='Daldala').shapes.map(s)).map(s);eq(
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
 // the page stays light: 77 KB as sent in 1.27
 const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<78000,'index.html has grown to '+sent+' bytes as sent');
+// the version in the menu is the one being released
+const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

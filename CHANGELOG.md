@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.29
+
+- The menu says at the bottom, in small grey letters, which version this is
+
 ## 1.28
 
 What the page says and what it plays are now true to music.

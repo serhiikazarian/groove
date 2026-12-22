@@ -31,6 +31,7 @@ The current version is at the top of `CHANGELOG.md`. No feature is half-built. I
 - **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
 - **Few words.** Nothing on the screen explains itself except under ⋯, where each line says what to do or what one gets, without theory (no polyrhythm, polymeter or relatively strong beats; those are in `README.md`). Words are plain, Ukrainian and English equal.
 
+- **The version stands at the bottom of the menu,** small and grey, so that it is not taken for a button (the owner's wish, 1.29). A test keeps it equal to the top of `CHANGELOG.md`.
 - **Nothing of the user's is lost without a word.** A pattern from a link is a guest (`guest`, `remember`): the tab keeps it in `sessionStorage`, and the pattern in storage stays until the guest is changed. Then the old one goes to the saved ones, unless it is there or is a ready one. A deleted pattern leaves its place to *Undo* until the window closes.
 - **Silence is not remembered.** Left on from last time, it looked as if the sound were broken. While it is on, the line under the board says so, and counts in loops.
 - **It must be true to music.** The owner's first rule: names, numbers and mechanisms follow real theory, or they go.
