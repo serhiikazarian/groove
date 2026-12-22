@@ -81,6 +81,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 /* The time signature, one number over the other as in a score. Its place is kept when there is none. */
 .metre { grid-area: 1 / 3 / 3 / 4; align-self: center; width: 26px; display: grid; justify-items: center; font-weight: 600; font-size: 20px; line-height: 19px; font-variant-numeric: tabular-nums; }
 .metre i { position: absolute; opacity: 0; }
+.pick .metre { cursor: pointer; }
 /* Drift: an arrow, and a bar with a part for every loop until the next move */
 .slip { align-self: center; display: flex; align-items: center; gap: 4px; width: 62px; }
 .slip svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -119,11 +120,10 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 42px; font-weight: 700; l
 .stepper button:active { background: var(--surface); }
 .stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 33px; line-height: 42px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
 .stepper.small { height: 44px; } .stepper.small button { width: 40px; height: 40px; font-size: 20px; } .stepper.small input { font-size: 18px; line-height: 24px; letter-spacing: 0; width: 2.6ch; }
-.seg { display: grid; grid-template-columns: auto auto; }
-.seg button { font-size: 14px; line-height: 20px; min-height: 28px; padding: 0 12px; border-radius: 99px; color: var(--muted); }
-/* room for the bold word is kept even while it is not bold */
-.seg button::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
-.seg [aria-checked=true] { color: var(--ink); font-weight: 600; background: var(--sunk); }
+/* The metre: its signature and its bar as a small bridge. It opens a window. */
+.sign { display: flex; align-items: center; justify-content: center; gap: 12px; width: 136px; height: 58px; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
+.sign:active, .sign[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
+.sign canvas { flex: none; }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
 .line output { text-align: right; font-variant-numeric: tabular-nums; }
@@ -158,6 +158,25 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
 #menu { width: min(360px, calc(100vw - 32px)); }
+#metre { inset: var(--y, 0) auto auto var(--gut); width: min(700px, calc(100vw - 32px)); padding: 16px 20px 16px 16px; grid-template: "sign bridge" auto "sign ways" auto / 156px minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+#metre:popover-open { display: grid; }
+/* The signature as in a score, one number over the other, in one well */
+.over { grid-area: sign; padding: 8px 0; border-radius: 28px; background: var(--sunk); box-shadow: var(--shadow-well); }
+.over .stepper { height: 66px; justify-content: space-between; background: none; box-shadow: none; }
+.over .stepper button { width: 40px; height: 56px; } .over .stepper input { flex: 1; width: 0; font-size: 56px; line-height: 62px; font-weight: 700; letter-spacing: -2px; }
+.bridge { grid-area: bridge; position: relative; height: 124px; }
+.bridge canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#piers { position: absolute; inset: 0 var(--end) 0 var(--end); }
+#piers button { position: absolute; top: 0; bottom: 0; translate: -50% 0; border-radius: 10px; }
+#piers button::after { content: ''; position: absolute; left: 50%; top: 80px; width: 5px; height: 20px; translate: -50% 0; background: var(--ink); opacity: 0; }
+@media (hover: hover) { #piers button:not(:disabled):hover::after { opacity: .25; } }
+.ways { grid-area: ways; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.ways .pill { min-height: 38px; font-size: 14px; padding: 0 13px; }
+.seg { display: grid; grid-template-columns: auto auto; }
+.seg button { font-size: 14px; line-height: 20px; min-height: 38px; padding: 0 12px; border-radius: 99px; color: var(--muted); white-space: nowrap; }
+/* room for the bold word is kept even while it is not bold */
+.seg button::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.seg [aria-checked=true] { color: var(--ink); font-weight: 600; background: var(--sunk); }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2, #takeAway { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -190,7 +209,8 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .nums { justify-content: space-between; gap: 6px; }
   .num { flex: 1; } .stepper:not(.small):not(.tempo) { width: 100%; justify-content: space-between; padding: 0; }
   .num .stepper button { width: 38px; } .num .stepper input { font-size: 30px; }
-  .seg { width: 100%; } .seg button { padding: 0 2px; }
+  .sign { width: 100%; gap: 8px; } .sign .metre { order: 0; }
+  #metre { grid-template: "sign ways" auto "bridge bridge" auto / 156px minmax(0, 1fr); gap: 8px 16px; padding: 16px; } .ways { flex-direction: column; align-items: stretch; } .ways .pill { padding: 0 6px; }
   header { flex-wrap: wrap; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
@@ -201,8 +221,8 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .tempo button { width: 44px; } #tap { padding: 0 18px; }
   #toast { bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .seg button { padding: 0 2px; font-size: 13px; white-space: nowrap; letter-spacing: -.2px; } .tempo input { font-size: 34px; } }
-@media (max-width: 360px) { h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
+@media (max-width: 400px) { header { gap: 6px; } header .pill:not(.icon) { padding: 0 12px; } #tap { padding: 0 14px; } .seg button { padding: 0 4px; font-size: 13px; letter-spacing: -.2px; } .ways .pill { font-size: 13px; } .tempo input { font-size: 34px; } }
+@media (max-width: 360px) { #metre { grid-template-columns: 118px minmax(0, 1fr); gap: 8px 10px; padding: 12px; } .over .stepper button { width: 32px; } .over .stepper input { font-size: 44px; } .ways .seg button { font-size: 12px; padding: 0 2px; } .ways .pill { font-size: 12px; } h1 { font-size: clamp(18px, 20vw - 46px, 26px); } header .pill:not(.icon) { padding: 0 8px; } }      /* the whole name beside the buttons */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -231,11 +251,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <div class="nums">
     <div class="num"><div class="stepper" id="nHits"></div><span id="wHits"></span></div>
     <div class="num"><div class="stepper" id="nSteps"></div><span id="wInSteps"></span></div>
-    <div class="num"><div class="stepper" id="nLen"></div><span id="wLen"></span>
-      <div class="seg" role="radiogroup" data-l="length">
-        <button role="radio" id="byTurn" data-t="beats">beats</button>
-        <button role="radio" id="byStep" data-t="division">division</button>
-      </div></div>
+    <div class="num"><button class="sign" id="bMetre" aria-expanded="false" aria-controls="metre"><span class="metre"><b></b><b></b></span><canvas aria-hidden="true"></canvas></button><span data-t="metre">metre</span></div>
   </div>
   <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
   <div class="acts" id="acts">
@@ -258,6 +274,15 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
   <div class="stepper tempo" id="nBpm"></div>
   <button class="pill" id="tap" data-t="tap">Tap</button>
 </footer>
+
+<div popover="manual" id="metre" role="dialog" data-l="metre">
+  <div class="over"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
+  <div class="bridge"><canvas id="bridge" aria-hidden="true"></canvas><div id="piers" role="group" data-l="metre"></div></div>
+  <div class="ways">
+    <div class="seg" role="radiogroup" data-l="scope"><button role="radio" id="mAll" data-t="forAll"></button><button role="radio" id="mOne" data-t="forOne"></button></div>
+    <button class="pill" id="mUnder" data-t="under"></button><button class="pill" id="mOnto" data-t="onto"></button>
+  </div>
+</div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
   <h2 data-t="ready">To start from</h2>
@@ -285,7 +310,7 @@ h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 <script id="core">
 /* Rhythm arithmetic. No page, no sound: everything here can be tested on its own.
    A shape: { snd, hits: "2010" (one digit per step: 0 none, 1 hit, 2 accent, 3 soft), nudge: {step: ±0.5 of a step},
-   by: "turn" | "step", beats (per turn), div (steps per beat), swing (0…0.5 of a step), walk, every, vol, mute } */
+   beats: how long the loop is, not always whole, swing (0…0.5 of a step), walk, every, vol, mute, metre: { groups, per } if chosen by hand } */
 const SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
 const MAX_SHAPES = 6, MAX_STEPS = 32, MAX_BEATS = 32, MAX_DIV = 12;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -304,9 +329,9 @@ function isEven(s) {
   const n = s.hits.length, k = count(s), want = even(k, n).replace(/[^0]/g, '1'), have = s.hits.replace(/[^0]/g, '1');
   return (want + want).includes(have);
 }
-/** Length of one turn in beats, as a fraction, so that lengths can be compared exactly. */
-const turnFrac = s => { const [a, b] = s.by === 'turn' ? [s.beats, 1] : [s.hits.length, s.div], g = gcd(a, b); return [a / g, b / g]; };
-const turnOf = s => { const [a, b] = turnFrac(s); return a / b; };
+/** Length of one turn in beats, and the same as a fraction, so that lengths can be compared exactly. */
+const turnOf = s => s.beats;
+const fraction = v => { let d = 1; while (d < MAX_DIV && Math.abs(v * d - Math.round(v * d)) > 1e-6) d++; return [Math.round(v * d), d]; };
 const longest = shapes => Math.max(...shapes.map(turnOf));
 
 /* Metre. The loop of a shape is its bar, or a few bars, so every shape has a time signature of its own; shapes that share a loop share it.
@@ -323,38 +348,95 @@ function asks(rows) {
   const worth = (gaps.length ? gaps : rows).map(r => gaps.length ? [-1, 2, 3, 0] : /3/.test(r) ? [-1, 2, 3, -1] : [-1, -.5, 3, -1]);
   return i => (gaps.length ? gaps : rows).reduce((sum, r, q) => sum + worth[q][r[i]], 0);
 }
-/** The time signature of a shape: { top, bottom, unit: beats in one count, groups: counts in each, bars: how many of them in the loop }. With five steps to a beat there may be none: then only the beats are counted, the last perhaps unfinished. */
+const total = groups => groups.reduce((a, b) => a + b, 0), whole = v => Number.isInteger(+v.toFixed(6));
+/** Which note a count is, by how many of them make a beat. The beat is a quarter; where it falls into three eighths it is a dotted quarter. */
+const NOTE = { .5: 2, 1: 4, 2: 8, 4: 16, 8: 32, .75: 2, 1.5: 4, 3: 8, 6: 16, 12: 32 };
+/** The metre chosen by hand, if the loop is a whole number of its bars. */
+const chosen = s => { const { groups, per } = s.metre || {}, top = groups && total(groups); return groups && whole(s.beats * per / top) ? { top, bottom: NOTE[per], per, unit: 1 / per, groups, bars: Math.round(s.beats * per / top) } : null; };
+/** How many eighths make a beat, 2 or 3. It is one answer for the whole board, so that an eighth is equally long in every signature and they can be compared. */
+function eighths(shapes) {
+  const own = shapes.find(chosen), parts = shapes.map(s => fraction(s.beats)[1]);
+  return own ? own.metre.per * 4 % 3 ? 2 : 3 : parts.some(d => d % 3 === 0) && !parts.some(d => d % 3 && d % 2 === 0) ? 3 : 2;
+}
+/** The digits on the counts of a loop that has so many of them, for every shape that has a step on each. */
+const onCounts = (shapes, counts) => shapes.filter(o => o.hits.length % counts === 0).map(o => [...o.hits].filter((_, i) => i % (o.hits.length / counts) === 0).join(''));
+/** The time signature of a shape: { top, bottom, per: counts in a beat, unit: beats in a count, groups: counts in each, bars: how many of them in the loop }. It depends on the length of the loop and on the hits of all shapes that share it, so these always have the same. A length that is no whole number of notes has none: then only the beats are counted, the last perhaps unfinished. */
 function metreOf(shapes, s) {
-  const T = turnOf(s), n = s.hits.length, per = n / T, same = shapes.filter(o => Math.abs(turnOf(o) - T) < 1e-9);
-  if (T > 7) {      // too long for one bar: it is several bars of a shorter shape, or of an ordinary length
-    const inner = shapes.filter(o => turnOf(o) >= 2 && turnOf(o) <= 7 && Number.isInteger(+(T / turnOf(o)).toFixed(6))).sort((a, b) => turnOf(b) - turnOf(a))[0];
-    const m = inner && metreOf(shapes, inner); if (m?.top) return { ...m, bars: Math.round(T / turnOf(inner)) };
+  const same = shapes.filter(o => Math.abs(o.beats - s.beats) < 1e-9), own = chosen(s) || same.map(chosen).find(Boolean); if (own) return own;
+  if (s.beats > 7) {      // too long for one bar: it is several bars of a shorter shape, or of an ordinary length
+    const inner = shapes.filter(o => o.beats >= 2 && o.beats <= 7 && whole(s.beats / o.beats)).sort((a, b) => b.beats - a.beats)[0];
+    const m = inner && metreOf(shapes, inner); if (m?.top) return { ...m, bars: m.bars * Math.round(s.beats / inner.beats) };
   }
-  const triple = o => o.hits.length === 3 * T || o.hits.length === 6 * T, straight = o => o.hits.length % (2 * T) === 0 && !triple(o);
-  if (Number.isInteger(T)) {
-    const beats = T > 7 ? [4, 3, 5, 7].find(b => T % b === 0) || T : T, bars = T / beats;
-    if (s.by === 'step' ? s.div % 3 === 0 : same.some(triple) && !same.some(straight)) return { top: 3 * beats, bottom: 8, unit: 1 / 3, groups: Array(beats).fill(3), bars };
-    if (s.by === 'step' && s.div === 2 && [3, 5, 6, 7].includes(T)) {
-      const ask = asks(same.filter(o => o.by === 'step' && o.div === 2).map(o => o.hits)), odd = split(n, [2, 3], i => ask(i) + (i % 2 ? 0 : .01)), plain = split(n, [2], ask);
-      if (odd.score > plain.score + 1) return { top: n, bottom: 8, unit: .5, groups: odd.groups, bars };
+  const three = eighths(shapes) === 3, round = Number.isInteger(s.beats), T = round && s.beats > 7 ? [4, 3, 5, 7].find(b => s.beats % b === 0) || s.beats : s.beats, bars = s.beats / T;
+  const made = (per, groups) => ({ top: total(groups), bottom: NOTE[per], per, unit: 1 / per, groups, bars });
+  if (round && !three) {
+    if ([3, 5, 6, 7].includes(T) && same.some(o => o.hits.length === 2 * T)) {
+      const ask = asks([...onCounts(same, 2 * T), ...same.filter(o => o.hits.length === T).map(o => [...o.hits].join('0') + '0')]), odd = split(2 * T, [2, 3], i => ask(i) + (i % 2 ? 0 : .01)), plain = split(2 * T, [2], ask);
+      if (odd.score > plain.score + 1) return made(2, odd.groups);
     }
-    const rows = same.filter(o => o.hits.length % beats === 0 && bars === 1).map(o => [...o.hits].filter((_, i) => i % (o.hits.length / beats) === 0).join(''));
-    return { top: beats, bottom: 4, unit: 1, groups: { 1: [1], 4: [2, 2], 6: [3, 3] }[beats] || split(beats, [3, 2], rows.length ? asks(rows) : () => -1).groups, bars };
+    const rows = bars === 1 ? onCounts(same, T) : [];
+    return made(1, { 1: [1], 4: [2, 2], 6: [3, 3] }[T] || split(T, [3, 2], rows.length ? asks(rows) : () => -1).groups);
   }
-  const bottom = { 2: 8, 3: 8, 4: 16, 6: 16, 8: 32, 12: 32 }[s.div]; if (!bottom) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
-  const ask = asks(same.filter(o => o.by === 'step' && o.div === s.div).map(o => o.hits)), beat = s.div % 3 ? s.div : 3;
-  const { groups } = split(n, s.div === 2 ? [2, 3] : s.div % 3 ? [4, 3, 2] : [3, 2], i => ask(i) + (i % beat ? 0 : .01)), half = bottom > 8 && groups.every(g => g % 2 === 0);
-  return half ? { top: n / 2, bottom: bottom / 2, unit: 2 / s.div, groups: split(n / 2, [2, 3], i => ask(2 * i) + (2 * i % beat ? 0 : .01)).groups, bars: 1 } : { top: n, bottom, unit: 1 / s.div, groups, bars: 1 };
+  const per = (three ? [3, 6, 12] : [2, 4, 8]).find(p => whole(T * p)); if (!per) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
+  const top = Math.round(T * per), beat = three ? 3 : per, ask = asks(onCounts(same, top));
+  return made(per, three && round ? Array(T).fill(3) : split(top, three ? [3, 2] : per === 2 ? [2, 3] : [4, 3, 2], i => ask(i) + (i % beat ? 0 : .01)).groups);
 }
 /** Every count of the loop: its number in the bar, when it comes, and how strong it is: 2 strong, 1 relatively strong, 0 weak. */
 const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap((g, q) => Array.from({ length: g }, (_, i) => ({ force: i ? 0 : q ? 1 : 2 })))
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
+/* The metre chosen by hand. A bar stands on its supports, the strong beat and the relatively strong ones, like a bridge. */
+/** The bar as hits: an accent on the strong beat, a hit on every other support, the weak beats soft. With several steps to a count every count is a hit, and what lies between is soft. */
+const pulse = (m, r) => countsOf(m).map(c => (c.force || r === 1 ? [3, 1, 2][c.force] : 1) + '3'.repeat(r - 1)).join('');
+/** How a bar is grouped when nothing tells: threes if they fit, otherwise twos with one three. */
+function usual(top, bottom) {
+  if (top < 4) return [top]; if (top % 3 === 0) return Array(top / 3).fill(3);
+  const twos = Array((top >> 1) - top % 2).fill(2); return top % 2 ? bottom > 4 ? [...twos, 3] : [3, ...twos] : twos;
+}
+/** A support put up at a count, or taken away. No two stand side by side: a new one moves its neighbours along, and where there is no room the nearest gives way. */
+function prop(groups, i) {
+  const top = total(groups), at = groups.map((_, q) => total(groups.slice(0, q))); if (i < 2 || i > top - 2) return groups;
+  const shove = (far, end) => { let p = 0; const moved = far.map(d => p = Math.max(d, p + 2)); return p > end ? far.slice(1) : moved; };      // both by their distance from the new one
+  const next = at.includes(i) ? at.filter(a => a !== i) : [0, ...shove(at.filter(a => a && a < i).reverse().map(a => i - a), i - 2).map(d => i - d).reverse(), i, ...shove(at.filter(a => a > i).map(a => a - i), top - 2 - i).map(d => i + d)];
+  return next.map((a, q) => (next[q + 1] ?? top) - a);
+}
+/** A shape in another metre; `was` is the one it has, `per` says how many of the new counts make a beat. The speed stays, an eighth is as long as before.
+    Steps that go with the counts go on doing so: the row gets longer or shorter with the bar, and every hit sounds where it did in its bar. A plain row, with a hit on every step and nothing special about them, takes the pulse of the new bar.
+    Any other number of steps is a polyrhythm: it stays, and spreads over the new bar. Without `groups` they follow the hits. Nothing comes back if there would be more counts than steps can be. */
+function inMetre(s, was, top, per, groups) {
+  const n = s.hits.length, bottom = NOTE[per], loose = !was.top; if (loose) was = { top: n, bars: 1 };      // such steps are no note, so each becomes a count
+  const put = (o, bars, groups) => ({ ...o, beats: bars * top / per, metre: { groups, per } }), long = (bars, r) => bars * top * r > MAX_STEPS || bars * top / per > MAX_BEATS;
+  if (count(s) && top === was.top && per === was.per && (!groups || String(groups) === String(was.groups))) return put(s, was.bars, was.groups);
+  const each = n / was.bars / was.top; let bars = was.bars;
+  if (count(s) && !Number.isInteger(each)) { while (long(bars, 1) && bars > 1) bars--; return long(bars, 1) ? null : put(s, bars, groups || usual(top, bottom)); }
+  const wide = n / bars, bar = s.hits.slice(0, wide), all = count(s) === n && !Object.keys(s.nudge).length, flat = h => /^.(.?)\1*$/.test(h);
+  const plain = !count(s) || all && (flat(s.hits) || flat(bar) && bar.repeat(bars) === s.hits || !loose && pulse(was, each) === s.hits);
+  const fine = loose ? per : +(n / s.beats).toFixed(6); let r = fine / per; if (!whole(r)) { r = 1; while (!plain && !whole(per * r / fine)) r++; } const finest = r = Math.round(r);      // steps in a beat, in a new count
+  while (long(bars, r) && bars > 1) bars--;
+  while (long(bars, r) && r > 1) do r--; while (finest % r);
+  if (long(bars, r)) return null;
+  const len = top * r, k = per * r / fine, stay = Math.abs(k - 1) < 1e-6, hits = Array(bars * len).fill('0'), nudge = {};      // steps in a bar, and new steps in an old one
+  if (!plain) [...s.hits].forEach((c, i) => {
+    const b = Math.floor(i / wide), x = stay ? i - b * wide : (i - b * wide + (s.nudge[i] || 0) + (i % 2 ? s.swing : 0)) * k; if (c === '0' || b >= bars || x > len - 1e-6) return;
+    let at = b * len + Math.round(x), off = stay ? s.nudge[i] || 0 : x - Math.round(x);
+    if (hits[at % hits.length] !== '0' && off < -.499) { at--; off++; }
+    at = mod(at, hits.length); if (hits[at] === '0') { hits[at] = c; if (Math.abs(off) > .001) nudge[at] = off; }
+  });
+  if (all && stay && !plain) hits.forEach((c, i) => { if (c === '0') hits[i] = s.hits[Math.floor(i / len) * wide + i % len % wide]; });      // where every step sounds, the new ones do too
+  if (!groups) groups = plain || [4, 6, 12].includes(top) ? usual(top, bottom) : byHits([{ hits: hits.join('') }], bars, top, bottom);
+  return put({ ...s, hits: plain ? pulse({ top, unit: 1 / per, groups, bars }, r) : hits.join(''), nudge, swing: plain || stay ? s.swing : 0, walk: Math.round(s.walk * k) }, bars, groups);
+}
+/** Supports where the hits of these shapes fall. */
+function byHits(shapes, bars, top, bottom) {
+  const ask = asks(onCounts(shapes, bars * top).flatMap(row => Array.from({ length: bars }, (_, b) => row.slice(b * top, (b + 1) * top))));
+  return split(top, bottom > 4 ? [2, 3] : [3, 2], i => ask(i) + (i % 2 ? 0 : .01)).groups;
+}
+
 /** Beats until every shape is back where it started. */
 function cycleOf(shapes) {
   let num = 1, den = 0;
   for (const s of shapes) {
-    let [a, b] = turnFrac(s);
+    let [a, b] = fraction(s.beats);
     if (s.walk) { a *= s.every * s.hits.length / gcd(s.hits.length, s.walk); const g = gcd(a, b); a /= g; b /= g; }
     num = num / gcd(num, a) * a; den = gcd(den, b);
     if (num > 1e12) return Infinity;
@@ -407,17 +489,20 @@ function jumpAt(s, beat) {
 }
 
 const int = (v, a, b, or) => Number.isFinite(+v) ? clamp(Math.round(+v), a, b) : or;
+const cleanBeats = v => { const [a, d] = fraction(clamp(+v || 4, 1 / MAX_DIV, MAX_BEATS)); return a / d; };
+const cleanMetre = m => { const groups = Array.isArray(m?.groups) ? m.groups.slice() : [], per = +m?.per; return NOTE[per] && groups.length && groups.every(g => Number.isInteger(g) && g > 0) && total(groups) <= MAX_STEPS ? { groups, per } : undefined; };
 /** Anything that comes from a link or storage passes through here. */
 function cleanShape(s) {
   s ??= {};
-  const hits = String(s.hits ?? '').replace(/[^0-3]/g, '').slice(0, MAX_STEPS) || '2000';
+  const hits = String(s.hits ?? '').replace(/[^0-3]/g, '').slice(0, MAX_STEPS) || '2000', n = hits.length;
   const nudge = {};
-  for (const [i, v] of Object.entries(s.nudge || {})) if (+i < hits.length && hits[i] > 0 && Math.abs(+v) >= .01) nudge[+i] = clamp(Math.round(+v * 1000) / 1000, -.5, .5);
+  for (const [i, v] of Object.entries(s.nudge || {})) if (+i < n && hits[i] > 0 && Math.abs(+v) >= .01) nudge[+i] = clamp(Math.round(+v * 1000) / 1000, -.5, .5);
+  // Up to 1.08 a loop could be measured in steps, `div` of them to a beat. Threes in whole beats were shown as 6/8, 9/8 and the like, and still are.
+  const div = s.by === 'step' && int(s.div, 1, MAX_DIV, 4), T = n / div, metre = cleanMetre(s.metre) || (div && div % 3 === 0 && Number.isInteger(T) && T <= 7 ? { groups: Array(T).fill(3), per: 3 } : undefined);
   return {
-    snd: SOUNDS.includes(s.snd) ? s.snd : 'tick', hits, nudge, by: s.by === 'step' ? 'step' : 'turn',
-    beats: int(s.beats, 1, MAX_BEATS, 4), div: int(s.div, 1, MAX_DIV, 4),
+    snd: SOUNDS.includes(s.snd) ? s.snd : 'tick', hits, nudge, beats: cleanBeats(div ? T : s.beats),
     swing: Number.isFinite(+s.swing) ? clamp(+s.swing, 0, .5) : 0,
-    walk: int(s.walk ?? 0, 0, hits.length - 1, 0), every: int(s.every ?? 1, 1, 16, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute,
+    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, 16, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...metre && { metre },
   };
 }
 const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 10) / 10, 20, 300) : 96;
@@ -426,10 +511,12 @@ function cleanGroove(g) {
   const shapes = (Array.isArray(g.shapes) ? g.shapes : []).slice(0, MAX_SHAPES).map(cleanShape);
   return { bpm: cleanBpm(g.bpm), shapes: shapes.length ? shapes : [cleanShape({ hits: '2111' })] };
 }
-const pack = g => btoa(JSON.stringify([g.bpm, ...g.shapes.map(s => [SOUNDS.indexOf(s.snd), s.hits, s.by === 'turn' ? s.beats : -s.div, s.vol, +s.mute, s.swing, s.walk, s.every, s.nudge])])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** In a link the length of a loop is a number of beats or, below zero, of steps in a beat, as it was before lengths could be broken numbers. The metre is there only if chosen by hand. */
+const lengthOf = s => { const div = +(s.hits.length / s.beats).toFixed(6); return Number.isInteger(s.beats) || !Number.isInteger(div) || div > MAX_DIV ? s.beats : -div; };
+const pack = g => btoa(JSON.stringify([g.bpm, ...g.shapes.map(s => [SOUNDS.indexOf(s.snd), s.hits, lengthOf(s), s.vol, +s.mute, s.swing, s.walk, s.every, s.nudge, ...s.metre ? [[s.metre.per, ...s.metre.groups]] : []])])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function unpack(text) {
   const [bpm, ...rows] = JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/')));
-  return cleanGroove({ bpm, shapes: rows.map(([snd, hits, len, vol, mute, swing, walk, every, nudge]) => ({ snd: SOUNDS[snd], hits, by: len > 0 ? 'turn' : 'step', beats: Math.abs(len), div: Math.abs(len), vol, mute, swing, walk, every, nudge })) });
+  return cleanGroove({ bpm, shapes: rows.map(([snd, hits, len, vol, mute, swing, walk, every, nudge, metre]) => ({ snd: SOUNDS[snd], hits, ...len < 0 ? { by: 'step', div: -len } : { beats: len }, vol, mute, swing, walk, every, nudge, ...Array.isArray(metre) && { metre: { per: metre[0], groups: metre.slice(1) } } })) });
 }
 
 /** How much to export: the whole cycle if it is short enough, otherwise as many of the longest turns as fit. */
@@ -501,14 +588,15 @@ function wavFile(shapes, bpm, beats, rate = 44100) {
   return new Uint8Array(d.buffer);
 }
 
-const turn = (snd, hits, beats, more) => ({ snd, hits, by: 'turn', beats, ...more }), step = (snd, hits, div, more) => ({ snd, hits, by: 'step', div, ...more });
+/* A loop so many beats long, or of steps that go so many to a beat */
+const turn = (snd, hits, beats, more) => ({ snd, hits, beats, ...more }), step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
 const PRESETS = [
   { uk: 'Три на чотири', en: 'Three on four', bpm: 96, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4)] },
   { uk: 'П’ять на чотири', en: 'Five on four', bpm: 84, shapes: [turn('knock', '2111', 4), turn('thud', '21111', 4)] },
   { uk: 'Драбина', en: 'Ladder', bpm: 66, shapes: [turn('thud', '21', 4), turn('tick', '211', 4), turn('knock', '2111', 4), turn('clack', '21111', 4), turn('ding', '211111', 4)] },
   { uk: 'Тресильйо', en: 'Tresillo', bpm: 100, shapes: [turn('thud', '20010010', 4), turn('knock', '2111', 4), turn('hiss', '1313131313131313', 4, { vol: 60 })] },
   { uk: 'Клаве сон 3–2', en: 'Son clave 3–2', bpm: 100, shapes: [turn('clack', '1001001000101000', 4), turn('thud', '2111', 4, { vol: 65 })] },
-  { uk: 'Дванадцять восьмих', en: 'Twelve-eight bell', bpm: 104, shapes: [turn('ding', '101011010101', 4), turn('thud', '2111', 4), turn('clack', '211', 4, { vol: 50 })] },
+  { uk: 'Дванадцять восьмих', en: 'Twelve-eight bell', bpm: 104, shapes: [turn('ding', '101011010101', 4, { metre: { groups: [3, 3, 3, 3], per: 3 } }), turn('thud', '2111', 4), turn('clack', '211', 4, { vol: 50 })] },
   { uk: 'Джурджуна 10/8', en: 'Jurjuna 10/8', bpm: 132, shapes: [step('thud', '2001010100', 2), step('tick', '1313131313', 2, { vol: 55 })] },
   { uk: 'Тамзара 9/8', en: 'Tamzara 9/8', bpm: 100, shapes: [step('thud', '201010220', 2), step('tick', '131313113', 2, { vol: 55 })] },
   { uk: 'Далдала 5/8', en: 'Daldala 5/8', bpm: 112, shapes: [step('knock', '20110201102011020100', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
@@ -544,7 +632,7 @@ const store = { get(k, or) { try { return JSON.parse(localStorage.getItem('kolo.
 const WORDS = {
   en: {
     title: 'Kolorytm', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
-    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, byTurn: 'beats per loop', byStep: 'steps per beat', beats: 'beats', division: 'division', perLoop: { one: 'beat per loop', other: 'beats per loop' }, perBeat: { one: 'step per beat', other: 'steps per beat' }, length: 'Loop length', fine: 'Fine-tune',
+    hitsWord: 'Hits', stepsWord: 'Steps', hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Beats in a bar', bottom: 'Note value of a beat', scope: 'Which shapes', forAll: 'all shapes', forOne: 'this one', under: 'Supports under hits', onto: 'Hits on supports', beatAt: (i, on) => `Beat ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', noMine: 'Nothing saved yet.',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} loud, ${b} silent`,
@@ -553,11 +641,11 @@ const WORDS = {
     never: 'They practically never\nall meet', meet: (n, t) => `All meet every\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`, alone: (n, t) => `One loop:\n${n} ${n === '1' ? 'beat' : 'beats'} · ${t}`,
     levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`, units: ['s', 'min', 'h', 'days'],
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the wait for the next hit, the higher the jump.'], ['Metre', 'Each loop is a bar. In the count above, the strong beat is big, the relatively strong one bold, the weak ones pale.'], ['Beats', 'How many fit in the loop. Any number of hits in the same time: a polyrhythm.'], ['Division', 'How many steps make a beat. Steps equally long, loops of different length: a polymeter.'], ['Drift', 'Every few loops the hits move earlier. The bar by the name shows when they move next.'], ['Keys', 'Space plays, T taps the tempo, ↑ ↓ change it, 1–6 mute, D surprises, Ctrl Z undoes. On a step, arrows move and Enter changes it.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.'], ['Height', 'The longer the wait for the next hit, the higher the jump.'], ['Metre', 'The loop is a bar, and a bar stands on supports: the strong beat and the relatively strong ones. Tap a number under the bridge to put a support there or take it away.'], ['Steps', 'Into how many equal parts the bar is cut. Three against four is a polyrhythm; bars of different metres are a polymeter.'], ['Drift', 'Every few loops the hits move earlier. The bar by the name shows when they move next.'], ['Keys', 'Space plays, T taps the tempo, ↑ ↓ change it, 1–6 mute, D surprises, Ctrl Z undoes. On a step, arrows move and Enter changes it.']],
   },
   uk: {
     title: 'Колоритм', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
-    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, byTurn: 'долі на коло', byStep: 'кроки на долю', beats: 'долі', division: 'поділ', perLoop: { one: 'доля на коло', few: 'долі на коло', many: 'доль на коло', other: 'долі на коло' }, perBeat: { one: 'крок на долю', few: 'кроки на долю', many: 'кроків на долю', other: 'кроку на долю' }, length: 'Довжина кола', fine: 'Тонкощі',
+    hitsWord: 'Удари', stepsWord: 'Кроки', hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', scope: 'Для яких фігур', forAll: 'усі фігури', forOne: 'лише ця', under: 'Опори під удари', onto: 'Удари на опори', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', mirror: 'Дзеркало', copy: 'Копія', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Ваші', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', noMine: 'Поки нічого не збережено.',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} зі звуком, ${b} без`,
@@ -566,7 +654,7 @@ const WORDS = {
     never: 'Усі разом практично\nніколи не зійдуться', meet: (n, t, f) => `Усі сходяться ${f === 'one' ? 'кожну' : 'кожні'}\n${n} ${BEATS[f]} · ${t}`, alone: (n, t, f) => `Одне коло:\n${n} ${{ ...BEATS, one: 'доля' }[f]} · ${t}`,
     levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`, units: ['с', 'хв', 'год', 'дн.'],
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Розмір', 'Коло — це такт. У рахунку вгорі сильна доля велика, відносно сильна жирна, слабкі бліді.'], ['Долі', 'Скільки їх у колі. Скільки завгодно ударів за той самий час — поліритмія.'], ['Поділ', 'Скільки кроків у долі. Кроки однакові, а кола різної довжини — поліметрія.'], ['Зсув', 'Що кілька кіл удари стають раніше. Смужка біля назви показує, коли вони рушать далі.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.'], ['Висота', 'Що довше чекати наступного удару, то вищий стрибок.'], ['Розмір', 'Коло — це такт, і стоїть він на опорах: сильній долі та відносно сильних. Тапни число під мостом — там стане опора. Тапни ще раз — щезне.'], ['Кроки', 'На скільки рівних частин поділено такт. Три проти чотирьох — поліритмія, різні розміри — поліметрія.'], ['Зсув', 'Що кілька кіл удари стають раніше. Смужка біля назви показує, коли вони рушать далі.'], ['Клавіші', 'Пробіл — грати, T — темп на слух, ↑ ↓ — темп, 1–6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати. На кроці стрілки пересувають, Enter змінює.']],
   },
 };
 const BEATS = { one: 'долю', few: 'долі', many: 'доль', other: 'долі' };
@@ -835,7 +923,8 @@ function frame(now) {
   });
   G.globalAlpha = 1;
   if (settle && now - settle.at >= SETTLE) settle = null;
-  if (playing || settle || dents.length || last.some(h => h && now - h.at < 600)) wake();
+  const building = isOpen && drawBridge(now, beat);
+  if (playing || building || settle || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern has moved. */
 function refreshFloor(spots) {
@@ -972,7 +1061,7 @@ function stepper(id, label, get, set) {
   input.addEventListener('focus', () => input.select());
   input.addEventListener('change', () => { const v = parseFloat(input.value.replace(',', '.')); if (Number.isFinite(v)) set(v); show(); });
   input.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); set(get() + d); input.select(); } if (e.key === 'Enter') input.blur(); });
-  const show = () => { input.value = fmt(get(), 1).replace(/\s/g, ''); };
+  const show = () => { const v = get(); input.value = v == null ? '–' : fmt(v, 1).replace(/\s/g, ''); };
   steppers[id] = { show() { if (document.activeElement !== input || input.value === '' || !/[.,]$/.test(input.value)) show(); const t = label(); input.setAttribute('aria-label', t); minus.setAttribute('aria-label', `${t}: ${W.less}`); plus.setAttribute('aria-label', `${t}: ${W.moreOf}`); }, able(on) { for (const e of [minus, plus, input]) e.disabled = !on; box.style.opacity = on ? '' : .45; } };
 }
 /** Hand-made patterns survive: a hit is added in the widest gap or taken from the end; only evenly spread ones are spread anew. */
@@ -998,7 +1087,6 @@ function setSteps(v) {
 }
 stepper('nHits', () => W.hitsWord, () => count(cur()), setHits);
 stepper('nSteps', () => W.stepsWord, () => cur().hits.length, setSteps);
-stepper('nLen', () => cur().by === 'turn' ? W.byTurn : W.byStep, () => cur().by === 'turn' ? cur().beats : cur().div, v => edit('len' + sel, () => { if (cur().by === 'turn') cur().beats = v; else cur().div = v; }));
 stepper('nWalk', () => W.walk, () => cur().walk, v => edit('walk' + sel, () => { cur().walk = v; }));
 stepper('nEvery', () => W.walkEvery, () => cur().every, v => edit('every' + sel, () => { cur().every = v; }));
 stepper('nBpm', () => W.tempo, () => S.bpm, v => edit('bpm', () => setBpm(v)));
@@ -1014,7 +1102,7 @@ const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full);
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('play', toggle);
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
-on('bAdd', () => { const used = S.shapes.map(count), k = [3, 5, 4, 7, 2, 6].find(k => !used.includes(k)) || 3; addShape(cleanShape(turn(freeSound(), even(k, k), clamp(Math.round(longest(S.shapes)), 1, 16)))); });
+on('bAdd', () => { const used = S.shapes.map(count), k = [3, 5, 4, 7, 2, 6].find(k => !used.includes(k)) || 3; addShape(cleanShape(turn(freeSound(), even(k, k), longest(S.shapes)))); });
 on('bCopy', () => addShape({ ...structuredClone(cur()), snd: freeSound() }));
 on('bRemove', () => edit('remove' + performance.now(), () => { last.splice(sel, 1); S.shapes.splice(sel, 1); if (sel) sel--; }));
 on('bEarlier', () => rearrange('rotate' + sel, i => i - 1)); on('bLater', () => rearrange('rotate' + sel, i => i + 1));
@@ -1022,8 +1110,6 @@ on('bEarlier', () => rearrange('rotate' + sel, i => i - 1)); on('bLater', () => 
 on('bMirror', () => { const moved = shiftOf(sel); rearrange('mirror' + performance.now(), i => 2 * moved - i, -1); });
 on('bUndo', () => travel(past, future)); on('bRedo', () => travel(future, past));
 const throwDice = () => edit('dice' + performance.now(), () => { S.shapes = dice(); sel = Math.min(1, S.shapes.length - 1); last.length = 0; });
-on('byTurn', () => edit('by', () => { const s = cur(); if (s.by !== 'turn') { s.beats = Math.max(1, Math.round(turnOf(s))); s.by = 'turn'; } }));
-on('byStep', () => edit('by', () => { const s = cur(); if (s.by !== 'step') { s.div = Math.max(1, Math.round(s.hits.length / turnOf(s))); s.by = 'step'; } }));
 $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +e.target.value; }));
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
@@ -1031,6 +1117,82 @@ const showFine = on => { $('fine').hidden = !on; $('bFine').setAttribute('aria-e
 on('bFine', () => { const open = $('fine').hidden; store.set('fine', open); showFine(open); });
 $('gap').addEventListener('change', e => { gap = GAPS[e.target.value]; store.set('gap', gap); });
 for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); }); $('sounds').append(b); }
+
+/* ---------- The metre by hand ---------- */
+/* A bar is a bridge: every group of beats is an arch, and it stands on supports, the strong beat and the relatively strong ones. The higher the arch, the longer the group, as on the board.
+   Every change is made from the pattern as it was when the window opened, so a visit to 7/8 and back loses nothing. */
+let isOpen = false, together = true, begun = null;
+/** The metre of the chosen shape. Where steps are no note, each step stands for a beat. */
+const metreNow = () => { const m = metreOf(S.shapes, cur()), n = cur().hits.length; return m.top ? m : { top: n, groups: usual(n, 8), unit: cur().beats / n, bars: 1 }; };
+const signOf = m => m.top + '/' + m.bottom, alike = () => new Set(S.shapes.map(s => { const m = metreOf(S.shapes, s); return signOf(m) + m.groups; })).size === 1;
+function begin() {
+  const now = JSON.stringify(S.shapes); if (begun?.sel === sel && begun.made === now) return begun;
+  const shapes = JSON.parse(now); return begun = { sel, made: now, shapes, metres: shapes.map(s => metreOf(shapes, s)), known: {}, touched: false };
+}
+function setMetre(key, top, bottom, groups) {
+  const { shapes, metres, known } = begin(), per = bottom * (eighths(shapes) === 3 ? 3 : 2) / 8, sign = signOf({ top, bottom });
+  const mine = inMetre(shapes[sel], metres[sel], top, per, groups || known[sign]); if (!mine) return;
+  const next = shapes.map((s, i) => i === sel ? mine : together ? inMetre(s, metres[i], top, per, mine.metre.groups) : chosen(s) || !metres[i].top ? s : { ...s, metre: { groups: metres[i].groups, per: metres[i].per } });
+  if (next.includes(null)) return;
+  known[sign] = mine.metre.groups; edit(key + sel, () => { S.shapes = next; }); begun.made = JSON.stringify(S.shapes); begun.touched = true;
+}
+const again = () => { const m = metreNow(); setMetre('scope', m.top, m.bottom || 8, m.groups); };
+stepper('nTop', () => W.top, () => metreNow().top, v => { const m = metreNow(); v = clamp(Math.round(v), 1, MAX_STEPS); if (v !== m.top || !m.bottom) setMetre('metre', v, m.bottom || 8); });
+stepper('nBottom', () => W.bottom, () => metreNow().bottom, v => {      // 2, 4, 8, 16, 32: a step up or down is the next of them
+  const m = metreNow(), now = m.bottom, to = !now ? v > 0 ? 8 : 4 : v === now + 1 ? now * 2 : v === now - 1 ? now / 2 : 2 ** Math.round(Math.log2(Math.max(2, v))); if (to >= 2 && to <= 32 && to !== now) setMetre('metre', m.top, to);
+});
+on('mAll', () => { together = true; if (!alike()) again(); paint(); });
+on('mOne', () => { together = false; if (begun?.touched && begun.made === JSON.stringify(S.shapes)) again(); paint(); });      // the others get back what they had
+const underHits = m => byHits(S.shapes.filter(s => Math.abs(s.beats - cur().beats) < 1e-9), m.bars, m.top, m.bottom || 8);
+on('mUnder', () => { const m = metreNow(); setMetre('under', m.top, m.bottom || 8, underHits(m)); });
+const ontoSupports = m => inMetre({ ...cur(), hits: '0'.repeat(cur().hits.length) }, metreOf(S.shapes, cur()), m.top, m.per || 2, m.groups);
+on('mOnto', () => { const s = ontoSupports(metreNow()); if (s) edit('onto' + sel, () => { S.shapes[sel] = s; }); });
+
+$('piers').addEventListener('click', e => { const b = e.target.closest('button'), m = metreNow(); if (b) setMetre('pier' + b.dataset.i, m.top, m.bottom || 8, prop(m.groups, +b.dataset.i)); });
+$('piers').addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
+  const all = [...$('piers').children].filter(b => !b.disabled), next = all[mod(all.indexOf(e.target) + d, all.length)]; for (const b of all) b.tabIndex = b === next ? 0 : -1; next.focus();
+});
+/** The window lies beside the strip of the chosen shape, under it or over it, so that the strip stays in sight. */
+function placeMetre() {
+  const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, floor = $('nBpm').getBoundingClientRect().top - 14, y = lane.bottom + 6 + h <= floor ? lane.bottom + 6 : lane.top - 6 - h >= 8 ? lane.top - 6 - h : floor - h;
+  metreBox.style.setProperty('--y', Math.max(8, y) + 'px');
+}
+const metreBox = $('metre');
+function showMetre(on, keys) {
+  if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on; attr($('bMetre'), 'aria-expanded', on);
+  if (!on) { metreBox.hidePopover(); if (back) $('bMetre').focus(); return; }
+  begun = null; spans.clear(); piers.clear(); scale = null; together = alike();
+  paint(); metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
+}
+$('bMetre').addEventListener('click', e => showMetre(!isOpen, !e.detail));
+document.addEventListener('pointerdown', e => { if (isOpen && !e.target.closest('#metre,#bMetre,.transport,#bUndo,#bRedo')) showMetre(false); });
+
+const spans = new Map, piers = new Map, DECK = 78, END = 14, bridge = $('bridge'), B = bridge.getContext('2d'); let scale, before = 0;      // how far each arch and each support has risen, from 0 to 1
+/** The bridge. Arches and supports rise and sink, and the bar stretches, in about a fifth of a second. While it plays, the shape goes over it from support to support. Tells whether anything is still moving. */
+function drawBridge(now, beat) {
+  const s = cur(), m = metreNow(), wide = bridge.clientWidth, high = bridge.clientHeight, dpr = Math.min(3, devicePixelRatio || 1), at = m.groups.map((_, q) => total(m.groups.slice(0, q))), want = { top: m.top, most: Math.max(...m.groups) };
+  if (bridge.width !== Math.round(wide * dpr) || bridge.height !== Math.round(high * dpr)) { bridge.width = Math.round(wide * dpr); bridge.height = Math.round(high * dpr); }
+  B.setTransform(dpr, 0, 0, dpr, 0, 0); B.clearRect(0, 0, wide, high);
+  const step = calm.matches ? 1 : 1 - Math.exp(-Math.min(50, now - before) / 55); before = now; let moving = false; scale ??= { ...want };
+  const ease = (v, to) => Math.abs(to - v) < .004 ? to : (moving = true, v + (to - v) * step);
+  for (const k in want) scale[k] = ease(scale[k], want[k]);
+  const grow = (map, keys) => { for (const k of keys) if (!map.has(k)) map.set(k, 0); for (const [k, v] of map) { const to = ease(v, +keys.includes(k)); if (to || keys.includes(k)) map.set(k, to); else map.delete(k); } };
+  grow(spans, at.map((a, q) => a + ' ' + m.groups[q])); grow(piers, at);
+  const X = i => END + i * (wide - 2 * END) / scale.top, rise = g => 64 * Math.sqrt(g / scale.most), count = playing ? mod(beat / m.unit + 1e-6, m.top) : 0, q = at.findLastIndex(a => a <= count);
+  B.save(); B.beginPath(); B.rect(0, 0, X(m.top) + 1, high); B.clip(); B.fillStyle = colors[s.snd];
+  for (const [k, v] of spans) { const [a, g] = k.split(' ').map(Number); B.globalAlpha = (s.snd === 'tick' ? .5 : .34) + (playing && a === at[q] && g === m.groups[q] ? .3 : 0); arch(B, X(a), X(a + g), DECK, rise(g) * v); B.fill(); }
+  B.restore(); B.fillStyle = colors.ink; B.globalAlpha = 1; B.fillRect(X(0) - 4, DECK, X(m.top) - X(0) + 8, 2);
+  for (const [i, v] of piers) { const w = i ? 5 : 9; B.fillRect(X(i) - w / 2, DECK + 2, w, 20 * v); }
+  B.globalAlpha = .22; B.fillRect(X(m.top) - 4.5, DECK + 2, 9, 20);      // here the next bar begins
+  const room = X(1) - X(0), least = room >= (m.top > 9 ? 19 : 14) ? 0 : 1; B.textAlign = 'center'; B.textBaseline = 'middle';
+  for (let i = 0; i < m.top; i++) {
+    const force = at.includes(i) ? i ? 1 : 2 : 0; B.fillStyle = colors.ink; B.globalAlpha = i > 1 && i < m.top - 1 ? .5 : .2; if (!force) { dot(B, X(i), DECK + 11, 1.8); B.fill(); }
+    B.globalAlpha = 1; if (force >= least) { B.font = ['400 13px', '600 15px', '700 19px'][force] + ' Jost, Futura, sans-serif'; B.fillStyle = force ? colors.ink : colors.muted; B.fillText(i + 1, X(i), 112); }
+  }
+  const d = 24 * SIZE[s.snd], g = m.groups[q], u = calm.matches ? 0 : (count - at[q]) / g, up = Math.max(0, rise(g) - d / 2) * 4 * u * (1 - u), x = calm.matches ? X(at[q]) : X(count), gone = playing ? clamp(1 + (x - X(m.top)) / 18, 0, 1) : 0;
+  B.globalAlpha = 1 - gone; figure(B, s.snd, x, DECK, d, {}); return moving;
+}
 
 /* Patterns */
 function use(g) { edit('use' + performance.now(), () => { const c = cleanGroove(g); S.shapes = c.shapes; setBpm(c.bpm); sel = 0; last.length = 0; }); $('patterns').hidePopover(); }
@@ -1078,7 +1240,7 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: () => { sel = i; changed(); } }, make('b'), make('span'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' }), make('div', { className: 'metre' }, make('b'), make('i', { textContent: '/' }), make('b'))), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); if (e.target.closest('.metre')) showMetre(true); } }, make('b'), make('span'), make('div', { className: 'slip', innerHTML: '<svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><i><u></u></i>' }), make('div', { className: 'metre' }, make('b'), make('i', { textContent: '/' }), make('b'))), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
     const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), make('div', { className: 'steps' })); attr(lane, 'role', 'group'); box.append(lane);
   }
@@ -1092,8 +1254,8 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  $('wHits').textContent = W.hits1[plural(count(s))]; $('wInSteps').textContent = W.steps1[plural(s.hits.length)]; $('wLen').textContent = s.by === 'turn' ? W.perLoop[plural(s.beats)] : W.perBeat[plural(s.div)];
-  attr($('byTurn'), 'aria-checked', s.by === 'turn'); attr($('byStep'), 'aria-checked', s.by === 'step');
+  $('wHits').textContent = W.hits1[plural(count(s))]; $('wInSteps').textContent = W.steps1[plural(s.hits.length)];
+  paintMetre();
   for (const b of document.querySelectorAll('[role=radio]')) b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const sw = Math.round(50 + s.swing * 50); $('rSwing').value = sw; $('oSwing').textContent = sw + '%';
   $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length; $('bRemove').disabled = S.shapes.length < 2;
@@ -1102,11 +1264,26 @@ function paint() {
   const C = cycleOf(S.shapes), form = plural(+C.toFixed(3)), t = span(C * 60 / S.bpm).replace(/ /g, '\u00a0');
   $('meet').textContent = !Number.isFinite(C) ? W.never : (S.shapes.length > 1 ? W.meet : W.alone)(fmt(C), t, form);
 }
+/** The signature in the panel, with its bar as a small bridge, and what stands in the window. */
+function paintMetre() {
+  const m = metreNow(), sign = $('bMetre'), [over, below] = sign.firstChild.children; over.textContent = m.top; below.textContent = m.bottom ?? '–'; attr(sign, 'aria-label', `${W.metre} ${signOf({ top: m.top, bottom: m.bottom ?? '–' })}`);
+  const [c, g] = canvas(58, 26), wide = 56 / m.top, most = Math.max(...m.groups); let x = 1; g.fillStyle = colors.ink;
+  for (const n of m.groups) { g.globalAlpha = .3; arch(g, x, x + n * wide, 19, 17 * Math.sqrt(n / most)); g.fill(); g.globalAlpha = 1; g.fillRect(x - (x > 1 ? .75 : 1), 19, x > 1 ? 1.5 : 3, 7); x += n * wide; }
+  g.fillRect(0, 18.5, 58, 1.5); sign.lastChild.replaceWith(c);
+  if (!isOpen) return; together &&= alike();
+  const box = $('piers'), at = m.groups.map((_, q) => total(m.groups.slice(0, q))), s = ontoSupports(m); box.style.setProperty('--end', END + 'px');
+  while (box.children.length > m.top) box.lastChild.remove();
+  while (box.children.length < m.top) { const b = make('button', { type: 'button', tabIndex: -1 }); b.dataset.i = box.children.length; box.append(b); }
+  [...box.children].forEach((b, i) => { b.disabled = i < 2 || i > m.top - 2; b.style.left = i / m.top * 100 + '%'; b.style.width = 100 / m.top + '%'; attr(b, 'aria-pressed', at.includes(i)); attr(b, 'aria-label', W.beatAt(i + 1, at.includes(i))); });
+  const free = [...box.children].filter(b => !b.disabled); if (free.length && !free.some(b => b.tabIndex === 0)) free[0].tabIndex = 0;
+  attr($('mAll'), 'aria-checked', together); attr($('mOne'), 'aria-checked', !together); $('mAll').disabled = $('mOne').disabled = S.shapes.length < 2;
+  $('mUnder').disabled = String(underHits(m)) === String(m.groups); $('mOnto').disabled = !s || s.hits === cur().hits && !Object.keys(cur().nudge).length;
+}
 const mute = i => { if (S.shapes[i]) edit('mute' + i, () => { S.shapes[i].mute = !S.shapes[i].mute; }); };
 function speak(l) {
   lang = l; W = WORDS[l]; root.lang = l; document.title = W.title;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = W[e.dataset.t];
-  for (const [id, word] of [['byTurn', 'beats'], ['byStep', 'division']]) { $(id).dataset.wide = W[word]; $(id).title = W[id]; attr($(id), 'aria-label', W[id]); }
+  for (const id of ['mAll', 'mOne']) $(id).dataset.wide = $(id).textContent;
   for (const e of document.querySelectorAll('[data-l]')) { attr(e, 'aria-label', W[e.dataset.l]); if (e.tagName === 'BUTTON') e.title = W[e.dataset.l]; if (e.id === 'saveName') e.placeholder = W.saveName; }
   $('help').replaceChildren(...W.help.map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
   $('gap').replaceChildren(...GAPS.map(([a, b], i) => make('option', { value: i, textContent: b ? W.gap(a, b) : W.gapOff }))); $('gap').value = GAPS.indexOf(gap);
@@ -1119,6 +1296,8 @@ document.addEventListener('keydown', e => {
   const g = e.target.closest('[role=radiogroup]'), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!g || !d) return;
   e.preventDefault(); e.stopImmediatePropagation(); const all = [...g.children], next = all[mod(all.indexOf(e.target) + d, all.length)]; next.focus(); next.click();
 });
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) showMetre(false); });
 
 /* Keys. A clicked button gives the focus back, so that Space always means play. */
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
@@ -1136,7 +1315,7 @@ document.addEventListener('keydown', e => {
 const retheme = () => { readColors(); sharp = 0; paint(); layout(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
 new MutationObserver(retheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-addEventListener('resize', layout);
+addEventListener('resize', () => { layout(); if (isOpen) placeMetre(); });
 addEventListener('hashchange', () => { if (location.hash.startsWith('#g=')) { const g = load(); edit('link', () => { S.shapes = g.shapes; setBpm(g.bpm); sel = 0; }); } });
 
 /* ---------- Start ---------- */

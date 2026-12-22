@@ -30,25 +30,30 @@ The current version is at the top of `CHANGELOG.md`. It is complete: no feature 
 - **Drift is shown quietly.** Once a hit has sounded for the last time in one place, its mark slides to the next, so a mark ahead of the shape is always where it will land. The bar by the name takes one step a loop until the next move. Rings, coloured trails, a bar that crept all the time and a demonstration when Drift was set were tried in 1.02, and the owner found them overdone.
 - **The first beat starts clean.** Nothing is drawn before it: no fade of the floor, no shape fading in. Only the end of a loop is soft.
 - **Mirror turns round what is seen.** While a drifting shape plays, that is the pattern where drift has brought it, not as it was written.
-- **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it. `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from where the hits fall. It is only shown: it changes no sound and is not saved. Five, seven, nine, ten or eleven steps to a beat have no signature unless the loop is a whole number of beats; then only the beats are counted. The count and its lines are never missing: they used to be drawn only for whole beats and vanished at 13 steps, which looked like a fault.
-- **Few controls in sight.** Hits, steps, loop length, sound, tempo. The rest is behind Fine-tune and ⋯.
+- **Every shape has its own time signature.** Its loop is its bar; one signature for the whole board would be untrue in a polymeter. The count is written once for shapes that share it. Until one is chosen by hand, `metreOf` works it out from the length and, where the numbers alone cannot tell (3/4 or 6/8, 5/4 or 3+2+2+3 over 8), from the hits of all shapes with that loop. The count and its lines are never missing: they used to be drawn only for whole beats and vanished at 13 steps, which looked like a fault.
+- **One beat for the whole board.** An eighth is equally long in every signature, so signatures can be compared. Up to 1.08 each shape decided alone whether its beat was a quarter or a dotted quarter, and 26/32 stood next to 15/16 while its loop was only a little over half as long. A length that is no whole number of notes on the common beat has no signature; then only the beats are counted.
+- **Hits, steps, metre: nothing else sets a shape's time.** The third control used to be a number that meant beats per loop or steps per beat, with a switch between them. The owner, a musician, could not make it out after two explanations. Now the metre says how long the bar is, and steps cut it into equal parts. So steps never change the metre, and to go from 13/8 to 14/8 one changes the metre.
+- **The metre is chosen on a bridge.** The arches are the groups and stand on supports (*опори*, the owner's word for strong beats). No two supports stand side by side: a new one pushes its neighbours along, so one tap turns 2+2+3 into 3+2+2 and 3+3+3 into 2+2+2+3.
+- **Choosing a metre never changes the speed or loses hits.** Hits placed by hand stay where they sound in their bar; a plain row takes the pulse of the new metre; a polyrhythm keeps its steps and spreads over the new bar. All changes start from the pattern as it was when the window opened, so 9/8 → 7/8 → 9/8 brings back everything. *All shapes* is on when the shapes already share a metre; *this one* is the deliberate exception and gives the others back what they had.
+- **Few controls in sight.** Hits, steps, metre, sound, tempo. The rest is behind Fine-tune and ⋯.
 - **Colour is never the only sign.** Each sound also has its own outline, and hits differ by size and fill.
 - **Look:** flat Bauhaus shapes, warm light and dark grounds, Jost. **Words:** plain, Ukrainian and English equal.
 - **The icon is Ararat as seen from Armenia:** Little Ararat on the left, Great Ararat on the right, the sun going down between them. Do not mirror it.
 
 ## How the code is laid out
 
-The first script, `id="core"`, is pure arithmetic and sound synthesis and never touches the page. The second is the interface, in this order: words, state and undo, sound and time, the board, touching the board, controls, painting, keys.
+The first script, `id="core"`, is pure arithmetic and sound synthesis and never touches the page. The second is the interface, in this order: words, state and undo, sound and time, the board, touching the board, controls, the metre by hand, painting, keys.
 
 A shape is:
 
 ```js
-{ snd: 'thud', hits: '20010010', nudge: { 3: 0.2 }, by: 'turn', beats: 4, div: 4, swing: 0, walk: 0, every: 1, vol: 80, mute: false }
+{ snd: 'thud', hits: '20010010', nudge: { 3: 0.2 }, beats: 4, swing: 0, walk: 0, every: 1, vol: 80, mute: false, metre: { groups: [3, 3, 2], per: 2 } }
 ```
 
 - `hits` has one digit per step: `0` nothing, `1` hit, `2` accent, `3` soft.
 - `nudge` moves a hit off its step, in steps.
-- `by: 'turn'` means `beats` per loop (polyrhythm); `by: 'step'` means `div` steps per beat (polymeter). The other number is ignored.
+- `beats` is the length of the loop and need not be whole: 7/8 is 3.5. Patterns saved up to 1.08 may have `by: 'step'` and `div`, steps to a beat, instead; `cleanShape` turns them into `beats`.
+- `metre` is there only if chosen by hand: how the counts are grouped, and how many counts make a beat. `inMetre` moves a shape into another metre, `prop` puts up or takes away a support.
 - `walk` and `every` are Drift: so many steps ahead, every so many loops. In the code a loop is called a *turn*.
 
 Rules worth keeping:

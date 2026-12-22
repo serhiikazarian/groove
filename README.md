@@ -17,11 +17,13 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a step | nothing → hit → accent → soft |
 | Drag a hit | moves it; hold Shift to land between steps |
 | Tap a shape's name | chooses it; its settings are below |
-| **beats** | how many fit in the loop. Any number of hits in the same time makes a polyrhythm (3 against 4) |
-| **division** | how many steps make a beat. Equal steps in loops of different length make a polymeter (7/16 over 4/4) |
+| **steps** | into how many equal parts the bar is cut. Another number of them in the same bar makes a polyrhythm (3 against 4) |
+| **metre** | opens a window where the time signature is chosen, for all shapes or for one. Bars of different metres make a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, mirroring, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
-Each loop is a bar, so every shape shows its own time signature, such as 4/4, 6/8 or 9/8. The count above it has the strong beat big, the relatively strong one bold and the weak ones pale. In uneven metres the grouping, such as 2+2+2+3, follows the hits.
+Each loop is a bar, so every shape shows its own time signature, such as 4/4, 6/8 or 9/8. The count above it has the strong beat big, the relatively strong one bold and the weak ones pale. Until you choose a metre yourself, the grouping of an uneven one, such as 2+2+2+3, follows the hits.
+
+In the metre window a bar is a small bridge. Its arches are the groups of beats, and it stands on supports: the strong beat and the relatively strong ones. Tap a number to put a support there, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. **Supports under hits** groups the bar by its hits; **Hits on supports** does the reverse and plays the metre.
 
 The line under the board says when all the shapes meet again.
 

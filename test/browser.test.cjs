@@ -60,6 +60,11 @@ const parts = {
     await use(4); await drag(await at(0, 3), await at(0, 4)); assert.equal(await hits(0), '20001010');
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
+    // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
+    await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
+    await p.click('#bMetre'); await p.click('#piers button:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
+    await p.click('#mOne'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["2010102200",5,[2,2,3,3]],["131313113",4.5,[2,2,2,3]]]');
+    for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
     await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => kolo.context.suspend()); await wait(50);
@@ -75,7 +80,7 @@ const parts = {
   async files({ p, c, url, state, use, wait, errors }) {
     await use(14); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state();
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForTimeout(200);
-    const key = g => g.shapes.map(s => [s.snd, s.hits, s.by, s.div, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
+    const key = g => g.shapes.map(s => [s.snd, s.hits, s.beats, s.metre, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
     await q.goto(url + '#g=garbage'); await q.close();
     for (const [id, head] of [['#xMidi', 'MThd'], ['#xWav', 'RIFF']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); assert.equal(fs.readFileSync(await d.path()).subarray(0, 4).toString(), head); }
     await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card span'), '<b>моє</b>');
@@ -89,7 +94,7 @@ const parts = {
       const [over, down] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.equal(over, 0, `${width} wide`); if (width > 1000) assert(down <= 0, `${down} px too tall`);
       assert.deepEqual(await p.evaluate(() => {
         const where = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(' '), moved = [];
-        for (const id of ['nSteps', 'nHits', 'nLen', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
+        for (const id of ['nSteps', 'nHits', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
         return moved;
       }), [], `moved, ${width} wide`);
     }
