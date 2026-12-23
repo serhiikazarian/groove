@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.40
+
+- **With swing every step stands where it sounds,** the empty ones too. Until now only the hits moved, and a grey dot stayed beside each late one, as if there were a step too many. Now the swing is seen along the whole track, and a tap or a drag goes by what is seen
+- A hit dragged freely between the steps stays under the hand with swing too
+
 ## 1.39
 
 - **At its limit every + and − answers.** The button is dimmed, and a press gives the number a small springy push against the wall. It is the same for steps, tempo, metre, Drift and the tempo to speed up to, for the arrow keys, and when a number out of range is typed. Hold the button down, and it happens once

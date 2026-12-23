@@ -81,6 +81,10 @@ const parts = {
     await p.click('#nSteps button:last-child'); assert.equal(await hits(0), '200010100'); await p.click('#bUndo'); await wait(30);
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
+    // with swing a late step stands where it sounds, empty or not, and a tap there finds it
+    await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":100,"shapes":[{"snd":"tick","hits":"20000000","beats":4,"swing":0.5}]}')); await p.reload(); await p.waitForSelector('html.ready');
+    const dots = await p.$$eval('.lane:first-child .step', all => all.map(b => b.getBoundingClientRect().left + parseFloat(b.style.getPropertyValue('--mark')))), late = [dots[0] + (dots[2] - dots[0]) * .8, (await at(0, 1))[1]];
+    for (const want of ['21000000', '22000000']) { await p.mouse.click(...late); assert.equal(await hits(0), want); }
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
     await p.click('.count:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');

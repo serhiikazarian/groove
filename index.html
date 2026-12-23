@@ -369,7 +369,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.39</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.40</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -634,8 +634,10 @@ const placed = (s, i, k) => mod(i - shiftAt(s, k), s.hits.length);
 function barAt(s, j) { let q = 0, from = 0, start = 0; for (const { n, beats } of barsOf(s)) { if (j < from + n) break; q++; from += n; start += beats; } return [q, from, start]; }
 /** Swing makes the second of two steps late, so it is only for steps that cut a count in two, in four and so on. Counts themselves never move, and triplets have none. */
 const swings = (s, b) => { const v = b.n / b.beats / ((b.metre || s.metre)?.per || 1) / 2; return whole(v) && whole(Math.log2(v)); };
+/** When step j sounds, with its swing, in beats from the start of the loop; `off` is how far beside it, in steps. */
+const stepTime = (s, j, off = 0) => { const [q, from, start] = barAt(s, j), b = barsOf(s)[q]; return start + (j - from + off + ((j - from) % 2 && swings(s, b) ? s.swing : 0)) * b.beats / b.n; };
 /** When that hit sounds, in beats from the start of its turn. */
-const hitAt = (s, i, k) => { const j = placed(s, i, k), [q, from, start] = barAt(s, j), b = barsOf(s)[q]; return start + (j - from + (s.nudge[i] || 0) + ((j - from) % 2 && swings(s, b) ? s.swing : 0)) * b.beats / b.n; };
+const hitAt = (s, i, k) => stepTime(s, placed(s, i, k), s.nudge[i]);
 
 /** The mark of hit i on its way from its place in loop k to its place in loop k + 1. `p` is how far it has got, from 0 to 1.
     Drift only moves it to the left. One that falls off the start fades where it stands and comes in at the end, `came` from 0 to 1. */
@@ -1089,8 +1091,8 @@ function layout() {
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
   const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
   // Floors share one scale of time. Only one too short to be touched is stretched.
-  lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)), k = wide / T, at = pieces(s).flatMap((p, q, all) => [...p.hits].map((_, j) => (total(all.slice(0, q).map(o => o.beats)) + j * p.beats / p.hits.length) * k)); at.push(wide);
-    return { T, n, wide, k, at, len: Math.min(...at.slice(1).map((x, j) => x - at[j])), fade: Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6), true: Math.abs(wide - T * ppb) < 1 }; });
+  lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)), k = wide / T, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
+    return { T, n, wide, k, at, len: (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2, fade: Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6), true: Math.abs(wide - T * ppb) < 1 }; });
   // The count stands over the first of the shapes that share it, and is not repeated under it.
   const told = new Map; lanes.forEach((lane, row) => {
     const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
@@ -1389,10 +1391,10 @@ function stepUnder(row, clientX) {
   const s = S.shapes[row], lane = lanes[row], x = clientX - board.getBoundingClientRect().left - x0, k = s.walk ? loopAt(lane.T, shownBeat()) : 0;
   const seen = playing && s.walk ? [...s.hits].flatMap((c, i) => c === '0' ? [] : seats(s, i, shownBeat(), 0).map(m => ({ i, at: m.at }))) : hitsOf(s, k).map(h => ({ i: h.i, at: h.beat - k * lane.T }));
   const near = seen.map(h => ({ i: h.i, d: Math.abs(mod(h.at, lane.T) * lane.k - x) })).sort((a, b) => a.d - b.d)[0];
-  return near && near.d < Math.max(lane.len / 2, 9) ? near.i : mod(clamp(Math.round(stepAt(lane, x)), 0, lane.n - 1) + shiftOf(row), lane.n);
+  const j = clamp(Math.round(stepAt(lane, x)), 0, lane.n - 1); return near && near.d <= Math.abs(lane.at[j] - x) ? near.i : mod(j + shiftOf(row), lane.n);
 }
-/** The step at a place on the floor, with a fraction: steps are not equally wide where the metre changes. */
-function stepAt({ at, n }, x) { let j = at.findLastIndex(a => a <= x); j = clamp(j, 0, n - 1); return j + (x - at[j]) / (at[j + 1] - at[j]); }
+/** The step at a place on the floor, with a fraction: steps are not equally wide where the metre changes or with swing. Past either end the loop goes on. */
+function stepAt({ at, n, wide }, x) { const turn = Math.floor(x / wide); x -= turn * wide; const j = clamp(at.findLastIndex(a => a <= x), 0, n - 1); return turn * n + j + (x - at[j]) / (at[j + 1] - at[j]); }
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
 $('lanes').addEventListener('click', e => {
   const b = e.target.closest('.count'); if (!b) return; showMetre(false);
@@ -1419,7 +1421,9 @@ $('lanes').addEventListener('pointermove', e => {
     const a = mod(g.i - g.shift, n), b = clamp(Math.round(a + by), 0, n - 1); if (b === (g.to ?? a)) return; g.to = b;
     sel = g.row; edit(g.key, () => { cur().hits = [...g.hits].map((c, i) => { const j = mod(i - g.shift, n); return c === '0' && a !== b && j >= Math.min(a, b) && j <= Math.max(a, b) ? '1' : c; }).join(''); }); return;
   }
-  const free = (!snap && fingers.matches) !== e.shiftKey, q = g.i + by + (free ? g.nudge[g.i] || 0 : 0), to = mod(Math.round(q), n), off = free ? q - Math.round(q) : 0; if (to === g.to && off === g.off) return;
+  // moved freely, a hit stays under the hand: how far it is beside its new step is measured in even steps, as `nudge` is
+  const free = (!snap && fingers.matches) !== e.shiftKey, step = j => (stepTime(S.shapes[g.row], j, 1) - stepTime(S.shapes[g.row], j)) * lane.k;
+  const x = lane.at[was] + e.clientX - g.x + (free ? (g.nudge[g.i] || 0) * step(was) : 0), q = Math.round(stepAt(lane, x)), j = mod(q, n), to = mod(j + g.shift, n), off = free ? clamp((x - lane.at[j] - Math.floor(q / n) * lane.wide) / step(j), -.5, .5) : 0; if (to === g.to && off === g.off) return;
   sel = g.row; g.to = to; g.off = off;
   edit(g.key, () => { const s = cur(); s.hits = g.hits; s.nudge = { ...g.nudge }; const v = s.hits[g.i]; setHit(s, g.i, 0); setHit(s, to, v); delete s.nudge[to]; if (off) s.nudge[to] = off; });
 });
