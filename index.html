@@ -30,7 +30,7 @@
   --surface: light-dark(#f6f3ec, #1c1c1c);
   --raised: light-dark(#ffffff, #2b2b2b);
   --sunk: light-dark(#dcd7cb, #303030);
-  --chosen: light-dark(#ffffff, #262626); --halo: light-dark(#0000001f, #ffffff2e);
+  --strip: light-dark(#faf8f3, #232323); --chosen: light-dark(#ffffff, #2d2d2d); --halo: light-dark(#0000001f, #ffffff2e);
   --ink: light-dark(#121212, #f1ede4);
   --muted: light-dark(#5a564e, #a7a298);
   /* Play: light on dark and dark on light, like the large signature. */
@@ -117,12 +117,13 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .slip u { width: var(--gap); height: 7px; } .slip u:last-child { height: 14px; }
 .slip u::before { content: ''; display: block; width: 2px; height: 100%; background: currentColor; opacity: .32; transition: opacity .15s; } .slip u.on::before { opacity: 1; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-/* The signatures of a shape, light on dark and dark on light, like Play: beside the thud the main one, beside another shape its own. Where the metre changes there is one for each bar, the others right after the line their bar begins with, as in written music, and a short line is under the one that is playing. */
+/* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one that is about to be changed, of the chosen shape and bar, is light on dark and dark on light, like Play; the others have bright digits, or they look switched off. Where the metre changes there is one for each bar, the others right after the line their bar begins with, as in written music, and a short line is under the one that is playing. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
-.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-raised); }
+.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
 .signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 70px); }
-.signs .sign:active, .signs .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
-.signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; box-shadow: none; }
+.signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
+.signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
+.signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
 .signs b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .signs .metre b { width: 23px; } .signs b span { position: absolute; inset: 0; }
 .signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
 @media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } }
@@ -215,10 +216,12 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
+/* Where a mouse shows a scroll bar, it stays clear of the round corners. */
+@media (hover: hover) { [popover]::-webkit-scrollbar { width: 16px; } [popover]::-webkit-scrollbar-track { margin-block: 24px; } [popover]::-webkit-scrollbar-thumb { border: 5px solid transparent; border-radius: 99px; background: var(--muted) padding-box; } }
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#menu > :nth-child(2) { grid-row: span 2; } #version { align-self: end; }
+#menu > :first-child { grid-row: span 2; } #version { place-self: end; }
 #metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
 #metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -276,7 +279,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
   #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
   .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
-  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
+  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :first-child { grid-row: auto; } #version { justify-self: start; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
@@ -374,7 +377,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.67</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.68</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -949,7 +952,7 @@ const WORDS = {
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
     empty: 'Tap a dot\nto put a hit there', levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`,
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it. Pull the end of a track and it gets longer or shorter: 4/4 becomes 17/16.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along the steps to fill them all.'], ['Drag a hit', 'Hold Shift and the dot lands between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape. Tap a stroke to make that beat strong.'], ['Steps', 'Places for hits. Pull the end of a track.'], ['Drift', 'The hits slip ahead with every loop.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute. D: surprise me.', ''], ['No network', '', 'Add the page to your home screen.']],
   },
   uk: {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -964,7 +967,7 @@ const WORDS = {
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна', moreBar: 'Додати такт', lessBar: 'Прибрати такт', noRoom: 'Ще один такт не влізе',
     empty: 'Тапни крапку —\nбуде удар', levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`,
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Малий дріб біля вибраної фігури — лише для неї. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її. Потягни кінець доріжки — стане довша чи коротша: з 4/4 вийде 17/16.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний, химерний. Проведи по кроках — заповниш усе.'], ['Потягни удар', 'Затисни Shift — крапка стане між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури. Тапни штришок — буде сильна доля.'], ['Кроки', 'Місця для ударів. Потягни кінець доріжки.'], ['Зсув', 'Удари щокола забігають наперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання.', ''], ['Без мережі', '', 'Додай сторінку на головний екран.']],
   },
 };
 let lang = [store.get('lang'), navigator.languages?.some(l => /^uk/i.test(l)) ? 'uk' : 'en'].find(l => ['uk', 'en'].includes(l));
@@ -1152,7 +1155,7 @@ const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss:
 let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
-  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface', 'chosen', 'halo'], box = document.createElement('div');
+  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'strip', 'chosen', 'halo'], box = document.createElement('div');
   for (const n of names) box.append(Object.assign(document.createElement('i'), { style: `color:var(--${n})` }));
   document.body.append(box); names.forEach((n, i) => { colors[n] = getComputedStyle(box.children[i]).color; }); box.remove();
 }
@@ -1224,7 +1227,7 @@ function placeSigns() {
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(signButton(row, box.children.length));
     box.hidden = !own && row !== sel; box.classList.toggle('main', row === lead0); box.classList.toggle('many', all.length > 1);
     all.forEach((m, q) => {
-      const b = box.children[q], on = row === sel && (!own || q === barNow()), puff = own && m.top === 4 && m.bottom === 20, leaf = b.querySelector('.leaf'); showSign(b, m, isOpen && on); attr(b, 'aria-current', all.length > 1 && on);
+      const b = box.children[q], on = row === sel && (!own || q === barNow()), puff = own && m.top === 4 && m.bottom === 20, leaf = b.querySelector('.leaf'); showSign(b, m, isOpen && on); b.classList.toggle('on', on); attr(b, 'aria-current', all.length > 1 && on);
       if (puff && !leaf) b.append($('leaf').content.cloneNode(true)); else if (!puff) leaf?.remove();
     });
   });
@@ -1293,11 +1296,11 @@ function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) 
   c.restore();
 }
 
-const strength = s => s.mute ? .4 : 1, paperOf = (row, x = -1) => row !== sel ? colors.ground : x >= lanes[row].bar?.[0] && x < lanes[row].bar[1] ? colors.chosen : colors.surface;
+const strength = s => s.mute ? .4 : 1, paperOf = (row, x = -1) => row !== sel ? colors.ground : x >= lanes[row].bar?.[0] && x < lanes[row].bar[1] ? colors.chosen : colors.strip;
 /** What stands still: beats, arches, marks. Redrawn when something changes or a drifting pattern takes its step. */
 function drawFloor(turns, now) {
   R.clearRect(0, 0, w, 9999);
-  R.fillStyle = colors.surface; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
+  R.fillStyle = colors.strip; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
   const mine = lanes[sel];      // where the metre changes, the chosen bar is a tone lighter: the steps and the small signature are about it
   if (mine.bar) { const [a, b] = mine.bar, top = headH && mine.y - 12; R.fillStyle = soft(R, colors.chosen, mine); R.fillRect(a, TOP + sel * laneH + top, b - a, laneH - top); }
   lanes.forEach((lane, row) => drawCounts(lane, row, now));

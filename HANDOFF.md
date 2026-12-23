@@ -30,8 +30,8 @@ No feature is half-built. The page is <https://serhiikazarian.github.io/groove/>
 - **One way to do one thing.** Hits are set on the floor only, the metre is opened from its signature only. A counter of hits, a second signature among the controls and numbers under each name confused the owner: do not bring them back. *Even out* spreads the hits there are.
 - **On a phone the settings of the chosen shape are one row above Play,** always in sight, for under the board tapping a name seemed to do nothing. Sounds and Fine-tune open over the row, one at a time. Held sideways there is no height for it, and the row stays under the board.
 - **Steps never touch hits.** A new step is an empty one at the end, a step less takes the last.
-- **Few words,** plain, Ukrainian and English equal. The help under ⋯ says what to do or what one gets, without theory.
-- **The version stands at the bottom of the menu,** small and grey, so that it is not taken for a button.
+- **Few words,** plain, Ukrainian and English equal. The help under ⋯ says what to do or what one gets, without theory, in one line each, two at most: the owner found it too long, and the menu has to fit a window 580 px high without scrolling. What a window or a hint on the board says already is left out.
+- **The version stands at the bottom of the menu,** on a wide page in the right corner, small and grey, so that it is not taken for a button.
 - **Nothing of the user's is lost without a word.** A pattern from a link is a guest (`guest`, `remember`): the stored one stays until the guest is changed, and then goes to the saved ones. A deleted pattern leaves its place to *Undo* until the window closes.
 - **What is for practice stands together under ⋯:** count-in, Silence, climbing tempo, all off at first. They belong to the practice, not to the pattern: links, saved patterns, MIDI and WAV know nothing of them. Only the count-in is remembered; Silence left on from last time looked as if the sound were broken.
 - **The count-in is the first bar of the large signature,** once or twice (`countIn`), on beats below zero, so the pattern begins on beat 0 as always. The shapes wait.

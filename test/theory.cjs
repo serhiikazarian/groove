@@ -52,16 +52,17 @@ const hitsOn = s => [...s.hits].flatMap((c, i) => c === '0' ? [] : [i * s.beats 
 const onStrong = s => simple(s) && (want => { const have = hitsOn(s); return have.length === want.length && have.every((v, i) => near(v, want[i])); })(placesOf(s, strong));
 const onBeats = s => simple(s) && (all => { const have = hitsOn(s); return have[0] === 0 && have.every(v => all.some(b => near(v, b))); })([...placesOf(s, strong), ...s.metre.per < 2 ? placesOf(s, g => Array.from({ length: sum(g) }, (_, i) => i)) : []]);
 
-/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: signatures above, signs: those of each shape, small: which show one, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint }. Gives back what is broken, in words. */
+/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the main signatures, signs: those of each shape, lead: the shape that leads, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint }. Gives back what is broken, in words. */
 function broken(seen) {
-  const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, small, note, number, counts, spots } = seen;
+  const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, lead: first0, shown: beside, note, number, counts, spots } = seen;
   // 1. A main metre rules, and it is the thud's
   const thud = shapes.findIndex(s => s.snd === 'thud'), up = top.join('+'), own = signs.map(a => a.join('+'));
-  law(thud < 1, 'the thud is not on top'); if (thud >= 0) law(up === own[thud], `the large metre is ${up}, the thud's ${own[thud]}`); else law(own.includes(up), `nobody plays the large metre ${up}`);
-  // 2. Every other metre is shown beside its shape, and only another one
+  law(thud < 1, 'the thud is not on top'); if (thud >= 0) law(up === own[thud], `the main metre is ${up}, the thud's ${own[thud]}`); else law(own.includes(up), `nobody plays the main metre ${up}`);
+  law(own[first0] === up && !shapes[first0].own, 'the main metre stands beside a shape that is not in it'); if (thud >= 0) law(first0 === thud, 'the main metre does not stand beside the thud');
+  // 2. The main metre is shown beside the shape that leads, every other one beside its own, all bars of it; one in the main metre shows it only when chosen
   own.forEach((sign, i) => {
     const other = sign !== up || shapes[i].bars && shapes[i].own && !near(shapes[i].beats, shapes[thud < 0 ? own.findIndex((v, j) => v === up && !shapes[j].own) : thud]?.beats);      // 3/4 five times and 1/4 reads like 3/4 twice and 1/4
-    law(!!shapes[i].own === !!other, `shape ${i + 1} in ${sign} under ${up}: own ${!!shapes[i].own}`); law(small[i] === (shapes.length > 1 && (other || i === seen.sel)), `the small ${sign} of shape ${i + 1} is ${small[i] ? '' : 'not '}shown under ${up}`); });
+    law(!!shapes[i].own === !!other, `shape ${i + 1} in ${sign} under ${up}: own ${!!shapes[i].own}`); const is = beside[i]; law(other || i === first0 ? is.join('+') === sign : i === seen.sel ? is.length === 1 && signs[i].includes(is[0]) : !is.length, `beside shape ${i + 1} in ${sign} under ${up} stands ${is.join('+') || 'nothing'}`); });
   // 3. The tempo counts the beat of the main metre
   const groups = i => barsOf(shapes[i]).flatMap(b => Array(b.groups ? Math.round(b.beats * b.per / sum(b.groups)) || 1 : 1).fill(b.groups)), lead = thud >= 0 ? thud : own.indexOf(up), dot = note.dot ? 1.5 : 1, shown = 4 / note.note * dot, first = groups(lead)[0];
   if (first && /\d$/.test(top[0])) law(near(shown, beatOf(top[0], first)) || near(barLength(top[0]), 1) && [.5, 1].includes(shown), `the tempo of ${top[0]} as ${first.join('+')} counts ${shown} of a quarter`);
