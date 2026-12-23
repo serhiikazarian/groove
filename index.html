@@ -151,7 +151,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 /* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps, where nothing else ever stands. It is seen only while a pointer is near the end, or it is held or has the focus; where there is no pointer, the chosen shape shows its own. */
 .end { position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .45s ease .12s; }
 .end.near, .end.held, .end:focus-visible { opacity: 1; transition: opacity .24s ease; } .off .end:is(.near, .held) { opacity: .5; } @media (hover: none) { .sel .end { opacity: .8; } }
-.end svg { position: absolute; left: 10px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; scale: .7; transition: scale .4s cubic-bezier(.3, 1.1, .5, 1), color .2s, background .2s; } .end.near svg, .end:focus-visible svg { scale: 1; } @media (hover: none) { .end svg { scale: 1; } } .end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
+.end svg { position: absolute; left: 6px; bottom: 5px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; scale: .7; transition: scale .4s cubic-bezier(.3, 1.1, .5, 1), color .2s, background .2s; } .end.near svg, .end:focus-visible svg { scale: 1; } @media (hover: none) { .end svg { scale: 1; } } .end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
 .sel .end svg, .end:focus-visible svg { color: var(--ink); } .end:focus-visible { outline: none; } .end:focus-visible svg { outline: 2px solid var(--knock); }
 .end.held { cursor: grabbing; } .end.held svg { scale: 1.12; color: var(--ground); background: var(--ink); } .end.held path { translate: -1.5px; } .end.held path + path { translate: 1.5px; }
 @media (hover: hover) { .end:hover path { translate: -1.5px; } .end:hover path + path { translate: 1.5px; } }
@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.66</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.67</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1159,7 +1159,7 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 18, PAD = 32, ROOM = 50, KNOB = 24;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
+const TOP = 18, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
 let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
@@ -1633,7 +1633,7 @@ function endOf(row) {
   return b;
 }
 function placeEnds() {
-  lanes.forEach((lane, row) => { const s = S.shapes[row], b = $('lanes').children[row].querySelector('.end'); b.style.left = x0 + lane.wide + KNOB - 22 + glide('push', pull?.row === row && pull.push || 0) + 'px'; if (flow?.q) return;
+  lanes.forEach((lane, row) => { const s = S.shapes[row], b = $('lanes').children[row].querySelector('.end'); b.style.left = x0 + lane.wide + KNOB - 18 + glide('push', pull?.row === row && pull.push || 0) + 'px'; if (flow?.q) return;
     attr(b, 'aria-label', W.end); attr(b, 'aria-valuenow', lane.n); attr(b, 'aria-valuetext', lane.n + ' ' + W.steps1[plural(lane.n)] + ', ' + pieces(s).map(p => { const m = metreFor(p); return m.top + '/' + (m.bottom ?? '–'); }).join(' + ')); });
 }
 const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));

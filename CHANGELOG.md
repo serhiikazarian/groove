@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.67
+
+- **The knob at the end of a track stands a little closer to it:** four pixels to the left and one up. It still touches nothing
+
 ## 1.66
 
 - **No more light speck above Play.** While the ring round it was empty, a graphics card could let a dot of the filled colour through at the very top
