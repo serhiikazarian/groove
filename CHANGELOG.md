@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.73
+
+- **The note in the hint of *Steps* is the one a musician expects.** Seven steps in 3/4 or 6/8 are plain eighth notes with a 7, five are quarter notes with a 5. They used to be dotted eighths: the length was right, but nobody writes them so. In 12/8 five and seven keep the dot, for there the beats themselves are dotted. Nothing sounds different
+- In signatures like 3/20 the hint no longer speaks of 25 steps where there are five
+
 ## 1.72
 
 - **Four new patterns in which the thud leaves the first beat empty,** each after its sources:
