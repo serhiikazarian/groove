@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.68
+
+- ***How it works* is much shorter,** in both languages, and the menu fits a low window without scrolling. The version stands in its corner, on the right
+- Where a window still has to scroll, its scroll bar no longer sticks out past the round corners
+
 ## 1.67
 
 - **The knob at the end of a track stands a little closer to it:** four pixels to the left and one up. It still touches nothing

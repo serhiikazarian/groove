@@ -221,10 +221,12 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Panels that open from the top */
 [popover] { position: fixed; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
+/* Where a mouse shows a scroll bar, it stays clear of the round corners. */
+@media (hover: hover) { [popover]::-webkit-scrollbar { width: 16px; } [popover]::-webkit-scrollbar-track { margin-block: 24px; } [popover]::-webkit-scrollbar-thumb { border: 5px solid transparent; border-radius: 99px; background: var(--muted) padding-box; } }
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#menu > :nth-child(2) { grid-row: span 2; } #version { align-self: end; }
+#menu > :first-child { grid-row: span 2; } #version { place-self: end; }
 #metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
 #metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -282,7 +284,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
   #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } #bSame { white-space: normal; padding-block: 5px; min-width: 0; line-height: 19px; border-radius: 19px; } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
   .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
-  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
+  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :first-child { grid-row: auto; } #version { justify-self: start; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   header { flex-wrap: wrap; min-height: calc(69px + env(safe-area-inset-top, 0px)); }
   .crown .sign { width: 101px; height: 46px; border-radius: 19px; } .crown .metre { width: 72px; height: 40px; font-size: 26.6px; line-height: 23.8px; } .crown .metre b { width: 35px; } .crown .metre i { height: 53px; } header { --half: 50px; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 46px; } header:not([data-bars="1"]) .metre { width: 59px; height: 35px; font-size: 22.8px; line-height: 20px; } header:not([data-bars="1"]) .metre b { width: 28.5px; } header:not([data-bars="1"]) .metre i { height: 45.6px; } .crown { --gap: 8px; --one: 76px; } [data-bars="2"] { --half: 80px; } [data-bars="3"] { --half: 122px; } [data-bars="4"] { --half: 122px; }
   [data-bars="4"] .crown .metre.metre { width: 50px; height: 32px; font-size: 20px; line-height: 18px; } [data-bars="4"] .crown .metre.metre b { width: 25px; } [data-bars="4"] .crown .metre.metre i { height: 41px; }
@@ -386,7 +388,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.67</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.68</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -961,7 +963,7 @@ const WORDS = {
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
     empty: 'Tap a dot\nto put a hit there', levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`,
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it. Pull the end of a track and it gets longer or shorter: 4/4 becomes 17/16.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide to fill many.'], ['Drag a hit', 'Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top, try even 13/20. Tap a stroke to make that beat strong.'], ['Steps', 'Places for hits. Pull the end of a track.'], ['Drift', 'Every few loops the hits slip ahead a little.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute. D: surprise me.', ''], ['No network', '', 'Add the page to your home screen.']],
   },
   uk: {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -976,7 +978,7 @@ const WORDS = {
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна', moreBar: 'Додати такт', lessBar: 'Прибрати такт', noRoom: 'Ще один такт не влізе',
     empty: 'Тапни крапку —\nбуде удар', levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`,
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Малий дріб біля вибраної фігури — лише для неї. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її. Потягни кінець доріжки — стане довша чи коротша: з 4/4 вийде 17/16.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний, химерний. Проведи — заповниш.'], ['Потягни удар', 'Із Shift — стане між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі, впиши хоч 13/20. Тапни штришок — буде сильна доля.'], ['Кроки', 'Місця для ударів. Потягни кінець доріжки.'], ['Зсув', 'Кожні кілька кіл удари тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання.', ''], ['Без мережі', '', 'Додай сторінку на головний екран.']],
   },
 };
 let lang = [store.get('lang'), navigator.languages?.some(l => /^uk/i.test(l)) ? 'uk' : 'en'].find(l => ['uk', 'en'].includes(l));
