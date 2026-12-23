@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.51
+
+- **A shorter track ends with a repeat sign,** the one of written music: two dots, a thin line and a thick one. In *Seven sixteenths* the empty space after the seventh step looked like silence; now one sees that the shape goes straight back to its start. A track with Drift has no sign, since its next loop is not the same
+- **A ring round Play shows the full cycle.** It fills until all shapes are together on their first beat again, flares, and starts anew. It is there only when that takes longer than the longest track
+- Watch the repeat sign when they meet
+
 ## 1.50
 
 - **The strokes above the arches stand still while it plays.** Each used to shoot up on its beat. They move only when you tap one to make its beat strong
