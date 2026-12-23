@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.58
+
+- **The large time signature no longer depends on which shape left it last.** When no shape is left in it, it shows what most of them play: two in 7/8 and one in 5/4 give 7/8. If all differ, or it is a draw, the shape higher up decides. As long as one shape still plays in it, it stays, and when all come to one metre, it follows, as before
+- While you pull the end of the last shape, or try metres for it, the large signature and the tempo wait, and change once, when you let go or close the window. Undo takes it all back in one step
+- The small signature of a shape now always changes that shape alone, also when it is the last one in the main metre. The main metre is changed from the large one
+- **The same length always has the same metre,** in one pull or in ten. 4/4 pulled to 20 steps is 5/4, also after a stop at 14 on the way, where it used to be 10/8. Only strong beats you set yourself, or another metre you choose, begin anew
+- **One metre, one grouping.** 17/16 is 4+4+4+5 when it is pulled and when it is typed, 5/4 is 3+2, and six quarters made of 4/4 are 3/2. 9/8 stays two different things: three threes when chosen, 2+2+2+3 when 4/4 gets an eighth more
+- **7/16, 17/16 and other uneven metres in sixteenths count quarters in the tempo:** ♩ 100 in place of 400 sixteenths. The music is as fast as before
+
 ## 1.57
 
 - **The end of a track is pulled smoothly.** The end goes with your hand all the time, the pattern takes the nearest step, and when you let go the end settles on it. New steps, numbers and arches come softly and the old ones leave softly

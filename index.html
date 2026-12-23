@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.57</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.58</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -510,19 +510,22 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
   .map((c, i) => ({ ...c, n: i + 1, at: (b * m.top + i || i) * m.unit }))).flat();
 
 /** The metre of a bar, also where no note fits: then every step is a count. */
-const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 32), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
+const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 64), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
 const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), s.bars && m.bars].join(':'); }).join('+');
-/** A metre of one's own differs from the others'. Where all shapes have come to the same one, it is the main metre again, and none has its own; each keeps its strong beats. */
-const tied = shapes => shapes.some(s => s.own) && new Set(shapes.map(s => signsOf(s, shapes))).size === 1 ? shapes.map(({ own, ...s }) => s) : shapes;
-/** The rows of the shapes in the main metre: the one that most shapes without a metre of their own share, or else that of the first. */
-function mainOf(shapes) {
-  const by = {}, many = a => shapes[a[0]].bars ? 9 : a.length, none = shapes.every(s => s.own); shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
+/** A metre of one's own differs from the main one. Where all shapes have come to the same one, it is the main metre, and none has its own; each keeps its strong beats. Where none is left in the main metre, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
+function tied(shapes, was) {
+  const signs = shapes.map(s => signsOf(s, shapes)); if (!shapes.some(s => s.own) || new Set(signs).size > 1 && !shapes.every(s => s.own)) return shapes;
+  const main = signs.includes(was) ? was : signs[mainOf(shapes)[0]]; return shapes.map((s, i) => { const { own, ...rest } = s; return signs[i] === main ? rest : s; });
 }
-/** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. A lower number like 20 is no note one could draw, so there it is a quarter. */
+/** The rows of the shapes in the main metre: the one that most shapes without a metre of their own share, or else that of the first. If all have their own, it is the one that most have, or of those the first. */
+function mainOf(shapes) {
+  const by = {}, none = shapes.every(s => s.own), many = a => !none && shapes[a[0]].bars ? 9 : a.length; shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
+}
+/** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. But a sixteenth is too fast to be felt as a beat, so 7/16 and 17/16 count quarters, like the 4/4 beside them (the owner's choice), though their bar is no whole number of these. A lower number like 20 is no note one could draw, so there it is a quarter. */
 function beatNote({ top, bottom, groups }) {
   if (!Number.isInteger(Math.log2(bottom))) return 1; const fit = n => groups.every(g => g % n === 0);
   if (top > 3 && fit(3)) return 12 / bottom;
-  let n = 1; if (top > 4) while (bottom / n > 4 && fit(2 * n)) n *= 2; return 4 * n / bottom;
+  let n = 1; if (top > 4) while (bottom / n > 4 && fit(2 * n)) n *= 2; return n * 8 < bottom ? 1 : 4 * n / bottom;
 }
 /** What the tempo counts, in quarters: `shown` is the beat of the main metre, the large one above, and where that changes, of its first bar, as in a score. `beat` is a beat as it is kept here, by that metre too, so 12/8 at 100 is always equally fast. */
 function tempoNote(shapes) {
@@ -545,10 +548,10 @@ const pulse = (m, r) => countsOf(m).map(c => (c.force || r === 1 ? [3, 1, 2][c.f
 function byBeats(top, per) {
   const groups = Array(Math.floor(top / per)).fill(per), rest = top % per; if (rest === 1 && groups.length) groups[groups.length - 1]++; else if (rest) groups.push(rest); return groups;
 }
-/** How a bar is grouped when nothing tells: threes if they fit, otherwise twos with one three. Eight and ten eighths begin with two threes, or they would be 4/4 and 5/4; sixteenths go by four, a quarter each. */
+/** How a bar is grouped when nothing tells: threes if they fit, otherwise twos with one three. Eight and ten eighths begin with two threes, or they would be 4/4 and 5/4; sixteenths go by four, a quarter each, with what is left at the end, 4+4+4+5, but five and seven are too short for that. */
 function usual(top, bottom) {
   if (top < 4) return [top]; if (top % 3 === 0) return Array(top / 3).fill(3);
-  if (bottom === 8 && (top === 8 || top === 10)) return [3, 3, 2, 2].slice(0, top / 2 - 1); if (bottom === 16 && top % 4 === 0) return Array(top / 4).fill(4);
+  if (bottom === 8 && (top === 8 || top === 10)) return [3, 3, 2, 2].slice(0, top / 2 - 1); if ((bottom === 16 || bottom === 32) && (top > 8 || top % 4 === 0)) return byBeats(top, 4);
   const twos = Array((top >> 1) - top % 2).fill(2); return top % 2 ? bottom > 4 ? [...twos, 3] : [3, ...twos] : twos;
 }
 /** A support put up at a count, or taken away. No two stand side by side: a new one moves its neighbours along, and where there is no room the nearest gives way. */
@@ -644,7 +647,7 @@ function blank(shapes, s) {
   const all = pieces(s), row = fine => all.map(p => { const m = metreOf(shapes, p), counts = m.top * m.bars; return { ...p, nudge: {}, hits: '0'.repeat(m.top && counts <= MAX_STEPS ? counts * (fine && m.bottom < 8 ? 8 / m.bottom : 1) : p.hits.length), metre: m.top && { groups: m.groups, per: m.per, ...m.note && { note: m.note } } }; });
   return cleanShape({ ...join(s, row(true)) || join(s, row(false)), swing: 0, walk: 0, every: 1, vol: 80, mute: false, own: false });
 }
-/** The metre of a bar so many beats long, made by adding to the end of a bar in metre `m` or cutting it: the groups there are stay in their places, more come after them, and a count left over joins its neighbour. So 4/4 and a sixteenth are 17/16 as 4+4+4+5, and 7/8 less an eighth, 2+2+2, is 3/4. Nothing comes back if no note measures it. */
+/** The metre of a bar so many beats long, made by adding to the end of a bar in metre `m` or cutting it: the groups there are stay in their places, more come after them, and a count left over joins its neighbour. So 4/4 and a sixteenth are 17/16 as 4+4+4+5, 7/8 less an eighth, 2+2+2, is 3/4, and 4/4 and a half note are 3/2. From a plain metre, 4/4 or 3/4, it is grouped as the same signature chosen in the window; only 9/8 and the like, which there go by threes, keep the beats they were made of. Nothing comes back if no note measures it. */
 function grown(shapes, m, beats) {
   const k = eighths(shapes) === 3 ? 3 / 8 : 1 / 4, fits = b => whole(beats * b * k) && beats * b * k <= MAX_STEPS, b = [m.bottom, ...[8, 16, 32].filter(b => b > m.bottom || m.note), ...flat(shapes).map(s => s.metre?.note)].find(b => b && fits(b)); if (!b) return null;
   let bottom = b, left = Math.round(beats * b * k), groups = [], r = b / m.bottom; const top = left;
@@ -656,33 +659,41 @@ function grown(shapes, m, beats) {
   }; merge();
   if (top === b && b > 8 && !m.note) return { groups: [2, 2], per: 4 * k };      // sixteen sixteenths are 4/4
   while (bottom > 4 && !(bottom & 1) && Number.isInteger(Math.log2(bottom)) && groups.every(g => g % 2 === 0)) { groups = groups.map(g => g / 2); bottom /= 2; merge(); }
+  if (bottom === 4 && String(groups) === '2,2,2') { bottom = 2; groups = [3]; }
+  const n = total(groups); if (m.bottom < 8 && !m.note && beatNote(m) % 1.5 && String(m.groups) === String(usual(m.top, m.bottom)) && (n % 3 || n < 6)) groups = usual(n, bottom);
   return { groups, per: bottom * k, ...!Number.isInteger(Math.log2(bottom)) && { note: bottom } };
 }
-/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows: first as many bars of the main metre as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own.
+const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p => p.metre && [p.metre.groups, p.metre.per, p.metre.note])]);
+/** Only the length and the metre of a shape. */
+const bareOf = ({ hits, beats, bars, metre }) => { const m = ({ groups, per, note }) => ({ groups, per, note }); return { hits, beats, ...bars ? { bars: bars.map(b => ({ ...b, metre: m(b.metre) })) } : { metre: m(metre) } }; };
+/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. First come as many bars of it as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own. The last shape that leaves the main metre gets its own too, and `tied` chooses anew.
     Nothing comes back for a length that no note measures: a triplet can only be cut whole. */
 function lengthen(shapes, i, n) {
-  const s = shapes[i], had = pieces(s), main = mainOf(shapes), mates = main.filter(j => j !== i), like = main.includes(i) ? shapes[mates[0]] : shapes[main[0]], mine = metreOf(shapes, had[0]);
-  const lens = had.flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)); while (lens.length < n) lens.push(lens.at(-1)); lens.length = n;
+  const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o), main = mainOf(shapes), like = main.includes(i) ? shapes[main.find(j => j !== i)] : shapes[main[0]], mine = metreOf(begun, had[0]);
+  const lens = pieces(s).flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)); while (lens.length < n) lens.push(lens.at(-1)); lens.length = n;
   const ends = [0]; for (const v of lens) ends.push(ends.at(-1) + v); const T = ends[n]; if (n > MAX_STEPS || T > MAX_BEATS) return null;
-  const hits = s.hits.slice(0, n).padEnd(n, '0'), nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n)), { bars, metre, own, ...rest } = s, same = (a, b) => Math.abs(a - b) < 1e-6;
+  const hits = s.hits.slice(0, n).padEnd(n, '0'), nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n)), { bars, metre, own, from, ...rest } = s, same = (a, b) => Math.abs(a - b) < 1e-6;
   /** Bars like those of shape `r`, over and over, the last as long as what is left. */
   const cut = r => {
-    const ref = pieces(r).flatMap(p => { const m = metreOf(shapes, p); return Array(m.bars).fill(m); }), all = []; if (!ref.every(m => m.top)) return null;
+    const ref = pieces(r).flatMap(p => { const m = metreOf(begun, p); return Array(m.bars).fill(m); }), all = []; if (!ref.every(m => m.top)) return null;
     const as = ({ groups, per, note }) => ({ groups, per, ...note && { note } }), one = ref[0].top * ref[0].unit; if (!r.bars && whole(T / one)) return { metre: as(ref[0]), beats: T };
     let from = 0, at = 0;
     for (let q = 0; at < T - 1e-6; q++) {
       const m = ref[q % ref.length], B = m.top * m.unit, left = T - at, last = left <= 1.5 * B + 1e-6, beats = last ? left : B, to = ends.findIndex(e => same(e, at + beats));
-      const next = same(beats, B) ? as(m) : grown(shapes, q || !mine.top ? m : mine, beats); if (to < 0 || !next || q === MAX_BARS) return null; all.push({ n: to - from, beats, metre: next }); from = to; at += beats;
+      const next = same(beats, B) ? as(m) : grown(begun, m, beats); if (to < 0 || !next || q === MAX_BARS) return null; all.push({ n: to - from, beats, metre: next }); from = to; at += beats;
     }
     return all.length > 1 ? { bars: all, beats: T } : { metre: all[0].metre, beats: T };
   };
-  const long = had.length > 1 || mine.bars > 1, top = like && metreOf(shapes, piece(like, 0)), twin = like && whole(T / (like.bars ? like.beats : top.top * top.unit)) ? like : shapes.find(o => o !== s && same(o.beats, T)), alone = () => { const m = T <= 2 * had[0].beats && grown(shapes, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
-  const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(!like || long ? s : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
-  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o); return like && signsOf(next, now) !== signsOf(like, now) ? cleanShape({ ...next, own: true }) : next;
+  const top = like && metreOf(shapes, piece(like, 0)), twin = same(T, root.beats) ? root : like && whole(T / (like.bars ? like.beats : top.top * top.unit)) ? like : shapes.find(o => o !== s && same(o.beats, T));
+  const alone = () => { const m = T <= 2 * had[0].beats && grown(begun, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
+  const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(mine.top || !like ? root : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
+  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(root) };
+  if ((like || shapes[1]) && signsOf(next, now) !== signsOf(like || s, like ? now : shapes)) next.own = true; return cleanShape(next);
 }
-/** Supports where the hits of these shapes fall. */
+/** Supports where the hits of these shapes fall. Sixteenths keep the usual ones as long as there is a hit on each. */
 function byHits(shapes, bars, top, bottom) {
-  const ask = asks(onCounts(shapes, bars * top).flatMap(row => Array.from({ length: bars }, (_, b) => row.slice(b * top, (b + 1) * top))));
+  const rows = onCounts(shapes, bars * top).flatMap(row => Array.from({ length: bars }, (_, b) => row.slice(b * top, (b + 1) * top))), ask = asks(rows), plain = usual(top, bottom);
+  if (bottom > 8 && rows.every(row => !/[^0]/.test(row) || starts(plain).every(i => row[i] !== '0'))) return plain;
   return split(top, bottom > 4 ? [2, 3] : [3, 2], i => ask(i) + (i % 2 ? 0 : .01)).groups;
 }
 
@@ -788,7 +799,7 @@ function cleanShape(s) {
   return {
     snd: SOUNDS.includes(s.snd) ? s.snd : 'tick', hits, nudge, beats: cleanBeats(div ? T : s.beats),
     swing: Number.isFinite(+s.swing) ? clamp(+s.swing, 0, .5) : 0,
-    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, MAX_EVERY, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
+    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, MAX_EVERY, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...s.from?.of && { from: { of: String(s.from.of), ...(({ hits, nudge, beats, bars, metre }) => ({ hits, nudge, beats, ...bars ? { bars } : { metre } }))(cleanShape({ ...s.from, from: 0, nudge: 0 })) } }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
   };
 }
 const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 100) / 100, 20, 300) : 96;
@@ -996,17 +1007,22 @@ S = sent || cleanGroove(own ?? START); S.shapes = settle(S.shapes);
 const past = sent && own ? [JSON.stringify(cleanGroove(own))] : [], future = []; let lastKey = '', lastAt = 0;      // Undo brings back what a link has taken the place of
 /** Every change goes through here: it is undoable, saved and drawn. Quick repeats with the same key count as one. */
 function edit(key, fn) {
+  if (held && !pull && !isOpen && !key.startsWith('end')) free(); if (!held) topWas = signsOf(topOne(), S.shapes);
   const now = performance.now(), before = JSON.stringify(S);
   unbook(); fn();
   S.shapes = S.shapes.map(cleanShape); S.bpm = cleanBpm(S.bpm);
   if (JSON.stringify(S) !== before) {
-    if (key !== lastKey || now - lastAt > 900) { past.push(before); if (past.length > 200) past.shift(); }
-    future.length = 0; lastKey = key; lastAt = now;
+    if (held ? !held.saved : key !== lastKey || now - lastAt > 900) { past.push(before); if (past.length > 200) past.shift(); }
+    future.length = 0; lastKey = key; lastAt = now; if (held) held.saved = true;
   }
   changed();
 }
-function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); unbook(); const { bpm } = S; S = JSON.parse(from.pop()); lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
-function changed() { const old = lanes; if (!isOpen) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
+function travel(from, to) { if (!from.length) return; free(); to.push(JSON.stringify(S)); unbook(); const { bpm } = S; S = JSON.parse(from.pop()); lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
+function changed() { const old = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
+/* The last shape of the main metre may only be passing through other metres: its end is pulled, or its metre is being chosen. Until that is over, the signature at the top, the tempo, Silence and the count stay as they were, by the pattern in `held`, and all of it is one step for Undo. Then `free` lets the new main metre be chosen, once. */
+let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, topOne = () => { const all = ruler(); return all[mainOf(all)[0]]; };
+function hold(row, shapes = S.shapes) { if (!held && shapes.length > 1 && String(mainOf(shapes)) === String(row)) held = { shapes }; }
+function free() { if (!held) return; clearTimeout(held.timer); const was = signsOf(topOne(), held.shapes); unbook(); paced(() => { held = null; S.shapes = tied(S.shapes, was); }); lastKey = ''; changed(); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -1029,7 +1045,7 @@ function sound(name, level, vol, at, beat) {
 async function preview(name) { audio(); await wakeSound(); if (!playing) sound(name, 1, cur().vol, ctx.currentTime + .01); }
 const timeOf = beat => { const a = anchors.findLast(a => a.beat <= beat) || anchors[0]; return a.time + (beat - a.beat) * 60 / a.bpm; };
 const beatAt = time => { const a = anchors.findLast(a => a.time <= time) || anchors[0]; return a.beat + (time - a.time) * a.bpm / 60; };
-const quiet = beat => gap[1] > 0 && mod(loopAt(mainLoop(S.shapes), beat), gap[0] + gap[1]) >= gap[0];
+const quiet = beat => gap[1] > 0 && mod(loopAt(mainLoop(ruler()), beat), gap[0] + gap[1]) >= gap[0];
 
 const LATE = .25;      // seconds after which a hit that has sounded is no longer worth showing
 /** Books the next slice of hits on the audio clock. The timer only has to arrive roughly on time; the hits are exact.
@@ -1040,7 +1056,7 @@ function pump(ahead = document.hidden ? 2.5 : 1) {
   const now = ctx.currentTime; while (anchors[1]?.time < now - 3) anchors.shift(); riseUntil(now + ahead); const a = anchors.at(-1), to = a.beat + (now + ahead - a.time) * a.bpm / 60, here = beatAt(now);
   if (here - head > 1) head = here;
   if (to <= head) return;
-  if (head < 0) for (const h of countIn(S.shapes, leading)) if (h.beat >= head && h.beat < to) sound('clack', h.level, 80, Math.max(timeOf(h.beat), now), h.beat);
+  if (head < 0) for (const h of countIn(ruler(), leading)) if (h.beat >= head && h.beat < to) sound('clack', h.level, 80, Math.max(timeOf(h.beat), now), h.beat);
   S.shapes.forEach((s, row) => {
     for (const h of hitsBetween(s, head, to)) {
       const at = timeOf(h.beat), hush = s.mute || quiet(h.beat);
@@ -1059,7 +1075,7 @@ function unbook() {
   while (anchors.length > 1 && anchors.at(-1).beat > head) anchors.pop();
 }
 /** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
-const pace = () => { const { beat, shown } = tempoNote(S.shapes); return beat / shown; };
+const pace = () => { const { beat, shown } = tempoNote(ruler()); return beat / shown; };
 const shownAs = bpm => { const v = bpm * pace(); return +v.toFixed(v < 1000 ? 1 : 0); };
 /** The tempo that is heard, which may have climbed above the pattern's own, `S.bpm`. A change just made counts at once, before it is heard. */
 const bpmNow = () => playing && rate[0] ? (anchors.findLast(a => a.time <= ctx.currentTime + .04) || anchors[0]).bpm : S.bpm, tempo = () => shownAs(bpmNow());
@@ -1067,9 +1083,9 @@ const bpmNow = () => playing && rate[0] ? (anchors.findLast(a => a.time <= ctx.c
 const nearest = (bpm, k = pace()) => clamp(Math.round(bpm * k), Math.ceil(20 * k - 1e-6), Math.floor(300 * k + 1e-6)) / k;
 /** Up to where it climbs. Until it is set by hand, and where the pattern is faster than that, it is some twenty more, a round number. */
 const goalBpm = () => cleanBpm(aim > S.bpm ? nearest(aim) : Math.ceil((S.bpm * pace() + 20) / 10) * 10 / pace());
-const climbKey = () => [pace(), ...barsIn(S.shapes)].join();
+const climbKey = () => [pace(), ...barsIn(ruler())].join();
 /** The climb goes on from this tempo and this bar. The pattern's own tempo stays as it is. */
-function climbOn(bpm) { const bars = barsIn(S.shapes); climb = { key: climbKey(), bars, from: barOf(bars, Math.max(0, head)), bpm, by: rate[0] / pace(), every: rate[1], goal: goalBpm() }; }
+function climbOn(bpm) { const bars = barsIn(ruler()); climb = { key: climbKey(), bars, from: barOf(bars, Math.max(0, head)), bpm, by: rate[0] / pace(), every: rate[1], goal: goalBpm() }; }
 /** Writes down every rise that comes before a time. */
 function riseUntil(time) {
   for (let a; rate[0] && (a = anchors.at(-1)).bpm < climb.goal;) { const next = nextRise(climb, a.beat), at = timeOf(next.beat); if (at > time) return; anchors.push({ time: at, ...next }); }
@@ -1086,7 +1102,7 @@ const metred = (key, fn) => edit(key, () => paced(fn)), paced = fn => {
   if (up) playAt(Math.max(S.bpm, nearest(high)));
 };
 /** Shapes that all share one metre belong together again (`tied`). Not while the window of the metre is open: there one may only be passing through. It is no change of its own for Undo. */
-function tie() { const next = tied(S.shapes); if (next !== S.shapes) { unbook(); paced(() => { S.shapes = next; }); } }
+function tie() { const next = tied(S.shapes, topWas); if (next !== S.shapes) { unbook(); paced(() => { S.shapes = next; }); } }
 /** A tempo set by hand is the pattern's own from then on, and a climb starts anew from it. */
 function setBpm(v) { S.bpm = cleanBpm(v); playAt(S.bpm); }
 let tickerUrl;
@@ -1109,7 +1125,7 @@ async function toggle() {
     lock?.release?.().catch(() => {}); lock = null;
   } else {
     starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (ctx?.state !== 'running') return toast(W.noSound);
-    settling = null; seen = []; leading = lead; head = origin = -lead * barsIn(S.shapes)[0]; anchors = [{ time: ctx.currentTime + .09, beat: head, bpm: S.bpm }]; climbOn(S.bpm); playing = true;
+    settling = null; seen = []; leading = lead; head = origin = -lead * barsIn(ruler())[0]; anchors = [{ time: ctx.currentTime + .09, beat: head, bpm: S.bpm }]; climbOn(S.bpm); playing = true;
     pump(2); stopTicker = ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
   }
   paint(); wake();
@@ -1200,19 +1216,20 @@ function place() {
 }
 /** The common metre stands above everything. A shape in another one always shows it, and the chosen shape shows its metre in any case, so there is one place to change it. */
 function placeSigns() {
-  const main = mainOnes(); placeCrown(main); crowned = lanes[main[0]].owner;
+  const main = mainOnes(); placeCrown(main); crowned = lanes[main[0] ?? sel].owner;
   lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); const s = S.shapes[row], shares = main.includes(row); g.hidden = S.shapes.length < 2 || shares && row !== sel; g.classList.toggle('like', shares); showSign(g, metreFor(piece(s, row === sel ? barNow() : 0)), isOpen && opener === g); });
 }
 function placeCrown(main) {
-  const box = $('crown'), all = pieces(S.shapes[main[0]]).map(metreFor), mine = main.includes(sel);
+  const box = $('crown'), all = pieces(topOne()).map(metreFor), mine = main.includes(sel);
   while (box.children.length > all.length + 1) box.lastChild.remove(); while (box.children.length <= all.length) box.append(signButton(box.children.length - 1));
   all.forEach((m, q) => { const b = box.children[q + 1], on = mine && barNow() === q; showSign(b, m, isOpen && !solo && on); attr(b, 'aria-current', all.length > 1 && on); });
   box.parentNode.dataset.bars = all.length; box.style.setProperty('--bars', all.length); box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
 }
-const mainOnes = (shapes = S.shapes) => mainOf(shapes);
+/** The rows of the shapes in the main metre; none while its last shape is away from it. */
+const mainOnes = () => held ? S.shapes.flatMap((s, i) => s.own ? [] : [i]) : mainOf(S.shapes);
 /** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
 function lightBar(beat) {
-  const s = S.shapes[mainOnes()[0]], on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
+  const s = topOne(), on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
   box.classList.toggle('plays', on); box.style.setProperty('--at', on ? Math.max(0, barsOf(s).findIndex(b => at < (from += b.beats))) : 0);
 }
 /** How much of the full cycle has gone by, on the ring round Play. It is there only when shapes come together later than the longest one ends. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
@@ -1320,10 +1337,10 @@ function chip({ n, x, gap, large }, y) {
 }
 /** The strokes of the count stand still while it plays. On the first beat of a bar the signature above gives a hop, as the shapes do. */
 function drawBeat(row, beat, counting) {
-  const { scale, y } = lanes[row], b = mod(beat, counting ? barsIn(S.shapes)[0] : scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
+  const { scale, y } = lanes[row], b = mod(beat, counting ? barsIn(ruler())[0] : scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
   const up = calm.matches ? 0 : Math.exp(-(b - c.at) * 60 / bpmNow() / .12); if (counting) chip(c, TOP + row * laneH + y + middle());
   if (i === lanes[row].now) return; lanes[row].now = i;
-  if (c.n === 1 && up > .3) $('crown').children[S.shapes[mainOnes()[0]].bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
+  if (c.n === 1 && up > .3) $('crown').children[topOne().bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
 }
 /** The ring of light under a pointer. It is drawn with the marks, so it is always a circle exactly round one, clear of the line above, and goes along when the mark is dragged. */
 const haloSize = lane => Math.min(12.5, lane.len * .6); let hand, halos = [], haloed = 0;
@@ -1528,12 +1545,12 @@ function flowOn(now) {
   }
   place();
 }
-const reaches = row => Array.from({ length: MAX_STEPS }, (_, j) => j + 1 === S.shapes[row].hits.length ? S.shapes[row] : lengthen(S.shapes, row, j + 1)).filter(Boolean);
+const reaches = (row, shapes = S.shapes) => Array.from({ length: MAX_STEPS }, (_, j) => j + 1 === shapes[row].hits.length ? shapes[row] : lengthen(shapes, row, j + 1)).filter(Boolean);
 /** One pull is one step for Undo, however long it lasts. 'base' is the pattern as it was, so what is cut off comes back as long as the end is held. */
 function pullTo({ row, key, base }, to) {
   if (!to || to.hits.length === S.shapes[row].hits.length) return; if (key === lastKey) lastAt = performance.now();
   const spot = () => { const { x, up } = whereIs(row, shownBeat()); return { x, up }; }, was = playing && !calm.matches && spot();
-  sel = row; chosenBar = barsOf(to).length - 1; metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
+  sel = row; chosenBar = barsOf(to).length - 1; hold(row, base); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
   if (was) { const is = spot(), now = performance.now(), old = slips[row], e = old ? Math.exp((old.at - now) / 70) : 0; slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) }; }
 }
 const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * 5 + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
@@ -1550,7 +1567,7 @@ function follow(ms = 0) {
   flow.room = room = Math.max(room, flow.beats * flow.stretch); pullTo(pull, to);
 }
 function letGo() {
-  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + REST_AFTER; placeNear(); if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); } wake();
+  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + REST_AFTER; placeNear(); free(); if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); } wake();
 }
 /** The knob whose end the pointer is near comes to light. Once there, it stays a little further out, so that it never flickers on the border. */
 let pointer = null;
@@ -1563,7 +1580,7 @@ for (const t of ['pointermove', 'pointerdown', 'pointerleave']) board.addEventLi
 function endOf(row) {
   const b = make('button', { type: 'button', className: 'end', innerHTML: '<svg viewBox="0 0 24 24"><path d="m9.5 8.500-3.500 3.500 3.500 3.500"/><path d="m14.500 8.500 3.500 3.500-3.500 3.500"/></svg>' }); attr(b, 'role', 'slider'); attr(b, 'aria-valuemin', 1); attr(b, 'aria-valuemax', MAX_STEPS);
   b.addEventListener('pointerdown', e => {
-    if (e.button || pull) return; b.setPointerCapture(e.pointerId); b.classList.add('held'); if (sel !== row) { sel = row; changed(); }
+    if (e.button || pull) return; free(); b.setPointerCapture(e.pointerId); b.classList.add('held'); if (sel !== row) { sel = row; changed(); }
     startFlow(row, true);
     pull = { b, row, id: e.pointerId, key: 'end' + e.timeStamp, base: S.shapes, all: reaches(row), x: e.clientX, off: e.clientX - board.getBoundingClientRect().left - x0 - lanes[row].wide };
   });
@@ -1571,9 +1588,10 @@ function endOf(row) {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (pull?.id === e.pointerId) letGo(); });
   b.addEventListener('keydown', e => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (pull) return;
-    const n = S.shapes[row].hits.length, all = reaches(row), to = d > 0 ? all.find(o => o.hits.length > n) : all.findLast(o => o.hits.length < n); if (!to) { if (!e.repeat) wall(b, d); return; }
-    if (!calm.matches) startFlow(row); pullTo({ row, key: 'end' + row, base: S.shapes }, to);
+    const n = S.shapes[row].hits.length, base = ruler(), all = reaches(row, base), to = d > 0 ? all.find(o => o.hits.length > n) : all.findLast(o => o.hits.length < n); if (!to) { if (!e.repeat) wall(b, d); return; }
+    if (!calm.matches) startFlow(row); pullTo({ row, key: 'end' + row, base }, to); if (held) { clearTimeout(held.timer); held.timer = setTimeout(free, 900); }
   });
+  b.addEventListener('blur', () => { if (!pull && !isOpen) free(); });
   return b;
 }
 function placeEnds() {
@@ -1718,7 +1736,7 @@ const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full);
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('play', toggle);
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
-on('bAdd', () => addShape({ ...blank(S.shapes, S.shapes[mainOnes()[0]]), snd: freeSound() }));
+on('bAdd', () => addShape({ ...blank(S.shapes, topOne()), snd: freeSound() }));
 on('bCopy', () => addShape({ ...structuredClone(cur()), snd: freeSound() }));
 on('bRemove', () => metred('remove' + performance.now(), () => { last.splice(sel, 1); S.shapes.splice(sel, 1); if (sel) sel--; }));
 for (const [id, by] of [['bEarlier', -1], ['bLater', 1]]) {      // a finger that rests on it is told what it does, as a mouse is
@@ -1731,7 +1749,7 @@ on('bEven', () => edit('even' + performance.now(), () => { const s = cur(); s.hi
 on('bMirror', () => { const moved = shiftOf(sel); rearrange('mirror' + performance.now(), i => 2 * moved - i, -1); });
 on('bUndo', () => travel(past, future)); on('bRedo', () => travel(future, past));
 /** A clean sheet: one empty shape in the main metre, at the same tempo. One step back brings everything again. */
-on('bClear', () => metred('clear' + performance.now(), () => { S.shapes = settle([blank(S.shapes, S.shapes[mainOnes()[0]])]); sel = chosenBar = 0; last.length = 0; }));
+on('bClear', () => metred('clear' + performance.now(), () => { S.shapes = settle([blank(S.shapes, topOne())]); sel = chosenBar = 0; last.length = 0; }));
 const throwDice = () => metred('dice' + performance.now(), () => { S.shapes = dice(); sel = Math.min(1, S.shapes.length - 1); last.length = 0; });
 $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +e.target.value; }));
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
@@ -1760,12 +1778,12 @@ function setMetre(key, top, bottom, groups, dry) {
   const next = shapes.map((s, i) => i === sel && solo ? { ...s.own && s.bars && inBar(s, q, mine) || mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
   if (next.includes(null)) return; if (dry) return true;
   if (left?.sel !== sel || left.made !== made) left = null; if (solo && main.includes(sel)) left = { sel, shape: cur() };
-  metred(key + sel, () => { S.shapes = next; }); if (left) left.made = JSON.stringify(S.shapes);
+  if (solo) hold(sel); metred(key + sel, () => { S.shapes = next; }); if (left) left.made = JSON.stringify(S.shapes);
 }
 const inBar = (s, q, p) => p && join(s, pieces(s).map((o, i) => i === q ? p : o));
 /** The chosen shape goes back to the common metre. If nothing else has changed since it left (`left`), it is again just as it was. */
 function rejoin() {
-  const like = S.shapes[mainOnes()[0]], signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), m = metreOf(S.shapes, piece(old, barNow())), n = old.hits.length / m.bars;
+  const like = topOne(), signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), m = metreOf(S.shapes, piece(old, barNow())), n = old.hits.length / m.bars;
   const to = (s, was, { top, per, groups, note }) => per ? remetre(s, was, top, per, groups, note) : null, one = m.bars > 1 && whole(n) ? { ...old, hits: old.hits.slice(0, n), beats: old.beats / m.bars, nudge: {} } : old;
   const near = old.bars && !same && reaches(sel).filter(o => !o.own).sort((a, b) => Math.abs(a.beats - old.beats) - Math.abs(b.beats - old.beats))[0];      // bars pulled out of the common metre get as many whole ones as are nearest
   const all = like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : near ? near : all ? all.includes(null) ? null : join(old, all) : to(old, m, signs[0]);
@@ -1789,14 +1807,14 @@ const metreBox = $('metre');
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on; lastKey = '';      // what is changed in another opening of the window is another step for Undo
-  if (on) { opener = by; const main = mainOnes(); solo = !by.closest('#crown') && (main.length > 1 || main[0] !== sel); }      // the last shape in the common metre is the common metre
-  if (!on && tied(S.shapes) !== S.shapes) changed(); paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
+  if (on) { opener = by; solo = !by.closest('#crown') && S.shapes.length > 1; }
+  if (!on) { free(); if (tied(S.shapes) !== S.shapes) changed(); } paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
 /** The signatures above everything: one, or one for each bar where the metre changes. */
 function signButton(q) {
   const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => {
-    const main = mainOnes(), here = main.includes(sel) && barNow() === q && !solo, was = isOpen; if (!main.includes(sel)) sel = main[0]; if (!opener?.closest('#crown')) showMetre(false);
+    if (!opener?.closest('#crown')) showMetre(false); const main = mainOnes(), here = main.includes(sel) && barNow() === q && !solo, was = isOpen; if (!main.includes(sel)) sel = main[0];
     chosenBar = q; if (was && here) showMetre(false); else { changed(); showMetre(true, b, !e.detail); }
   } }); if (!q) b.id = 'bMetre'; return b;
 }
@@ -1814,7 +1832,7 @@ for (const t of ['mousedown', 'click']) addEventListener(t, e => { if (shut && e
 /* Patterns */
 function use(g) { edit('use' + performance.now(), () => { const c = cleanGroove(g); S.shapes = settle(c.shapes); S.asked = c.asked; setBpm(c.bpm); sel = chosenBar = 0; last.length = 0; }); $('patterns').hidePopover(); }
 function card(name, g, drop) {      // the metre is said, not shown: no digits in this window
-  const { shapes } = cleanGroove(g), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }))); attr(c.firstChild, 'aria-label', [name, ...pieces(shapes[mainOnes(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom).map(signOf)].join(', '));
+  const { shapes } = cleanGroove(g), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }))); attr(c.firstChild, 'aria-label', [name, ...pieces(shapes[mainOf(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom).map(signOf)].join(', '));
   if (drop) { const b = make('button', { type: 'button', className: 'drop', textContent: '×', onclick: drop }); b.setAttribute('aria-label', `${W.drop}: ${name}`); c.append(b); }
   return c;
 }
@@ -1891,7 +1909,7 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(S.shapes), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
+  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(ruler()), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = able ? sw + '%' : W.noSwing;
@@ -1908,7 +1926,7 @@ function showSign(button, m, open) {
 /** What stands in the window of the metre. */
 function paintMetre() {
   if (!isOpen) return; const m = metreNow(), main = mainOnes();
-  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14); $('bSame').textContent = `${W.same}: ${pieces(S.shapes[main[0]]).map(p => signOf(metreFor(p))).join(' + ')}`; $('bSame').disabled = main.includes(sel);
+  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14); $('bSame').textContent = `${W.same}: ${pieces(topOne()).map(p => signOf(metreFor(p))).join(' + ')}`; $('bSame').disabled = main.includes(sel);
   const many = barsOf(cur()).length, ours = main.includes(sel) && !!m.bottom; $('bMore').disabled = !ours; attr($('bMore'), 'aria-disabled', ours && !addBar(main.map(i => S.shapes[i]))); $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
   READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
 }
