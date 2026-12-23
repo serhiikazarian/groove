@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.66
+
+- **No more light speck above Play.** While the ring round it was empty, a graphics card could let a dot of the filled colour through at the very top
+
 ## 1.65
 
 - **The laws of music now guard every release.** Metres, strong beats, tempo, swing, drift, the count-in, Silence, links and MIDI files are held to music theory by tests of their own, also after long chains of random actions. If one law is broken, the new version does not go live. The tests found what follows
