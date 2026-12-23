@@ -4,7 +4,7 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.46
 
-- **Play is green.** It was the same blue as the square of the knock, and the two ran together. Now no shape shares its colour
+- **Play is cream on the dark page and black on the light one,** like the large time signature. It was the same blue as the jumping square, and the two ran together
 
 ## 1.45
 
