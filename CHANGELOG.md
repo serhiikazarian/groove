@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.42
+
+- **Shapes that all share one metre belong together again.** Give every shape 7/8, one after another, and a change of the large signature now changes them all. Until now it moved only one of them, though all read 7/8. As long as one shape is in another metre, the large signature stays as it is
+- Shapes with the same signature but other strong beats, 2+2+3 beside 3+2+2, keep them, and each count is set on its own
+
 ## 1.41
 
 - **The hint for *Steps* uses the numbers one sees.** Eight steps in 10/8 were *4 steps to 5 counts*, the same thing halved, though neither number is on the screen. Now they are *8 steps to 10 eighth notes*: the steps as in the field, the notes as in the time signature. So it is in every metre, 5/4 and 7/16 too

@@ -369,7 +369,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.41</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.42</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -494,7 +494,9 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
 
 /** The metre of a bar, also where no note fits: then every step is a count. */
 const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 32), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
-const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), m.groups, s.bars && m.bars].join(':'); }).join('+');
+const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), s.bars && m.bars].join(':'); }).join('+');
+/** A metre of one's own differs from the others'. Where all shapes have come to the same one, it is the main metre again, and none has its own; each keeps its strong beats. */
+const tied = shapes => shapes.some(s => s.own) && new Set(shapes.map(s => signsOf(s, shapes))).size === 1 ? shapes.map(({ own, ...s }) => s) : shapes;
 /** The rows of the shapes in the main metre: the one that most shapes without a metre of their own share, or else that of the first. */
 function mainOf(shapes) {
   const by = {}, many = a => shapes[a[0]].bars ? 9 : a.length, none = shapes.every(s => s.own); shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
@@ -721,7 +723,7 @@ function cleanGroove(g) {
   g ??= {};
   const shapes = (Array.isArray(g.shapes) ? g.shapes : []).slice(0, MAX_SHAPES).map(cleanShape);
   const [bpm, k] = Array.isArray(g.asked) ? g.asked : [];
-  return { bpm: cleanBpm(g.bpm), ...k > 0 && k < 99 && { asked: [cleanBpm(bpm), k] }, shapes: shapes.length ? shapes : [cleanShape({ hits: '2111' })] };
+  return { bpm: cleanBpm(g.bpm), ...k > 0 && k < 99 && { asked: [cleanBpm(bpm), k] }, shapes: shapes.length ? tied(shapes) : [cleanShape({ hits: '2111' })] };
 }
 /** In a link the length of a loop is a number of beats or, below zero, of steps in a beat, as it was before lengths could be broken numbers. The metre is there only if chosen by hand; a note of its own number is below zero, after the groups. Where the metre changes, 0 stands in its place, and after it the bars: steps, beats, metre. The last is 1 if the shape has a metre of its own. */
 const lengthOf = s => { const div = +(s.hits.length / s.beats).toFixed(6); return Number.isInteger(s.beats) || !Number.isInteger(div) || div > MAX_DIV ? s.beats : -div; };
@@ -927,7 +929,7 @@ function edit(key, fn) {
   changed();
 }
 function travel(from, to) { if (!from.length) return; to.push(JSON.stringify(S)); unbook(); const { bpm } = S; S = JSON.parse(from.pop()); lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
-function changed() { const old = lanes; sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
+function changed() { const old = lanes; if (!isOpen) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -1001,11 +1003,13 @@ function playAt(bpm) { if (!playing) return; const at = { time: timeOf(head), be
 function setClimb(fn) { unbook(); fn(); playAt(rate[0] && playing ? Math.min(anchors.at(-1).bpm, goalBpm()) : S.bpm); pump(); paint(); }
 const setTempo = (v, by = 0) => edit('bpm', () => { delete S.asked; setBpm((by > 0 ? Math.floor(v) : by < 0 ? Math.ceil(v) : v) / pace()); });
 /** A change that may give the tempo another note, as a new metre does. The number goes to the nearest whole one, and so does the speed, by a hair: what is shown is what sounds. `asked` is the tempo set by hand and its note, so that coming back to that note brings back exactly that tempo. A tempo that has climbed stays as high as it is. */
-const metred = (key, fn) => edit(key, () => {
+const metred = (key, fn) => edit(key, () => paced(fn)), paced = fn => {
   const was = pace(), high = rate[0] && playing ? anchors.at(-1).bpm : 0, up = high > S.bpm + .01; fn(); const k = pace(), [bpm, k0] = S.asked || [S.bpm, was], same = (a, b) => Math.abs(a - b) < 1e-9; if (same(k, was)) return;
   if (same(k, k0)) { delete S.asked; setBpm(bpm); } else { S.asked = [bpm, k0]; setBpm(nearest(bpm)); }
   if (up) playAt(Math.max(S.bpm, nearest(high)));
-});
+};
+/** Shapes that all share one metre belong together again (`tied`). Not while the window of the metre is open: there one may only be passing through. It is no change of its own for Undo. */
+function tie() { const next = tied(S.shapes); if (next !== S.shapes) { unbook(); paced(() => { S.shapes = next; }); } }
 /** A tempo set by hand is the pattern's own from then on, and a climb starts anew from it. */
 function setBpm(v) { S.bpm = cleanBpm(v); playAt(S.bpm); }
 let tickerUrl;
@@ -1398,7 +1402,7 @@ function stepAt({ at, n, wide }, x) { const turn = Math.floor(x / wide); x -= tu
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
 $('lanes').addEventListener('click', e => {
   const b = e.target.closest('.count'); if (!b) return; showMetre(false);
-  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !main.includes(row); const other = solo ? sel !== row : !main.includes(sel); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
+  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
   const m = metreNow(); setMetre('pier' + c.n, m.top, m.bottom, prop(m.groups, c.n - 1));
 });
 $('lanes').addEventListener('keydown', e => {
@@ -1553,9 +1557,11 @@ let isOpen = false, left = null, opener, solo = false;      // solo: the change 
 const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
 const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
-/** `dry` only asks if it can be done. */
+/** Whether two shapes have the same strong beats in a bar, and so one count. */
+const alike = (i, j, q) => String(metreFor(piece(S.shapes[i], q)).groups) === String(metreFor(piece(S.shapes[j], q)).groups);
+/** `dry` only asks if it can be done. A strong beat set on a count is set only where that count is shared. */
 function setMetre(key, top, bottom, groups, dry) {
-  const { shapes } = S, q = barNow(), main = mainOnes(), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
+  const { shapes } = S, q = barNow(), main = mainOnes().filter(i => !key.startsWith('pier') || alike(i, sel, q)), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
   if (Math.abs(cleanBeats(top / per) - top / per) > 1e-9) return;
   const move = (s, groups) => { const p = piece(s, q); return remetre(p, metreOf(shapes, p), top, per, groups, note); }, mine = move(cur(), groups); if (!mine) return;
   const next = shapes.map((s, i) => i === sel && solo ? { ...mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
@@ -1590,7 +1596,7 @@ const metreBox = $('metre');
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on;
   if (on) { opener = by; const main = mainOnes(); solo = !by.closest('#crown') && (main.length > 1 || main[0] !== sel); }      // the last shape in the common metre is the common metre
-  paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
+  if (!on && tied(S.shapes) !== S.shapes) changed(); paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
 /** The signatures above everything: one, or one for each bar where the metre changes. */

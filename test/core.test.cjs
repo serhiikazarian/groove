@@ -73,9 +73,12 @@ eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5
 const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
 const dal=x.addBar(x.PRESETS.find(p=>p.en==='Daldala').shapes.map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
+// shapes that have all come to one metre share it again, each with its own strong beats; while one is elsewhere, nothing changes
+{const v=(groups,own,per=2)=>s({hits:'1'.repeat(groups.reduce((a,b)=>a+b)),beats:groups.reduce((a,b)=>a+b)/per,metre:{groups,per},own}),shapes=[v([2,2,3],true),v([3,2,2],true),v([2,2,3])],other=[...shapes,v([2,2],false,1)];
+eq(x.cleanGroove(J({shapes})).shapes,shapes.map(({own,...o})=>o));eq(x.cleanGroove(J({shapes:other})).shapes,J(other).map(s))}
 // every other metre and back gives the very same shape, straight or by way of a third, also through storage; what was set meanwhile stays, and a hit past the shorter bar is there when it is long again
 {const go=(o,sign,groups)=>{const [top,low]=sign.split('/').map(Number),v=x.remetre(o,x.metreOf([o],o),top,low===20?5:low/4,groups,low===20?20:undefined);return v&&x.cleanGroove(J({shapes:[v]})).shapes[0]},bare=o=>J({...o,metre:{...o.metre,was:0}}),plain=o=>bare(s(o));
-const set=(o,j,c)=>s({...o,hits:o.hits.slice(0,j)+c+o.hits.slice(j+1)}),rows=x.PRESETS.flatMap(p=>p.shapes).filter(o=>x.metreOf([o],o).per%1.5),signs=['2/4','3/4','5/4','5/8','7/8','9/8','7/16','13/20','12/8'];
+const set=(o,j,c)=>s({...o,hits:o.hits.slice(0,j)+c+o.hits.slice(j+1)}),rows=x.PRESETS.flatMap(p=>p.shapes).map(({own,...o})=>o).filter(o=>x.metreOf([o],o).per%1.5),signs=['2/4','3/4','5/4','5/8','7/8','9/8','7/16','13/20','12/8'];
 for(const o of rows){const m=x.metreOf([o],o),home=m.top+'/'+m.bottom;for(const a of signs)for(const b of [a,'3/4','7/16']){const far=go(o,a);if(!far)continue;const on=go(far,b)||far;eq(bare(go(on,home)),plain(o),[o.hits,home,a,b].join(' '))}}
 const clave=s({...x.turn('clack','1001001000101000',4),metre:{groups:[2,2],per:1}});let t=go(clave,'3/4');eq(t.hits,'100100100010');t=set(t,1,'2');eq(go(t,'4/4').hits,'1201001000101000');
 t=set(go(clave,'5/4'),18,'1');eq([go(go(t,'4/4'),'5/4').hits,go(go(t,'3/4'),'4/4').hits],['10010010001010000010','1001001000101000']);

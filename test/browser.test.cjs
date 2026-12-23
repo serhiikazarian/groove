@@ -95,6 +95,10 @@ const parts = {
     // from above, the metre changes for no shape that has its own
     await use(11); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,4,4');
     await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,4,4'); await p.keyboard.press('Escape');
+    // shapes that have come to one metre one by one are changed together again; passing through it with the window open ties nothing
+    await use(4); for (const i of [1, 2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); }
+    assert.equal(await lengths(), '3.5,3.5,3.5'); await p.click('#bMetre'); await p.click('#picks button:nth-child(4)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '5,5,5');
+    for (const l of ['3.5,3.5,3.5', '3.5,3.5,4', '3.5,4,4']) { await p.click('#bUndo'); assert.equal(await lengths(), l); } await p.click('#bMetre'); for (const l of ['3.5,3.5,3.5', '3.5,4,4']) { await p.click(`#picks button:nth-child(${l.endsWith('4') ? 3 : 7})`); assert.equal(await lengths(), l); } await p.keyboard.press('Escape');
     // one bar more, in 7/8: all shapes get it, its steps are counted alone, and a tap falls on the right step
     await use(4); await p.click('#bMetre'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
     const was7 = await hits(0); await p.click('.lane:nth-child(1) .step:nth-child(10)'); assert.deepEqual([...await hits(0)].flatMap((c, i) => c === was7[i] ? [] : [i]), [9]);
