@@ -20,7 +20,7 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a shape's name | chooses it; its settings are below |
 | Pull the knob at the end of a track, seen when the pointer is near | makes it longer or shorter by whole steps, and its metre follows: 4/4 and a sixteenth are 17/16. Arrow keys do it too |
 | **steps** | into how many equal parts the bar is cut. Rest on it for a second to see what one part is: eighths, a triplet, a quintuplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
-| Tap a time signature | opens a window where it is chosen. The large one is the main metre; the small one is for the chosen shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
+| Tap a time signature | opens a window where it is chosen. The large one is the main metre, and it goes with the thud if there is one; the small one is for the chosen shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, spreading the hits evenly (three over 8 steps become 3+3+2), mirroring, copying the shape, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
 Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. The main one stands large above everything. The chosen shape shows its own, small: pale while it follows the main metre, raised if it has another. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler.

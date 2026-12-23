@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.60
+
+- **The large time signature goes with the thud.** Pull only the thud from 4/4 to 12 steps and 3/2 stands at the top, while the other shapes keep playing 4/4 and show it small. Up to now the large one stayed 4/4 as long as any shape played it. If there are several thuds, the top one leads
+- The tempo counts the beat of the new metre, so ♩ 112 becomes a half note at 56, just as fast. The count-in, Silence and an exported MIDI file go by the thud's bar too
+- Patterns without a thud work as before, and none of the ready patterns has changed. Saved patterns and links follow the new rule
+
 ## 1.59
 
 - **The thud is on top wherever a pattern comes from:** the one left from last time, your saved ones, one from a link. Up to now only the ready patterns had it there, so a page opened again could still begin with the knock. A thud you add goes to the top, and so does a shape you turn into one, if there is no thud above. Sound, metre and tempo stay as they were
