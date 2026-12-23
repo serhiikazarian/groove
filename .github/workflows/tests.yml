@@ -30,6 +30,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # Several sessions work at once. A release that would run over somebody else's stops here: tools/guard.cjs.
+  # On main it is never skipped, for main may have changed since the branch passed
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0      # all branches and releases, to compare with
+      - run: node tools/guard.cjs
+        env:
+          BEFORE: ${{ github.event.before }}
+
   core:
     needs: passed
     if: ${{ !cancelled() && needs.passed.outputs.already != 'yes' }}
@@ -65,10 +78,10 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
 
-  # What is on main goes live once every test has passed. Until the owner sets Settings > Pages > Source to "GitHub Actions", GitHub publishes main by itself and this does nothing
+  # What is on main goes live once the guard and every test have passed. Until the owner sets Settings > Pages > Source to "GitHub Actions", GitHub publishes main by itself and this does nothing
   publish:
-    needs: [passed, core, browser]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.passed.outputs.already == 'yes' || (needs.core.result == 'success' && needs.browser.result == 'success')) }}
+    needs: [guard, passed, core, browser]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.guard.result == 'success' && (needs.passed.outputs.already == 'yes' || (needs.core.result == 'success' && needs.browser.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

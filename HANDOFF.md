@@ -15,6 +15,7 @@ No feature is half-built. The page is <https://serhiikazarian.github.io/groove/>
 | `test/theory.cjs` | The laws of music that the page must keep, written apart from it, with their sources. What theory leaves open is marked `OURS` |
 | `test/theory.test.cjs` | Holds the arithmetic, the ready patterns, the dice, links and MIDI files to these laws. Needs only Node |
 | `test/walk.cjs` | Random walks through the page for `browser.test.cjs laws`: after every action what is seen and heard is held to the same laws |
+| `tools/guard.cjs` | Stops a release that would run over another session's: old `main`, a taken number, changes silently undone. Run by GitHub on every push and before going live, and by hand before shipping |
 | `tools/release.sh` | Makes the release on GitHub from the top of `CHANGELOG.md`. Run by GitHub |
 | `LICENSE`, `font/OFL.txt` | MIT for the code; the licence of the typeface, Jost, which must travel with the font and stay out of the top folder, or GitHub takes it for the licence of the project |
 

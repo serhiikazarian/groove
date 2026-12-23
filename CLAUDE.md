@@ -20,11 +20,14 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## Shipping
 
 - Work on a branch, and touch `main` only when the owner says to ship. A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was.
-- To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, then push the same commit to `main`. Not earlier, or everything is tested again. GitHub makes the tag and the release. Check that the live page is the new one.
+- To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, run `node tools/guard.cjs ship`, then push the same commit to `main`, never with force. Not earlier, or everything is tested again. GitHub makes the tag and the release. Check that the live page is the new one.
 - Notes alone (`*.md`) need no new version: the same page is published again and no release is made.
 
 ## Several sessions at once
 
 - Almost everything is in `index.html`, so only one session at a time changes it. The others look for faults, do research, tests or notes, or take turns.
 - Each session has its own branch from the newest `main` and sees only what others have pushed. Before merging, bring the newest `main` in and run the tests once.
+- `tools/guard.cjs` holds every release to this, here and on GitHub, and the site stays as it was if it says STOP: the newest `main` is in it, its number is higher than the live one, nothing from the last eight releases has gone back to what it was. Do what it says; never weaken it or go round it to get a release out.
+- Never copy a whole older `index.html` over the newer one. If something is taken back on purpose, a commit message says so on a line of its own, `Undoes 1.74: why`, and only for what the owner asked for.
+- The number belongs to whoever goes live first. The next one brings in `main` and takes a higher number.
 - One session ships. The others never touch `main` or `CHANGELOG.md`; they report what their branch does.
