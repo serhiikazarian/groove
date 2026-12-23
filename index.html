@@ -154,7 +154,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .end.held { cursor: grabbing; } .end.held svg { scale: 1.12; color: var(--ground); background: var(--ink); } .end.held path { translate: -1.5px; } .end.held path + path { translate: 1.5px; }
 @media (hover: hover) { .end:hover path { translate: -1.5px; } .end:hover path + path { translate: 1.5px; } }
 
-.under .pill { flex: none; }
+/* Add a shape: a plus right where the new shape will stand, on the first beat, and the words among the names. Only the plus is raised and answers; as a pill it looked like one more signature. */
+#bAdd { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(var(--x0) - var(--gut) + 20px); height: 40px; scale: none; white-space: nowrap; }
+#bAdd svg { flex: none; width: 40px; height: 40px; padding: 7px; border-radius: 50%; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); transition: scale var(--spring); }
+@media (hover: hover) { #bAdd:not([aria-disabled=true]):hover svg { scale: 1.12; } } #bAdd:active svg { scale: .94; background: var(--sunk); box-shadow: var(--shadow-pressed); }
+@media (any-pointer: coarse) { #bAdd::after { content: ''; position: absolute; inset: -4px -3px; } }
 .under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
 /* It begins beside the button, so that its start stays put when the numbers in it change. */
 #meet { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
@@ -287,6 +291,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .metre { height: 26.6px; } .metre i { height: 34px; }
   .signs { display: flex; gap: 5px; left: auto; top: 4px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
+  #bAdd { flex-direction: row-reverse; width: auto; margin-left: calc(var(--x0) - var(--gut) - 20px); }
   .transport { gap: 12px; }
   .tempo button { width: 42px; } #tap { padding-inline: 17px; }
   #toast { bottom: calc(var(--foot, 160px) + 12px); }
@@ -298,7 +303,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
 @media (max-width: 420px) { header { gap: 6px; } #bOpen { padding-inline: 11px; } h1 { font-size: min(26px, 22.7vw - 65px); } }
 @media (max-width: 400px) { #tap { padding-inline: 13px; } .tempo input { font-size: 32.3px; } }
 @media (max-width: 360px) { #bSound span { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 30px; } .tempo input { font-size: 26.6px; } .tempo .long { font-size: 20px; width: 4.1ch; } .tempo button { width: 32px; } #tempoNote { width: 19px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 139px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 30px; } header { gap: 4px; } h1 { font-size: clamp(16px, 23.2vw - 58.5px, 24px); } #bOpen { padding-inline: 8px; } header .pill.icon, #bClear { width: 34px; } }      /* the whole name beside the buttons */
-@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre { animation: none !important; } button, .sounds i { scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre { animation: none !important; } button, .sounds i, #bAdd svg { scale: none !important; } }
 /* Where Swing cannot work, the reason stands in place of the slider. */
 .line:has(:disabled) { color: var(--muted); } .line :disabled { display: none; } .line :disabled + output { grid-column: span 2; text-align: left; }
 </style>
@@ -321,7 +326,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <canvas id="air" aria-hidden="true"></canvas>
 </div>
 <div class="under">
-  <button class="pill" id="bAdd" data-t="add">Add a shape</button>
+  <button id="bAdd"><span data-t="add">Add a shape</span><svg viewBox="-2 -2 28 28"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
   <p id="meet"></p>
 </div>
 
@@ -377,7 +382,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.69</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.70</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1189,7 +1194,7 @@ function layout() {
   laneH = rising ? rising.shut + (rising.open - rising.shut) * rising.p : Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : 84, narrow ? 170 : 260)); tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
   size = clamp((laneH - headH) * .26, 22, 48); crest = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
-  x0 = gut + (narrow ? 16 : wide + 28); x1 = w - ROOM - (narrow ? 0 : gut);
+  x0 = gut + (narrow ? 16 : wide + 28); root.style.setProperty('--x0', x0 + 'px'); x1 = w - ROOM - (narrow ? 0 : gut);
   place(); box.classList.toggle('roomy', laneH >= 100); placeCounts();
   const h = TOP + n * laneH; board.style.height = h + 'px';
   const high = rising ? TOP + n * rising.shut : h; under.style.height = over.style.height = high + 'px'; fit(under, R, w, high); const dpr = fit(over, G, w, high); if (dpr !== sharp) { sharp = dpr; drawIcons(); }      // a new size in every picture of Fine-tune opening would be slow

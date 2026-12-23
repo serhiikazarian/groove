@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.70
+
+- **Add a shape looks different:** a round plus right where the new shape will stand, under the first beat, and the words among the names. As a dark pill it was easily taken for one more time signature
+- *Surprise me* leaves the top shape chosen, the thud if there is one. It used to choose the second
+
 ## 1.69
 
 - **One main time signature instead of two.** The large one above everything is gone: the main metre stands beside the thud and changes for all shapes that share it. Any other signature changes its own shape alone. Without a thud the main metre stands beside the first shape that plays it, and the floors have more room
