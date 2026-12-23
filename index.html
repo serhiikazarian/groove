@@ -81,9 +81,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 /* To the eye a sunk button stands lower. Its words go down with it, or they seem to jump up. */
 .pill:active:not(:disabled), .pill[aria-expanded=true], .sign:active, .sign:is([aria-expanded=true], [aria-checked=true]) { padding-top: 2px; }
 /* What can be pressed answers the hand like a spring, under a pointer too: every button but the steps and strokes of the board, which light up. In .sounds it is the shape that grows. What has edges grows by the same few pixels whatever its width (`pointerover`). */
-button:not(.step, .count), .sounds i { transition: scale var(--spring); }
-@media (hover: hover) { button:not(.step, .count, .sounds *):hover { scale: var(--grow, 1.06); } }
-button:not(.step, .count):active { scale: .94; } button:disabled { scale: none !important; } button[aria-disabled=true] { --grow: 1 !important; }
+button:not(.step, .count, .end), .sounds i { transition: scale var(--spring); }
+@media (hover: hover) { button:not(.step, .count, .end, .sounds *):hover { scale: var(--grow, 1.06); } }
+button:not(.step, .count, .end):active { scale: .94; } button:disabled { scale: none !important; } button[aria-disabled=true] { --grow: 1 !important; }
 .stepper button { --grow: 1.22; } .drop.drop { --grow: 1.2; } .mute { --grow: 1.12; } .pick { transform-origin: 0 50%; }
 .pill.icon { width: 40px; padding: 0; display: inline-grid; place-items: center; }
 #bClear svg { display: none; }
@@ -148,10 +148,11 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
 .count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } .count::after { content: attr(data-n); position: absolute; top: 1px; height: 26px; left: calc(50% - 6px); padding: 0 7px 0 11px; border-radius: 9px; text-align: left; font-weight: 600; font-size: 17px; line-height: 28px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; }
-/* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps, where nothing else ever stands. */
-.end { position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; }
-.end svg { position: absolute; left: 10px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; transition: scale .3s cubic-bezier(.3, 1.5, .5, 1), color .15s, background .15s; } .end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
-.sel .end svg, .end:focus-visible svg { color: var(--ink); } .end:focus-visible { outline: none; } .end:focus-visible svg { outline: 2px solid var(--knock); } .off .end { opacity: .5; }
+/* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps, where nothing else ever stands. It is seen only while a pointer is near the end, or it is held or has the focus; where there is no pointer, the chosen shape shows its own. */
+.end { position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .45s ease .12s; }
+.end.near, .end.held, .end:focus-visible { opacity: 1; transition: opacity .24s ease; } .off .end:is(.near, .held) { opacity: .5; } @media (hover: none) { .sel .end { opacity: .8; } }
+.end svg { position: absolute; left: 10px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; scale: .7; transition: scale .4s cubic-bezier(.3, 1.1, .5, 1), color .2s, background .2s; } .end.near svg, .end:focus-visible svg { scale: 1; } @media (hover: none) { .end svg { scale: 1; } } .end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
+.sel .end svg, .end:focus-visible svg { color: var(--ink); } .end:focus-visible { outline: none; } .end:focus-visible svg { outline: 2px solid var(--knock); }
 .end.held { cursor: grabbing; } .end.held svg { scale: 1.12; color: var(--ground); background: var(--ink); } .end.held path { translate: -1.5px; } .end.held path + path { translate: 1.5px; }
 @media (hover: hover) { .end:hover path { translate: -1.5px; } .end:hover path + path { translate: 1.5px; } }
 
@@ -1277,7 +1278,7 @@ function drawFloor(turns, now) {
   S.shapes.forEach((s, row) => {
     const lane = lanes[row], { T, k, wide, more, weigh } = lane, y = floorY(row), turn = turns[row], from = turn * T, faint = strength(s), inside = x => clamp((wide - x) / 6, 0, 1);
     R.save(); R.beginPath(); R.rect(x0, 0, wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane);
-    const arcs = jumps(s, turn).map(j => { const a = j.from - from, b = j.to - from, on = b > T - 1e-6; return { id: a < -1e-6 ? 'in' + near3(b) : near3(a) + (on ? 'on' : ':' + near3(b)), a: a < -1e-6 ? a - more : a, b: on ? b + more : b, up: lift(row, j, now) }; });
+    const arcs = jumps(s, turn).map(j => { const a = j.from - from, b = j.to - from, on = b > T - 1e-6; return { id: a < -1e-6 ? 'in' + near3(b) : near3(a) + (on ? 'on' : ':' + near3(b)), a: a < -1e-6 ? a - more : a, b: on ? Math.max(a, b + more) : b, up: lift(row, j, now) }; });
     for (const { a, b, up, v } of fold('arc' + row, arcs)) { R.globalAlpha = veil(s.snd) * faint * v; arch(R, x0 + a * k, x0 + b * k, y, (height(b - a) + size * SIZE[s.snd] / 2) * up); R.fill(); }
     R.restore(); R.fillStyle = colors.ink;
     for (const { at, v } of fold('line' + row, lane.lines.map(c => ({ id: near3(c.at), at: c.at })))) { const top = headH && lane.y - 12; R.globalAlpha = .8 * v * inside(at * k); R.fillRect(x0 + at * k - 1, TOP + row * laneH + top, 2, laneH - top); }      // the bar line, as in written music
@@ -1299,8 +1300,8 @@ function drawRepeat(row, smile) {
 /** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Only the strong beats and the last one of a bar have a number, and every bar has them. Where it is tight the numbers get smaller, then all but the first go, then the first; the strokes stay. */
 function drawCounts({ scale, y, k }, row, now) {
   const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now), all = (scale || []).map((c, i) => { const from = long(old ? old[i] : c.force); return { ...c, id: near3(c.at), long: from + (long(c.force) - from) * e }; });
-  for (const c of fold('stroke' + row, all, ['long'])) stroke(R, { ...c, x: x0 + c.at * k }, at, c.long, c.v);
-  for (const c of fold('number' + row, all.filter(c => c.shown).map(c => ({ ...c, id: c.id + ':' + c.n })), ['large', 'gap'])) numeral(R, c.n, c.force, x0 + c.at * k + c.gap, at + middle(), c.large, 'left', c.v);
+  for (const c of fold('stroke' + row, all, ['long'], 1.6)) stroke(R, { ...c, x: x0 + c.at * k }, at, c.long, c.v);
+  for (const c of fold('number' + row, all.filter(c => c.shown).map(c => ({ ...c, id: c.id + ':' + c.n })), ['large', 'gap'], 1.6)) numeral(R, c.n, c.force, x0 + c.at * k + c.gap, at + middle(), c.large, 'left', c.v);
 }
 const middle = () => 13.5 - 12.5 * tall, long = force => [9, 15, 25][force] * tall;      // in a low strip they are shorter
 function stroke(c, { x, force }, y, long, v = 1) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = (force ? 1 : .6) * v; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
@@ -1413,7 +1414,7 @@ function frame(now) {
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
   lightBar(beat);
-  hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = 0;
+  hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = flow.ms = 0;
   if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
@@ -1499,29 +1500,31 @@ function placeCounts() {
 }
 /* The end of a floor is a handle. Pulled, it makes the loop longer or shorter by whole steps ('lengthen'), and the metre follows. The end and its knob go with the hand all the time, the pattern takes the nearest whole step, and on letting go the end settles on it. The scale of the board stays while it is held; past the end of the longest floor it grows on, the faster the further the hand is, and everything draws closer together. Then the longest floor fills the board again.
    'flow' is this movement, from the first touch until all is at rest: 'beats' is where the end is, 'q' how far everything else goes in this picture towards its new place. */
-let pull = null, flow = null;
+let pull = null, flow = null; const REST_AFTER = 850;
 const near3 = v => Math.round(v * 1e3), ease = ms => 1 - Math.exp(-ms / 75);
+/** Goes to `to` as a spring that never swings past it does, `w` tells how stiff. It takes along the speed it has, so nothing starts or stops with a jerk. */
+function spring(o, key, to, w, ms) { const t = ms / 1000, e = Math.exp(-w * t), d = o[key] - to, v = o.speed[key] || 0, c = (v + w * d) * t; o.speed[key] = (v - w * c) * e; o[key] = to + (d + c) * e; }
 /** A size that goes softly to its new value while an end is moving, and at once at any other time. */
-function glide(key, to) { if (!flow) return to; const was = flow.sizes[key] ?? to; return flow.sizes[key] = was + (to - was) * flow.q; }
+function glide(key, to) { if (!flow || calm.matches) return to; flow.sizes[key] ??= to; spring(flow.sizes, key, to, 17, flow.ms); return flow.sizes[key]; }
 /** What is drawn on a floor, each thing with `v`, how far it is there. While an end is moving, what is new appears softly, what is gone leaves softly, and `sizes` glide. */
-function fold(key, items, sizes = []) {
+function fold(key, items, sizes = [], slow = 1) {
   if (!flow) return items.map(o => ({ ...o, v: 1 }));
-  const was = flow.seen[key], all = flow.seen[key] = new Map(was), here = new Set;
-  for (const o of items) { const e = was?.get(o.id), next = { ...o, v: e ? e.v + (1 - e.v) * flow.q : was ? flow.q : 1 }; if (e) for (const z of sizes) next[z] = e[z] + (o[z] - e[z]) * flow.q; here.add(o.id); all.set(o.id, next); }
-  for (const [id, e] of all) if (!here.has(id)) { if (e.v < .02) all.delete(id); else all.set(id, { ...e, v: e.v * (1 - flow.q) }); }
+  const q = 1 - (1 - flow.q) ** (1 / slow), was = flow.seen[key], all = flow.seen[key] = new Map(was), here = new Set;
+  for (const o of items) { const e = was?.get(o.id), next = { ...o, v: e ? e.v + (1 - e.v) * q : was ? q : 1 }; if (e) for (const z of sizes) next[z] = e[z] + (o[z] - e[z]) * flow.q; here.add(o.id); all.set(o.id, next); }
+  for (const [id, e] of all) if (!here.has(id)) { if (e.v < .02) all.delete(id); else all.set(id, { ...e, v: e.v * (1 - q) }); }
   return [...all.values()];
 }
 function startFlow(row, held) {
-  const { T, more, k } = lanes[row], now = performance.now(), { sizes, seen } = flow || { sizes: {}, seen: {} }; flow = { row, held, beats: T + more, stretch: k / ppb, q: 0, at: now, until: now + 600, sizes, seen }; room ||= longest(S.shapes);
+  const { T, more, k } = lanes[row], now = performance.now(), { sizes, seen } = flow || { sizes: { speed: {} }, seen: {} }; flow = { row, held, beats: T + more, stretch: k / ppb, q: 0, ms: 0, at: now, until: now + REST_AFTER, sizes, seen, room, speed: {} }; flow.room = room ||= longest(S.shapes);
   place(); drawFloor(S.shapes.map((s, i) => s.walk ? loopAt(lanes[i].T, shownBeat()) : 0), now); wake();
 }
 /** One picture of the movement. */
 function flowOn(now) {
-  const ms = clamp(now - flow.at, 0, 50), { beats } = S.shapes[flow.row] || S.shapes[0]; flow.at = now; flow.q = ease(ms);
+  const ms = clamp(now - flow.at, 0, 50), { beats } = S.shapes[flow.row] || S.shapes[0]; flow.at = now; flow.ms = ms; flow.q = ease(ms);
   if (pull) { if (pull.now != null) follow(ms); }
   else {
-    const to = longest(S.shapes); room += (to - room) * flow.q; flow.beats += (beats - flow.beats) * flow.q;
-    if (now > flow.until || calm.matches) { flow = null; room = 0; return layout(); }
+    spring(flow, 'room', longest(S.shapes), 11, ms); room = flow.room; spring(flow, 'beats', beats, 15, ms);
+    if (now > flow.until || calm.matches) { flow = null; room = 0; layout(); return placeNear(); }
   }
   place();
 }
@@ -1537,17 +1540,26 @@ const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { tran
 /** The end goes where the hand is, in `ms` since the last picture. Past its limits it gives a little and no more. */
 function follow(ms = 0) {
   const { all, row } = pull, lo = all[0].beats, hi = all.at(-1).beats, k = ppb * flow.stretch, x = pull.now - pull.off - board.getBoundingClientRect().left - x0, over = x - (x1 - x0), give = px => 12 * (1 - Math.exp(-px / 40)), { beats: T, hits } = S.shapes[row];
-  let v = x / k;
+  let v = Math.min(x, x1 - x0) / k;
   if (over > 0) {
-    const pace = pull.now > innerWidth - 3 ? 14 : clamp((over - 2) * .4, 0, 14), step = T / hits.length; v = Math.max(flow.beats, (x1 - x0) / k) + pace * step * ms / 1000;      // steps a second
-    if (v >= hi && pace && !pull.met) { pull.met = true; wall(pull.b, 1); } v = Math.min(v, hi);
-  } else pull.met = false;
+    const push = pull.now > innerWidth - 3 ? 14 : clamp((over - 2) * .4, 0, 14), step = T / hits.length; flow.pace = (flow.pace || 0) + (push - (flow.pace || 0)) * ease(ms) / 2; v = Math.max(flow.beats, (x1 - x0) / k) + flow.pace * step * ms / 1000;      // steps a second, begun softly
+    if (v >= hi && push && !pull.met) { pull.met = true; wall(pull.b, 1); } v = Math.min(v, hi);
+  } else pull.met = flow.pace = 0;
   pull.push = over > 0 ? give(over) * .4 : 0; if (v < lo) v = lo - Math.min(lo / 4, give((lo - v) * k) / k); if (v > hi) v = hi + give((v - hi) * k) / k;
-  const to = all.reduce((a, b) => Math.abs(b.beats - v) < Math.abs(a.beats - v) - 1e-6 ? b : a); flow.beats = calm.matches ? to.beats : v; room = Math.max(room, flow.beats * flow.stretch); pullTo(pull, to);
+  const to = all.reduce((a, b) => Math.abs(b.beats - v) < Math.abs(a.beats - v) - 1e-6 ? b : a); if (calm.matches) flow.beats = to.beats; else if (over > 0 && flow.beats > (x1 - x0) / k - 1e-3) { flow.beats = v; flow.speed.beats = 0; } else spring(flow, 'beats', v, 90, ms);      // so close behind the hand that it is not seen, and even where the hand's own steps are not
+  flow.room = room = Math.max(room, flow.beats * flow.stretch); pullTo(pull, to);
 }
 function letGo() {
-  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + 600; if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); } wake();
+  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + REST_AFTER; placeNear(); if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); } wake();
 }
+/** The knob whose end the pointer is near comes to light. Once there, it stays a little further out, so that it never flickers on the border. */
+let pointer = null;
+function placeNear() {
+  const box = board.getBoundingClientRect(), y = pointer?.y - box.top - TOP, row = Math.floor(y / laneH); [...$('lanes').children].forEach((el, i) => {
+    const b = el.querySelector('.end'), far = pointer && lanes[i] ? pointer.x - box.left - x0 - lanes[i].wide - KNOB : 1e9, more = b.classList.contains('near') ? 22 : 0; b.classList.toggle('near', !pull && !grab?.moved && i === row && far > -90 - more && far < 80 + more);
+  });
+}
+for (const t of ['pointermove', 'pointerdown', 'pointerleave']) board.addEventListener(t, e => { if (e.pointerType === 'touch' && t === 'pointermove') return; pointer = t === 'pointerleave' && e.pointerType !== 'touch' ? null : { x: e.clientX, y: e.clientY }; placeNear(); });
 function endOf(row) {
   const b = make('button', { type: 'button', className: 'end', innerHTML: '<svg viewBox="0 0 24 24"><path d="m9.5 8.500-3.500 3.500 3.500 3.500"/><path d="m14.500 8.500 3.500 3.500-3.500 3.500"/></svg>' }); attr(b, 'role', 'slider'); attr(b, 'aria-valuemin', 1); attr(b, 'aria-valuemax', MAX_STEPS);
   b.addEventListener('pointerdown', e => {
@@ -1891,7 +1903,7 @@ function paint() {
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
-  const [over, , below] = button.firstChild.children; over.textContent = m.top; below.textContent = m.bottom ?? '–'; attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); if (open != null) attr(button, 'aria-expanded', open);
+  const [over, , below] = button.firstChild.children; for (const [b, v] of [[over, m.top], [below, m.bottom ?? '–']]) if (b.textContent !== String(v)) { b.textContent = v; if (flow && !calm.matches) b.animate({ opacity: [.25, 1] }, { duration: 260, easing: 'ease-out' }); } attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); if (open != null) attr(button, 'aria-expanded', open);
 }
 /** What stands in the window of the metre. */
 function paintMetre() {

@@ -102,8 +102,8 @@ const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;
 {const sh=x.settle([s(x.turn('thud','2000100010001000',4)),s(x.turn('tick','2111',4)),s(x.turn('knock','211',4))]),sign=(n,i=0)=>{const o=x.lengthen(sh,i,n);if(!o)return null;A.equal(o.hits,sh[i].hits.slice(0,n).padEnd(n,'0'));const g=x.cleanGroove({shapes:sh.map((e,j)=>j===i?o:e)});eq(x.unpack(x.pack(g)).shapes,g.shapes);
   return x.pieces(o).map(p=>{const m=x.metreOf([p],p);return m.top+'/'+m.bottom+'='+m.groups.join('+')+(m.bars>1?' x'+m.bars:'')}).join(' | ')+(o.own?'':' main')};
  eq([14,15,16,17,18,20,28,32].map(n=>sign(n)),['7/8=2+2+3','15/16=4+4+4+3','4/4=2+2 main','17/16=4+4+4+5','9/8=2+2+2+3','5/4=2+3','4/4=2+2 | 3/4=3','4/4=2+2 x2 main']);eq([2,4,5,6].map(n=>sign(n,2)),[null,null,null,'4/4=2+2 x2 main'])}
-// the page stays light: at most 96,000 bytes as sent; raised for the ends of the floors that go smoothly with the hand
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<96000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 97,000 bytes as sent; raised for the ends of the floors that go smoothly with the hand
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<97000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

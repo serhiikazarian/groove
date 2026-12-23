@@ -6,7 +6,7 @@ The text under the newest version becomes its release on GitHub.
 
 - **The end of a track is pulled smoothly.** The end goes with your hand all the time, the pattern takes the nearest step, and when you let go the end settles on it. New steps, numbers and arches come softly and the old ones leave softly
 - At the edge of the page the track grows evenly, the faster the further you push, and the other tracks draw closer together without jumps
-- **The handle is a small round knob with a place of its own,** beside the end of the track and well inside the page. No bar line, repeat sign or step comes near it
+- **The handle shows only when the pointer comes near the end of a track,** and fades again when it leaves. It is a small round knob with a place of its own, well inside the page, and no bar line, repeat sign or step comes near it. On a phone the chosen track shows it
 
 ## 1.56
 
