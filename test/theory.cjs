@@ -1,7 +1,7 @@
 // The laws of music that Kolorytm must keep, written apart from the page: nothing here is taken from index.html, or a mistake there would be its own judge.
 // `theory.test.cjs` holds the arithmetic to them, the part `laws` of `browser.test.cjs` holds what is seen and heard. Either stops a release.
 // Sources: signatures, beats and dotted beats, https://viva.pressbooks.pub/openmusictheory/chapter/compound-meters-and-time-signatures/ ; unequal beats, https://openbooks.library.baylor.edu/rhythm/chapter/22/ ;
-// tuplets, https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/ ; swing, https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/
+// tuplets, https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/ , and in which note they are written, https://openbooks.library.baylor.edu/rhythm/chapter/21/ ; swing, https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/
 // What theory leaves open is marked OURS: a convention of this page, which may be changed on purpose. The rest may not.
 const sum = a => a.reduce((x, y) => x + y, 0), near = (a, b, by = 1e-6) => Math.abs(a - b) <= by, whole = (v, by = 1e-6) => near(v, Math.round(v), by), power = v => whole(Math.log2(v));
 const mod = (a, n) => ((a % n) + n) % n, SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
@@ -59,7 +59,7 @@ function mainly(shapes, own) {
   return rows.reduce((a, b) => LOW.indexOf(shapes[b].snd) < LOW.indexOf(shapes[a].snd) ? b : a);
 }
 
-/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint }. Gives back what is broken, in words. */
+/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint, written: the note in the hint }. Gives back what is broken, in words. */
 function broken(seen) {
   const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, lead: first0, shown: beside, note, number, counts, spots } = seen;
   // 1. A main metre rules, and it is the thud's. OURS, the owner's choice: without a thud no shape leads, and what the tempo has to count is what most play, or in a draw what the lowest sound does; bass is what a listener takes for the strong beat (Lerdahl and Jackendoff, Metrical Preference Rule 6)
@@ -88,6 +88,7 @@ function broken(seen) {
   shapes.forEach((s, i) => { spots[i].forEach((x, j) => law(!scale[i] || near(x - spots[i][0], timeOf(s, j) * scale[i], .6), `step ${j + 1} of shape ${i + 1} stands beside its time`)); if (scale[i] > 0 && s.beats * most > Math.max(26, 7.2 * s.hits.length)) law(near(scale[i] / most, 1, .02), `shape ${i + 1} is drawn on another scale`); });
   // 8. The hint of the steps
   if (seen.hint != null) { const e = hintWrong(seen.hint, barsOf(shapes[seen.sel])[seen.bar], signs[seen.sel][seen.bar], beat / quarter); law(!e, e); }
+  if (seen.written && !seen.written.ratio) { const b = barsOf(shapes[seen.sel])[seen.bar], e = noteWrong(seen.written, b.beats * beat / quarter, b.n, signs[seen.sel][seen.bar], b.groups); law(!e, e); }
   return bad;
 }
 /** "5 eighth notes" must last as long as the bar has it; "3 steps to a half note" too. */
@@ -101,6 +102,15 @@ function hintWrong(text, b, sign, k) {
   if (lasts == null || !ok(m[2] * step, lasts)) return `${text}: a step lasts ${step} quarters`;
   return (TUPLETS[m[2]] || undefined) === m[1] || !m[1] ? '' : `${text} is no ${m[1]}`;
 }
+/** The note beside the hint. By itself it lasts as long as a step. In a tuplet it is the note of the closest normal division below the number: 2, 4, 8 parts, or of what lasts three notes 3, 6, 12. So n notes stand in the time of fewer, but more than half of n. It is dotted only where dotted notes are the beats, and not for less than a beat: five in 12/8, never seven in 3/4. The source speaks of one beat; that several beats and a whole bar go by the same rule is OURS. `loop` is in quarters. */
+function noteWrong({ note, dot, tuplet }, loop, n, sign, groups) {
+  const value = 4 / note * (dot ? 1.5 : 1), step = loop / n, as = `${n} steps in ${sign}: 1/${note}${dot ? ' dotted' : ''}${tuplet ? ', ' + tuplet : ''}`; if (!power(note) || note < 1) return as + ' is no note';
+  if (!tuplet) return near(value / step, 1, 4e-3) ? '' : as + ' does not last a step';
+  const inTime = tuplet * step / value, m = Math.round(inTime), low = open(sign)[1], cut = !power(low) && !whole(tuplet / low) && whole(low / tuplet);      // 13/20: the lower number itself is a tuplet, five to a quarter
+  if (!near(inTime / m, 1, 4e-3) || !power(m) && !power(m / 3)) return `${as} in the time of ${inTime}`; if (m >= tuplet || 2 * m <= tuplet) return `${as} in the time of ${m}: not the next longer note`;
+  if (cut) return ''; if (tuplet * step > loop * 1.004) return as + ' is longer than the bar';
+  const beat = groups && power(low) ? beatOf(sign, groups) : 1; return !dot || !power(beat) && value > beat * .996 ? '' : as + ' is dotted, and no beat is';
+}
 
 /** A MIDI file read as any other program reads it: the signatures, the tempo in quarters a minute, and when every note sounds, in quarters. */
 function readMidi(bytes) {
@@ -109,4 +119,4 @@ function readMidi(bytes) {
   for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); if (kind >> 4 === 9 && v) out.notes.push([t / ppq, n, v]); } } }
   return out;
 }
-module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, mainly, broken, readMidi };
+module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, mainly, broken, noteWrong, readMidi };

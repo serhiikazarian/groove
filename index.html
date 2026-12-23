@@ -541,13 +541,14 @@ function beatNote({ top, bottom, groups }) {
 function tempoNote(shapes) {
   const m = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0)), beat = m.top ? 4 * m.per / m.bottom : eighths(shapes) / 2; return { beat, shown: m.top ? beatNote(m) : beat };
 }
-/** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. `lasts` is how long a whole tuplet is, in whole notes. */
+/** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. A tuplet is written in the next longer note: seven in 4/4 are quarters, seven in the time of four. What lasts three notes goes by three, six, twelve of them, so seven in 3/4 are plain eighths, in the time of six, and five are quarters. A dotted note is right only where it is a beat, or several: five in 12/8, in the time of its four beats. Where no note fits, a ratio: 6:5 is six steps in the time of five counts. `lasts` is how long a whole tuplet is, in whole notes. */
 function stepNote(shapes, s) {
   const m = metreOf(shapes, s); if (!m.top) return null;
   const n = s.hits.length, counts = m.top * m.bars, two = v => Number.isInteger(Math.log2(v)), g = gcd(counts, m.bottom * n), num = counts / g, den = m.bottom * n / g;
-  let odd = den; while (odd % 2 === 0) odd /= 2;
-  const up = num, down = den / odd * (odd > 1 ? 2 ** Math.floor(Math.log2(odd)) : 1), h = gcd(up, down), a = up / h, b = down / h;      // a tuplet is written in the next longer note: three in the time of two
-  if (two(b) && b <= 64 && (a === 1 || a === 3 && b > 1)) return { note: a === 3 ? b / 2 : b, dot: a === 3, tuplet: odd > 1 ? odd : 0, lasts: odd * num / den };
+  const oddOf = v => { while (v % 2 === 0) v /= 2; return v; }, odd = oddOf(den), own = oddOf(m.bottom), lasts = odd * num / den, beat = beatNote(m);      // `own`: a twentieth is a tuplet by itself, five to a quarter, and three of them are a dotted note of it
+  const up = num, down = den / odd * (odd > 1 ? 2 ** Math.floor(Math.log2(odd)) : 1), h = gcd(up, down), a = up / h, b = down / h;
+  let dot = a === 3, note = dot ? b / 2 : b; if (dot && odd > 1 && odd !== own && (two(beat) || 6 / note < beat)) { dot = false; if (odd < 1.5 * 2 ** Math.floor(Math.log2(odd))) note /= 2; }
+  if (two(b) && b <= 64 && (a === 1 || a === 3) && note >= 1 && (odd <= own || lasts <= counts / m.bottom)) return { note, dot, tuplet: odd > 1 ? odd : 0, lasts };
   const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q };
 }
 
