@@ -105,7 +105,7 @@ const parts = {
     await p.click('#bMetre'); await p.click('#bLess'); assert.equal(await lengths(), '3.5,3.5,3.5'); await p.keyboard.press('Escape');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
-    await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => kolo.context.suspend()); await wait(50);
+    await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => { kolo.context.resume = async () => {}; return kolo.context.suspend(); }); await wait(50);      // a click while it plays wakes the sound, and the clock with it
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
