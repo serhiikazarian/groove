@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.43
+
+- **The grey ring under the mouse is always a true circle,** exactly round the dot and clear of the line above. Until now the line cut its top off, on the first dot it was cut on one side only, and with many steps it was a tall oval
+- It lies on a hit that was moved off its step, not beside it, appears and fades softly, and stays with a hit while it is being dragged
+- The same for the ring one sees when going with the keyboard, and dragging with Shift no longer leaves a blue ring behind
+- The patch under a number of the count is as wide as the number, and fades too
+
 ## 1.42
 
 - **Shapes that all share one metre belong together again.** Give every shape 7/8, one after another, and a change of the large signature now changes them all. Until now it moved only one of them, though all read 7/8. As long as one shape is in another metre, the large signature stays as it is
