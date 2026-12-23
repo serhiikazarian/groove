@@ -1981,7 +1981,7 @@ function roll(b, v) {
 /** Under a pointer the large signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, with its window, so nothing is cut and no other number is seen. */
 function waver(button) {
   if (calm.matches) return; const [over, , below] = button.firstChild.children;
-  for (const b of [over, below]) if (!b.getAnimations().length) { const high = b.offsetHeight; b.animate({ translate: [0, -.27, .18, -.07, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: b === below ? 80 : 0 }); }
+  for (const b of [over, below]) if (!b.getAnimations().length) { const high = b.offsetHeight; b.animate({ translate: [0, -.18, .16, -.06, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: b === below ? 80 : 0 }); }
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
