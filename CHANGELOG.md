@@ -2,6 +2,20 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.62
+
+- **A shape with Drift has a trail.** It follows the shape along the way it has just come, in its colour, thinner and paler the longer ago, so you see at once which shapes drift
+- A muted shape has none, nor does any shape while Silence is on. If your system asks for less motion, there are no trails
+
+## 1.61
+
+- **Every track can be pulled to the left.** Triplets and quintuplets, such as the triangle on the first screen, only went to the right: no note measures two thirds of a triplet, so the end stood still. Now they keep their steps and the bar gets shorter beat by beat, 4/4, 3/4, 2/4, 1/4, as when you choose the metre. Pull the end back, now or later, and the triplet is there again
+- **The large time signature goes along while you pull,** and so do the note and the number of the tempo. Up to now they waited until you let go
+- **The digits of the large time signature roll** like those of a counter whenever it changes: up to a larger number, down to a smaller one
+- ***Fine-tune* opens and closes gradually,** and the tracks make room for it at the same pace
+- In very short bars the tempo no longer counts a note longer than the bar: 3/16 counts a dotted eighth, 2/16 and 5/32 an eighth, where it was a quarter
+- *Surprise me* no longer makes tracks in 1/4 with five steps
+
 ## 1.60
 
 - **The large time signature goes with the thud.** Pull only the thud from 4/4 to 12 steps and 3/2 stands at the top, while the other shapes keep playing 4/4 and show it small. Up to now the large one stayed 4/4 as long as any shape played it. If there are several thuds, the top one leads
