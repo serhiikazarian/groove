@@ -369,7 +369,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.43</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.44</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -820,7 +820,7 @@ const PRESETS = [
   { uk: 'Далдала', en: 'Daldala', bpm: 112, shapes: [step('knock', '20110201102011020100', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
   { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8, { metre: { groups: [2], per: 1 } }), turn('thud', '2121', 8, { metre: { groups: [2], per: 1 } })] },
   { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), turn('knock', '2111', 4, { own: true }), turn('hiss', '11111111', 4, { vol: 55, own: true })] },
-  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 112, shapes: [step('thud', '20010010001001000', 4), turn('ding', '2111', 4, { vol: 60, own: true }), turn('knock', '0010', 4, { own: true })] },
+  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 100, shapes: [step('thud', '20000010001000003', 4, { metre: { groups: [4, 4, 4, 5], per: 4 } }), step('knock', '00001000000010000', 4), step('hiss', '20301030103010300', 4, { vol: 55 })] },
   { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), turn('thud', '2111', 4, { own: true })] },
   { uk: 'Кульгавий', en: 'The limp', bpm: 82, shapes: [turn('hiss', '10010100101001010010', 4), turn('knock', '0101', 4), turn('thud', '2000000100100000', 4, { nudge: { 7: .3, 10: -.25 } })] },
   { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 162, shapes: [step('clack', '111011010110', 2, { metre: { groups: [3, 3, 3, 3], per: 2 } }), step('knock', '111011010110', 2, { walk: 1, every: 8, metre: { groups: [3, 3, 3, 3], per: 2 } })] },

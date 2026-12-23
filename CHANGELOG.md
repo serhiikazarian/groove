@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.44
+
+- **«Сімнадцять шістнадцятих», *Seventeen sixteenths*, is now truly in 17/16.** All three shapes share one bar, 4+4+4+5: a plain beat with one sixteenth more at the end, and that sixteenth is heard, as a soft thud right before the first beat. Until now only the thud was in 17/16, over a steady 4/4, so the ear heard 4/4
+
 ## 1.43
 
 - **The grey ring under the mouse is always a true circle,** exactly round the dot and clear of the line above. Until now the line cut its top off, on the first dot it was cut on one side only, and with many steps it was a tall oval
