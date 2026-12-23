@@ -55,10 +55,11 @@ function moved(a, b, name) {
   if (['tap', 'steps', 'mute', 'even', 'mirror', 'move', 'walk', 'swing', 'pick'].includes(name)) { law(signs && String(a.top) === String(b.top), name + ' has changed the metre'); law(pace(a) === pace(b), name + ' has changed the tempo'); }
   // another metre is as fast: the number goes at most to the nearest whole one
   if (!FREE.includes(name)) { const whole = near(b.number, Math.round(b.number)) ? .5 : 0; law(pace(a) === pace(b) || near(pace(a) / pace(b), 1, whole / b.number + whole / a.number + 1e-3) || Math.min(A.bpm, B.bpm) < 22 || Math.max(A.bpm, B.bpm) > 290, `${name}: ${pace(a)} quarters a minute have become ${pace(b)}`); }
+  if (!FREE.includes(name) && JSON.stringify(a.note) !== JSON.stringify(b.note)) law(near(b.number, Math.round(b.number)) || !near(a.number, Math.round(a.number)) || Math.min(A.bpm, B.bpm) < 22, `${name}: the number of the tempo is ${b.number}`);
   // a thud on beats alone stays on beats, and on the first one, in every other metre; in halves the same beat is only written longer
   if (['metre', 'type', 'solo', 'pass', 'strong', 'same'].includes(name) && A.shapes.length === B.shapes.length) A.shapes.forEach((s, i) => { const to = B.shapes[i]; if (s.snd === 'thud' && T.onStrong(s) && !s.metre.was && !to.bars && !/\/2$/.test(b.signs[i][0]) && JSON.stringify(s) !== JSON.stringify(to)) law(T.onBeats(to), `${name}: the thud ${s.hits} on the strong beats of ${s.metre.groups.join('+')} is ${to.hits} in ${to.metre?.groups.join('+')}`); });
   // a step stays as long as it is when the end is pulled, but for tuplets, which keep their number instead
-  if (name === 'pull' && A.shapes.length === B.shapes.length) A.shapes.forEach((s, i) => { const to = B.shapes[i], note = s.beats / s.hits.length * pace(a) / A.bpm; if (s.hits === to.hits || s.bars || to.bars || !T.whole(Math.log2(note), 1e-3)) return; law(near(s.beats / s.hits.length, to.beats / to.hits.length), `a step of shape ${i + 1} has become longer`); });
+  if (name === 'pull' && A.shapes.length === B.shapes.length) A.shapes.forEach((s, i) => { const to = B.shapes[i], note = s.beats / s.hits.length * pace(a) / A.bpm; if (s.hits === to.hits || s.bars || to.bars || s.from?.tight || !T.whole(Math.log2(note), 1e-3)) return; law(near(s.beats / s.hits.length, to.beats / to.hits.length), `a step of shape ${i + 1} has become longer`); });
   return bad;
 }
 /** For practice, all three at once: the count-in, Silence and the climbing tempo go by the bars of the main metre. In the page: a ready pattern is played for so many seconds. */

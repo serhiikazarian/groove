@@ -1770,7 +1770,7 @@ const rearrange = (key, to, side = 1) => edit(key, () => {
   s.hits = hits.join(''); s.nudge = nudge; forget(s);
 });
 const freeSound = () => SOUNDS.find(n => !S.shapes.some(s => s.snd === n)) || 'tick';
-const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); edit('add' + performance.now(), () => { S.shapes.push(settle([...S.shapes, s]).at(-1)); sel = S.shapes.length - 1; }); hop(sel); seeChosen(); };
+const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); metred('add' + performance.now(), () => { S.shapes.push(settle([...S.shapes, s]).at(-1)); sel = S.shapes.length - 1; }); hop(sel); seeChosen(); };
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('play', toggle);
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
@@ -1811,7 +1811,7 @@ on('bSound', () => { const open = !$('panel').classList.contains('picking'); if 
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 $('lead').addEventListener('change', e => { lead = +e.target.value; store.set('lead', lead); });
 $('climb').addEventListener('change', e => setClimb(() => { rate = RATES[e.target.value]; }));
-for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); seeChosen(); }); $('sounds').append(b); }
+for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { metred('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); seeChosen(); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
 let isOpen = false, left = null, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre

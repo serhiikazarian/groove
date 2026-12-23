@@ -10,6 +10,7 @@ The text under the newest version becomes its release on GitHub.
 - Without a thud, a shape that comes to the metre at the top is in the main metre again at once, and its small time signature goes
 - *Same as at the top* works also for a shape that has left a chain of several bars. There it could do nothing at all
 - A rhythm with an unusual number of steps no longer jumps to twice as many when its end is pulled left step by step
+- When a thud is added and brings another metre to the top, the tempo gets a whole number there too, not 33.3
 - A tempo over a thousand can be edited in the English version without falling to the slowest
 
 ## 1.64

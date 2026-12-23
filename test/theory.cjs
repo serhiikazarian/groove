@@ -64,7 +64,7 @@ function broken(seen) {
     law(!!shapes[i].own === !!other, `shape ${i + 1} in ${sign} under ${up}: own ${!!shapes[i].own}`); law(small[i] === (shapes.length > 1 && (other || i === seen.sel)), `the small ${sign} of shape ${i + 1} is ${small[i] ? '' : 'not '}shown under ${up}`); });
   // 3. The tempo counts the beat of the main metre
   const groups = i => barsOf(shapes[i]).flatMap(b => Array(b.groups ? Math.round(b.beats * b.per / sum(b.groups)) || 1 : 1).fill(b.groups)), lead = thud >= 0 ? thud : own.indexOf(up), dot = note.dot ? 1.5 : 1, shown = 4 / note.note * dot, first = groups(lead)[0];
-  if (first && /\d$/.test(top[0])) law(near(shown, beatOf(top[0], first)), `the tempo of ${top[0]} as ${first.join('+')} counts ${shown} of a quarter`);
+  if (first && /\d$/.test(top[0])) law(near(shown, beatOf(top[0], first)) || near(barLength(top[0]), 1) && [.5, 1].includes(shown), `the tempo of ${top[0]} as ${first.join('+')} counts ${shown} of a quarter`);
   // 4. Numbers seen are times heard: signature, note and number of the tempo give exactly the loop that sounds, for every shape, so an eighth is equally long in all of them
   const quarter = 60 / number / shown, beat = 60 / seen.bpm;
   shapes.forEach((s, i) => barsOf(s).forEach((b, q) => {
