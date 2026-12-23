@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.77
+
+- The hint of *Steps* says just *Sextuplet* when six steps go to a beat
+
 ## 1.76
 
 - **The page opens on older iPhones,** such as the 8 and X, from iOS 16 on. Before iOS 17.4 it had always been blank

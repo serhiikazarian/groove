@@ -394,7 +394,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.76</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.77</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -897,7 +897,7 @@ function wavFile(shapes, bpm, beats, rate = 44100) {
       for (let i = 0; i * r < v.length - 1; i++) { const p = i * r, j = p | 0; mix[(at + i) % len] += g * (v[j] + (v[j + 1] - v[j]) * (p - j)); }
     }
   }
-  // as loud as it is heard live: only the peaks are turned down, 3 ms before and 100 ms after, round the loop too. The whole of it, lowered by its highest peak, was up to 7 dB quieter
+  // as loud as it is heard live: only the peaks are turned down, 3 ms before and 100 ms after, round the loop too.
   const gain = mix.map(v => Math.min(1, .89 / Math.abs(v))), ease = (d, by) => { for (let n = 2 * len, i = 0; n--;) { const j = (i + d + len) % len; gain[j] = Math.min(gain[j], gain[i] + by / rate); i = j; } }; ease(-1, 333); ease(1, 10);
   const d = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF'); d.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
@@ -1267,7 +1267,7 @@ const mainOnes = () => mainOf(ahead()), isLed = () => leadOf(S.shapes) >= 0;
 function lightBar(beat) {
   S.shapes.forEach((s, row) => { const all = signsAt(row).children, at = mod(beat, s.beats) + 1e-6; let from = 0; const q = playing && all.length > 1 ? barsOf(s).findIndex(b => at < (from += b.beats)) : -1; for (let i = 0; i < all.length; i++) all[i].classList.toggle('plays', i === q); });
 }
-/** How much of the full cycle has gone by, on the ring round Play. It is there only when shapes come together later than the longest one ends. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
+/** How much of the full cycle has gone by, on the ring round Play. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
 function fillRing(beat) {
   const e = $('play'), C = cycleOf(S.shapes), long = C < Infinity && C > longest(S.shapes) + 1e-6, k = loopAt(C, beat), gone = Math.max(0, beat - k * C), sec = 60 / bpmNow(), t = long && playing && k > 0 && !calm.matches ? gone * sec : 9;
   e.classList.toggle('long', long); e.style.setProperty('--gone', long && playing ? (gone / C).toFixed(4) : 0); e.style.setProperty('--flare', t < 3 ? Math.exp(-t / .35).toFixed(3) : 0);
@@ -1781,6 +1781,7 @@ function stepsAre() {
   const inCounts = k => { const i = Math.log2(m.bottom); return W.lengths[i] ? W.someNotes(k, i) : say(k, W.counts1); };      // the lower number by its name, as in the signature and the tempo: in 9/8 a count could mean an eighth or a beat
   if (!n) return to(bar.hits.length, W.aLoop); if (n.ratio) return to(bar.hits.length, inCounts(m.top * m.bars));
   if (!n.tuplet) return W.areNotes(bar.hits.length, Math.log2(n.note), n.dot);      // the number and the word go together, as they are read: 5 eighth notes
+  if (n.tuplet === 6) return W.tuplets[6];
   const dot = whole(Math.log2(n.lasts / 1.5)), i = -Math.log2(n.lasts / (dot ? 1.5 : 1)), name = W.tuplets[n.tuplet];
   return (name ? name + ': ' : '') + to(n.tuplet, Math.abs(n.lasts - m.top / m.bottom) < 1e-9 ? W.aBar : W.lengths[Math.round(i)] ? W.aNote(Math.round(i), dot) : inCounts(Math.round(n.lasts * m.bottom)));
 }

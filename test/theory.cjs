@@ -97,6 +97,7 @@ function hintWrong(text, b, sign, k) {
   const loop = b.beats * k, step = loop / b.n, bar = /\d$/.test(sign) ? barLength(sign) : loop, ok = (a, c) => near(a / c, 1, 4e-3); let m;
   const notes = t => { const m = t.match(/^(?:(\d+)|an?) (dotted )?([\w-]+) notes?$/); return m && NAMES.includes(m[3]) ? +(m[1] || 1) * 4 / 2 ** NAMES.indexOf(m[3]) * (m[2] ? 1.5 : 1) : null; };
   if (notes(text) != null) return +text.match(/^\d+/)[0] === b.n && ok(notes(text), loop) ? '' : `${text}: ${b.n} steps in ${loop} quarters`;
+  if (text === TUPLETS[6]) return ok(6 * step, beatOf(sign, b.groups)) ? '' : `${text}: a step lasts ${step} quarters in ${sign}`;      // by itself it says six to a beat
   if (!(m = text.match(/^(?:(\w+): )?(\d+) steps? to (.+)$/))) return `what is "${text}"`;
   const counts = m[3].match(/^(\d+) counts?$/), lasts = m[3] === 'the whole bar' ? bar : m[3] === 'the loop' ? loop : counts ? counts[1] * 4 / open(sign)[1] : notes(m[3]);
   if (lasts == null || !ok(m[2] * step, lasts)) return `${text}: a step lasts ${step} quarters`;
