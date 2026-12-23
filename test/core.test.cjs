@@ -71,7 +71,7 @@ const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[
 {const bars=[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}],two=s({snd:'knock',hits:'21112010100',bars}),at=(o,a,b)=>x.hitsBetween(o,a,b).map(h=>h.beat);
 eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5]);const g={bpm:96,shapes:[two,s({hits:'21',own:true}),s({hits:'21',own:true,metre:bars[0].metre}),s({hits:two.hits,bars,own:true})]};eq(x.unpack(x.pack(g)),g);
 const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
-const dal=x.addBar(x.PRESETS.find(p=>p.en==='Daldala').shapes.map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
+const dal=x.addBar([{hits:'20110201102011020100',beats:10},{hits:'20100',beats:2.5},{hits:'13133',beats:2.5}].map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
 // shapes that have all come to one metre share it again, each with its own strong beats; while one is elsewhere, nothing changes
 {const v=(groups,own,per=2)=>s({hits:'1'.repeat(groups.reduce((a,b)=>a+b)),beats:groups.reduce((a,b)=>a+b)/per,metre:{groups,per},own}),shapes=[v([2,2,3],true),v([3,2,2],true),v([2,2,3])],other=[...shapes,v([2,2],false,1)];

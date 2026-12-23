@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.45
+
+- **Daldala is one bar of 5/8 for all three shapes.** The knock used to be written out over four bars, because the fourth had a hit less, as in the refrain of the song. The other two had one bar each and looked cut off beside it. Now all are equally long, and the knock keeps the bar it played three times out of four
+
 ## 1.44
 
 - **Two metres side by side share their sixteenths, dot under dot.** In *Seventeen sixteenths* and *Seven sixteenths* the shapes in 4/4 have sixteen steps, the same sixteenths as the shape above them, so one sees that a bar of 4/4 is one sixteenth shorter than 17/16. *Thirteen twentieths* shares its twentieths in the same way. The hits sound as before
