@@ -117,13 +117,13 @@ const parts = {
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
-  /** The thud leaves the others in 4/4, or without a thud the last shape leaves the main metre: the main metre goes along with the pull and with the choice in the window; it goes with the thud, or shows what most play; all of it is one step for Undo. */
+  /** The thud leaves the others in 4/4, or without a thud the last shape leaves the main metre: the main metre goes along with the pull and with the choice in the window; it goes with the thud, or shows what most play; a pull is one step for Undo, two choices made slowly are two. */
   async lead({ p, state, use, at, wait }) {
     const top = () => p.getAttribute('.main .sign', 'aria-label'); for (const thud of [true, false]) { await use(4); if (!thud) await p.click('#sounds [data-snd=clack]'); for (const i of thud ? [] : [2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(9)'); await p.keyboard.press('Escape'); }
     const before = JSON.stringify(await state()), tempo = await p.inputValue('#nBpmIn'), last = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), u = (await at(0, 7))[0] - (await at(0, 6))[0], ly = last.y + last.height - 16;
     await p.mouse.move(last.x + 9, ly); await p.mouse.down(); for (const k of [1, 2]) { await p.mouse.move(last.x + 9 - u * k, ly); await wait(60); assert.deepEqual([await top(), await p.inputValue('#nBpmIn')], thud ? [['metre 7/8', '200'], ['metre 3/4', '100']][k - 1] : ['metre 12/8', '67']); } assert.equal((await state()).shapes[0].beats, 3);
     await p.mouse.up(); assert.equal(await top(), thud ? 'metre 3/4' : 'metre 12/8'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [!thud, thud, thud]); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before);
-    await p.click('.main .sign'); for (const n of [7, 4]) { await p.click(`#picks button:nth-child(${n})`); assert.equal(await top(), n === 7 ? 'metre 7/8' : 'metre 5/4'); } await p.keyboard.press('Escape'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [false, !thud, !thud]); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before); }
+    await p.click('.main .sign'); for (const n of [7, 4]) { await p.click(`#picks button:nth-child(${n})`); assert.equal(await top(), n === 7 ? 'metre 7/8' : 'metre 5/4'); await wait(950); } await p.keyboard.press('Escape'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [false, !thud, !thud]); await p.click('#bUndo'); assert.equal(await top(), 'metre 7/8'); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before); }
   },
   /** A thud comes to the top: in the pattern from last time, from a lower shape and when it is added; the chosen shape stays chosen, and Undo brings back both. */
   async thud({ p, state, hits }) {
