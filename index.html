@@ -205,7 +205,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #play { position: relative; width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
 /* The ring round Play fills until all shapes are together on their first beat again, and flares there. */
 #play::before, #play::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(var(--go) calc(var(--gone) * 1turn), var(--sunk) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px)); }
-#play::after { background: var(--go); opacity: var(--flare); scale: calc(1.1 - .1 * var(--flare)); }
+#play::after { inset: -3px; background: none; mask: none; outline: 3px solid var(--go); outline-offset: calc(3.75px * (1 - var(--flare))); opacity: var(--flare); }      /* an outline, for a box that grew would make the page scroll */
 #play:not(.long)::before, #play:not(.long)::after { display: none; }
 #play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 35.2px; }
@@ -379,7 +379,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.51</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.52</p>
 </div>
 
 <div id="toast" popover="manual"></div>

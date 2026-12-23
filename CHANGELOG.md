@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.52
+
+- **The page stays still when the pointer is on Play.** With the ring of the full cycle round it, Play reached a few pixels past the bottom edge as it grew, so a scroll bar appeared and pushed everything aside
+
 ## 1.51
 
 - **A shorter track ends with a repeat sign,** the one of written music: two dots, a thin line and a thick one. In *Seven sixteenths* the empty space after the seventh step looked like silence; now one sees that the shape goes straight back to its start. A track with Drift has no sign, since its next loop is not the same
