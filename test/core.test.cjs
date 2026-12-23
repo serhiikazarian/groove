@@ -86,6 +86,10 @@ for(const o of rows){const m=x.metreOf([o],o),home=m.top+'/'+m.bottom;for(const 
 const clave=s({...x.turn('clack','1001001000101000',4),metre:{groups:[2,2],per:1}});let t=go(clave,'3/4');eq(t.hits,'100100100010');t=set(t,1,'2');eq(go(t,'4/4').hits,'1201001000101000');
 t=set(go(clave,'5/4'),18,'1');eq([go(go(t,'4/4'),'5/4').hits,go(go(t,'3/4'),'4/4').hits],['10010010001010000010','1001001000101000']);
 const click=s({...x.turn('tick','2111',4),metre:{groups:[2,2],per:1}});eq(go(go(click,'3/4'),'4/4').hits,'2111');eq(go(set(go(click,'3/4'),1,'0'),'4/4').hits,'2011');
+// hits on the beats go with the beats, every sound alike, and what is changed on the way comes back to the same beat; hits between the beats and polyrhythms stay
+const on=(snd,h)=>s({...x.turn(snd,h,4),metre:{groups:[2,2],per:1}});
+eq([['thud','20101010','12/8'],['thud','2111','12/8'],['thud','2010','7/8'],['knock','00100010','12/8'],['tick','13131313','12/8'],['thud','20101010','5/4'],['thud','20001000','2/2'],['thud','20010010','12/8'],['tick','2111','3/4'],['thud','21','12/8']].map(([a,h,m])=>go(on(a,h),m).hits),['200100100100','200100100100','2010100','000100000100','133133133133','2010101010','20001000','200100100000','233','21']);
+const four=go(on('thud','20101010'),'12/8');eq([go(set(four,3,'0'),'4/4').hits,go(set(four,6,'2'),'4/4').hits,go(go(on('thud','2010'),'7/8'),'7/8',[3,2,2]).hits],['20001010','20102010','2001010']);
 // a new shape is empty, in eighths of the metre it joins, and stays empty in another
 const like=p=>{const g=x.PRESETS.find(q=>q.en===p).shapes,b=x.blank(g,g[0]);return [b.hits.length,x.count(b),b.beats===g[0].beats]};eq(['Metronome','Tamzara','Bembé','Kolomyika','Thirteen twentieths'].map(like),[[8,0,true],[9,0,true],[12,0,true],[16,0,true],[13,0,true]]);eq(go(x.blank([clave],clave),'3/4').hits,'000000')}
 // the count before the start is the first bar of the large signature with its strong beats, and the tempo climbs exactly on a bar, also where bars are of unequal length
@@ -94,8 +98,8 @@ eq(pre('Jurjuna',1).map(h=>h[1]),[2,3,3,1,3,1,3,1,3,3]);eq(pre('Jurjuna',1)[0][0
 const bars=x.barsIn([s({hits:'21112010100',bars:[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}]})]);eq(bars,[4,3.5]);
 for(let n=0;n<200;n++)for(const b of [bars,[1.75],[.65],[4/3]]){const at=x.barStart(b,n);A.equal(x.barOf(b,at),n);A.equal(x.barOf(b,at+b[n%b.length]-1e-6),n)}
 const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}])}
-// the page stays light: 87 KB as sent with the ring under a pointer
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<89000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 91,000 bytes as sent; raised for hits that go with the beats
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<91000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

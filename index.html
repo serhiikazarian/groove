@@ -379,7 +379,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.54</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.55</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -562,18 +562,31 @@ function regrid(s, k, wide, len, bars, stay) {
   });
   return { hits, nudge };
 }
+/** On which counts of a bar its beats begin. Eighths and shorter notes make beats in groups; longer ones are beats, or three of them are, as in 6/4. */
+const beatsIn = m => { const c = Math.max(1, beatNote(m) * m.bottom / 4); return m.bottom > 4 ? starts(m.groups) : Array.from({ length: Math.ceil(m.top / c) }, (_, i) => i * c); };
+/** How a row whose every hit is on a beat goes with the beats into the metre `to`: the counts `from` which it moves and those they move `to`, all beats or, if it is on every strong one and nowhere else, the strong ones; `seat` is the step of such a count in bar b, `rest` what lies between, nothing or soft hits throughout.
+    Nothing comes back for any other row: with a hit elsewhere, with steps that are neither counts nor beats (a polyrhythm), or plain, which takes the pulse; only a thud keeps to the beats then too. Nor between 4/4 and 2/2, where the same beat is only written longer, or if no hit would be left. */
+function byBeat(s, m, to) {
+  if (!m?.top || Object.keys(s.nudge).length) return;
+  const n = s.hits.length, counts = m.top * m.bars, B = beatsIn(m), S = starts(m.groups), loose = n % counts, all = count(s) === n, rest = all && n > B.length * m.bars ? '3' : '0';
+  if (loose && n !== B.length * m.bars || all && n === counts && m.bottom < 5 && s.snd !== 'thud' || m.bottom < 5 && to.bottom < 5 && [.5, 2].includes(beatNote(to) / beatNote(m))) return;
+  const seat = (a, b) => loose ? b * B.length + B.indexOf(a) : (b * m.top + a) * n / counts, bars = [...Array(m.bars).keys()], on = bars.flatMap(b => B.filter(a => s.hits[seat(a, b)] !== '0')), seats = new Set(bars.flatMap(b => B.map(a => seat(a, b))));
+  if ([...s.hits].some((c, i) => !seats.has(i) && c !== rest)) return;
+  const f = S.length > 1 && S.length < B.length && on.join() === bars.flatMap(() => S).join() ? m => starts(m.groups) : beatsIn, way = { from: f(m), to: f(to), seat, rest };
+  return way.from.slice(0, way.to.length).some(a => on.includes(a)) ? way : undefined;
+}
 /** A shape in another metre; `was` is the one it has, `per` says how many of the new counts make a beat. The speed stays, an eighth is as long as before.
-    Steps that go with the counts go on doing so: the row gets longer or shorter with the bar, and every hit sounds where it did in its bar. A plain row, with a hit on every step and nothing special about them, takes the pulse of the new bar.
+    Steps that go with the counts go on doing so: the row gets longer or shorter with the bar, and every hit sounds where it did in its bar. A plain row, with a hit on every step and nothing special about them, takes the pulse of the new bar, and a row with hits on the beats only goes with the beats (`byBeat`).
     Any other number of steps is a polyrhythm: it stays, and spreads over the new bar. Without `groups` they follow the hits. Nothing comes back if there would be more counts than steps can be. */
 function inMetre(s, was, top, per, groups, note) {
   if (note) groups ??= whole(per) ? byBeats(top, per) : usual(top, note);
   const n = s.hits.length, bottom = note || NOTE[per], loose = !was.top; if (loose) was = { top: n, bars: 1 };      // such steps are no note, so each becomes a count
   const put = (o, bars, groups) => ({ ...o, beats: bars * top / per, metre: { groups, per, ...note && { note } } }), long = (bars, r) => bars * top * r > MAX_STEPS || bars * top / per > MAX_BEATS;
   if (top === was.top && per === was.per && (!groups || String(groups) === String(was.groups))) return put(s, was.bars, was.groups);
-  const each = n / was.bars / was.top; let bars = was.bars;
-  if (!Number.isInteger(each)) { while (long(bars, 1) && bars > 1) bars--; return long(bars, 1) ? null : put(s, bars, groups || usual(top, bottom)); }
+  const each = n / was.bars / was.top, way = !loose && byBeat(s, was, { top, bottom, groups: groups || usual(top, bottom) }); let bars = was.bars;
+  if (!Number.isInteger(each) && !way) { while (long(bars, 1) && bars > 1) bars--; return long(bars, 1) ? null : put(s, bars, groups || usual(top, bottom)); }
   const wide = n / bars, bar = s.hits.slice(0, wide), all = count(s) === n && !Object.keys(s.nudge).length, flat = h => /^.(.?)\1*$/.test(h);
-  const plain = all && (flat(s.hits) || flat(bar) && bar.repeat(bars) === s.hits || !loose && pulse(was, each) === s.hits);
+  const plain = way || all && (flat(s.hits) || flat(bar) && bar.repeat(bars) === s.hits || !loose && pulse(was, each) === s.hits);
   const fine = loose ? per : +(n / s.beats).toFixed(6); let r = fine / per; if (!whole(r)) { r = 1; while (!plain && !whole(per * r / fine)) r++; } const finest = r = Math.round(r);      // steps in a beat, in a new count
   while (long(bars, r) && bars > 1) bars--;
   while (long(bars, r) && r > 1) do r--; while (finest % r);
@@ -581,16 +594,20 @@ function inMetre(s, was, top, per, groups, note) {
   const len = top * r, k = per * r / fine, stay = Math.abs(k - 1) < 1e-6, { hits, nudge } = regrid(s, k, wide, len, bars, stay);      // steps in a bar, and new steps in an old one
   if (all && stay && !plain) hits.forEach((c, i) => { if (c === '0') hits[i] = s.hits[Math.floor(i / len) * wide + i % len % wide]; });      // where every step sounds, the new ones do too
   if (!groups) groups = plain || [4, 6, 12].includes(top) ? usual(top, bottom) : byHits([{ hits: hits.join('') }], bars, top, bottom);
+  if (way) return put({ ...s, nudge: {}, walk: Math.round(s.walk * k), hits: Array.from({ length: bars }, (_, b) => {
+    const row = Array(len).fill(way.rest), had = way.from.map(a => s.hits[way.seat(a, b)]), full = had.length > 1 && !had.includes('0'); way.to.forEach((a, i) => { row[a * r] = had[i] || (full ? had[1] : '0'); }); return row.join('');
+  }).join('') }, bars, groups);
   return put({ ...s, hits: plain ? pulse({ top, unit: 1 / per, groups, bars }, r) : hits.join(''), nudge, swing: plain || stay ? s.swing : 0, walk: Math.round(s.walk * k) }, bars, groups);
 }
 /* What a shorter bar has no room for is not lost: a metre chosen by hand remembers, in `was`, the pattern as it came into it and as it was in the metres before (`all`, the first is where it began). It is kept with the pattern, so Undo and a reload know it too, but not in a link. */
 const kept = ({ hits, nudge, beats, swing, walk, metre }) => ({ hits, nudge, beats, swing, walk, metre }), forget = s => { for (const b of [s, ...s.bars || []]) if (b.metre) delete b.metre.was; };
-/** A remembered pattern `e` with step j of `s` put where it sounds in it, on finer steps if need be. Nothing comes back if it has no place there. */
-function carry(e, s, j) {
+/** A remembered pattern `e` with step j of `s` put where it sounds in it, on finer steps if need be; or on the same beat, if it went `way` by the beats. Nothing comes back if it has no place there. */
+function carry(e, s, j, way) {
   const m = chosen(e), o = chosen(s), n = e.hits.length; let x = j, k = 1;
   if (m && whole(n / m.bars / m.top)) {
     const wide = o && s.hits.length / o.bars, len = n / m.bars, b = Math.floor(j / wide); if (!o || !whole(wide)) return null;
-    k = s.beats / s.hits.length / e.beats * n; x = (j - b * wide) * k; if (b >= m.bars || x > len - 1e-6) return null;
+    k = s.beats / s.hits.length / e.beats * n; x = (j - b * wide) * k; const beat = way ? way.to.indexOf((j - b * wide) * o.top / wide) : -1; if (b >= m.bars || (beat < 0 ? x > len - 1e-6 : beat >= way.from.length)) return null;
+    if (beat >= 0) x = way.seat(way.from[beat], b) - b * len;
     let f = 1; while (f < MAX_DIV && !whole(x * f)) f++; if (f > 1 && s.hits[j] === '0') return e; if (!whole(x * f) || n * f > MAX_STEPS) return null;
     if (f > 1) { const { hits, nudge } = regrid(e, f, len, len * f, m.bars); e = { ...e, hits: hits.join(''), nudge, swing: 0, walk: e.walk * f }; k *= f; }
     x = Math.round((b * len + x) * f);
@@ -605,7 +622,8 @@ function remetre(s, was, top, per, groups, note) {
   if (old?.hits.length === s.hits.length) {
     edits = [...s.hits].flatMap((c, j) => c === old.hits[j] && Math.abs((s.nudge[j] || 0) - (old.nudge[j] || 0)) < .002 ? [] : [j]);
     all = old.all.map(e => ({ ...e, ...s.swing !== old.swing && { swing: s.swing }, ...s.walk !== old.walk && { walk: s.walk } }));
-    for (const j of edits) all = all.map((e, i) => { const next = carry(e, now, j); if (!next && !i) lost = true; return next || e; });
+    const ways = all.map(e => now.metre && byBeat(e, chosen(e), { ...now.metre, top: total(now.metre.groups), bottom: bottomOf(now.metre) }));
+    for (const j of edits) all = all.map((e, i) => { const next = carry(e, now, j, ways[i]); if (!next && !i) lost = true; return next || e; });
   }
   const at = all.findIndex(e => sign(e.metre) === here);
   if (at < 0) { if (stay || lost || !all.length) all.push(now); } else if (!like(all[at], now) && (!stay || edits.length)) all[at] = now;      // strong beats moved by hand are remembered too

@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.55
+
+- **Hits on the beats go with the beats when the metre changes.** Four even thuds of 4/4 used to land on 1, 3, 5 and 7 of 12/8, and then came a gap. Now they are on 1, 4, 7 and 10, and a knock on the second and fourth beats is on 4 and 10. So it is for every sound that has hits on the beats only
+- A shape with hits between the beats, such as *Tresillo*, keeps them where they sound, and going back to the old metre brings everything back, as before
+- **Tap a stroke to make its beat strong, and a shape that plays just the strong beats goes along**
+
 ## 1.54
 
 - **The strong beats have their numbers too.** Above the arches stood only the first and the last beat of a bar. Now every beat where a group begins has one: 4/4 reads 1, 3, 4, and 7/8 as 2+2+3 reads 1, 3, 5, 7. Tap a stroke to make its beat strong, and the number goes along
