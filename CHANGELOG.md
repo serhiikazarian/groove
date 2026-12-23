@@ -8,7 +8,7 @@ The text under the newest version becomes its release on GitHub.
 - Only that track changes; the others keep the main metre. When its length is again a bar of the main metre, or two, it is back in it. A longer track is written in bars, such as 4/4 and 3/4
 - A triplet is cut only whole, as no note measures a third of it
 - **The thud stands on top** in all ready patterns and in the one the page opens with. Your own patterns keep their order
-- The hint of *Steps* no longer jerks as it goes
+- The hint of *Steps* says how many notes there are, *5 eighth notes*, and no longer jerks as it goes
 
 ## 1.55
 
