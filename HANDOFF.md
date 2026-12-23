@@ -67,7 +67,7 @@ No feature is half-built. The page is <https://serhiikazarian.github.io/groove/>
 **Movement**
 
 - **What is touched answers,** briefly, and ends at rest. The owner asked for *a little* livelier: do not add more lightly. With less motion asked for by the system, none of this moves, and there are no trails or smiles.
-- **The digits of a signature roll like a counter's** (`roll`), up to a larger number, down to a smaller one. Numbers in between are not shown, for they would be metres that were never there. **Under a pointer it rocks and does not grow** (`waver`); no other number may be seen then. While it plays it hops on the first beat.
+- **The digits of a signature roll like a counter's** (`roll`), up to a larger number, down to a smaller one. Numbers in between are not shown, for they would be metres that were never there. Numbers still on their way go as one strip, and a turn half-way takes the strip back: up to 1.74 the new number was laid over the one going out. **Under a pointer it rocks and does not grow** (`waver`); no other number may be seen then. While it plays it hops on the first beat.
 - **The strokes of the count stand still** while playing: jumping up on the beat was superfluous to the owner.
 - **Fine-tune opens gradually** (`showFine`, `riseOn`): heights are measured first, so the page is always exactly as high as the window. The canvases keep the larger size meanwhile, or half of the pictures are lost.
 - **Pills never touch, grown under the pointer either.** They grow by the same few pixels whatever their width (`pointerover`), not by a percentage. With a finger an unseen edge keeps about 44px to hit.
