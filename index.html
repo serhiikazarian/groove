@@ -144,7 +144,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .crown .sign:hover b { translate: -2px -1.5px; } .crown .sign:hover b:last-child { translate: 2px 1.5px; } .sounds button:hover i { scale: 1.16; }
   .count:hover::after { opacity: 1; } .pick:hover, .mute:hover { background: var(--sunk); } }
-/* The count over the arches. A stroke is a button that makes its beat strong; under a pointer it shows its number. */
+/* The count over the arches. A stroke is a button that makes its beat strong; under a pointer it shows its number, unless that is written there anyway. */
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
 .count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } .count::after { content: attr(data-n); position: absolute; top: 1px; height: 26px; left: calc(50% - 6px); padding: 0 7px 0 11px; border-radius: 9px; text-align: left; font-weight: 600; font-size: 17px; line-height: 28px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; }
@@ -1228,7 +1228,7 @@ function drawRepeat(row, smile) {
   for (const up of [9, 18]) { dot(G, x - 10.5 * k, y - up, 1.9 * k); G.fill(); }
   G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, 28);
 }
-/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Only the first and the last beat of a bar have a number, and every bar has them. Where it is tight the numbers get smaller, then the last one goes, then the first; the strokes stay. */
+/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Only the strong beats and the last one of a bar have a number, and every bar has them. Where it is tight the numbers get smaller, then all but the first go, then the first; the strokes stay. */
 function drawCounts({ scale, y }, row, now) {
   const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now);
   scale.forEach((c, i) => {
@@ -1238,11 +1238,11 @@ function drawCounts({ scale, y }, row, now) {
 }
 const middle = () => 13.5 - 12.5 * tall, long = force => [9, 15, 25][force] * tall;      // in a low strip they are shorter
 function stroke(c, { x, force }, y, long) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = force ? 1 : .6; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
-/** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first and the last of every bar have one, if there is room. */
+/** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first, the strong ones and the last of every bar have one, if there is room for all of them. */
 function scaleOf({ signs, k }) {
   let from = 0; const all = signs.flatMap((m, q) => {
     const step = m.unit * k, large = clamp(step / (m.top > 9 ? 32 : 24), .75, 1) * .95, gap = step < 24 ? 3 : 5, start = from, room = n => (n > 9 ? 20 : 10) * large + gap; from += m.top * m.unit * m.bars || lanes[0].T;
-    return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: n === 1 ? step * m.top >= room(1) : n === m.top && step >= room(n) }));
+    return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: n === 1 ? step * m.top >= room(1) : (force > 0 || n === m.top) && step >= room(m.top) }));
   });
   all.end = from; return all;
 }
@@ -1425,7 +1425,7 @@ function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
     const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + middle() - 1 + 'px');
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
-    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
     const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
   });
 }
