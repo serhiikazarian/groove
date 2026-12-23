@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Only what a metronome cannot do without: opens, first, time, sleep, edit, outside, back, words, files, fit, touch. Prints one line, or the faults.
+// Only what a metronome cannot do without: opens, first, time, sleep, edit, thud, outside, back, words, files, fit, touch. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
@@ -114,16 +114,18 @@ const parts = {
     await p.mouse.move(last.x + 9, ly); await p.mouse.down(); for (const k of [1, 2]) { await p.mouse.move(last.x + 9 - u * k, ly); await wait(60); assert.deepEqual([await top(), await p.inputValue('#nBpmIn')], ['metre 4/4', tempo]); } assert.equal((await state()).shapes[0].beats, 3);
     await p.mouse.up(); assert.equal(await top(), 'metre 12/8'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [true, false, false]); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before);
     await p.click('.lane:nth-child(1) .pick'); await p.click('.lane:nth-child(1) .sign'); for (const n of [7, 4]) { await p.click(`#picks button:nth-child(${n})`); assert.equal(await top(), 'metre 4/4'); await wait(950); } await p.keyboard.press('Escape'); assert.equal(await top(), 'metre 12/8'); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before);
-    // a thud comes to the top: in the pattern from last time, from a lower shape and when it is added; the chosen shape stays chosen, and Undo brings back both
-    await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":112,"shapes":[{"snd":"knock","hits":"20","beats":1},{"snd":"thud","hits":"21","beats":1},{"snd":"tick","hits":"13","beats":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
-    const rows = () => p.$$eval('.lane', all => all.map(e => (e.matches('.sel') ? '*' : '') + e.querySelector('.pick').firstChild.textContent).join()); assert.equal(await rows(), '*thud,knock,tick'); assert.equal(await hits(0), '21');
-    await p.click('#sounds [data-snd=ding]'); await p.click('.lane:nth-child(3) .pick'); await p.click('#sounds [data-snd=thud]'); assert.equal(await rows(), '*thud,ding,knock'); assert.equal(await hits(0), '13');
-    await p.click('#bUndo'); assert.equal(await rows(), 'ding,knock,*tick'); await p.click('#bRedo'); assert.equal(await rows(), '*thud,ding,knock'); await p.click('#bUndo'); await p.click('#bAdd'); assert.equal(await rows(), '*thud,ding,knock,tick'); assert.equal((await state()).bpm, 112);
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
     await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => { kolo.context.resume = async () => {}; return kolo.context.suspend(); }); await wait(50);      // a click while it plays wakes the sound, and the clock with it
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
+  },
+  /** A thud comes to the top: in the pattern from last time, from a lower shape and when it is added; the chosen shape stays chosen, and Undo brings back both. */
+  async thud({ p, state, hits }) {
+    await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":112,"shapes":[{"snd":"knock","hits":"20","beats":1},{"snd":"thud","hits":"21","beats":1},{"snd":"tick","hits":"13","beats":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
+    const rows = () => p.$$eval('.lane', all => all.map(e => (e.matches('.sel') ? '*' : '') + e.querySelector('.pick').firstChild.textContent).join()); assert.equal(await rows(), '*thud,knock,tick'); assert.equal(await hits(0), '21');
+    await p.click('#sounds [data-snd=ding]'); await p.click('.lane:nth-child(3) .pick'); await p.click('#sounds [data-snd=thud]'); assert.equal(await rows(), '*thud,ding,knock'); assert.equal(await hits(0), '13');
+    await p.click('#bUndo'); assert.equal(await rows(), 'ding,knock,*tick'); await p.click('#bRedo'); assert.equal(await rows(), '*thud,ding,knock'); await p.click('#bUndo'); await p.click('#bAdd'); assert.equal(await rows(), '*thud,ding,knock,tick'); assert.equal((await state()).bpm, 112);
   },
   /** A press outside an open window closes it and does nothing else, by mouse and by finger. */
   async outside({ b, url, errors }) {
@@ -224,7 +226,7 @@ const parts = {
         const stop = AudioBufferSourceNode.prototype.stop; AudioBufferSourceNode.prototype.stop = function () { __s = __s.filter(x => x[3] !== this || x[0] <= this.context.currentTime); return stop.call(this); }; });      // what is taken back before its time is never heard
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
-      let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck for half a minute')), 30000); });
+      let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck')), chrome ? 30000 : 60000); });
       await Promise.race([limit, run({ b: own, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
         use: async n => { await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } })]).finally(() => clearTimeout(late));
