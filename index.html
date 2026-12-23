@@ -125,7 +125,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .crown .metre { width: 83px; height: 52px; font-size: 34.2px; line-height: 30.4px; font-weight: 700; letter-spacing: -1.3px; } .crown .metre b { width: 40px; } .crown .metre i { height: 65.5px; width: 2.4px; box-shadow: none; }
 /* A metre that changes: a signature for each bar. A short line is under the one that is playing, and glides along with the music. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { transition: translate var(--spring); }
+.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { transition: translate var(--spring); height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .crown b span { position: absolute; inset: 0; }
 [data-bars="2"] { --half: 93px; } [data-bars="3"] { --half: 142px; } [data-bars="4"] { --half: 189px; }
 .crown::after { content: ''; position: absolute; left: calc(50% + (var(--at, 0) - (var(--bars, 1) - 1) / 2) * min(var(--one) + var(--gap), (100% + var(--gap)) / var(--bars, 1))); bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s, left 0s .15s; }
 .crown.plays::after { opacity: 1; transition: opacity .15s, left .24s cubic-bezier(.3, .9, .4, 1); }
@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.60</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.61</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -525,11 +525,11 @@ function mainOf(shapes) {
   const lead = leadOf(shapes), sign = lead < 0 || signsOf(shapes[lead], shapes); if (lead >= 0) return shapes.flatMap((s, i) => i === lead || !s.own && signsOf(s, shapes) === sign ? [i] : []);
   const by = {}, none = shapes.every(s => s.own), many = a => !none && shapes[a[0]].bars ? 9 : a.length; shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
 }
-/** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. But a sixteenth is too fast to be felt as a beat, so 7/16 and 17/16 count quarters, like the 4/4 beside them (the owner's choice), though their bar is no whole number of these. A lower number like 20 is no note one could draw, so there it is a quarter. */
+/** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. But a sixteenth is too fast to be felt as a beat, so 7/16 and 17/16 count quarters, like the 4/4 beside them (the owner's choice), though their bar is no whole number of these. No bar counts a note longer than itself: 3/16 is one dotted eighth. A lower number like 20 is no note one could draw, so there it is a quarter. */
 function beatNote({ top, bottom, groups }) {
   if (!Number.isInteger(Math.log2(bottom))) return 1; const fit = n => groups.every(g => g % n === 0);
   if (top > 3 && fit(3)) return 12 / bottom;
-  let n = 1; if (top > 4) while (bottom / n > 4 && fit(2 * n)) n *= 2; return n * 8 < bottom ? 1 : 4 * n / bottom;
+  let n = 1; if (top > 4) while (bottom / n > 4 && fit(2 * n)) n *= 2; return (n * 8 >= bottom ? 4 * n : top === 3 ? 12 : 2 ** Math.floor(2 + Math.log2(Math.min(top, bottom / 4)))) / bottom;
 }
 /** What the tempo counts, in quarters: `shown` is the beat of the main metre, the large one above, and where that changes, of its first bar, as in a score. `beat` is a beat as it is kept here, by that metre too, so 12/8 at 100 is always equally fast. */
 function tempoNote(shapes) {
@@ -671,11 +671,11 @@ const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p =>
 /** Only the length and the metre of a shape. */
 const bareOf = ({ hits, beats, bars, metre }) => { const m = ({ groups, per, note }) => ({ groups, per, note }); return { hits, beats, ...bars ? { bars: bars.map(b => ({ ...b, metre: m(b.metre) })) } : { metre: m(metre) } }; };
 /** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. First come as many bars of it as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own. The last shape that leaves the main metre gets its own too, and `tied` chooses anew.
-    Nothing comes back for a length that no note measures: a triplet can only be cut whole. */
-function lengthen(shapes, i, n) {
+    Nothing comes back for a length that no note measures: a triplet can only be cut whole. With `k` below 1 the steps get shorter instead: so many of them in a shorter bar (`reaches`). */
+function lengthen(shapes, i, n, k = 1) {
   const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o), main = mainOf(shapes), like = main.includes(i) ? shapes[main.find(j => j !== i)] : shapes[main[0]], mine = metreOf(begun, had[0]);
   const lens = pieces(s).flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)); while (lens.length < n) lens.push(lens.at(-1)); lens.length = n;
-  const ends = [0]; for (const v of lens) ends.push(ends.at(-1) + v); const T = ends[n]; if (n > MAX_STEPS || T > MAX_BEATS) return null;
+  const ends = [0]; for (const v of lens) ends.push(ends.at(-1) + v * k); const T = ends[n]; if (n > MAX_STEPS || T > MAX_BEATS) return null;
   const hits = s.hits.slice(0, n).padEnd(n, '0'), nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n)), { bars, metre, own, from, ...rest } = s, same = (a, b) => Math.abs(a - b) < 1e-6;
   /** Bars like those of shape `r`, over and over, the last as long as what is left. */
   const cut = r => {
@@ -692,7 +692,7 @@ function lengthen(shapes, i, n) {
   const twin = same(T, root.beats) || near[0] && whole(T / bar(root)) ? root : [like, ...near].find(o => o && o !== s && whole(T / bar(o))) || shapes.find(o => o !== s && same(o.beats, T));
   const alone = () => { const m = T <= 2 * had[0].beats && grown(begun, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
   const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(mine.top || !like ? root : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
-  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(root) };
+  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(root), ...k < 1 && { tight: n } };
   if ((like || shapes[1]) && signsOf(next, now) !== signsOf(like || s, like ? now : shapes)) next.own = true; return cleanShape(next);
 }
 /** Supports where the hits of these shapes fall. Sixteenths keep the usual ones as long as there is a hit on each. */
@@ -804,7 +804,7 @@ function cleanShape(s) {
   return {
     snd: SOUNDS.includes(s.snd) ? s.snd : 'tick', hits, nudge, beats: cleanBeats(div ? T : s.beats),
     swing: Number.isFinite(+s.swing) ? clamp(+s.swing, 0, .5) : 0,
-    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, MAX_EVERY, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...s.from?.of && { from: { of: String(s.from.of), ...(({ hits, nudge, beats, bars, metre }) => ({ hits, nudge, beats, ...bars ? { bars } : { metre } }))(cleanShape({ ...s.from, from: 0, nudge: 0 })) } }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
+    walk: int(s.walk ?? 0, 0, n - 1, 0), every: int(s.every ?? 1, 1, MAX_EVERY, 1), vol: int(s.vol ?? 80, 0, 100, 80), mute: !!s.mute, ...s.own && { own: true }, ...s.from?.of && { from: { of: String(s.from.of), ...s.from.tight && { tight: int(s.from.tight, 1, MAX_STEPS, 1) }, ...(({ hits, nudge, beats, bars, metre }) => ({ hits, nudge, beats, ...bars ? { bars } : { metre } }))(cleanShape({ ...s.from, from: 0, nudge: 0 })) } }, ...bars ? { bars, beats: cleanBeats(total(bars.map(b => b.beats))) } : metre && { metre },
   };
 }
 const cleanBpm = v => Number.isFinite(+v) && +v ? clamp(Math.round(+v * 100) / 100, 20, 300) : 96;
@@ -931,7 +931,7 @@ function dice(rnd = Math.random) {
   for (let n = pick([1, 2, 2, 3]); n--;) {
     const kind = rnd(), snd = bag.pop();
     if (kind < .4) { const k = pick([2, 3, 5, 6, 7].filter(v => v !== beats)); shapes.push(turn(snd, even(k, k), beats)); }
-    else if (kind < .75) { const n = pick([5, 7, 9, 11, 13]), k = pick([2, 3, 4, 5].filter(v => v < n)); shapes.push(step(snd, even(k, n), pick([4, 4, 4, 5]), { own: true })); }
+    else if (kind < .75) { const n = pick([5, 7, 9, 11, 13]), k = pick([2, 3, 4, 5].filter(v => v < n)); shapes.push(step(snd, even(k, n), n > 5 ? pick([4, 4, 4, 5]) : 4, { own: true })); }
     else { const n = beats * 4, k = pick([3, 5, 7, 9].filter(v => v < n)); let h = even(k, n); const r = Math.floor(rnd() * n); h = h.slice(r) + h.slice(0, r); shapes.push(turn(snd, h, beats, rnd() < .4 ? { swing: 1 / 6 } : {})); }
   }
   return thudFirst(settle(shapes.map(cleanShape)));
@@ -1030,10 +1030,10 @@ function edit(key, fn) {
 /** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
 function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
 function changed() { const old = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
-/* The thud, or the last shape of the main metre, may only be passing through other metres: its end is pulled, or its metre is being chosen. Until that is over, the signature at the top, the tempo, Silence and the count stay as they were, by the pattern in `held`, and all of it is one step for Undo. Then `free` lets the new main metre be chosen, once. */
-let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, topOne = () => { const all = ruler(); return all[mainOf(all)[0]]; };
-function hold(row, shapes = S.shapes) { if (!held && shapes.length > 1 && (row === leadOf(shapes) || String(mainOf(shapes)) === String(row))) held = { shapes }; }
-function free() { if (!held) return; clearTimeout(held.timer); const was = signsOf(topOne(), held.shapes); unbook(); paced(() => { held = null; S.shapes = tied(S.shapes, was); }); lastKey = ''; changed(); }
+/* The thud, or the last shape of the main metre, may only be passing through other metres: its end is pulled, or its metre is being chosen. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. In a pull the signature at the top and the tempo go along, by what letting go would give (`ahead`); in the window they wait too. Then `free` lets the new main metre be chosen, once. */
+let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held?.pulled ? tied(S.shapes, held.was) : ruler(), topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
+function hold(row, shapes = S.shapes, pulled) { if (!held && shapes.length > 1 && (row === leadOf(shapes) || String(mainOf(shapes)) === String(row))) held = { shapes, pulled, was: signsOf(shapes[mainOf(shapes)[0]], shapes) }; }
+function free() { if (!held) return; clearTimeout(held.timer); const { was } = held; unbook(); paced(() => { held = null; S.shapes = tied(S.shapes, was); }); lastKey = ''; changed(); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -1086,7 +1086,7 @@ function unbook() {
   while (anchors.length > 1 && anchors.at(-1).beat > head) anchors.pop();
 }
 /** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
-const pace = () => { const { beat, shown } = tempoNote(ruler()); return beat / shown; };
+const pace = () => { const { beat, shown } = tempoNote(ahead()); return beat / shown; };
 const shownAs = bpm => { const v = bpm * pace(); return +v.toFixed(v < 1000 ? 1 : 0); };
 /** The tempo that is heard, which may have climbed above the pattern's own, `S.bpm`. A change just made counts at once, before it is heard. */
 const bpmNow = () => playing && rate[0] ? (anchors.findLast(a => a.time <= ctx.currentTime + .04) || anchors[0]).bpm : S.bpm, tempo = () => shownAs(bpmNow());
@@ -1159,7 +1159,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 18, PAD = 32, ROOM = 50, KNOB = 24;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
+let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface', 'chosen', 'halo'], box = document.createElement('div');
@@ -1186,20 +1186,20 @@ function stirUp(old) {
 function layout() {
   const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeCrown(mainOnes());
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
-    slim = narrow; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
+    slim = narrow; rising = null; $('fine').style = $('panel').style = ''; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
     attr($('bFine'), 'aria-expanded', !$('fine').hidden);
   }
   const other = [...document.querySelectorAll('header,.under,.transport')].reduce((a, e) => a + e.offsetHeight, 0) + 24 - 6
     + Math.max(...[...$('panel').children].filter(e => e.offsetHeight && !(narrow && (e.id === 'fine' || e.id === 'sounds'))).map(e => e.getBoundingClientRect().bottom)) - (narrow ? $('bFine') : $('panel')).getBoundingClientRect().top + (narrow ? 10 : 0);      // what opens on a phone does not squeeze the floors
   const play = document.querySelector('.transport').offsetHeight; root.style.setProperty('--play', play + 'px'); root.style.setProperty('--foot', play + $('panel').offsetHeight + 'px');
   headH = narrow ? 32 : 0;
-  laneH = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : 84, narrow ? 170 : 260)); tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
+  laneH = rising ? rising.shut + (rising.open - rising.shut) * rising.p : Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : 84, narrow ? 170 : 260)); tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
   size = clamp((laneH - headH) * .26, 22, 48); crest = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - ROOM - (narrow ? 0 : gut);
   place(); box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
   const h = TOP + n * laneH; board.style.height = h + 'px';
-  fit(under, R, w, h); const dpr = fit(over, G, w, h); if (dpr !== sharp) { sharp = dpr; drawIcons(); }
+  const high = rising ? TOP + n * rising.shut : h; under.style.height = over.style.height = high + 'px'; fit(under, R, w, high); const dpr = fit(over, G, w, high); if (dpr !== sharp) { sharp = dpr; drawIcons(); }      // a new size in every picture of Fine-tune opening would be slow
   wake();
 }
 /** Where everything on the floors stands. While an end is pulled this alone is done for every picture. */
@@ -1237,7 +1237,7 @@ function placeCrown(main) {
   box.parentNode.dataset.bars = all.length; box.style.setProperty('--bars', all.length); box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
 }
 /** The rows of the shapes in the main metre; none while its last shape is away from it. */
-const mainOnes = () => held ? S.shapes.flatMap((s, i) => s.own ? [] : [i]) : mainOf(S.shapes);
+const mainOnes = () => held && !held.pulled ? S.shapes.flatMap((s, i) => s.own ? [] : [i]) : mainOf(ahead());
 /** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
 function lightBar(beat) {
   const s = topOne(), on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
@@ -1424,7 +1424,7 @@ function whereIs(row, beat) {
 const wake = () => { raf ||= requestAnimationFrame(frame); };
 /** One picture. What stands still is redrawn only when needed; the rest is drawn shape by shape, from the back to the front. */
 function frame(now) {
-  raf = 0; if (flow) flowOn(now);
+  raf = 0; if (rising) riseOn(now); if (flow) flowOn(now);
   const heard = beatHeard(), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
@@ -1556,12 +1556,18 @@ function flowOn(now) {
   }
   place();
 }
-const reaches = (row, shapes = S.shapes) => Array.from({ length: MAX_STEPS }, (_, j) => j + 1 === shapes[row].hits.length ? shapes[row] : lengthen(shapes, row, j + 1)).filter(Boolean);
+/** All the lengths the end of a floor can be pulled to, from the shortest. A triplet cannot lose a step, for no note measures two thirds of it. So below the last whole one it keeps its steps and the bar gets shorter, beat by beat: three in 4/4, in 3/4, in 2/4. That is what choosing the metre does too. `from.tight` tells that the steps have been made shorter so; the next pull starts from the triplet again. */
+function reaches(row, shapes = S.shapes) {
+  const now = shapes[row], { from, ...rest } = now, n = now.hits.length, tight = from?.tight === n && from.of === metresOf(now), s = tight ? { ...rest, hits: now.hits + from.hits.slice(n), beats: from.beats, metre: from.metre, bars: from.bars } : now, base = shapes.map(o => o === now ? s : o);
+  const all = Array.from({ length: MAX_STEPS }, (_, j) => j + 1 === n && !tight ? s : lengthen(base, row, j + 1)).filter(Boolean), [lo] = all, m = metreOf(base, piece(s, 0)), beat = m.unit * (m.groups.every(g => g === 3) && m.top > 3 ? 3 : 1);
+  if (m.top && lo.hits.length > 1) for (let T = lo.beats - beat; T > 1e-6; T -= beat) { const o = lengthen(base, row, lo.hits.length, T / lo.beats); if (o) all.unshift(o); }
+  return tight ? all.map(o => near3(o.beats) === near3(now.beats) ? now : o) : all;
+}
 /** One pull is one step for Undo, however long it lasts. 'base' is the pattern as it was, so what is cut off comes back as long as the end is held. */
 function pullTo({ row, key, base }, to) {
-  if (!to || to.hits.length === S.shapes[row].hits.length) return; if (key === lastKey) lastAt = performance.now();
+  if (!to || near3(to.beats) === near3(S.shapes[row].beats)) return; if (key === lastKey) lastAt = performance.now();
   const spot = () => { const { x, up } = whereIs(row, shownBeat()); return { x, up }; }, was = playing && !calm.matches && spot();
-  sel = row; chosenBar = barsOf(to).length - 1; hold(row, base); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
+  sel = row; chosenBar = barsOf(to).length - 1; hold(row, base, true); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
   if (was) { const is = spot(), now = performance.now(), old = slips[row], e = old ? Math.exp((old.at - now) / 70) : 0; slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) }; }
 }
 const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * 5 + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
@@ -1599,7 +1605,7 @@ function endOf(row) {
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (pull?.id === e.pointerId) letGo(); });
   b.addEventListener('keydown', e => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (pull) return;
-    const n = S.shapes[row].hits.length, base = ruler(), all = reaches(row, base), to = d > 0 ? all.find(o => o.hits.length > n) : all.findLast(o => o.hits.length < n); if (!to) { if (!e.repeat) wall(b, d); return; }
+    const T = S.shapes[row].beats, base = ruler(), all = reaches(row, base), to = d > 0 ? all.find(o => o.beats > T + 1e-6) : all.findLast(o => o.beats < T - 1e-6); if (!to) { if (!e.repeat) wall(b, d); return; }
     if (!calm.matches) startFlow(row); pullTo({ row, key: 'end' + row, base }, to); if (held) { clearTimeout(held.timer); held.timer = setTimeout(free, 900); }
   });
   b.addEventListener('blur', () => { if (!pull && !isOpen) free(); });
@@ -1680,7 +1686,7 @@ const pickSound = on => { $('panel').classList.toggle('picking', on); attr($('bS
 /* Every nine seconds or so «цок» tips over one edge and rocks to rest on its flat side. Between times nothing runs. */
 const LEFT = '9% 97%', RIGHT = '91% 97%', ROCK = { rotate: [0, -10, 0, 0, 5, 0, 0, -2.5, 0, 0, 1, 0].map(a => a + 'deg'), offset: [0, .2, .4, .4, .54, .68, .68, .78, .88, .88, .94, 1], transformOrigin: [LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT, LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT], easing: ['ease-out', 'ease-in', 'linear'] };
 const rock = () => { setTimeout(rock, 8e3 + Math.random() * 2e3); const c = $('sounds').querySelector('[data-snd=clack] canvas'); if (c?.offsetWidth && !document.hidden && !calm.matches) c.animate(ROCK, 1300); }; setTimeout(rock, 8e3);
-const seeChosen = () => { if (slim) $('lanes').children[sel].scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
+const seeChosen = now => { if (slim) $('lanes').children[sel].scrollIntoView({ block: 'nearest', behavior: now || calm.matches ? 'instant' : 'smooth' }); };
 /** A pattern as a small drawing: its arches, one floor above another. */
 function drawing(shapes) {
   const wide = 96, high = 68, [c, g] = canvas(wide, high), L = longest(shapes), each = high / shapes.length, most = Math.max(...shapes.flatMap(s => jumps(s, 0).map(j => j.to - j.from)), .01);
@@ -1765,10 +1771,22 @@ const throwDice = () => metred('dice' + performance.now(), () => { S.shapes = di
 $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +e.target.value; }));
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
-const showFine = on => { $('fine').hidden = !on; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); layout(); if (on) seeChosen(); };
-on('bFine', () => { const open = $('fine').hidden; if (!slim) store.set('fine', open); showFine(open); });
+/* Fine-tune comes up little by little, and the floors make room for it at the same pace (the owner's wish). `rising` is this movement: `p` goes from 0, closed, to 1, open; `shut` and `open` are how high a floor is then, and `full` how high the settings are. */
+const RISE = 420, atRest = on => { rising = null; $('fine').style = $('panel').style = ''; $('fine').hidden = !on; layout(); };
+function showFine(on, now) {
+  const e = $('fine'), p = rising ? rising.p : +!e.hidden; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); if (now || calm.matches || p === +on) { atRest(on); if (on) seeChosen(); return; }
+  atRest(false); const shut = laneH; atRest(true);
+  rising = { p, from: p, to: +on, at: performance.now(), shut, open: laneH, full: e.offsetHeight, gap: parseFloat(getComputedStyle($('panel')).rowGap) || 0, foot: parseFloat(getComputedStyle(e).marginBottom) }; riseOn(rising.at);
+}
+/** One picture of it. */
+function riseOn(now) {
+  const r = rising, t = clamp((now - r.at) / RISE, 0, 1), e = $('fine'); if (t === 1) { atRest(!!r.to); if (r.to) seeChosen(); return; }
+  r.p = r.from + (r.to - r.from) * t * t * (3 - 2 * t); const high = (r.full + r.gap) * r.p - r.gap;
+  Object.assign(e.style, { overflow: 'hidden', height: Math.max(0, high) + 'px', marginBottom: r.foot * r.p + 'px', opacity: r.p }); $('panel').style.marginBottom = Math.min(0, high) + 'px'; layout(); if (r.to) seeChosen(true);
+}
+on('bFine', () => { const open = $('bFine').getAttribute('aria-expanded') !== 'true'; if (!slim) store.set('fine', open); showFine(open); });
 document.addEventListener('pointerover', e => { const b = e.target.closest?.('.pill, .sign, .pick, .card > :first-child, #play'); if (b) b.style.setProperty('--grow', 1 + (b.matches('.pick') ? 2 : 5) / b.offsetWidth); });
-on('bSound', () => { const open = !$('panel').classList.contains('picking'); if (open) showFine(false); pickSound(open); layout(); if (open) seeChosen(); });
+on('bSound', () => { const open = !$('panel').classList.contains('picking'); if (open) showFine(false, true); pickSound(open); layout(); if (open) seeChosen(); });
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 $('lead').addEventListener('change', e => { lead = +e.target.value; store.set('lead', lead); });
 $('climb').addEventListener('change', e => setClimb(() => { rate = RATES[e.target.value]; }));
@@ -1920,7 +1938,7 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(ruler()), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
+  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(ahead()), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = able ? sw + '%' : W.noSwing;
@@ -1930,9 +1948,16 @@ function paint() {
   const on = [gap[1] && `${W.silence}:\n${W.gap(...gap)}`, rate[0] && `${W.climb(...rate)},\n${W.goalWord} ${shownAs(goalBpm())}`].filter(Boolean);
   $('meet').textContent = on[1] ? on.map(t => t.replace('\n', ' ')).join('.\n') : on[0] || (count(s) ? '' : W.empty);
 }
+/** The digits of the large signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. One that is still on its way in when the next comes goes on from where it is. */
+function roll(b, v) {
+  const old = b.lastElementChild, next = make('span', { textContent: v }), d = v > +b.dataset.v ? 1 : -1; if (!old || calm.matches) return b.replaceChildren(next);
+  const at = e => parseFloat(getComputedStyle(e).translate.split(' ')[1]) || 0, how = { duration: 460, easing: 'cubic-bezier(.3, .1, .15, 1)', fill: 'both' }, from = at(old), high = b.offsetHeight;
+  for (const e of b.children) { const y = at(e); e.animate({ translate: ['0 ' + y + 'px', '0 ' + (y - from - d * high) + 'px'] }, how).onfinish = () => e.remove(); }
+  b.append(next); next.animate({ translate: ['0 ' + (from + d * high) + 'px', '0 0'] }, how);
+}
 /** A signature in its button. */
 function showSign(button, m, open) {
-  const [over, , below] = button.firstChild.children; for (const [b, v] of [[over, m.top], [below, m.bottom ?? '–']]) if (b.textContent !== String(v)) { b.textContent = v; if (flow && !calm.matches) b.animate({ opacity: [.25, 1] }, { duration: 260, easing: 'ease-out' }); } attr(button, 'aria-label', `${W.metre} ${over.textContent}/${below.textContent}`); if (open != null) attr(button, 'aria-expanded', open);
+  const [over, , below] = button.firstChild.children; for (const [b, v] of [[over, m.top], [below, m.bottom ?? '–']]) if (b.dataset.v !== String(v)) { if (button.parentNode === $('crown')) roll(b, v); else b.textContent = v; b.dataset.v = v; if (flow && !calm.matches && !b.children.length) b.animate({ opacity: [.25, 1] }, { duration: 260, easing: 'ease-out' }); } attr(button, 'aria-label', `${W.metre} ${over.dataset.v}/${below.dataset.v}`); if (open != null) attr(button, 'aria-expanded', open);
 }
 /** What stands in the window of the metre. */
 function paintMetre() {

@@ -64,7 +64,7 @@ const beat=(sign,groups)=>{const [top,low]=sign.split('/').map(Number),per=low/4
 eq(['2/2','3/2','4/4','3/4','5/4','7/4','6/4','3/8','4/8','6/8','9/8','5/8','10/8','5/16','7/16','8/16','10/16','6/16','13/20'].map(v=>beat(v)),[2,2,1,1,1,1,3,.5,.5,1.5,1.5,.5,.5,1,1,1,.5,.75,1]);eq([beat('8/8',[2,2,2,2]),beat('8/8'),beat('9/8',[2,2,2,3]),beat('6/4',[2,2,2])],[1,.5,.5,1]);
 // every metre, alone and beside another: the note and the number of the tempo are what sounds, and the note falls on every strong beat, but for uneven sixteenths, which count quarters
 for(let top=1;top<18;top++)for(const low of [2,4,8,16,32,20])for(const [old,per] of [[row,low/4],[bell[0],low*3/8]]){const a=low===20||top/per>32?0:x.inMetre(old,x.metreOf([old],old),top,per);if(!a)continue;const v=s(a),m=x.metreOf([v],v),{beat,shown}=x.tempoNote([v]),[p,q]=x.hitsBetween({...v,hits:'1'.repeat(top*m.bars),nudge:{}},0,2*v.beats).map(h=>h.beat),counts=shown*low/4;let at=0;
-A(Math.abs(counts*(q-p)*beat/shown-1)<1e-6&&(low>8&&low!==20&&shown===1||m.groups.every(g=>Number.isInteger(at/counts)&&(at+=g))),top+'/'+low);eq(x.tempoNote([v,{...bell[0],snd:'ding',own:true},{...row,own:true}]),{beat,shown})}
+A(Math.abs(counts*(q-p)*beat/shown-1)<1e-6&&(low===20||shown<=4*top/low)&&(low>8&&low!==20&&(shown===1||top<low/4)||m.groups.every(g=>Number.isInteger(at/counts)&&(at+=g))),top+'/'+low);eq(x.tempoNote([v,{...bell[0],snd:'ding',own:true},{...row,own:true}]),{beat,shown})}
 eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up
@@ -122,8 +122,8 @@ for(const n of [5,7,10,11,13,14,17,19,20,22,23]){const [,top,low]=seen(by(four,n
 // the thud goes on top, and the main metre is its own
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
-// the page stays light: at most 98,000 bytes as sent; raised for the main metre that is chosen anew and the pulled metre that knows where it came from
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<98000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 100,000 bytes as sent; raised for tuplets that are pulled shorter, the digits that roll and the settings that open gradually
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<100000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');
