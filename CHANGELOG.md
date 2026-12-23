@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.64
+
+- **The large time signature rocks under the pointer like a counter.** Its digits go a little up, a little down and rest, the lower one a moment later. The button no longer grows. If your system asks for less motion, it stands still
+
 ## 1.63
 
 - **The trail of a shape with Drift streams the other way,** to the right. Drift carries the pattern to the left, and the trail now shows just that
