@@ -33,9 +33,11 @@
   --chosen: light-dark(#ffffff, #262626); --halo: light-dark(#0000001f, #ffffff2e);
   --ink: light-dark(#121212, #f1ede4);
   --muted: light-dark(#5a564e, #a7a298);
-  --blue-light: light-dark(#4f7fd0, #8fb2ee);
-  --blue-deep: light-dark(#143a80, #3f6cc0);
-  --on-blue: light-dark(#ffffff, #121212);
+  /* Play has a colour of its own, which no sound has. */
+  --go-light: light-dark(#82ba4c, #b4dc84);
+  --go: light-dark(#4f8420, #8cc152);
+  --go-deep: light-dark(#386214, #64963a);
+  --on-go: light-dark(#ffffff, #121212);
   /* One colour per sound. */
   --thud: light-dark(#d1352a, #e0483b);
   --knock: light-dark(#1d4ea6, #5b8be0);
@@ -199,7 +201,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Transport */
 .transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-#play { width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-blue); background: linear-gradient(var(--blue-light), var(--knock) 55%, var(--blue-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
+#play { width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
 #play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 35.2px; }
 .tempo { height: 63px; } .tempo .long { font-size: 26.6px; width: 4.1ch; }
