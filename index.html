@@ -91,10 +91,10 @@ button:not(.step, .count, .end):active { scale: .94; } button:disabled { scale: 
 .pill svg { width: 19px; height: 19px; }
 .pill.move svg { width: 15px; height: 15px; }
 /* For a finger about 44px answer, though less is seen. */
-@media (any-pointer: coarse) { :is(.pill, .lane > .sign, .picks .sign, .stepper button, .mute)::after { content: ''; position: absolute; inset: -4px -3px; } .stepper button::after { inset: -3px -5px; } .mute::after { inset: -1px; } .now button::after { display: none; } }
+@media (any-pointer: coarse) { :is(.pill, .sign, .stepper button, .mute)::after { content: ''; position: absolute; inset: -4px -3px; } .stepper button::after { inset: -3px -5px; } .mute::after { inset: -1px; } .now button::after { display: none; } }
 
 /* Top */
-header { position: relative; min-height: calc(79px + env(safe-area-inset-top, 0px)); display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
+header { display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
 h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
@@ -104,7 +104,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .lane { position: relative; }
 .head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
 .pick { min-height: 44px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
-/* The time signature: a long stroke, one number above it on the left, the other below it on the right. The one that most shapes share stands above everything, large; a shape in another metre has a small one where its count begins. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
+/* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 42px; height: 30.4px; font-weight: 600; font-size: 15.2px; line-height: 15.2px; text-align: center; font-variant-numeric: tabular-nums; }
 .metre b { position: absolute; width: 19px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 38px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
@@ -117,21 +117,18 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .slip u { width: var(--gap); height: 7px; } .slip u:last-child { height: 14px; }
 .slip u::before { content: ''; display: block; width: 2px; height: 100%; background: currentColor; opacity: .32; transition: opacity .15s; } .slip u.on::before { opacity: 1; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-/* The chosen shape in the common metre shows it pale: tap it to give the shape another. */
-.lane > .like:not([aria-expanded=true]) { color: var(--muted); background: color-mix(in srgb, var(--sunk) 45%, transparent); box-shadow: none; } .like .metre { font-weight: 500; }
-.lane > .sign { position: absolute; z-index: 1; top: 1px; left: calc(var(--gut) - 8px + var(--head) - 70px); }
-.crown { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); translate: -50% 0; }
-.crown .sign { width: 116px; height: 63px; border-radius: 23px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-float); }
-.crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
-.crown .metre { width: 83px; height: 52px; font-size: 34.2px; line-height: 30.4px; font-weight: 700; letter-spacing: -1.3px; } .crown .metre b { width: 40px; } .crown .metre i { height: 65.5px; width: 2.4px; box-shadow: none; }
-/* A metre that changes: a signature for each bar. A short line is under the one that is playing, and glides along with the music. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { --grow: 1 !important; flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .crown b span { position: absolute; inset: 0; }
-[data-bars="2"] { --half: 93px; } [data-bars="3"] { --half: 142px; } [data-bars="4"] { --half: 189px; }
-.crown::after { content: ''; position: absolute; left: calc(50% + (var(--at, 0) - (var(--bars, 1) - 1) / 2) * min(var(--one) + var(--gap), (100% + var(--gap)) / var(--bars, 1))); bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s, left 0s .15s; }
-.crown.plays::after { opacity: 1; transition: opacity .15s, left .24s cubic-bezier(.3, .9, .4, 1); }
+/* The signatures of a shape, light on dark and dark on light, like Play: beside the thud the main one, beside another shape its own. Where the metre changes there is one for each bar, the others right after the line their bar begins with, as in written music, and a short line is under the one that is playing. */
+.signs { position: absolute; z-index: 2; left: 0; top: 0; }
+.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; box-shadow: var(--shadow-raised); }
+.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 70px); }
+.signs .sign:active, .signs .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
+.signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; box-shadow: none; }
+.signs b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .signs .metre b { width: 23px; } .signs b span { position: absolute; inset: 0; }
+.signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
+@media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } }
 /* 4/20 */
-#leaf { display: none; position: absolute; left: calc(50% + var(--half, 58px) - 21px); top: -11px; width: 56px; height: 56px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; } .puff #leaf { display: block; }
-@keyframes peek { 0% { transform: translate(-30px, 34px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
+.leaf { position: absolute; left: calc(100% - 15px); top: -9px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
+@keyframes peek { 0% { transform: translate(-19px, 22px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
 .sel .pick > b { font-weight: 700; }
 .mute { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 21px; height: 21px; }
@@ -177,9 +174,6 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 #tempoNote { width: 21px; margin: 0 5px 2px 0; } #tempoNote svg { height: 28.5px; }      /* room for the widest note, so that nothing beside it moves */
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
 .stepper input { width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 31.4px; line-height: 40px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px; }
-/* The signature of a shape stands in its strip with air above and below. Scaled, for a browser may refuse small letters. */
-#lanes .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; } #lanes .metre b { width: 23px; } #lanes .metre i { height: 41px; }
-@media (min-width: 761px) { .lane > .sign { width: 70px; height: 38px; top: 6px; } #lanes:not(.roomy) > .lane > .sign { width: 55px; height: 28px; top: 3px; margin-left: 7px; } #lanes:not(.roomy) .metre { scale: .7; } }
 .stepper.small { height: 42px; } .stepper.small button { width: 38px; height: 38px; font-size: 19px; } .stepper.small input { font-size: 17px; line-height: 23px; letter-spacing: 0; width: 2.6ch; }
 .fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
 .line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 42px; font-size: 14px; }
@@ -235,7 +229,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 .now .stepper { display: contents; } .now .stepper button { position: absolute; top: 0; left: 0; width: 44px; height: 100%; border-radius: 27px; } .now .stepper button:last-child { left: auto; right: 0; } #nBottom button { display: none; }
 .now .stepper input { position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 40px; line-height: 42px; font-weight: 700; letter-spacing: -1.4px; } .now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
 .picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .picks .sign { width: 100%; }
-.all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; line-height: 20px; } .all i { flex: none; } .lone .all, #metre:not(.solo) :is(.all i, #bSame), .solo :is(#bMore, #bLess) { display: none; }
+.all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; line-height: 20px; } .all i { flex: none; } .lone .all, #metre:not(.solo) .all i { display: none; }
 h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
 * + h2 { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -280,17 +274,15 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .num .stepper { height: 44px; padding: 0 3px; } .num .stepper button { width: 34px; height: 38px; font-size: 21px; } .num .stepper input { font-size: 23.8px; line-height: 32px; }
   #bSound { grid-area: snd; display: flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 6px; } #bSound i { flex: none; height: 24px; } #bSound span { overflow: hidden; }
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
-  #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } #bSame { white-space: normal; padding-block: 5px; min-width: 0; line-height: 19px; border-radius: 19px; } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
+  #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
   .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
   #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :nth-child(2) { grid-row: auto; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
-  header { flex-wrap: wrap; min-height: calc(69px + env(safe-area-inset-top, 0px)); }
-  .crown .sign { width: 101px; height: 46px; border-radius: 19px; } .crown .metre { width: 72px; height: 40px; font-size: 26.6px; line-height: 23.8px; } .crown .metre b { width: 35px; } .crown .metre i { height: 53px; } header { --half: 50px; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 46px; } header:not([data-bars="1"]) .metre { width: 59px; height: 35px; font-size: 22.8px; line-height: 20px; } header:not([data-bars="1"]) .metre b { width: 28.5px; } header:not([data-bars="1"]) .metre i { height: 45.6px; } .crown { --gap: 8px; --one: 76px; } [data-bars="2"] { --half: 80px; } [data-bars="3"] { --half: 122px; } [data-bars="4"] { --half: 122px; }
-  [data-bars="4"] .crown .metre.metre { width: 50px; height: 32px; font-size: 20px; line-height: 18px; } [data-bars="4"] .crown .metre.metre b { width: 25px; } [data-bars="4"] .crown .metre.metre i { height: 41px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
-  .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .lane > .sign { top: 6px; height: 30px; left: auto; right: calc(var(--gut) + 42px); } .metre { height: 26.6px; } .metre i { height: 34px; } #lanes .metre { scale: .82; }
+  .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .metre { height: 26.6px; } .metre i { height: 34px; }
+  .signs { display: flex; gap: 5px; left: auto; top: 4px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   .transport { gap: 12px; }
   .tempo button { width: 42px; } #tap { padding-inline: 17px; }
@@ -300,10 +292,6 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
 @media (max-width: 760px) and (min-height: 481px) { #lanes *, .under * { scroll-margin-bottom: var(--foot, 160px); } .panel { position: sticky; bottom: var(--play, 82px); z-index: 2; } }
 @media (max-width: 760px) and (max-height: 480px) { .fine { max-height: none; } #lanes *, .under * { scroll-margin-bottom: var(--play, 82px); } }
 @media (max-width: 860px) { #bClear { width: 40px; padding: 0; display: inline-grid; place-items: center; } #bClear svg { display: block; } #bClear span { display: none; } }      /* no room for the word */
-@media (max-width: 700px) { header { min-height: auto; } .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }      /* no room beside the name */
-@media (max-width: 930px) { [data-bars="2"] { min-height: auto; flex-wrap: wrap; } [data-bars="2"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
-@media (max-width: 1030px) { [data-bars="3"] { min-height: auto; flex-wrap: wrap; } [data-bars="3"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
-@media (max-width: 1120px) { [data-bars="4"] { min-height: auto; flex-wrap: wrap; } [data-bars="4"] .crown { position: relative; order: 1; flex: 0 0 100%; left: auto; top: auto; translate: none; margin-top: 0; } }
 @media (max-width: 420px) { header { gap: 6px; } #bOpen { padding-inline: 11px; } h1 { font-size: min(26px, 22.7vw - 65px); } }
 @media (max-width: 400px) { #tap { padding-inline: 13px; } .tempo input { font-size: 32.3px; } }
 @media (max-width: 360px) { #bSound span { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 30px; } .tempo input { font-size: 26.6px; } .tempo .long { font-size: 20px; width: 4.1ch; } .tempo button { width: 32px; } #tempoNote { width: 19px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 139px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 30px; } header { gap: 4px; } h1 { font-size: clamp(16px, 23.2vw - 58.5px, 24px); } #bOpen { padding-inline: 8px; } header .pill.icon, #bClear { width: 34px; } }      /* the whole name beside the buttons */
@@ -321,7 +309,6 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="pill icon" id="bRedo" data-l="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
   <button class="pill icon" id="bMenu" popovertarget="menu" data-l="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
-  <div class="crown" id="crown"><svg id="leaf" viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(0 50 78)" d="M50 78C41 45.6 43.7 27.6 50 6C56.3 27.6 59 45.6 50 78z"/><path transform="rotate(-32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(-64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(-98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path transform="rotate(98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path d="M50 78q1 10-3 20l3 0q3-10 1-20z"/></svg></div>
 </header>
 
 <main>
@@ -352,6 +339,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
     <div class="acts"><button class="pill move" id="bEarlier" data-l="allEarlier"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-t="earlier">Earlier</span></button><button class="pill move" id="bLater" data-l="allLater"><span data-t="later">Later</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="pill" id="bEven" data-t="evenly">Even out</button><button class="pill" id="bMirror" data-t="mirror">Mirror</button><button class="pill" id="bCopy" data-t="copy">Copy</button></div>
   </div>
 </section>
+<template id="leaf"><svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(0 50 78)" d="M50 78C41 45.6 43.7 27.6 50 6C56.3 27.6 59 45.6 50 78z"/><path transform="rotate(-32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(-64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(-98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path transform="rotate(98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path d="M50 78q1 10-3 20l3 0q3-10 1-20z"/></svg></template>
 </main>
 
 <footer class="transport">
@@ -364,7 +352,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <p class="all"><i></i><span></span></p>
   <div class="now"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
   <div class="picks" id="picks" role="radiogroup" data-l="metre"></div>
-  <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button><button class="pill" id="bSame"></button></div>
+  <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button></div>
 </div>
 
 <div popover id="patterns" role="dialog" data-l="patterns">
@@ -952,7 +940,7 @@ const WORDS = {
     title: 'Kolorytm', version: 'Version', clear: 'Clear', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
     stepsWord: 'Steps', counts1: { one: 'count', other: 'counts' }, tuplets: { 3: 'Triplet', 5: 'Quintuplet', 7: 'Septuplet' }, to: ' to ', aBar: 'the whole bar', aLoop: 'the loop', most: 'at most', bars1: { other: 'bars' }, quarters1: { other: 'quarter notes' }, dotted1: { other: 'dotted quarters' },
     lengths: ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], areNotes: (k, i, dot) => `${k} ${dot ? 'dotted ' : ''}${W.lengths[i]} note${k === 1 ? '' : 's'}`, someNotes: (k, i) => W.areNotes(k, i), aNote: (i, dot) => `${dot ? 'a dotted' : i === 3 ? 'an' : 'a'} ${W.lengths[i]} note`,
-    hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, end: 'End of the track', steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a beat',
@@ -967,7 +955,7 @@ const WORDS = {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', counts1: { one: 'долю', few: 'долі', many: 'долей', other: 'долі' }, tuplets: { 3: 'Тріоль', 5: 'Квінтоль', 7: 'Септоль' }, to: ' на ', aBar: 'весь такт', aLoop: 'все коло', most: 'щонайбільше', bars1: { few: 'такти' }, quarters1: { few: 'чверті' }, dotted1: { few: 'чверті з крапкою' },
     lengths: ['ціл', 'половинн', 'чверт', 'восьм', 'шістнадцят', 'тридцять друг', 'шістдесят четверт'], areNotes: (k, i, dot, one = 'а') => `${k} ${W.lengths[i]}${{ one: i === 2 ? 'ь' : one, few: 'і' }[plural(k)] || (i === 2 ? 'ей' : 'их')}${dot ? ' з крапкою' : ''}`, someNotes: (k, i) => W.areNotes(k, i, 0, 'у'), aNote: (i, dot) => W.lengths[i] + (i === 2 ? 'ь' : 'у') + (dot ? ' з крапкою' : ''),
-    hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, end: 'Кінець доріжки', steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Вирівняти', mirror: 'Віддзеркалити', copy: 'Копіювати', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, noSwing: 'Треба два кроки на долю',
@@ -1032,9 +1020,9 @@ function edit(key, fn) {
 /** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
 function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
 function changed() { const old = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
-/* The thud, or the last shape of the main metre, may only be passing through other metres: its end is pulled, or its metre is being chosen. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. In a pull the signature at the top and the tempo go along, by what letting go would give (`ahead`); in the window they wait too. Then `free` lets the new main metre be chosen, once. */
-let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held?.pulled ? tied(S.shapes, held.was) : ruler(), topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
-function hold(row, shapes = S.shapes, pulled) { if (!held && shapes.length > 1 && (row === leadOf(shapes) || String(mainOf(shapes)) === String(row))) held = { shapes, pulled, was: signsOf(shapes[mainOf(shapes)[0]], shapes) }; }
+/* The thud, or the last shape of the main metre, may only be passing through other metres: its end is pulled. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. The signatures and the tempo go along, by what letting go would give (`ahead`). Then `free` lets the new main metre be chosen, once. */
+let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held ? tied(S.shapes, held.was) : S.shapes, topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
+function hold(row, shapes) { if (!held && shapes.length > 1 && (row === leadOf(shapes) || String(mainOf(shapes)) === String(row))) held = { shapes, was: signsOf(shapes[mainOf(shapes)[0]], shapes) }; }
 function free() { if (!held) return; clearTimeout(held.timer); const { was } = held; unbook(); paced(() => { held = null; S.shapes = tied(S.shapes, was); }); lastKey = ''; changed(); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
@@ -1161,7 +1149,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 18, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
+let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface', 'chosen', 'halo'], box = document.createElement('div');
@@ -1186,7 +1174,7 @@ function stirUp(old) {
   });
 }
 function layout() {
-  const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeCrown(mainOnes());
+  const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeSigns();
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
     slim = narrow; rising = null; $('fine').style = $('panel').style = ''; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
     attr($('bFine'), 'aria-expanded', !$('fine').hidden);
@@ -1199,7 +1187,7 @@ function layout() {
   size = clamp((laneH - headH) * .26, 22, 48); crest = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - ROOM - (narrow ? 0 : gut);
-  place(); box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
+  place(); box.classList.toggle('roomy', laneH >= 100); placeCounts();
   const h = TOP + n * laneH; board.style.height = h + 'px';
   const high = rising ? TOP + n * rising.shut : h; under.style.height = over.style.height = high + 'px'; fit(under, R, w, high); const dpr = fit(over, G, w, high); if (dpr !== sharp) { sharp = dpr; drawIcons(); }      // a new size in every picture of Fine-tune opening would be slow
   wake();
@@ -1218,32 +1206,39 @@ function place() {
     lane.again = glide('again' + row, !S.shapes[row].walk && lane.T < L - 1e-6 ? 1 : 0);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3);
   if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k, more } = lanes[sel]; lanes[sel].bar = [x0 + glide('bar', from) * k, x0 + (from + b[q].beats + (q === b.length - 1 ? more : 0)) * k]; }
   placeEnds();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   const far = lanes.map(({ T, more }, row) => longestJump(S.shapes[row], more)); wait = glide('wait', Math.max(...far) || 1);
-  lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - lane.y - 16 - size * SIZE[s.snd] / 2; if (lane.counted) rise = Math.min(rise, Math.max(9, room / Math.min(1, far[row] / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
+  lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - Math.max(lane.y + 16, lane.tags.length && 33) - size * SIZE[s.snd] / 2; if (lane.counted || lane.tags.length) rise = Math.min(rise, Math.max(9, room / Math.min(1, far[row] / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
   rise = glide('rise', rise); drawn = '';
 }
-/** The common metre stands above everything. A shape in another one always shows it, and the chosen shape shows its metre in any case, so there is one place to change it. */
+/** The main metre stands beside the shape that leads it, the thud, and changes for all that share it. A shape in another one always shows it. One that shares the main metre shows it only while it is chosen, for there one gives it another. */
+const signsAt = row => $('lanes').children[row].querySelector('.signs');
 function placeSigns() {
-  const main = mainOnes(); placeCrown(main); crowned = lanes[main[0] ?? sel].owner;
-  lanes.forEach((lane, row) => { const g = $('lanes').children[row].querySelector('.sign'); const s = S.shapes[row], shares = main.includes(row); g.hidden = S.shapes.length < 2 || shares && row !== sel; g.classList.toggle('like', shares); showSign(g, metreFor(piece(s, row === sel ? barNow() : 0)), isOpen && opener === g); });
+  const main = mainOnes(); [lead0] = main;
+  S.shapes.forEach((s, row) => {
+    const box = signsAt(row), own = row === lead0 || !main.includes(row), all = (own ? pieces(s) : [piece(s, row === sel ? barNow() : 0)]).map(metreFor);
+    while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(signButton(row, box.children.length));
+    box.hidden = !own && row !== sel; box.classList.toggle('main', row === lead0); box.classList.toggle('many', all.length > 1);
+    all.forEach((m, q) => {
+      const b = box.children[q], on = row === sel && (!own || q === barNow()), puff = own && m.top === 4 && m.bottom === 20, leaf = b.querySelector('.leaf'); showSign(b, m, isOpen && on); attr(b, 'aria-current', all.length > 1 && on);
+      if (puff && !leaf) b.append($('leaf').content.cloneNode(true)); else if (!puff) leaf?.remove();
+    });
+  });
 }
-function placeCrown(main) {
-  const box = $('crown'), all = pieces(topOne()).map(metreFor), mine = main.includes(sel);
-  while (box.children.length > all.length + 1) box.lastChild.remove(); while (box.children.length <= all.length) box.append(signButton(box.children.length - 1));
-  all.forEach((m, q) => { const b = box.children[q + 1], on = mine && barNow() === q; showSign(b, m, isOpen && !solo && on); attr(b, 'aria-current', all.length > 1 && on); });
-  box.parentNode.dataset.bars = all.length; box.style.setProperty('--bars', all.length); box.classList.toggle('puff', all.some(m => m.top === 4 && m.bottom === 20));
+/** In a wide window the signature of every bar but the first stands right after its bar line, or as near as there is room. */
+function placeTags({ k }, row) {
+  const all = [...signsAt(row).children].slice(1), wide = 55, gap = 6; if (slim || !all.length) return []; let from = 0;
+  const x = barsOf(S.shapes[row]).slice(0, -1).map((b, q) => Math.min(x0 + (from += b.beats) * k + 5, x1 + ROOM - (all.length - q) * (wide + gap) + gap)); x.forEach((v, q) => { if (q) x[q] = Math.max(v, x[q - 1] + wide + gap); all[q]?.style.setProperty('--x', x[q] + 'px'); }); return x.map(v => [v, v + wide]);
 }
-/** The rows of the shapes in the main metre; none while its last shape is away from it. */
-const mainOnes = () => held && !held.pulled ? S.shapes.flatMap((s, i) => s.own ? [] : [i]) : mainOf(ahead());
+/** The rows of the shapes in the main metre. */
+const mainOnes = () => mainOf(ahead());
 /** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
 function lightBar(beat) {
-  const s = topOne(), on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
-  box.classList.toggle('plays', on); box.style.setProperty('--at', on ? Math.max(0, barsOf(s).findIndex(b => at < (from += b.beats))) : 0);
+  S.shapes.forEach((s, row) => { const all = signsAt(row).children, at = mod(beat, s.beats) + 1e-6; let from = 0; const q = playing && all.length > 1 ? barsOf(s).findIndex(b => at < (from += b.beats)) : -1; for (let i = 0; i < all.length; i++) all[i].classList.toggle('plays', i === q); });
 }
 /** How much of the full cycle has gone by, on the ring round Play. It is there only when shapes come together later than the longest one ends. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
 function fillRing(beat) {
@@ -1337,10 +1332,10 @@ function drawCounts({ scale, y, k }, row, now) {
 const middle = () => 13.5 - 12.5 * tall, long = force => [9, 15, 25][force] * tall;      // in a low strip they are shorter
 function stroke(c, { x, force }, y, long, v = 1) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = (force ? 1 : .6) * v; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
 /** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first, the strong ones and the last of every bar have one, if there is room for all of them. */
-function scaleOf({ signs, k }) {
-  let from = 0; const all = signs.flatMap((m, q) => {
+function scaleOf({ signs, k, tags }) {
+  let from = 0; const clear = (a, b) => !tags.some(([l, r]) => b > l - 2 && a < r + 3), all = signs.flatMap((m, q) => {
     const step = m.unit * k, large = clamp(step / (m.top > 9 ? 32 : 24), .75, 1) * .95, gap = step < 24 ? 3 : 5, start = from, room = n => (n > 9 ? 20 : 10) * large + gap; from += m.top * m.unit * m.bars || lanes[0].T;
-    return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: n === 1 ? step * m.top >= room(1) : (force > 0 || n === m.top) && step >= room(m.top) }));
+    return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: (n === 1 ? step * m.top >= room(1) : (force > 0 || n === m.top) && step >= room(m.top)) && clear(x0 + (start + at) * k, x0 + (start + at) * k + room(n)) }));
   });
   all.end = from; return all;
 }
@@ -1349,12 +1344,14 @@ function chip({ n, x, gap, large }, y) {
   const wide = (n > 9 ? 22 : 12) * large + 10; G.fillStyle = colors.ink; G.beginPath(); G.roundRect(x + gap - 5, y - 13, wide, 25, 7); G.fill();
   G.font = `700 ${21 * large}px Jost, Futura, sans-serif`; G.textAlign = 'center'; G.textBaseline = 'middle'; G.fillStyle = colors.ground; G.fillText(n, x + gap - 5 + wide / 2, y);
 }
-/** The strokes of the count stand still while it plays. On the first beat of a bar the signature above gives a hop, as the shapes do. */
-function drawBeat(row, beat, counting) {
-  const { scale, y } = lanes[row], b = mod(beat, counting ? barsIn(ruler())[0] : scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
-  const up = calm.matches ? 0 : Math.exp(-(b - c.at) * 60 / bpmNow() / .12); if (counting) chip(c, TOP + row * laneH + y + middle());
-  if (i === lanes[row].now) return; lanes[row].now = i;
-  if (c.n === 1 && up > .3) $('crown').children[topOne().bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
+/** In the count-in, the count that is heard. */
+function drawBeat(beat) { const row = lanes[lead0].owner, { scale, y } = lanes[row], b = mod(beat, barsIn(ruler())[0]) + 1e-6, c = scale.findLast(c => c.at <= b); if (c) chip(c, TOP + row * laneH + y + middle()); }
+/** The strokes of the count stand still while it plays. On the first beat of a bar its signature gives a hop, as the shapes do. In the count-in only the main one does. */
+function hopSigns(beat, counting) {
+  if (calm.matches) return; lanes.forEach((lane, row) => {
+    if (counting && row !== lead0) return; const { scale } = lanes[lane.owner], b = mod(beat, counting ? barsIn(ruler())[0] : lane.T) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c || i === lane.now) return; lane.now = i;
+    if (c.n === 1 && (b - c.at) * 60 / bpmNow() < .14) signsAt(row).children[c.q]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
+  });
 }
 /** The ring of light under a pointer. It is drawn with the marks, so it is always a circle exactly round one, clear of the line above, and goes along when the mark is dragged. */
 const haloSize = lane => Math.min(12.5, lane.len * .6); let hand, halos = [], haloed = 0;
@@ -1434,7 +1431,7 @@ function frame(now) {
   const heard = beatHeard(), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
-  if (counting) { if (heard >= origin) drawBeat(crowned, heard, true); } else if (playing && !calm.matches) drawBeat(crowned, beat);
+  if (counting && heard >= origin) drawBeat(heard); if (playing && (!counting || heard >= origin)) hopSigns(counting ? heard : beat, counting);
   drawHalos(now);
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
   const smile = fillRing(beat);
@@ -1588,7 +1585,7 @@ function reaches(row, shapes = S.shapes) {
 function pullTo({ row, key, base }, to) {
   if (!to || near3(to.beats) === near3(S.shapes[row].beats)) return; if (key === lastKey) lastAt = performance.now();
   const spot = () => { const { x, up } = whereIs(row, shownBeat()); return { x, up }; }, was = playing && !calm.matches && spot();
-  sel = row; chosenBar = barsOf(to).length - 1; hold(row, base, true); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
+  sel = row; chosenBar = barsOf(to).length - 1; hold(row, base); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
   if (was) { const is = spot(), now = performance.now(), old = slips[row], e = old ? Math.exp((old.at - now) / 70) : 0; slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) }; }
 }
 const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * 5 + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
@@ -1814,7 +1811,7 @@ $('climb').addEventListener('change', e => setClimb(() => { rate = RATES[e.targe
 for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { metred('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); seeChosen(); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
-let isOpen = false, left = null, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre
+let isOpen = false, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre
 const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '7/16'].map(s => s.split('/').map(Number));
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
 const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
@@ -1822,24 +1819,14 @@ const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
 const alike = (i, j, q) => q < barsOf(S.shapes[i]).length && String(metreFor(piece(S.shapes[i], q)).groups) === String(metreFor(piece(S.shapes[j], q)).groups);
 /** `dry` only asks if it can be done. A strong beat set on a count is set only where that count is shared. */
 function setMetre(key, top, bottom, groups, dry) {
-  const { shapes } = S, q = barNow(), main = mainOnes().filter(i => !key.startsWith('pier') || alike(i, sel, q)), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
+  const { shapes } = S, q = barNow(), main = mainOnes().filter(i => !key.startsWith('pier') || alike(i, sel, q)), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
   if (Math.abs(cleanBeats(top / per) - top / per) > 1e-9) return;
-  const move = (s, groups) => { const p = piece(s, q); return remetre(p, metreOf(shapes, p), top, per, groups, note); }, mine = move(cur(), groups); if (!mine) return;
-  const next = shapes.map((s, i) => i === sel && solo ? { ...s.own && s.bars && inBar(s, q, mine) || mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
+  const move = (s, groups) => { const p = piece(s, q); return remetre(p, metreOf(shapes, p), top, per, groups, note); }, mine = move(cur(), groups), put = (s, p) => p && s.bars ? inBar(s, q, p) : p; if (!mine) return;
+  const next = shapes.map((s, i) => i === sel ? put(s, mine) : solo || !main.includes(i) ? s : put(s, move(s, mine.metre.groups)));
   if (next.includes(null)) return; if (dry) return true;
-  if (left?.sel !== sel || left.made !== made) left = null; if (solo && main.includes(sel)) left = { sel, shape: cur() };
-  if (solo) hold(sel); metred(key + sel, () => { S.shapes = next; }); if (left) left.made = JSON.stringify(S.shapes);
+  if (solo) next[sel] = { ...next[sel], own: true }; metred(key + sel, () => { S.shapes = next; });
 }
 const inBar = (s, q, p) => p && join(s, pieces(s).map((o, i) => i === q ? p : o));
-/** The chosen shape goes back to the common metre. If nothing else has changed since it left (`left`), it is again just as it was. */
-function rejoin() {
-  const like = topOne(), signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), first = piece(old, 0), m = metreOf(S.shapes, first), n = first.hits.length / m.bars;
-  const to = (s, was, { top, per, groups, note }) => per ? remetre(s, was, top, per, groups, note) : null, one = m.bars > 1 && whole(n) ? { ...first, hits: first.hits.slice(0, n), beats: first.beats / m.bars, nudge: {} } : first;
-  const near = old.bars && !same && reaches(sel).filter(o => !o.own).sort((a, b) => Math.abs(a.beats - old.beats) - Math.abs(b.beats - old.beats))[0];      // bars pulled out of the common metre get as many whole ones as are nearest
-  const all = !same && !near && like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : near ? near : all ? all.includes(null) ? null : join(old, all) : to(first, m, signs[0]);
-  metred('metre' + sel, () => { S.shapes[sel] = back || { ...old, beats: like.beats, metre: like.metre, ...like.bars && { bars: like.bars, hits: like.hits, nudge: {} } }; }); left = null;
-}
-on('bSame', rejoin);
 const isBottom = v => whole(v) && v >= 2 && v <= 4 * MAX_DIV;
 stepper('nTop', () => W.top, () => metreNow().top, v => { const m = metreNow(); v = clamp(Math.round(v), 1, MAX_STEPS); if (v !== m.top || !m.bottom) setMetre('metre', v, m.bottom || 8); }, d => { if (!isOpen) return true; const m = metreNow(), v = m.top + d; return v >= 1 && v <= MAX_STEPS && !!setMetre('', v, m.bottom || 8, undefined, true); });
 stepper('nBottom', () => W.bottom, () => metreNow().bottom, (v, typed) => {      // arrows go to the next of 2, 4, 8, 16, 32; any other that makes a loop we can count is typed
@@ -1847,28 +1834,29 @@ stepper('nBottom', () => W.bottom, () => metreNow().bottom, (v, typed) => {     
 }, d => { if (!isOpen) return true; const m = metreNow(), to = !m.bottom ? 8 : d > 0 ? m.bottom * 2 : m.bottom / 2; return isBottom(to) && !!setMetre('', m.top, to, undefined, true); });
 for (const [top, bottom] of READY) { const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: () => setMetre('metre', top, bottom) }); b.setAttribute('role', 'radio'); $('picks').append(b); }
 
-/** The window leaves in sight what it was opened from. In a wide one that is all the signatures and the controls below; on a phone, the strip of the shape. */
+/** The window leaves in sight what it was opened from. In a wide one that is all the first signatures and the controls below; on a phone, the strip of the shape. */
 function placeMetre() {
   const gut = gutter(), beside = !onPhone() && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
   const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
-  const roof = Math.max(8, $('crown').getBoundingClientRect().bottom + 4), fits = floor => ways.find(y => y >= roof && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
+  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
 }
 const metreBox = $('metre');
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on; lastKey = '';      // what is changed in another opening of the window is another step for Undo
-  if (on) { opener = by; solo = !by.closest('#crown') && S.shapes.length > 1; }
-  if (!on) { free(); if (tied(S.shapes) !== S.shapes) changed(); } paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
+  if (on) { opener = by; solo = sel !== lead0; }
+  if (!on) { free(); if (tied(S.shapes) !== S.shapes) changed(); } paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.isConnected ? opener : signsAt(sel).lastChild).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
-/** The signatures above everything: one, or one for each bar where the metre changes. */
-function signButton(q) {
+/** A signature on the board: that of a shape, or of its bar `q` where the metre changes. */
+function signButton(row, q) {
   const b = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onpointerenter: e => { if (e.pointerType === 'mouse') waver(b); }, onclick: e => {
-    if (!opener?.closest('#crown')) showMetre(false); const main = mainOnes(), here = main.includes(sel) && barNow() === q && !solo, was = isOpen; if (!main.includes(sel)) sel = main[0];
-    chosenBar = q; if (was && here) showMetre(false); else { changed(); showMetre(true, b, !e.detail); }
-  } }); if (!q) b.id = 'bMetre'; return b;
+    const here = isOpen && opener === b, many = signsAt(row).children.length > 1; showMetre(false); if (sel !== row || many && barNow() !== q) { sel = row; if (many) chosenBar = q; changed(); } if (!here) showMetre(true, b, !e.detail);
+  } }); return b;
 }
-const metreEdit = (key, fn) => metred(key + performance.now(), () => { const main = mainOnes(), next = fn(main.map(i => S.shapes[i])); if (!next) return toast(W.noRoom + (full ? `: ${W.most} ${full[0]} ${W[full[1]][plural(full[0])]}` : '')); main.forEach((i, j) => { S.shapes[i] = next[j]; }); if (key === 'bar+') chosenBar = MAX_BARS; });
+/** The rows that the window is about: the chosen shape alone, or all in the main metre. */
+const whose = () => solo ? [sel] : mainOnes();
+const metreEdit = (key, fn) => metred(key + performance.now(), () => { const who = whose(), next = fn(who.map(i => S.shapes[i])); if (!next) return toast(W.noRoom + (full ? `: ${W.most} ${full[0]} ${W[full[1]][plural(full[0])]}` : '')); who.forEach((i, j) => { S.shapes[i] = solo ? { ...next[j], own: true } : next[j]; }); if (key === 'bar+') chosenBar = MAX_BARS; });
 on('bMore', () => { metreEdit('bar+', addBar); chosenBar = barNow(); });
 on('bLess', () => { const q = barNow(); metreEdit('bar-', all => all.map(s => join(s, pieces(s).filter((_, i) => i !== q)))); chosenBar = Math.max(0, q - 1); changed(); });
 /* A press anywhere outside an open window closes it and does nothing else, so that no hit is changed by the way. Only Play also plays. */
@@ -1945,9 +1933,9 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg><i></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => { const here = isOpen && opener === g; showMetre(false); if (sel !== i) { sel = i; changed(); } if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg><i></i>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
-    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), g, make('div', { className: 'steps' }), endOf(i), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
+    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), make('div', { className: 'signs' }), make('div', { className: 'steps' }), endOf(i), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
   }
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
@@ -1969,27 +1957,27 @@ function paint() {
   const on = [gap[1] && `${W.silence}:\n${W.gap(...gap)}`, rate[0] && `${W.climb(...rate)},\n${W.goalWord} ${shownAs(goalBpm())}`].filter(Boolean);
   $('meet').textContent = on[1] ? on.map(t => t.replace('\n', ' ')).join('.\n') : on[0] || (count(s) ? '' : W.empty);
 }
-/** The digits of the large signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. One that is still on its way in when the next comes goes on from where it is. */
+/** The digits of a signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. One that is still on its way in when the next comes goes on from where it is. */
 function roll(b, v) {
-  const old = b.lastElementChild, next = make('span', { textContent: v }), d = v > +b.dataset.v ? 1 : -1; if (!old || calm.matches) return b.replaceChildren(next);
+  const old = b.lastElementChild, next = make('span', { textContent: v }), d = v > +b.dataset.v ? 1 : -1; if (!old || calm.matches || !b.offsetHeight) return b.replaceChildren(next);
   const at = e => parseFloat(getComputedStyle(e).translate.split(' ')[1]) || 0, how = { duration: 460, easing: 'cubic-bezier(.3, .1, .15, 1)', fill: 'both' }, from = at(old), high = b.offsetHeight;
   for (const e of b.children) { const y = at(e); e.animate({ translate: ['0 ' + y + 'px', '0 ' + (y - from - d * high) + 'px'] }, how).onfinish = () => e.remove(); }
   b.append(next); next.animate({ translate: ['0 ' + (from + d * high) + 'px', '0 0'] }, how);
 }
-/** Under a pointer the large signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, with its window, so nothing is cut and no other number is seen. */
+/** Under a pointer a signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, with its window, so nothing is cut and no other number is seen. */
 function waver(button) {
   if (calm.matches) return; const [over, , below] = button.firstChild.children;
   for (const b of [over, below]) if (!b.getAnimations().length) { const high = b.offsetHeight; b.animate({ translate: [0, -.18, .16, -.06, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: b === below ? 80 : 0 }); }
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
-  const [over, , below] = button.firstChild.children; for (const [b, v] of [[over, m.top], [below, m.bottom ?? '–']]) if (b.dataset.v !== String(v)) { if (button.parentNode === $('crown')) roll(b, v); else b.textContent = v; b.dataset.v = v; if (flow && !calm.matches && !b.children.length) b.animate({ opacity: [.25, 1] }, { duration: 260, easing: 'ease-out' }); } attr(button, 'aria-label', `${W.metre} ${over.dataset.v}/${below.dataset.v}`); if (open != null) attr(button, 'aria-expanded', open);
+  const [over, , below] = button.firstChild.children; for (const [b, v] of [[over, m.top], [below, m.bottom ?? '–']]) if (b.dataset.v !== String(v)) { if (open != null) roll(b, v); else b.textContent = v; b.dataset.v = v; } attr(button, 'aria-label', `${W.metre} ${over.dataset.v}/${below.dataset.v}`); if (open != null) attr(button, 'aria-expanded', open);
 }
 /** What stands in the window of the metre. */
 function paintMetre() {
-  if (!isOpen) return; const m = metreNow(), main = mainOnes();
-  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14); $('bSame').textContent = `${W.same}: ${pieces(topOne()).map(p => signOf(metreFor(p))).join(' + ')}`; $('bSame').disabled = main.includes(sel);
-  const many = barsOf(cur()).length, ours = main.includes(sel) && !!m.bottom; $('bMore').disabled = !ours; attr($('bMore'), 'aria-disabled', ours && !addBar(main.map(i => S.shapes[i]))); $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
+  if (!isOpen) return; const m = metreNow();
+  metreBox.classList.toggle('lone', S.shapes.length < 2); metreBox.classList.toggle('solo', solo); const all = metreBox.querySelector('.all'); all.lastChild.textContent = solo ? W.solo : W.main; if (solo) icon(all.firstChild, cur().snd, 20, 18, 14);
+  const many = barsOf(cur()).length, ours = !!m.bottom; $('bMore').disabled = !ours; attr($('bMore'), 'aria-disabled', ours && !addBar(whose().map(i => S.shapes[i]))); $('bLess').disabled = !ours || many < 2;      // dimmed, never hidden, so that nothing in the window moves
   READY.forEach(([top, bottom], i) => { const b = $('picks').children[i]; showSign(b, { top, bottom }); attr(b, 'aria-checked', top === m.top && bottom === m.bottom); });
 }
 const mute = i => { if (S.shapes[i]) edit('mute' + i, () => { S.shapes[i].mute = !S.shapes[i].mute; }); };
