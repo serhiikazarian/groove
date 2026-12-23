@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.59
+
+- **The thud is on top wherever a pattern comes from:** the one left from last time, your saved ones, one from a link. Up to now only the ready patterns had it there, so a page opened again could still begin with the knock. A thud you add goes to the top, and so does a shape you turn into one, if there is no thud above. Sound, metre and tempo stay as they were
+- The chosen shape stays chosen when it moves, and Undo brings back both the order and the choice
+
 ## 1.58
 
 - **The large time signature no longer depends on which shape left it last.** When no shape is left in it, it shows what most of them play: two in 7/8 and one in 5/4 give 7/8. If all differ, or it is a draw, the shape higher up decides. As long as one shape still plays in it, it stays, and when all come to one metre, it follows, as before

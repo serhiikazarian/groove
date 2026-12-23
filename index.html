@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.58</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.59</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -891,8 +891,13 @@ function wavFile(shapes, bpm, beats, rate = 44100) {
 
 /* A loop so many beats long, or of steps that go so many to a beat */
 const turn = (snd, hits, beats, more) => ({ snd, hits, beats, ...more }), step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
-/** The lowest sound stands on top, as the owner wants, until the user orders otherwise. */
-const thudFirst = shapes => [...shapes].sort((a, b) => (b.snd === 'thud') - (a.snd === 'thud'));
+/** The lowest sound stands on top, as the owner wants: if there is a thud and none is on top, the first one goes there. The main metre stays the one it was, though it can go by the order: the shapes that are not in it get `own`. */
+function thudFirst(shapes) {
+  const i = shapes.findIndex(s => s.snd === 'thud'); if (i < 1) return shapes;
+  const main = mainOf(shapes), all = shapes.map((s, j) => main.includes(j) ? s : { ...s, own: true }); return [all[i], ...all.filter((_, j) => j !== i)];
+}
+/** A pattern from storage, a link or the saved ones, as it is shown. */
+const opened = g => ({ ...g, shapes: thudFirst(settle(g.shapes)) });
 const PRESETS = [
   { uk: 'Метроном', en: 'Metronome', bpm: 100, shapes: [turn('tick', '2111', 4)] },
   { uk: 'Тріоль', en: 'Triplet', bpm: 96, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4)] },
@@ -986,16 +991,16 @@ const START = { bpm: 88, shapes: [turn('thud', '20010010', 4), turn('knock', '21
 function linked() {
   const m = location.hash.match(/^#g=([\w-]*)/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  try { return unpack(m[1]); } catch { return null; }
+  try { return opened(unpack(m[1])); } catch { return null; }
 }
 const nameOf = g => g.shapes.map(count).join(':');
 /* A pattern from a link is a guest. The tab remembers it, and the one that was there stays in storage. Only the first change to the guest takes its place, and then the old one goes to the saved ones. */
 let guest = null;
 const welcome = g => { guest = JSON.stringify(g); try { sessionStorage.setItem('kolo.link', guest); } catch {} }, dismiss = () => { try { sessionStorage.removeItem('kolo.link'); } catch {} };
-const returning = () => { try { const g = JSON.parse(sessionStorage.getItem('kolo.link')); return g && cleanGroove(g); } catch {} };
+const returning = () => { try { const g = JSON.parse(sessionStorage.getItem('kolo.link')); return g && opened(cleanGroove(g)); } catch {} };
 function remember() {
   if (guest) {
-    const key = g => pack(cleanGroove(g)), now = JSON.stringify(S), old = store.get('now'), was = old && key(old), mine = savedPatterns();
+    const key = g => pack(opened(cleanGroove(g))), now = JSON.stringify(S), old = store.get('now'), was = old && key(old), mine = savedPatterns();
     if (now === guest) return welcome(S); dismiss(); if (now === was) return;
     guest = null; if (was && ![START, ...PRESETS, ...mine.map(m => m.groove)].some(g => key(g) === was) && store.set('mine', [...mine, { name: nameOf(cleanGroove(old)), groove: cleanGroove(old) }])) toast(W.kept);
   }
@@ -1003,21 +1008,23 @@ function remember() {
 }
 const own = store.get('now'), link = linked(), sent = link || returning();
 if (sent) welcome(sent);
-S = sent || cleanGroove(own ?? START); S.shapes = settle(S.shapes);
-const past = sent && own ? [JSON.stringify(cleanGroove(own))] : [], future = []; let lastKey = '', lastAt = 0;      // Undo brings back what a link has taken the place of
+S = sent || opened(cleanGroove(own ?? START));
+const past = sent && own ? [[JSON.stringify(opened(cleanGroove(own))), 0]] : [], future = []; let lastKey = '', lastAt = 0;      // Undo brings back what a link has taken the place of
 /** Every change goes through here: it is undoable, saved and drawn. Quick repeats with the same key count as one. */
 function edit(key, fn) {
   if (held && !pull && !isOpen && !key.startsWith('end')) free(); if (!held) topWas = signsOf(topOne(), S.shapes);
-  const now = performance.now(), before = JSON.stringify(S);
+  const now = performance.now(), before = JSON.stringify(S), at = sel;
   unbook(); fn();
   S.shapes = S.shapes.map(cleanShape); S.bpm = cleanBpm(S.bpm);
+  const next = thudFirst(S.shapes); if (next !== S.shapes) { const i = S.shapes.findIndex(s => s.snd === 'thud'); sel = sel === i ? 0 : sel < i ? sel + 1 : sel; last.length = 0; paced(() => { S.shapes = next; }); }      // the chosen shape stays chosen
   if (JSON.stringify(S) !== before) {
-    if (held ? !held.saved : key !== lastKey || now - lastAt > 900) { past.push(before); if (past.length > 200) past.shift(); }
+    if (held ? !held.saved : key !== lastKey || now - lastAt > 900) { past.push([before, at]); if (past.length > 200) past.shift(); }
     future.length = 0; lastKey = key; lastAt = now; if (held) held.saved = true;
   }
   changed();
 }
-function travel(from, to) { if (!from.length) return; free(); to.push(JSON.stringify(S)); unbook(); const { bpm } = S; S = JSON.parse(from.pop()); lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
+/** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
+function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
 function changed() { const old = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
 /* The last shape of the main metre may only be passing through other metres: its end is pulled, or its metre is being chosen. Until that is over, the signature at the top, the tempo, Silence and the count stay as they were, by the pattern in `held`, and all of it is one step for Undo. Then `free` lets the new main metre be chosen, once. */
 let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, topOne = () => { const all = ruler(); return all[mainOf(all)[0]]; };
@@ -1567,7 +1574,7 @@ function follow(ms = 0) {
   flow.room = room = Math.max(room, flow.beats * flow.stretch); pullTo(pull, to);
 }
 function letGo() {
-  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + REST_AFTER; placeNear(); free(); if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); } wake();
+  if (!pull) return; pull.b.classList.remove('held'); pull = null; flow.held = false; flow.until = performance.now() + REST_AFTER; placeNear(); free(); if (past.at(-1)?.[0] === JSON.stringify(S)) { past.pop(); paint(); } wake();
 }
 /** The knob whose end the pointer is near comes to light. Once there, it stays a little further out, so that it never flickers on the border. */
 let pointer = null;
@@ -1761,7 +1768,7 @@ on('bSound', () => { const open = !$('panel').classList.contains('picking'); if 
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 $('lead').addEventListener('change', e => { lead = +e.target.value; store.set('lead', lead); });
 $('climb').addEventListener('change', e => setClimb(() => { rate = RATES[e.target.value]; }));
-for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); }); $('sounds').append(b); }
+for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { edit('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); seeChosen(); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
 let isOpen = false, left = null, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre
@@ -1830,9 +1837,9 @@ addEventListener('pointerdown', e => {
 for (const t of ['mousedown', 'click']) addEventListener(t, e => { if (shut && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* Patterns */
-function use(g) { edit('use' + performance.now(), () => { const c = cleanGroove(g); S.shapes = settle(c.shapes); S.asked = c.asked; setBpm(c.bpm); sel = chosenBar = 0; last.length = 0; }); $('patterns').hidePopover(); }
+function use(g) { edit('use' + performance.now(), () => { const c = opened(cleanGroove(g)); S.shapes = c.shapes; S.asked = c.asked; setBpm(c.bpm); sel = chosenBar = 0; last.length = 0; }); $('patterns').hidePopover(); }
 function card(name, g, drop) {      // the metre is said, not shown: no digits in this window
-  const { shapes } = cleanGroove(g), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }))); attr(c.firstChild, 'aria-label', [name, ...pieces(shapes[mainOf(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom).map(signOf)].join(', '));
+  const { shapes } = opened(cleanGroove(g)), c = make('div', { className: 'card' }, make('button', { type: 'button', onclick: () => use(g) }, drawing(shapes), make('span', { textContent: name }))); attr(c.firstChild, 'aria-label', [name, ...pieces(shapes[mainOf(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom).map(signOf)].join(', '));
   if (drop) { const b = make('button', { type: 'button', className: 'drop', textContent: '×', onclick: drop }); b.setAttribute('aria-label', `${W.drop}: ${name}`); c.append(b); }
   return c;
 }
@@ -1967,7 +1974,7 @@ document.addEventListener('keydown', e => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sharp = 0; paint(); layout(); });
 addEventListener('resize', () => { if (!lanes.length) return; layout(); if (isOpen) placeMetre(); });
-addEventListener('hashchange', () => { const g = linked(); if (g === null) toast(W.badLink); if (!g) return; welcome(g); edit('link' + performance.now(), () => { S.shapes = settle(g.shapes); delete S.asked; setBpm(g.bpm); sel = 0; }); });
+addEventListener('hashchange', () => { const g = linked(); if (g === null) toast(W.badLink); if (!g) return; welcome(g); edit('link' + performance.now(), () => { S.shapes = g.shapes; delete S.asked; setBpm(g.bpm); sel = 0; }); });
 
 /* ---------- Start ---------- */
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */

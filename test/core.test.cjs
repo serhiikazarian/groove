@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop tied signsOf'.split(' ');
+const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -114,6 +114,9 @@ const near=[[0,14],[1,14]].reduce((all,[i,n])=>pull(all,i,n),four(3));eq([top(ne
 for(const o of [four,row('201010220',[2,2,2,3],2),row('2010010',[3,2,2],4)])for(let n=1;n<=32;n++){const to=seen(by(o,n));if(!x.lengthen([o],0,n))continue;for(const way of [[14],[17],[28],[5,31],[...Array(32).keys()].map(j=>j+1).filter(j=>j<n)])eq(seen(by(o,...way,n)),to,[o.hits,way,n].join(' '));}
 eq([14,20,24].map(n=>seen(by(four,n))),['7/8 2+2+3','5/4 3+2','3/2 3']);const hand=by(four,14);hand.metre={groups:[3,2,2],per:2};eq(seen(by(hand,16)),seen(by(s({...hand,from:0}),16)));
 for(const n of [5,7,10,11,13,14,17,19,20,22,23]){const [,top,low]=seen(by(four,n)).match(/^(\d+)\/(\d+)/).map(Number);eq(seen(by(four,n)),seen(s(x.inMetre(four,x.metreOf([four],four),top,low/4))),n+'')}}
+// the thud goes on top, and the main metre, which could go by the order, stays
+{const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
+eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,true],['knock',3,false],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
 // the page stays light: at most 98,000 bytes as sent; raised for the main metre that is chosen anew and the pulled metre that knows where it came from
 const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<98000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
