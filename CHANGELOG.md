@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.75
+
+- **The digits of a time signature no longer lie over each other.** Pull the end of a track one way and at once back, and the new number was drawn on top of the one still going out. Now they roll as one strip, which simply turns back
+- The upper number stands clear of the edge of its button, most of all on a phone
+
 ## 1.74
 
 - **On a computer the panel at the bottom is one row,** and the shapes have the room that is won: in a small window they are a third higher. Steps, Play, the tempo and Fine-tune stay at the foot of the window
