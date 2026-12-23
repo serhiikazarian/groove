@@ -1781,9 +1781,9 @@ function stepsAre() {
   const inCounts = k => { const i = Math.log2(m.bottom); return W.lengths[i] ? W.someNotes(k, i) : say(k, W.counts1); };      // the lower number by its name, as in the signature and the tempo: in 9/8 a count could mean an eighth or a beat
   if (!n) return to(bar.hits.length, W.aLoop); if (n.ratio) return to(bar.hits.length, inCounts(m.top * m.bars));
   if (!n.tuplet) return W.areNotes(bar.hits.length, Math.log2(n.note), n.dot);      // the number and the word go together, as they are read: 5 eighth notes
-  if (n.tuplet === 6) return W.tuplets[6];
-  const dot = whole(Math.log2(n.lasts / 1.5)), i = -Math.log2(n.lasts / (dot ? 1.5 : 1)), name = W.tuplets[n.tuplet];
-  return (name ? name + ': ' : '') + to(n.tuplet, Math.abs(n.lasts - m.top / m.bottom) < 1e-9 ? W.aBar : W.lengths[Math.round(i)] ? W.aNote(Math.round(i), dot) : inCounts(Math.round(n.lasts * m.bottom)));
+  if (W.tuplets[n.tuplet]) return W.tuplets[n.tuplet];      // only the name (the owner's choice)
+  const dot = whole(Math.log2(n.lasts / 1.5)), i = -Math.log2(n.lasts / (dot ? 1.5 : 1));
+  return to(n.tuplet, Math.abs(n.lasts - m.top / m.bottom) < 1e-9 ? W.aBar : W.lengths[Math.round(i)] ? W.aNote(Math.round(i), dot) : inCounts(Math.round(n.lasts * m.bottom)));
 }
 { const box = $('hint').parentNode, word = $('hint').previousElementSibling; let wait; const tell = (on, ms) => { clearTimeout(wait); wait = setTimeout(() => $('hint').classList.toggle('on', on), ms); };
   $('nStepsIn').setAttribute('aria-describedby', 'hint'); word.addEventListener('contextmenu', e => e.preventDefault());

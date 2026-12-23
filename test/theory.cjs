@@ -87,17 +87,17 @@ function broken(seen) {
   const scale = shapes.map((s, i) => s.hits.length > 1 && !Object.keys(s.nudge).length ? (spots[i].at(-1) - spots[i][0]) / timeOf(s, s.hits.length - 1) : NaN), most = Math.min(...scale.filter(v => v > 0));
   shapes.forEach((s, i) => { spots[i].forEach((x, j) => law(!scale[i] || near(x - spots[i][0], timeOf(s, j) * scale[i], .6), `step ${j + 1} of shape ${i + 1} stands beside its time`)); if (scale[i] > 0 && s.beats * most > Math.max(26, 7.2 * s.hits.length)) law(near(scale[i] / most, 1, .02), `shape ${i + 1} is drawn on another scale`); });
   // 8. The hint of the steps
-  if (seen.hint != null) { const e = hintWrong(seen.hint, barsOf(shapes[seen.sel])[seen.bar], signs[seen.sel][seen.bar], beat / quarter); law(!e, e); }
+  if (seen.hint != null) { const e = hintWrong(seen.hint, barsOf(shapes[seen.sel])[seen.bar], signs[seen.sel][seen.bar], beat / quarter, seen.written); law(!e, e); }
   if (seen.written && !seen.written.ratio) { const b = barsOf(shapes[seen.sel])[seen.bar], e = noteWrong(seen.written, b.beats * beat / quarter, b.n, signs[seen.sel][seen.bar], b.groups); law(!e, e); }
   return bad;
 }
 /** "5 eighth notes" must last as long as the bar has it; "3 steps to a half note" too. */
 const NAMES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], TUPLETS = { 3: 'Triplet', 5: 'Quintuplet', 6: 'Sextuplet', 7: 'Septuplet' };
-function hintWrong(text, b, sign, k) {
+function hintWrong(text, b, sign, k, written) {
   const loop = b.beats * k, step = loop / b.n, bar = /\d$/.test(sign) ? barLength(sign) : loop, ok = (a, c) => near(a / c, 1, 4e-3); let m;
   const notes = t => { const m = t.match(/^(?:(\d+)|an?) (dotted )?([\w-]+) notes?$/); return m && NAMES.includes(m[3]) ? +(m[1] || 1) * 4 / 2 ** NAMES.indexOf(m[3]) * (m[2] ? 1.5 : 1) : null; };
   if (notes(text) != null) return +text.match(/^\d+/)[0] === b.n && ok(notes(text), loop) ? '' : `${text}: ${b.n} steps in ${loop} quarters`;
-  if (text === TUPLETS[6]) return ok(6 * step, beatOf(sign, b.groups)) ? '' : `${text}: a step lasts ${step} quarters in ${sign}`;      // by itself it says six to a beat
+  if (Object.values(TUPLETS).includes(text)) return TUPLETS[written?.tuplet] === text && (written.tuplet !== 6 || ok(6 * step, beatOf(sign, b.groups))) ? '' : `${text}, and the note has ${written?.tuplet}: a step lasts ${step} quarters in ${sign}`;      // a name by itself goes with the note beside it (`noteWrong`); six go to a beat
   if (!(m = text.match(/^(?:(\w+): )?(\d+) steps? to (.+)$/))) return `what is "${text}"`;
   const counts = m[3].match(/^(\d+) counts?$/), lasts = m[3] === 'the whole bar' ? bar : m[3] === 'the loop' ? loop : counts ? counts[1] * 4 / open(sign)[1] : notes(m[3]);
   if (lasts == null || !ok(m[2] * step, lasts)) return `${text}: a step lasts ${step} quarters`;

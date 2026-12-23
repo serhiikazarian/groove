@@ -4,7 +4,7 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.77
 
-- The hint of *Steps* says just *Sextuplet* when six steps go to a beat
+- The hint of *Steps* is one word where the steps have a name: *Triplet*, *Quintuplet*, *Sextuplet*, *Septuplet*. The note beside it stays
 
 ## 1.76
 
