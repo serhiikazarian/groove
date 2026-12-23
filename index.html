@@ -124,7 +124,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
 .signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
-.signs b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .signs .metre b { width: 23px; margin-block: .4px -.4px; } .signs b span { position: absolute; inset: 0; }
+.signs b { height: 1lh; } .signs .metre b { width: 23px; margin-block: .4px -.4px; } .signs b span { position: absolute; inset: 0; transform-origin: 50% 50% -5px; }
 .signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
 @media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } }
 /* 4/20 */
@@ -1989,14 +1989,14 @@ function paint() {
   const on = [gap[1] && `${W.silence}:\n${W.gap(...gap)}`, rate[0] && `${W.climb(...rate)},\n${W.goalWord} ${shownAs(goalBpm())}`].filter(Boolean);
   $('meet').textContent = on[1] ? on.map(t => t.replace('\n', ' ')).join('.\n') : on[0] || (count(s) ? '' : W.empty);
 }
-/** The digits of a signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. All that are still on their way go as one strip, and the next joins it beyond the last of them, or the strip turns back to where the number is already: so no two are ever in one place. */
+/** The digits of a signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. There is only ever one in the window: it goes round the edge and out of sight, and then the one that is right by now comes in, so no halves of two are seen. If the number is the old one again, it turns back. */
 function roll(b, v) {
-  const old = b.lastElementChild, d = v > +b.dataset.v ? 1 : -1; let next = make('span', { textContent: v }); if (!old || calm.matches || !b.offsetHeight) return b.replaceChildren(next);
-  const at = new Map([...b.children].map(e => [e, parseFloat(getComputedStyle(e).translate.split(' ')[1]) || 0])), there = [...at.keys()].find(e => e.textContent === next.textContent && (at.get(e) - at.get(old)) * d > 0);
-  if (there) next = there; else at.set(next, d * (Math.max(...[...at.values()].map(y => y * d)) + b.offsetHeight));
-  b.append(next); for (const [e, y] of at) { for (const a of e.getAnimations()) a.cancel(); e.animate({ translate: [y, y - at.get(next)].map(y => `0 ${y}px`) }, { duration: 460, easing: 'cubic-bezier(.3, .1, .15, 1)', fill: 'both' }).onfinish = () => { if (e !== next) e.remove(); }; }
+  const e = b.firstElementChild; if (!e || calm.matches || !b.offsetHeight) return b.replaceChildren(make('span', { textContent: v }));
+  const way = v > +b.dataset.v ? 90 : -90, at = parseFloat(getComputedStyle(e).rotate.slice(2)) || 0, same = e.textContent === String(v); if (e.leaves && !same) return;
+  const turn = (from, to) => { for (const a of e.getAnimations()) a.cancel(); e.leaves = !!to; return e.animate({ rotate: [from, to].map(x => `x ${x}deg`), opacity: [from, to].map(x => 1 - Math.abs(x) / 90) }, to ? { duration: 120, easing: 'ease-in', fill: 'forwards' } : { duration: 300, easing: 'cubic-bezier(.2, .7, .2, 1)' }); };
+  if (same) turn(at, 0); else turn(at, way).onfinish = () => { e.textContent = b.dataset.v; turn(-way, 0); };
 }
-/** Under a pointer a signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, with its window, so nothing is cut and no other number is seen. */
+/** Under a pointer a signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, so nothing is cut and no other number is seen. */
 function waver(button) {
   if (calm.matches) return; const [over, , below] = button.firstChild.children;
   for (const b of [over, below]) if (!b.getAnimations().length) { const high = b.offsetHeight; b.animate({ translate: [0, -.18, .16, -.06, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: b === below ? 80 : 0 }); }
