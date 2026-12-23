@@ -37,6 +37,8 @@ for(const bad of [{},{shapes:[{hits:'<img>',snd:'__proto__',beats:1e9,nudge:{a:1
 A.throws(()=>x.unpack('%%%'));
 // files
 const g3=x.cleanGroove(x.PRESETS[1]);const w=x.wavFile(g3.shapes,96,4);eq(w.length,44+2*Math.round(4*60/96*44100));
+// a loud pattern is not lowered as a whole: only its peaks are, so a hit by itself is as loud as in a file of its own
+{const wav=hits=>new Int16Array(x.wavFile(hits.map((h,i)=>s(x.turn(['thud','clack'][i],h,4))),100,4).buffer,44).map(Math.abs),both=wav(['2000','2020']),one=wav(['0000','0020']),q=both.length/4,max=(a,b,c)=>a.subarray(b,c).reduce((m,v)=>Math.max(m,v),0);A(max(both,0,q)<=.8901*32767);A(Math.abs(max(both,2*q,3*q)/max(one,2*q,3*q)-1)<.01)}
 for(const n of x.SOUNDS){const b=x.synth(n,48000);A(b.every(Number.isFinite),n);A(Math.max(...b.map(Math.abs))>.99)}
 // hostile input can also be nothing at all
 for(const bad of [null,undefined,7,{shapes:[null,undefined,7,'x']}])A(x.cleanGroove(bad).shapes.every(s=>s.hits.length));
@@ -65,7 +67,7 @@ eq(['2/2','3/2','4/4','3/4','5/4','7/4','6/4','3/8','4/8','6/8','9/8','5/8','10/
 // every metre, alone and beside another: the note and the number of the tempo are what sounds, and the note falls on every strong beat, but for uneven sixteenths, which count quarters
 for(let top=1;top<18;top++)for(const low of [2,4,8,16,32,20])for(const [old,per] of [[row,low/4],[bell[0],low*3/8]]){const a=low===20||top/per>32?0:x.inMetre(old,x.metreOf([old],old),top,per);if(!a)continue;const v=s(a),m=x.metreOf([v],v),{beat,shown}=x.tempoNote([v]),[p,q]=x.hitsBetween({...v,hits:'1'.repeat(top*m.bars),nudge:{}},0,2*v.beats).map(h=>h.beat),counts=shown*low/4;let at=0;
 A(Math.abs(counts*(q-p)*beat/shown-1)<1e-6&&(low===20||shown<=4*top/low)&&(low>8&&low!==20&&(shown===1||top<low/4)||m.groups.every(g=>Number.isInteger(at/counts)&&(at+=g))),top+'/'+low);eq(x.tempoNote([{...v,snd:'thud'},{...bell[0],snd:'ding',own:true},{...row,own:true}]),{beat,shown})}
-eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
+eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3','4','4/5','4/3','8']);eq([note('2'.repeat(24),4),note('2'.repeat(12),2)],['16/6','16/6']);eq([note('211111',2.5),note('2111',3)],['6:5','8.']);
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up
 {const bars=[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}],two=s({snd:'thud',hits:'21112010100',bars}),at=(o,a,b)=>x.hitsBetween(o,a,b).map(h=>h.beat);

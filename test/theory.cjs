@@ -92,7 +92,7 @@ function broken(seen) {
   return bad;
 }
 /** "5 eighth notes" must last as long as the bar has it; "3 steps to a half note" too. */
-const NAMES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], TUPLETS = { 3: 'Triplet', 5: 'Quintuplet', 7: 'Septuplet' };
+const NAMES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], TUPLETS = { 3: 'Triplet', 5: 'Quintuplet', 6: 'Sextuplet', 7: 'Septuplet' };
 function hintWrong(text, b, sign, k) {
   const loop = b.beats * k, step = loop / b.n, bar = /\d$/.test(sign) ? barLength(sign) : loop, ok = (a, c) => near(a / c, 1, 4e-3); let m;
   const notes = t => { const m = t.match(/^(?:(\d+)|an?) (dotted )?([\w-]+) notes?$/); return m && NAMES.includes(m[3]) ? +(m[1] || 1) * 4 / 2 ** NAMES.indexOf(m[3]) * (m[2] ? 1.5 : 1) : null; };
@@ -112,11 +112,11 @@ function noteWrong({ note, dot, tuplet }, loop, n, sign, groups) {
   const beat = groups && power(low) ? beatOf(sign, groups) : 1; return !dot || !power(beat) && value > beat * .996 ? '' : as + ' is dotted, and no beat is';
 }
 
-/** A MIDI file read as any other program reads it: the signatures, the tempo in quarters a minute, and when every note sounds, in quarters. */
+/** A MIDI file read as any other program reads it: the signatures, the tempo in quarters a minute, and when every note sounds and ends, in quarters. */
 function readMidi(bytes) {
   let at = 8; const u = n => { let v = 0; while (n--) v = v * 256 + bytes[at++]; return v; }, vlq = () => { let v = 0, b; do { b = bytes[at++]; v = v * 128 + (b & 127); } while (b & 128); return v; };
-  u(2); const tracks = u(2), ppq = u(2), out = { signs: [], notes: [], quarters: 120 };
-  for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); if (kind >> 4 === 9 && v) out.notes.push([t / ppq, n, v]); } } }
+  u(2); const tracks = u(2), ppq = u(2), out = { signs: [], notes: [], ends: [], quarters: 120 };
+  for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); (kind >> 4 === 9 && v ? out.notes : out.ends).push([t / ppq, n, v]); } } }
   return out;
 }
 module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, mainly, broken, noteWrong, readMidi };

@@ -1,6 +1,6 @@
 /* Keeps a copy of the page, so that it opens without a network. With one, the newest version is always asked for first;
    the copy is shown only if there is no answer in three seconds, or a wrong one. index.html works without this file. */
-const FILES = ['./', 'app/en.webmanifest', 'app/uk.webmanifest', 'app/icon-192.png', 'app/icon-512.png', 'app/mask-512.png', 'app/touch.png'], PATIENCE = 3000;
+const FILES = ['./', 'app/en.webmanifest', 'app/uk.webmanifest', 'app/icon-192.png', 'app/icon-512.png', 'app/mask-512.png', 'app/touch.png', 'app/old.js'], PATIENCE = 3000;
 const at = path => new URL(path, registration.scope).href, open = () => caches.open('kolorytm');
 
 addEventListener('install', e => { skipWaiting(); e.waitUntil(open().then(c => c.addAll(FILES.map(f => new Request(at(f), { cache: 'reload' }))))); });

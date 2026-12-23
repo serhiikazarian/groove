@@ -72,6 +72,8 @@ const parts = {
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
   async edit({ p, state, hits, use, at, wait }) {
     await use(1); for (const want of ['2121', '2131', '2101', '2111']) { await p.mouse.click(...await at(0, 2)); assert.equal(await hits(0), want); }
+    // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not
+    await wait(150); assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
     await p.mouse.click(...await at(1, 1)); assert.equal(await hits(1), '221'); await p.keyboard.press('Control+z'); assert.equal(await hits(1), '211'); await p.click('#bRedo'); assert.equal(await hits(1), '221');
     await p.focus('.lane:nth-child(1) .step'); for (const k of ['ArrowRight', 'ArrowRight', 'Enter']) await p.keyboard.press(k); await wait(60); assert.equal(await hits(0), '2121');
     const drag = async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, a[1]); await p.mouse.move(...b); await p.mouse.up(); await wait(30); };
