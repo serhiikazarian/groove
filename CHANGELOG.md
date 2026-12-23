@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.57
+
+- **The end of a track is pulled smoothly.** The end goes with your hand all the time, the pattern takes the nearest step, and when you let go the end settles on it. New steps, numbers and arches come softly and the old ones leave softly
+- At the edge of the page the track grows evenly, the faster the further you push, and the other tracks draw closer together without jumps
+- **The handle is a small round knob with a place of its own,** beside the end of the track and well inside the page. No bar line, repeat sign or step comes near it
+
 ## 1.56
 
 - **Pull the end of a track and it gets longer or shorter,** step by step. Each step stays as long as it was, hits stay in their places, and the metre follows: 4/4 and one sixteenth more are 17/16, one eighth less is 7/8. At the edge of the page keep pushing, and the track grows on
