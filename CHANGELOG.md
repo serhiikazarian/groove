@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.46
+
+- **Play is green.** It was the same blue as the square of the knock, and the two ran together. Now no shape shares its colour
+
 ## 1.45
 
 - **Daldala is one bar of 5/8 for all three shapes.** The knock used to be written out over four bars, because the fourth had a hit less, as in the refrain of the song. The other two had one bar each and looked cut off beside it. Now all are equally long, and the knock keeps the bar it played three times out of four
