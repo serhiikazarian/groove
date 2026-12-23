@@ -10,7 +10,7 @@ const parts = {
   /** Whatever is left in the browser's storage, the page opens, and patterns can be saved. */
   async opens({ b, url }) {
     for (const [key, value] of [['now', '{broken'], ['now', '{"shapes":[null]}'], ['mine', '[null,{"name":"x"},{"name":"y","groove":{"shapes":[null]}}]']]) {
-      const c = await b.newContext(), p = await c.newPage(), errors = []; p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message));
+      const c = await b.newContext(), p = await c.newPage(), errors = []; p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message));      // runs first, in a cold browser: on a busy computer Safari's engine takes over five seconds to draw
       await p.addInitScript(([k, v]) => localStorage.setItem('kolo.' + k, v), [key, value]); await p.goto(url); await p.waitForSelector('html.ready .lane');
       await p.click('#bOpen'); await p.fill('#saveName', 'новий'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card:last-child span'), 'новий', `${key} = ${value}`);
       assert.deepEqual(errors, [], `${key} = ${value}`); await c.close();
