@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.63
+
+- **The trail of a shape with Drift streams the other way,** to the right. Drift carries the pattern to the left, and the trail now shows just that
+
 ## 1.62
 
 - **A shape with Drift has a trail.** It follows the shape along the way it has just come, in its colour, thinner and paler the longer ago, so you see at once which shapes drift

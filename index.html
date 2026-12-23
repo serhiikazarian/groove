@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.62</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.63</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1491,23 +1491,19 @@ function drawLanding(row, glow, hush) {
 const SETTLE = 380, HOP = 300, hops = [], slips = [];      // milliseconds; `slips`: how far a shape still is from its place after its loop has changed under it
 /** While nothing plays, a shape hops where it stands when it is touched. */
 const hop = row => { if (playing || settling || calm.matches || !lanes[row] || hops[row]) return; hops[row] = performance.now(); wake(); };
-/** The trail of a drifting shape: the way it has just come, thinner and paler the longer ago. It begins on the first beat with nothing behind it, and what is left of it at the end of the floor goes out there after the shape. `dx` and `dy` are how far the middle of the shape is from its place, for it turns, and an edit may have moved it. */
+/** The trail of a drifting shape. Drift carries the pattern to the left, so the trail streams to the right, along the arches, thinner and paler the further away. It grows out of the shape as a loop begins and ends with the floor. `dx` and `dy` are how far the middle of the shape is from its place, for it turns, and an edit may have moved it. */
 const TRAIL = .45;      // seconds; on a small screen, where that is hidden behind the shape, at least so far that it is seen
 function drawTrail(row, beat, d, alpha, dx = 0, dy = 0) {
-  const s = S.shapes[row], lane = lanes[row], { T, wide } = lane, now = loopAt(T, beat), long = Math.max(TRAIL * bpmNow() / 60, 1.2 * d / lane.k), edge = Math.min(24, wide / 3);
-  if (lane.way?.now !== now) lane.way = { now, all: [now - 1, now].map(k => k < 0 ? [] : jumps(s, k).map(j => ({ from: Math.max(0, j.from), to: j.to }))) };
-  G.save(); G.beginPath(); G.rect(x0, 0, wide, 9999); G.clip(); G.globalAlpha = alpha;
-  lane.way.all.forEach((all, q) => {
-    const k = now - 1 + q, head = (beat - k * T) * lane.k + dx, tail = head - long * lane.k; if (!all.length || tail >= wide) return;
-    const g = G.createLinearGradient(x0 + tail, 0, x0 + head, 0); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, sheer(colors[s.snd], (i / 8) ** 1.2 * clamp((wide - tail - (head - tail) * i / 8) / edge, 0, 1)));
-    G.fillStyle = g; G.beginPath();
-    for (let i = 0; i < 90; i++) {
-      const e = 1 - i / 90, b = beat - long * i / 90, j = b >= k * T && b < (k + 1) * T && all.find(j => j.from <= b + 1e-9 && b < j.to); if (!j) continue;
-      const p = along(row, b, j, k), x = x0 + p.x + dx, y = floorY(row) - Math.max(0, p.up + dy * e ** 3) - reach(s.snd, d, TILT[s.snd] || 0), r = d * .32 * e ** .7; G.moveTo(x + r, y); G.arc(x, y, r, 0, 7);
-    }
-    G.fill();
-  });
-  G.restore();
+  const s = S.shapes[row], lane = lanes[row], { T, k, wide } = lane, turn = loopAt(T, beat), sec = 60 / bpmNow(), at = beat - turn * T, edge = Math.min(24, wide / 3);
+  if (lane.way?.turn !== turn) lane.way = { turn, all: jumps(s, turn).map(j => ({ from: Math.max(0, j.from), to: j.to })) };
+  const long = Math.max(TRAIL / sec, 1.2 * d / k) * (1 - (1 - clamp(at * sec / .3, 0, 1)) ** 3), near = at * k + dx, far = long * k; if (far < 1) return;
+  const g = G.createLinearGradient(x0 + near, 0, x0 + near + far, 0); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, sheer(colors[s.snd], (1 - i / 8) ** 1.2 * clamp((wide - near - far * i / 8) / edge, 0, 1)));
+  G.save(); G.beginPath(); G.rect(x0, 0, wide, 9999); G.clip(); G.globalAlpha = alpha; G.fillStyle = g; G.beginPath();
+  for (let i = 0; i < 90; i++) {
+    const e = 1 - i / 90, b = beat + long * i / 90, j = b < (turn + 1) * T && lane.way.all.find(j => j.from <= b + 1e-9 && b < j.to); if (!j) break;
+    const p = along(row, b, j, turn), x = x0 + p.x + dx, y = floorY(row) - Math.max(0, p.up + dy * e ** 3) - reach(s.snd, d, TILT[s.snd] || 0), r = Math.min(d * .32 * e ** .7, d * .15 + p.x - at * k); G.moveTo(x + r, y); G.arc(x, y, r, 0, 7);
+  }
+  G.fill(); G.restore();
 }
 /** The shape itself. It leaves at the end of the floor, and stands whole at the start on the first beat, never before. After a stop it glides home. */
 function drawShape(row, p, now, age, hush, beat) {
