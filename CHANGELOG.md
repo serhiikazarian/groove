@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.48
+
+- **Clear, to the left of Patterns, gives a clean sheet:** one empty shape in the same metre and at the same tempo, ready for a rhythm of your own. Undo brings everything back in one step, and saved patterns are not touched. On a phone and in a narrow window it is an eraser
+
 ## 1.47
 
 - **The dots show where the counts are.** Where a shape has more steps than counts, sixteen in 4/4 for one, the empty dots on the counts are a little larger and those between them a little smaller, so a row of dots reads as four times four at a glance. With one step to a count, and in triplets and other tuplets, all dots stay alike
