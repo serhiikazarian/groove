@@ -4,7 +4,8 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.44
 
-- **«Сімнадцять шістнадцятих», *Seventeen sixteenths*, is now truly in 17/16.** All three shapes share one bar, 4+4+4+5: a plain beat with one sixteenth more at the end, and that sixteenth is heard, as a soft thud right before the first beat. Until now only the thud was in 17/16, over a steady 4/4, so the ear heard 4/4
+- **Two metres side by side share their sixteenths, dot under dot.** In *Seventeen sixteenths* and *Seven sixteenths* the shapes in 4/4 have sixteen steps, the same sixteenths as the shape above them, so one sees that a bar of 4/4 is one sixteenth shorter than 17/16. *Thirteen twentieths* shares its twentieths in the same way. The hits sound as before
+- **On a phone a shorter bar is always drawn shorter.** A floor with many steps used to be stretched there, so 4/4 in sixteenths came out as long as 17/16
 
 ## 1.43
 

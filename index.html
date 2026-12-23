@@ -819,9 +819,9 @@ const PRESETS = [
   { uk: 'Тамзара', en: 'Tamzara', bpm: 100, shapes: [step('thud', '201010220', 2), step('tick', '131313113', 2, { vol: 55 })] },
   { uk: 'Далдала', en: 'Daldala', bpm: 112, shapes: [step('knock', '20110201102011020100', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
   { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8, { metre: { groups: [2], per: 1 } }), turn('thud', '2121', 8, { metre: { groups: [2], per: 1 } })] },
-  { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), turn('knock', '2111', 4, { own: true }), turn('hiss', '11111111', 4, { vol: 55, own: true })] },
-  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 100, shapes: [step('thud', '20000010001000003', 4, { metre: { groups: [4, 4, 4, 5], per: 4 } }), step('knock', '00001000000010000', 4), step('hiss', '20301030103010300', 4, { vol: 55 })] },
-  { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), turn('thud', '2111', 4, { own: true })] },
+  { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), step('knock', '2000100010001000', 4, { own: true }), step('hiss', '1010101010101010', 4, { vol: 55, own: true })] },
+  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 112, shapes: [step('thud', '20010010001001000', 4), step('ding', '2000100010001000', 4, { vol: 60, own: true }), step('knock', '0000000010000000', 4, { own: true })] },
+  { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), step('thud', '20000100001000010000', 5, { own: true })] },
   { uk: 'Кульгавий', en: 'The limp', bpm: 82, shapes: [turn('hiss', '10010100101001010010', 4), turn('knock', '0101', 4), turn('thud', '2000000100100000', 4, { nudge: { 7: .3, 10: -.25 } })] },
   { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 162, shapes: [step('clack', '111011010110', 2, { metre: { groups: [3, 3, 3, 3], per: 2 } }), step('knock', '111011010110', 2, { walk: 1, every: 8, metre: { groups: [3, 3, 3, 3], per: 2 } })] },
   { uk: 'Майже разом', en: 'Almost together', bpm: 72, shapes: [turn('tick', '2111111111111111', 4), turn('clack', '211111111111111', 4)] },
@@ -1093,9 +1093,9 @@ function layout() {
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
-  const L = longest(S.shapes), least = narrow ? 22 : 26; ppb = (x1 - x0) / L;
-  // Floors share one scale of time. Only one too short to be touched is stretched.
-  lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * least)), k = wide / T, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
+  const L = longest(S.shapes); ppb = (x1 - x0) / L;
+  // Floors share one scale of time, so a sixteenth stands under a sixteenth and a shorter bar is a shorter floor. Only one too tiny to be touched is stretched.
+  lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * 7, 22)), k = wide / T, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
     return { T, n, wide, k, at, len: (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2, fade: Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6), true: Math.abs(wide - T * ppb) < 1 }; });
   // The count stands over the first of the shapes that share it, and is not repeated under it.
   const told = new Map; lanes.forEach((lane, row) => {
