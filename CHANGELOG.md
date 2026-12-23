@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.72
+
+- **Four new patterns in which the thud leaves the first beat empty,** each after its sources:
+  - *One drop*, reggae: the thud and the knock together on the third beat only
+  - *Samba-reggae*, from Bahia: the lowest drum on two, a higher one on one
+  - *Mendiani*, a dance from Guinea and Mali: the lowest drum plays all round the first beat and never on it
+  - *Chaabi*, from Morocco: the low stroke is never on a beat at all. Mute the clack, which claps the beats, and the ear is likely to put them in the wrong place
+
 ## 1.71
 
 - **Without a thud all shapes are equal.** Each shows its own time signature and its own count, and changing them changes that shape alone. The first one used to lead the others, though nobody had chosen it. Add a thud, and it leads again
