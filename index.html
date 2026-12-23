@@ -125,7 +125,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .crown .sign:active, .crown .sign[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .crown .metre { width: 83px; height: 52px; font-size: 34.2px; line-height: 30.4px; font-weight: 700; letter-spacing: -1.3px; } .crown .metre b { width: 40px; } .crown .metre i { height: 65.5px; width: 2.4px; box-shadow: none; }
 /* A metre that changes: a signature for each bar. A short line is under the one that is playing, and glides along with the music. */
-.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { --grow: 1 !important; flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .crown b span, .crown b span::before, .crown b span::after { position: absolute; inset: 0; } .crown span:only-child::before { content: attr(data-less); top: -100%; } .crown span:only-child::after { content: attr(data-more); top: 100%; }
+.crown { --spring: .5s linear(0, .27 6%, .62 13%, .92 21%, 1.07 29%, 1.07 37%, 1.02 47%, .99 57%, 1 80%, 1); --gap: 10px; --one: 89px; display: flex; justify-content: center; gap: var(--gap); } .crown .sign { --grow: 1 !important; flex: 0 1 auto; min-width: 0; } header:not([data-bars="1"]) .crown .sign { width: var(--one); height: 54px; border-radius: 19px; } header:not([data-bars="1"]) .metre { width: 70px; height: 44.6px; font-size: 28.5px; line-height: 25.6px; } header:not([data-bars="1"]) .metre b { width: 34px; } header:not([data-bars="1"]) .metre i { height: 56px; } .crown .metre b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .crown b span { position: absolute; inset: 0; }
 [data-bars="2"] { --half: 93px; } [data-bars="3"] { --half: 142px; } [data-bars="4"] { --half: 189px; }
 .crown::after { content: ''; position: absolute; left: calc(50% + (var(--at, 0) - (var(--bars, 1) - 1) / 2) * min(var(--one) + var(--gap), (100% + var(--gap)) / var(--bars, 1))); bottom: -7px; translate: -50% 0; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s, left 0s .15s; }
 .crown.plays::after { opacity: 1; transition: opacity .15s, left .24s cubic-bezier(.3, .9, .4, 1); }
@@ -1978,14 +1978,10 @@ function roll(b, v) {
   for (const e of b.children) { const y = at(e); e.animate({ translate: ['0 ' + y + 'px', '0 ' + (y - from - d * high) + 'px'] }, how).onfinish = () => e.remove(); }
   b.append(next); next.animate({ translate: ['0 ' + (from + d * high) + 'px', '0 0'] }, how);
 }
-/** Under a pointer the large signature does not grow: its digits rock up and down like the wheels of a counter, the lower one a moment later, and the edges of the numbers beside them on the wheel look in. */
+/** Under a pointer the large signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, with its window, so nothing is cut and no other number is seen. */
 function waver(button) {
   if (calm.matches) return; const [over, , below] = button.firstChild.children;
-  for (const b of [over, below]) {
-    const e = b.lastElementChild, v = +b.dataset.v, low = b === below, near = low ? [v / 2, v * 2].map(n => isBottom(n) ? n : '') : [v - 1 || '', v + 1]; if (!v || b.children.length > 1 || e.getAnimations().some(a => a.playState === 'running')) continue;
-    [e.dataset.less, e.dataset.more] = near; const high = b.offsetHeight;
-    e.animate({ translate: [0, -.27, .18, -.07, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: low ? 80 : 0 }).onfinish = () => { delete e.dataset.less; delete e.dataset.more; };
-  }
+  for (const b of [over, below]) if (!b.getAnimations().length) { const high = b.offsetHeight; b.animate({ translate: [0, -.27, .18, -.07, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' }, { duration: 680, delay: b === below ? 80 : 0 }); }
 }
 /** A signature in its button. */
 function showSign(button, m, open) {
