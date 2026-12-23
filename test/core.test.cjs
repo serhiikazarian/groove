@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop'.split(' ');
+const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -98,8 +98,12 @@ eq(pre('Jurjuna',1).map(h=>h[1]),[2,3,3,1,3,1,3,1,3,3]);eq(pre('Jurjuna',1)[0][0
 const bars=x.barsIn([s({hits:'21112010100',bars:[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}]})]);eq(bars,[4,3.5]);
 for(let n=0;n<200;n++)for(const b of [bars,[1.75],[.65],[4/3]]){const at=x.barStart(b,n);A.equal(x.barOf(b,at),n);A.equal(x.barOf(b,at+b[n%b.length]-1e-6),n)}
 const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}])}
-// the page stays light: at most 91,000 bytes as sent; raised for hits that go with the beats
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<91000,'index.html has grown to '+sent+' bytes as sent');
+// a floor pulled by its end: steps and hits stay in place, the metre follows, a triplet is only cut whole, a loop back in the main metre has none of its own
+{const sh=x.settle([s(x.turn('thud','2000100010001000',4)),s(x.turn('tick','2111',4)),s(x.turn('knock','211',4))]),sign=(n,i=0)=>{const o=x.lengthen(sh,i,n);if(!o)return null;A.equal(o.hits,sh[i].hits.slice(0,n).padEnd(n,'0'));const g=x.cleanGroove({shapes:sh.map((e,j)=>j===i?o:e)});eq(x.unpack(x.pack(g)).shapes,g.shapes);
+  return x.pieces(o).map(p=>{const m=x.metreOf([p],p);return m.top+'/'+m.bottom+'='+m.groups.join('+')+(m.bars>1?' x'+m.bars:'')}).join(' | ')+(o.own?'':' main')};
+ eq([14,15,16,17,18,20,28,32].map(n=>sign(n)),['7/8=2+2+3','15/16=4+4+4+3','4/4=2+2 main','17/16=4+4+4+5','9/8=2+2+2+3','5/4=2+3','4/4=2+2 | 3/4=3','4/4=2+2 x2 main']);eq([2,4,5,6].map(n=>sign(n,2)),[null,null,null,'4/4=2+2 x2 main'])}
+// the page stays light: at most 95,000 bytes as sent; raised for the ends of the floors that can be pulled
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<95000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

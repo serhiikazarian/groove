@@ -148,6 +148,10 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
 .count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } .count::after { content: attr(data-n); position: absolute; top: 1px; height: 26px; left: calc(50% - 6px); padding: 0 7px 0 11px; border-radius: 9px; text-align: left; font-weight: 600; font-size: 17px; line-height: 28px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; }
+/* The end of a floor, to be pulled. Quiet until its strip is touched. */
+.end { position: absolute; z-index: 1; bottom: 0; width: calc(var(--back) + 14px); height: 62px; touch-action: none; cursor: ew-resize; --grow: 1.12; }
+.end::before { content: ''; position: absolute; left: calc(var(--back) - 4px); bottom: 3px; width: 8px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 40%, var(--surface)); box-shadow: var(--shadow-raised); transition: background .15s; }
+.end.held::before, .end:hover::before, .end:focus-visible::before { background: var(--ink); } .off .end { opacity: .5; }
 
 .under .pill { flex: none; }
 .under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
@@ -162,7 +166,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .num { grid-area: nums; position: relative; display: grid; justify-items: center; gap: 4px; }
 .num > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 /* What the steps are, a triplet or sixteenths: springs up in the colour of the shape when the pointer has rested on them for a second, or a finger on the word. */
-#hint { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px; color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; scale: .3; rotate: -9deg; transform-origin: 24px 100%; transition: opacity .12s; }
+#hint { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px; color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; scale: .3; rotate: -9deg; transform-origin: 24px 100%; transition: opacity .16s, scale 0s .16s, rotate 0s .16s; }
 #hint.on { opacity: 1; scale: 1; rotate: 0deg; transition: opacity .1s, scale var(--spring), rotate var(--spring); } #hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } #hint .notation { color: inherit; } #hint i:empty { display: none; }
 .stepper { display: flex; align-items: center; height: 55px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
 .stepper button { position: relative; width: 40px; height: 46px; border-radius: 99px; font-size: 24.7px; line-height: 1; flex: none; }
@@ -379,7 +383,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.55</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.56</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -637,6 +641,42 @@ function blank(shapes, s) {
   const all = pieces(s), row = fine => all.map(p => { const m = metreOf(shapes, p), counts = m.top * m.bars; return { ...p, nudge: {}, hits: '0'.repeat(m.top && counts <= MAX_STEPS ? counts * (fine && m.bottom < 8 ? 8 / m.bottom : 1) : p.hits.length), metre: m.top && { groups: m.groups, per: m.per, ...m.note && { note: m.note } } }; });
   return cleanShape({ ...join(s, row(true)) || join(s, row(false)), swing: 0, walk: 0, every: 1, vol: 80, mute: false, own: false });
 }
+/** The metre of a bar so many beats long, made by adding to the end of a bar in metre `m` or cutting it: the groups there are stay in their places, more come after them, and a count left over joins its neighbour. So 4/4 and a sixteenth are 17/16 as 4+4+4+5, and 7/8 less an eighth, 2+2+2, is 3/4. Nothing comes back if no note measures it. */
+function grown(shapes, m, beats) {
+  const k = eighths(shapes) === 3 ? 3 / 8 : 1 / 4, fits = b => whole(beats * b * k) && beats * b * k <= MAX_STEPS, b = [m.bottom, ...[8, 16, 32].filter(b => b > m.bottom || m.note), ...flat(shapes).map(s => s.metre?.note)].find(b => b && fits(b)); if (!b) return null;
+  let bottom = b, left = Math.round(beats * b * k), groups = [], r = b / m.bottom; const top = left;
+  const old = r === 1 ? m.groups : !whole(r) || b % 8 || m.note ? [b * k] : m.bottom < 8 ? Array(m.top * Math.max(1, 4 / m.bottom)).fill(b / Math.max(4, m.bottom)) : m.groups.map(g => g * r), each = Math.min(...old);
+  for (let q = 0; left > 0; q++) { const g = Math.min(left, old[q] || each); groups.push(...g > 5 ? [g - (g >> 1), g >> 1] : [g]); left -= g; }
+  const merge = () => {
+    groups = groups.reduce((a, g) => g === 1 && a.at(-1) === 1 ? [...a.slice(0, -1), 2] : [...a, g], []);
+    for (let i; groups.length > 1 && (i = groups.indexOf(1)) >= 0;) { const j = Math.max(0, i - 1), g = groups[j] + groups[j + 1]; groups.splice(j, 2, ...g === 4 ? [2, 2] : [g]); }
+  }; merge();
+  if (top === b && b > 8 && !m.note) return { groups: [2, 2], per: 4 * k };      // sixteen sixteenths are 4/4
+  while (bottom > 4 && !(bottom & 1) && Number.isInteger(Math.log2(bottom)) && groups.every(g => g % 2 === 0)) { groups = groups.map(g => g / 2); bottom /= 2; merge(); }
+  return { groups, per: bottom * k, ...!Number.isInteger(Math.log2(bottom)) && { note: bottom } };
+}
+/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows: first as many bars of the main metre as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own.
+    Nothing comes back for a length that no note measures: a triplet can only be cut whole. */
+function lengthen(shapes, i, n) {
+  const s = shapes[i], had = pieces(s), main = mainOf(shapes), mates = main.filter(j => j !== i), like = main.includes(i) ? shapes[mates[0]] : shapes[main[0]], mine = metreOf(shapes, had[0]);
+  const lens = had.flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)); while (lens.length < n) lens.push(lens.at(-1)); lens.length = n;
+  const ends = [0]; for (const v of lens) ends.push(ends.at(-1) + v); const T = ends[n]; if (n > MAX_STEPS || T > MAX_BEATS) return null;
+  const hits = s.hits.slice(0, n).padEnd(n, '0'), nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n)), { bars, metre, own, ...rest } = s, same = (a, b) => Math.abs(a - b) < 1e-6;
+  /** Bars like those of shape `r`, over and over, the last as long as what is left. */
+  const cut = r => {
+    const ref = pieces(r).flatMap(p => { const m = metreOf(shapes, p); return Array(m.bars).fill(m); }), all = []; if (!ref.every(m => m.top)) return null;
+    const as = ({ groups, per, note }) => ({ groups, per, ...note && { note } }), one = ref[0].top * ref[0].unit; if (!r.bars && whole(T / one)) return { metre: as(ref[0]), beats: T };
+    let from = 0, at = 0;
+    for (let q = 0; at < T - 1e-6; q++) {
+      const m = ref[q % ref.length], B = m.top * m.unit, left = T - at, last = left <= 1.5 * B + 1e-6, beats = last ? left : B, to = ends.findIndex(e => same(e, at + beats));
+      const next = same(beats, B) ? as(m) : grown(shapes, q || !mine.top ? m : mine, beats); if (to < 0 || !next || q === MAX_BARS) return null; all.push({ n: to - from, beats, metre: next }); from = to; at += beats;
+    }
+    return all.length > 1 ? { bars: all, beats: T } : { metre: all[0].metre, beats: T };
+  };
+  const long = had.length > 1 || mine.bars > 1, top = like && metreOf(shapes, piece(like, 0)), twin = like && whole(T / (like.bars ? like.beats : top.top * top.unit)) ? like : shapes.find(o => o !== s && same(o.beats, T)), alone = () => { const m = T <= 2 * had[0].beats && grown(shapes, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
+  const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(!like || long ? s : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
+  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o); return like && signsOf(next, now) !== signsOf(like, now) ? cleanShape({ ...next, own: true }) : next;
+}
 /** Supports where the hits of these shapes fall. */
 function byHits(shapes, bars, top, bottom) {
   const ask = asks(onCounts(shapes, bars * top).flatMap(row => Array.from({ length: bars }, (_, b) => row.slice(b * top, (b + 1) * top))));
@@ -837,6 +877,8 @@ function wavFile(shapes, bpm, beats, rate = 44100) {
 
 /* A loop so many beats long, or of steps that go so many to a beat */
 const turn = (snd, hits, beats, more) => ({ snd, hits, beats, ...more }), step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
+/** The lowest sound stands on top, as the owner wants, until the user orders otherwise. */
+const thudFirst = shapes => [...shapes].sort((a, b) => (b.snd === 'thud') - (a.snd === 'thud'));
 const PRESETS = [
   { uk: 'Метроном', en: 'Metronome', bpm: 100, shapes: [turn('tick', '2111', 4)] },
   { uk: 'Тріоль', en: 'Triplet', bpm: 96, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4)] },
@@ -857,7 +899,7 @@ const PRESETS = [
   { uk: 'Кульгавий', en: 'The limp', bpm: 82, shapes: [turn('hiss', '10010100101001010010', 4), turn('knock', '0101', 4), turn('thud', '2000000100100000', 4, { nudge: { 7: .3, 10: -.25 } })] },
   { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 162, shapes: [step('clack', '111011010110', 2, { metre: { groups: [3, 3, 3, 3], per: 2 } }), step('knock', '111011010110', 2, { walk: 1, every: 8, metre: { groups: [3, 3, 3, 3], per: 2 } })] },
   { uk: 'Майже разом', en: 'Almost together', bpm: 72, shapes: [turn('tick', '2111111111111111', 4), turn('clack', '211111111111111', 4)] },
-].map(p => ({ ...p, shapes: settle(p.shapes.map(cleanShape)) }));
+].map(p => ({ ...p, shapes: thudFirst(settle(p.shapes.map(cleanShape))) }));
 
 /** A throw of the dice, with taste: one steady shape and one to three that argue with it. */
 function dice(rnd = Math.random) {
@@ -869,7 +911,7 @@ function dice(rnd = Math.random) {
     else if (kind < .75) { const n = pick([5, 7, 9, 11, 13]), k = pick([2, 3, 4, 5].filter(v => v < n)); shapes.push(step(snd, even(k, n), pick([4, 4, 4, 5]), { own: true })); }
     else { const n = beats * 4, k = pick([3, 5, 7, 9].filter(v => v < n)); let h = even(k, n); const r = Math.floor(rnd() * n); h = h.slice(r) + h.slice(0, r); shapes.push(turn(snd, h, beats, rnd() < .4 ? { swing: 1 / 6 } : {})); }
   }
-  return settle(shapes.map(cleanShape));
+  return thudFirst(settle(shapes.map(cleanShape)));
 }
 </script>
 
@@ -886,7 +928,7 @@ const WORDS = {
     stepsWord: 'Steps', counts1: { one: 'count', other: 'counts' }, tuplets: { 3: 'Triplet', 5: 'Quintuplet', 7: 'Septuplet' }, to: ' to ', aBar: 'the whole bar', aLoop: 'the loop', most: 'at most', bars1: { other: 'bars' }, quarters1: { other: 'quarter notes' }, dotted1: { other: 'dotted quarters' },
     lengths: ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], areNotes: (i, dot) => `${dot ? 'dotted ' : ''}${W.lengths[i]} notes`, someNotes: (k, i) => `${k} ${W.lengths[i]} note${k === 1 ? '' : 's'}`, aNote: (i, dot) => `${dot ? 'a dotted' : i === 3 ? 'an' : 'a'} ${W.lengths[i]} note`,
     hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', same: 'Same as at the top', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
-    volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
+    volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, end: 'End of the track', steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a beat',
     practice: 'Practice', leadName: 'Count-in', climbName: 'Speeding up', leadOff: 'No count-in', lead: n => `Count-in: ${n > 1 ? 'two bars' : 'one bar'}`, climbOff: 'No speeding up', climb: (by, n) => `Tempo +${by} every ${n > 1 ? n + ' bars' : 'bar'}`, goalWord: 'up to', goal: 'Speed up to',
@@ -894,14 +936,14 @@ const WORDS = {
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
     empty: 'Tap a dot\nto put a hit there', levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`,
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along empty ones to fill them all.'], ['Drag a hit', 'Moves it. Hold Shift to land between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature at the top to choose another, or type your own, even 13/20. The small one by the chosen shape is for that shape alone. Tap a stroke above the arches to make that beat strong.'], ['Steps', 'How many places for hits there are. A new one is an empty dot: tap it. Pull the end of a track and it gets longer or shorter: 4/4 becomes 17/16.'], ['Drift', 'Every few loops the hits slip ahead a little by themselves.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute a shape. D: surprise me. Ctrl Z: undo.', ''], ['No network', '', 'Add the page to your home screen from the browser menu, and it opens without the internet.']],
   },
   uk: {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', counts1: { one: 'долю', few: 'долі', many: 'долей', other: 'долі' }, tuplets: { 3: 'Тріоль', 5: 'Квінтоль', 7: 'Септоль' }, to: ' на ', aBar: 'весь такт', aLoop: 'все коло', most: 'щонайбільше', bars1: { few: 'такти' }, quarters1: { few: 'чверті' }, dotted1: { few: 'чверті з крапкою' },
     lengths: ['ціл', 'половинн', 'чверт', 'восьм', 'шістнадцят', 'тридцять друг', 'шістдесят четверт'], areNotes: (i, dot) => W.lengths[i] + 'і' + (dot ? ' з крапкою' : ''), someNotes: (k, i) => `${k} ${W.lengths[i]}${{ one: i === 2 ? 'ь' : 'у', few: 'і' }[plural(k)] || (i === 2 ? 'ей' : 'их')}`, aNote: (i, dot) => W.lengths[i] + (i === 2 ? 'ь' : 'у') + (dot ? ' з крапкою' : ''),
     hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', same: 'Як угорі', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
-    volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Вирівняти', mirror: 'Віддзеркалити', copy: 'Копіювати', remove: 'Прибрати',
+    volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, end: 'Кінець доріжки', steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Вирівняти', mirror: 'Віддзеркалити', copy: 'Копіювати', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, noSwing: 'Треба два кроки на долю',
     practice: 'Для вправ', leadName: 'Відлік', climbName: 'Прискорення', leadOff: 'Без відліку', lead: n => `Відлік: ${n > 1 ? 'два такти' : 'один такт'}`, climbOff: 'Без прискорення', climb: (by, n) => `Темп +${by} ${n > 4 ? `кожні ${n} тактів` : n > 1 ? `кожні ${n} такти` : 'кожен такт'}`, goalWord: 'до', goal: 'До якого темпу прискорюватись',
@@ -909,7 +951,7 @@ const WORDS = {
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна', moreBar: 'Додати такт', lessBar: 'Прибрати такт', noRoom: 'Ще один такт не влізе',
     empty: 'Тапни крапку —\nбуде удар', levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`,
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Малий дріб біля вибраної фігури — лише для неї. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний удар, химерний удар. Проведи по порожніх — заповниш усі.'], ['Перетягнути удар', 'Затисни Shift, аби поставити удар між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза між ударами, то вищий стрибок.'], ['Розмір', 'Тапни дріб угорі й обери інший або впиши свій, хоч 13/20. Малий дріб біля вибраної фігури — лише для неї. Тапни штришок над дугами — там буде сильна доля.'], ['Кроки', 'Скільки є місць для ударів. Новий крок — порожня крапка: тапни її. Потягни кінець доріжки — стане довша чи коротша: з 4/4 вийде 17/16.'], ['Зсув', 'Кожні кілька кіл удари самі тікають трохи вперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання, Ctrl Z — скасувати.', ''], ['Без мережі', '', 'Додай сторінку на головний екран через меню браузера, і вона відкриється без інтернету.']],
   },
 };
 let lang = [store.get('lang'), navigator.languages?.some(l => /^uk/i.test(l)) ? 'uk' : 'en'].find(l => ['uk', 'en'].includes(l));
@@ -925,7 +967,7 @@ let S, sel = 0, snap = store.get('snap') !== false, gap = GAPS[0];      // silen
 const RATES = [[0, 0], [1, 1], [2, 4], [5, 4], [5, 8], [10, 8]];      // the tempo rises by so much, every so many bars. Off at every visit too; only the count-in is remembered
 let rate = RATES[0], aim = 0, climb, lead = [0, 1, 2].find(n => n === store.get('lead')) ?? 0;
 const savedPatterns = () => { const all = store.get('mine'); return Array.isArray(all) ? all.filter(m => m?.groove) : []; };
-const START = { bpm: 88, shapes: [turn('knock', '2111', 4), turn('tick', '211', 4), turn('thud', '20010010', 4)] };
+const START = { bpm: 88, shapes: [turn('thud', '20010010', 4), turn('knock', '2111', 4), turn('tick', '211', 4)] };
 /** The pattern in the address, if there is one, or null if it cannot be read. It is taken out of the address, so that it does not come back after changes. */
 function linked() {
   const m = location.hash.match(/^#g=([\w-]*)/); if (!m) return;
@@ -1087,7 +1129,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 18, PAD = 32;      // room under the signature; room under a floor for its marks
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false;
+let w, x0, x1, ppb, laneH, headH, size, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, crowned = 0, stirring = false, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'surface', 'chosen', 'halo'], box = document.createElement('div');
@@ -1107,7 +1149,7 @@ function stirUp(old) {
   if (calm.matches) return stir = []; const at = performance.now(), looks = new Set(old.map(l => l.look));
   stir = lanes.map((lane, row) => {
     const was = old[row], going = stirred(row, at) < 1 ? stir[row] : null, force = lane.scale && was?.scale?.length === lane.scale.length ? was.scale.map(c => c.force) : null, moved = force?.some((f, i) => f !== lane.scale[i].force);
-    if (looks.has(lane.look) && !moved) return going; const same = was?.n === lane.n, before = new Set(was?.arcs);
+    if (looks.has(lane.look) && !moved) return going; const same = was && (was.n === lane.n || Math.abs(was.T / was.n - lane.T / lane.n) < 1e-9), before = new Set(was?.arcs);
     return { at, force: moved ? force : null, arcs: new Set(looks.has(lane.look) ? [] : lane.arcs.filter(a => !before.has(a))), marks: new Set(looks.has(lane.look) ? [] : [...S.shapes[row].hits].flatMap((c, i) => same && was.hits[i] === c ? [] : [i])) };
   });
 }
@@ -1125,7 +1167,7 @@ function layout() {
   size = clamp((laneH - headH) * .26, 22, 48); rise = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
   x0 = gut + (narrow ? 16 : wide + 28); x1 = w - gut;
-  const L = longest(S.shapes); ppb = (x1 - x0) / L;
+  const L = longest(S.shapes); ppb = (x1 - x0) / Math.max(L, room);
   // Floors share one scale of time, so a sixteenth stands under a sixteenth and a shorter bar is a shorter floor. Only one too tiny to be touched is stretched.
   lanes = S.shapes.map(s => { const T = s.beats, n = s.hits.length, wide = Math.min(x1 - x0, Math.max(T * ppb, n * 7, 22)), k = wide / T, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
     return { T, n, wide, k, at, len: (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2, fade: Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6), true: Math.abs(wide - T * ppb) < 1 }; });
@@ -1140,7 +1182,7 @@ function layout() {
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3).map(c => c.x);
   if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k } = lanes[sel]; lanes[sel].bar = [x0 + from * k, x0 + (from + b[q].beats) * k]; }
-  box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts();
+  box.classList.toggle('roomy', laneH >= 100); placeSigns(); placeCounts(); placeEnds();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   wait = Math.max(...S.shapes.map(longestJump)) || 1;
   lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - lane.y - 16 - size * SIZE[s.snd] / 2; if (lane.counted) rise = Math.min(rise, Math.max(9, room / (longestJump(s) / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
@@ -1447,6 +1489,42 @@ function placeCounts() {
     const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
   });
 }
+/* The end of a floor is a handle. Pulled, it makes the loop longer or shorter by whole steps ('lengthen'), and the metre follows. The scale of the board stays while it is held, so the end goes with the hand. At the edge of the page it grows on for as long as the hand pushes, and everything draws closer together; on letting go the longest floor fills the board again. */
+let pull = null;
+const reaches = row => Array.from({ length: MAX_STEPS }, (_, j) => j + 1 === S.shapes[row].hits.length ? S.shapes[row] : lengthen(S.shapes, row, j + 1)).filter(Boolean);
+/** One pull is one step for Undo, however long it lasts. 'base' is the pattern as it was, so what is cut off comes back as long as the end is held. */
+function pullTo({ row, key, base }, to) {
+  if (!to || to.hits.length === S.shapes[row].hits.length) return; if (key === lastKey) lastAt = performance.now();
+  sel = row; chosenBar = barsOf(to).length - 1; if (pull) room = Math.max(room, to.beats); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
+}
+const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * 5 + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
+function follow() {
+  const x = pull.now - pull.off - board.getBoundingClientRect().left - x0, near = v => pull.all.reduce((a, b) => Math.abs(b.beats - v) < Math.abs(a.beats - v) - 1e-6 ? b : a), over = x > x1 - x0 + 4 || pull.now > innerWidth - 3 && pull.now > pull.x;
+  if (!over) { clearTimeout(pull.timer); pull.timer = 0; return pullTo(pull, near(Math.min(room, x / ppb))); } if (pull.timer) return;
+  const grow = ms => { const { beats } = S.shapes[pull.row], full = near(room), to = full.beats > beats + 1e-6 ? full : pull.all.find(o => o.beats > beats + 1e-6); pull.timer = setTimeout(grow, ms, 140); if (to) pullTo(pull, to); else if (ms > 140) wall(pull.b, 1); }; grow(380);
+}
+function letGo() {
+  if (!pull) return; clearTimeout(pull.timer); pull.b.classList.remove('held'); pull = null; if (past.at(-1) === JSON.stringify(S)) { past.pop(); paint(); }
+  const from = room, to = longest(S.shapes), at = performance.now(), ease = now => { if (pull) return; const t = calm.matches || from - to < 1e-6 ? 1 : clamp((now - at) / 240, 0, 1); room = t < 1 ? to + (from - to) * (1 - t) ** 3 : 0; layout(); if (t < 1) requestAnimationFrame(ease); }; ease(at);
+}
+function endOf(row) {
+  const b = make('button', { type: 'button', className: 'end' }); attr(b, 'role', 'slider'); attr(b, 'aria-valuemin', 1); attr(b, 'aria-valuemax', MAX_STEPS);
+  b.addEventListener('pointerdown', e => {
+    if (e.button || pull) return; b.setPointerCapture(e.pointerId); b.classList.add('held'); if (sel !== row) { sel = row; changed(); }
+    room = longest(S.shapes); pull = { b, row, id: e.pointerId, key: 'end' + e.timeStamp, base: S.shapes, all: reaches(row), x: e.clientX, off: e.clientX - board.getBoundingClientRect().left - x0 - lanes[row].wide };
+  });
+  b.addEventListener('pointermove', e => { if (pull?.id !== e.pointerId || e.clientX === (pull.now ?? pull.x)) return; pull.now = e.clientX; follow(); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (pull?.id === e.pointerId) letGo(); });
+  b.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (pull) return;
+    const n = S.shapes[row].hits.length, all = reaches(row), to = d > 0 ? all.find(o => o.hits.length > n) : all.findLast(o => o.hits.length < n); if (to) pullTo({ row, key: 'end' + row, base: S.shapes }, to); else if (!e.repeat) wall(b, d);
+  });
+  return b;
+}
+function placeEnds() {
+  lanes.forEach((lane, row) => { const s = S.shapes[row], b = $('lanes').children[row].querySelector('.end'), back = Math.min(fingers.matches ? 20 : 9, Math.max(7, lane.wide - lane.at[lane.n - 1] - 6)); b.style.cssText = 'left:' + (x0 + lane.wide - back) + 'px;--back:' + back + 'px';
+    attr(b, 'aria-label', W.end); attr(b, 'aria-valuenow', lane.n); attr(b, 'aria-valuetext', lane.n + ' ' + W.steps1[plural(lane.n)] + ', ' + pieces(s).map(p => { const m = metreFor(p); return m.top + '/' + (m.bottom ?? '–'); }).join(' + ')); });
+}
 const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));
 /** The written step under a pointer, `i`, and where it is seen, `x`. A hit moved off its step is found where it is seen, not where it was written. */
 function stepUnder(row, clientX) {
@@ -1624,7 +1702,7 @@ function setMetre(key, top, bottom, groups, dry) {
   const { shapes } = S, q = barNow(), main = mainOnes().filter(i => !key.startsWith('pier') || alike(i, sel, q)), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
   if (Math.abs(cleanBeats(top / per) - top / per) > 1e-9) return;
   const move = (s, groups) => { const p = piece(s, q); return remetre(p, metreOf(shapes, p), top, per, groups, note); }, mine = move(cur(), groups); if (!mine) return;
-  const next = shapes.map((s, i) => i === sel && solo ? { ...mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
+  const next = shapes.map((s, i) => i === sel && solo ? { ...s.own && s.bars && inBar(s, q, mine) || mine, own: true } : solo || !main.includes(i) ? s : (p => s.bars ? inBar(s, q, p) : p)(i === sel ? mine : move(s, mine.metre.groups)));
   if (next.includes(null)) return; if (dry) return true;
   if (left?.sel !== sel || left.made !== made) left = null; if (solo && main.includes(sel)) left = { sel, shape: cur() };
   metred(key + sel, () => { S.shapes = next; }); if (left) left.made = JSON.stringify(S.shapes);
@@ -1634,7 +1712,8 @@ const inBar = (s, q, p) => p && join(s, pieces(s).map((o, i) => i === q ? p : o)
 function rejoin() {
   const like = S.shapes[mainOnes()[0]], signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), m = metreOf(S.shapes, piece(old, barNow())), n = old.hits.length / m.bars;
   const to = (s, was, { top, per, groups, note }) => per ? remetre(s, was, top, per, groups, note) : null, one = m.bars > 1 && whole(n) ? { ...old, hits: old.hits.slice(0, n), beats: old.beats / m.bars, nudge: {} } : old;
-  const all = like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : all ? all.includes(null) ? null : join(old, all) : to(old, m, signs[0]);
+  const near = old.bars && !same && reaches(sel).filter(o => !o.own).sort((a, b) => Math.abs(a.beats - old.beats) - Math.abs(b.beats - old.beats))[0];      // bars pulled out of the common metre get as many whole ones as are nearest
+  const all = like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : near ? near : all ? all.includes(null) ? null : join(old, all) : to(old, m, signs[0]);
   metred('metre' + sel, () => { S.shapes[sel] = back || { ...old, beats: like.beats, metre: like.metre, ...like.bars && { bars: like.bars, hits: like.hits, nudge: {} } }; }); left = null;
 }
 on('bSame', rejoin);
@@ -1745,7 +1824,7 @@ function paint() {
   while (box.children.length < S.shapes.length) {
     const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg><i></i>' })), g = make('button', { type: 'button', className: 'sign', innerHTML: SIGN, onclick: e => { const here = isOpen && opener === g; showMetre(false); if (sel !== i) { sel = i; changed(); } if (!here) showMetre(true, g, !e.detail); } }), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
-    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), g, make('div', { className: 'steps' }), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
+    const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), g, make('div', { className: 'steps' }), endOf(i), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
   }
   S.shapes.forEach((s, i) => {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);

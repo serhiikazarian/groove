@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.56
+
+- **Pull the end of a track and it gets longer or shorter,** step by step. Each step stays as long as it was, hits stay in their places, and the metre follows: 4/4 and one sixteenth more are 17/16, one eighth less is 7/8. At the edge of the page keep pushing, and the track grows on
+- Only that track changes; the others keep the main metre. When its length is again a bar of the main metre, or two, it is back in it. A longer track is written in bars, such as 4/4 and 3/4
+- A triplet is cut only whole, as no note measures a third of it
+- **The thud stands on top** in all ready patterns and in the one the page opens with. Your own patterns keep their order
+- The hint of *Steps* no longer jerks as it goes
+
 ## 1.55
 
 - **Hits on the beats go with the beats when the metre changes.** Four even thuds of 4/4 used to land on 1, 3, 5 and 7 of 12/8, and then came a gap. Now they are on 1, 4, 7 and 10, and a knock on the second and fourth beats is on 4 and 10. So it is for every sound that has hits on the beats only

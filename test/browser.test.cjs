@@ -103,6 +103,11 @@ const parts = {
     await use(4); await p.click('#bMetre'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
     const was7 = await hits(0); await p.click('.lane:nth-child(1) .step:nth-child(10)'); assert.deepEqual([...await hits(0)].flatMap((c, i) => c === was7[i] ? [] : [i]), [9]);
     await p.click('#bMetre'); await p.click('#bLess'); assert.equal(await lengths(), '3.5,3.5,3.5'); await p.keyboard.press('Escape');
+    // the end of a floor pulled: a step less, and pushed at the edge of the page some more; hits cut off come back while it is held, and all of it is one step for Undo
+    await use(4); const full = await hits(0), end = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), x = end.x + 9, y = end.y + end.height - 16, unit = (await at(0, 7))[0] - (await at(0, 6))[0];
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - unit * 2, y); assert.equal(await hits(0), full.slice(0, 6)); assert.equal(await lengths(), '3,4,4'); await p.mouse.move(x, y); assert.equal(await hits(0), full);
+    await p.mouse.move(x + 9, y); await p.waitForFunction(() => kolo.state.shapes[0].hits.length > 9); await p.mouse.up(); assert.equal((await hits(0)).slice(0, 10), full + '00'); assert.equal((await state()).shapes[0].own, true);
+    await p.click('#bUndo'); assert.equal(await hits(0), full); assert.equal(await lengths(), '4,4,4');
     // Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
     await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => { kolo.context.resume = async () => {}; return kolo.context.suspend(); }); await wait(50);      // a click while it plays wakes the sound, and the clock with it
@@ -122,9 +127,9 @@ const parts = {
   },
   /** To another metre and back, each time with a window of its own: every hit is there again, and so is the tempo, a whole number in both. */
   async back({ p, state, hits, use }) {
-    await use(5); const was = await hits(0), row = await hits(1), sign = async n => { await p.click('#bMetre'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
-    await sign(2); assert.equal(await hits(0), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(0), await hits(1)], [was, row]);
-    await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector('html.ready'); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(0), was);
+    await use(5); const was = await hits(1), row = await hits(0), sign = async n => { await p.click('#bMetre'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
+    await sign(2); assert.equal(await hits(1), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(1), await hits(0)], [was, row]);
+    await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector('html.ready'); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(1), was);
     await p.click('#bAdd'); assert.equal(await hits(2), '00000000');
   },
   /** Every word on the page changes with the language, and nothing is left empty. */
@@ -143,7 +148,7 @@ const parts = {
     const r = await (await b.newContext({ locale: 'en-US' })).newPage(), open = async to => { await r.goto('about:blank'); await r.goto(to); await r.waitForSelector('html.ready'); }, now = () => r.evaluate(() => JSON.parse(JSON.stringify(kolo.state)));
     const mine = () => r.evaluate(() => (JSON.parse(localStorage.getItem('kolo.mine')) || []).map(m => m.name).join()); r.on('pageerror', e => errors.push(e.message));
     await open(url); await r.click('.lane:nth-child(1) .step'); const old = await now(); await open(link); await r.reload(); await r.waitForSelector('html.ready'); assert.deepEqual(key(await now()), key(want), 'after a reload'); assert.equal(await mine(), '');
-    await r.click('.lane:nth-child(1) .step'); assert.equal(await mine(), '4:3:3'); await r.click('#bOpen'); await r.click('#mine .drop'); assert.equal(await mine(), ''); await r.click('#mine .back'); await r.click('#mine button'); assert.deepEqual(key(await now()), key(old));
+    await r.click('.lane:nth-child(1) .step'); assert.equal(await mine(), '3:4:3'); await r.click('#bOpen'); await r.click('#mine .drop'); assert.equal(await mine(), ''); await r.click('#mine .back'); await r.click('#mine button'); assert.deepEqual(key(await now()), key(old));
     await open(url + '#g=garbage'); await r.waitForSelector('#toast.on');
     for (const [id, head] of [['#xMidi', 'MThd'], ['#xWav', 'RIFF']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); assert.equal(fs.readFileSync(await d.path()).subarray(0, 4).toString(), head); }
     await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card:last-child span'), '<b>моє</b>');
