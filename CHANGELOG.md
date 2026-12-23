@@ -5,6 +5,7 @@ The text under the newest version becomes its release on GitHub.
 ## 1.46
 
 - **Play is cream on the dark page and black on the light one,** like the large time signature. It was the same blue as the jumping square, and the two ran together
+- **The clack is the colour of wood,** sand on the dark page and walnut on the light one, so that it does not match Play
 
 ## 1.45
 
