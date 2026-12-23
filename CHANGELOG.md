@@ -2,7 +2,7 @@
 
 The text under the newest version becomes its release on GitHub.
 
-## 1.73
+## 1.74
 
 - **On a computer the panel at the bottom is one row,** and the shapes have the room that is won: in a small window they are a third higher. Steps, Play, the tempo and Fine-tune stay at the foot of the window
 - **The sound is chosen at the name of the shape.** Press the name of the chosen one, and all six sounds open beside it. On a phone the button above Play does it, as before
