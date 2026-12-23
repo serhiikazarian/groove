@@ -4,28 +4,25 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 
 ## How to work
 
-- Make ordinary choices yourself and report the result. No pointless questions.
+- Make ordinary choices yourself and report the result. If a step only the owner can do is unavoidable, work out everything it needs first, so that it happens once.
 - Keep replies very short and in plain words. The owner is not a programmer: say what changed on the page, not in the code.
-- If a step only the owner can do is unavoidable, work out everything it needs first, so that it happens once.
-- When the look changes, check it yourself in one picture of a wide window and one of a phone-sized one before saying it is done.
+- When the look changes, check it yourself in one picture of a wide window and one of a phone-sized one.
 
 ## Tests
 
-- `node test/core.test.cjs` needs only Node.
-- `node test/browser.test.cjs` needs Playwright with Chromium. If it is missing, use `npm install --no-save --no-package-lock playwright`.
-- The two take about seven seconds together and print one line each. Run them once, when the work is done; while fixing, run only the part that failed, `node test/browser.test.cjs edit`.
-- GitHub runs both on every push, in the engines of Chrome and Safari (`.github/workflows/tests.yml`). Wait for it only when shipping.
-- The tests are kept few on purpose, at the owner's request. Add one only for a fault in timing, sound, editing, or saved patterns and links. Looks and animation get no tests.
-- The part `time` depends on real time and can fail on a busy computer. Run it alone before looking for a bug.
+- `node test/core.test.cjs` needs only Node. `node test/browser.test.cjs` needs Playwright with Chromium; if it is missing, `npm install --no-save --no-package-lock playwright`.
+- Run them once, when the work is done; while fixing, only the part that failed, `node test/browser.test.cjs edit`. The part `time` can fail on a busy computer: run it alone before looking for a bug.
+- GitHub runs both on every push, in the engines of Chrome and Safari. Wait for it only when shipping.
+- The tests are kept few at the owner's request. Add one only for a fault in timing, sound, editing, or saved patterns and links, never for looks and animation.
 
 ## Shipping
 
-- A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was. This needs Settings → Pages → Source set to GitHub Actions; with a branch as the source it goes live at once, tested or not. Either way, work on a branch, and touch `main` only when the owner says to ship.
-- To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, then push the same commit to `main`. The tests are not repeated there if that very commit has passed on its branch, so do not push to `main` before they finish, or everything is tested again. GitHub makes the tag and the release itself. Check that the live page is the new one.
+- Work on a branch, and touch `main` only when the owner says to ship. A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was.
+- To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, then push the same commit to `main`. Not earlier, or everything is tested again. GitHub makes the tag and the release. Check that the live page is the new one.
+- Notes alone (`*.md`) need no new version: the same page is published again and no release is made.
 
 ## Several sessions at once
 
-- Almost everything is in `index.html`, so two sessions changing it at the same time will collide. Give parallel sessions work that does not meet there (looking for faults, research, tests, notes), or let them take turns.
-- Each session has its own branch and starts from the newest `main`. It sees only what others have pushed.
+- Almost everything is in `index.html`, so only one session at a time changes it. The others look for faults, do research, tests or notes, or take turns.
+- Each session has its own branch from the newest `main` and sees only what others have pushed. Before merging, bring the newest `main` in and run the tests once.
 - One session ships. The others never touch `main` or `CHANGELOG.md`; they report what their branch does.
-- Before merging a branch, bring the newest `main` into it and run the tests once.
