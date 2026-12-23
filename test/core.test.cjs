@@ -69,16 +69,16 @@ eq(['21','211','2111','21111','211111','20010010'].map(h=>note(h,4)),['2','2/3',
 const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[i+j]===v)),us=Math.round(6e7/156);A(has([255,88,4,12,3,36,8])&&has([255,81,3,us>>16&255,us>>8&255,us&255]))}
 // a metre that changes, 4/4 and then 7/8: when the hits sound, a link, a file, one bar more for loops of unequal length, and bars that do not add up
 {const bars=[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}],two=s({snd:'knock',hits:'21112010100',bars}),at=(o,a,b)=>x.hitsBetween(o,a,b).map(h=>h.beat);
-eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5]);const g={bpm:96,shapes:[two,s({hits:'21',own:true}),s({hits:'21',own:true,metre:bars[0].metre}),s({hits:two.hits,bars,own:true})]};eq(x.unpack(x.pack(g)),g);
+eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5]);const g={bpm:96,shapes:[two,s({hits:'21',own:true}),s({hits:'21',own:true,metre:bars[0].metre}),s({hits:two.hits,bars:[bars[1],bars[0]],own:true})]};eq(x.unpack(x.pack(g)),g);
 const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
 // the main metre rules where another stands beside it: Silence counts its loops, a file bears it, and most shapes of a ready pattern are in it
 {const by=n=>x.PRESETS.find(p=>p.en===n).shapes,signs=v=>[...x.midiFile(v,100,x.cycleOf(v))].flatMap((b,i,m)=>b===255&&m[i+1]===88&&m[i+2]===4?[m[i+3]+'/'+2**m[i+4]]:[]);
 eq(['Seven sixteenths','Seventeen sixteenths','Kolomyika'].map(n=>[x.mainLoop(by(n)),signs(by(n))]),[[1.75,['7/16']],[4.25,['17/16']],[8,['2/4']]]);for(const p of x.PRESETS)A(x.mainOf(p.shapes).length*2>p.shapes.length,p.en)}
 const dal=x.addBar([{hits:'20110201102011020100',beats:10},{hits:'20100',beats:2.5},{hits:'13133',beats:2.5}].map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
-// shapes that have all come to one metre share it again, each with its own strong beats; while one is elsewhere, nothing changes
+// shapes that have all come to one metre share it again, each with its own strong beats, also while another is elsewhere: only that one has its own
 {const v=(groups,own,per=2)=>s({hits:'1'.repeat(groups.reduce((a,b)=>a+b)),beats:groups.reduce((a,b)=>a+b)/per,metre:{groups,per},own}),shapes=[v([2,2,3],true),v([3,2,2],true),v([2,2,3])],other=[...shapes,v([2,2],false,1)];
-eq(x.cleanGroove(J({shapes})).shapes,shapes.map(({own,...o})=>o));eq(x.cleanGroove(J({shapes:other})).shapes,J(other).map(s))}
+eq(x.cleanGroove(J({shapes})).shapes,shapes.map(({own,...o})=>o));eq(x.cleanGroove(J({shapes:other})).shapes,other.map(({own,...o},i)=>s({...o,own:i===3})))}
 // every other metre and back gives the very same shape, straight or by way of a third, also through storage; what was set meanwhile stays, and a hit past the shorter bar is there when it is long again
 {const go=(o,sign,groups)=>{const [top,low]=sign.split('/').map(Number),v=x.remetre(o,x.metreOf([o],o),top,low===20?5:low/4,groups,low===20?20:undefined);return v&&x.cleanGroove(J({shapes:[v]})).shapes[0]},bare=o=>J({...o,metre:{...o.metre,was:0}}),plain=o=>bare(s(o));
 const set=(o,j,c)=>s({...o,hits:o.hits.slice(0,j)+c+o.hits.slice(j+1)}),rows=x.PRESETS.flatMap(p=>p.shapes).map(({own,...o})=>o).filter(o=>x.metreOf([o],o).per%1.5),signs=['2/4','3/4','5/4','5/8','7/8','9/8','7/16','13/20','12/8'];
@@ -90,6 +90,8 @@ const click=s({...x.turn('tick','2111',4),metre:{groups:[2,2],per:1}});eq(go(go(
 const on=(snd,h)=>s({...x.turn(snd,h,4),metre:{groups:[2,2],per:1}});
 eq([['thud','20101010','12/8'],['thud','2111','12/8'],['thud','2010','7/8'],['knock','00100010','12/8'],['tick','13131313','12/8'],['thud','20101010','5/4'],['thud','20001000','2/2'],['thud','20010010','12/8'],['tick','2111','3/4'],['thud','21','12/8']].map(([a,h,m])=>go(on(a,h),m).hits),['200100100100','200100100100','2010100','000100000100','133133133133','2010101010','20001000','200100100000','233','21']);
 const four=go(on('thud','20101010'),'12/8');eq([go(set(four,3,'0'),'4/4').hits,go(set(four,6,'2'),'4/4').hits,go(go(on('thud','2010'),'7/8'),'7/8',[3,2,2]).hits],['20001010','20102010','2001010']);
+// two steps in 4/4 are its strong beats, no polyrhythm: they go with the beats, and come back with what was changed
+{const two=on('thud','21'),far=go(two,'5/4');eq([far.hits,go(far,'4/4').hits,go(set(far,3,'3'),'4/4').hits,go(on('knock','211'),'5/4').hits],['20010','21','23','211'])}
 // a new shape is empty, in eighths of the metre it joins, and stays empty in another
 const like=p=>{const g=x.PRESETS.find(q=>q.en===p).shapes,b=x.blank(g,g[0]);return [b.hits.length,x.count(b),b.beats===g[0].beats]};eq(['Metronome','Tamzara','Bembé','Kolomyika','Thirteen twentieths'].map(like),[[8,0,true],[9,0,true],[12,0,true],[16,0,true],[13,0,true]]);eq(go(x.blank([clave],clave),'3/4').hits,'000000')}
 // the count before the start is the first bar of the large signature with its strong beats, and the tempo climbs exactly on a bar, also where bars are of unequal length

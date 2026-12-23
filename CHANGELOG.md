@@ -2,6 +2,17 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.65
+
+- **The laws of music now guard every release.** Metres, strong beats, tempo, swing, drift, the count-in, Silence, links and MIDI files are held to music theory by tests of their own, also after long chains of random actions. If one law is broken, the new version does not go live. The tests found what follows
+- **A thud on 1 and 3 stays on the strong beats** in every metre. Written as two steps, as in *Ladder*, it landed between the third and the fourth beat of 5/4
+- *Surprise me* always puts the thud on the first beat
+- Without a thud, a shape that comes to the metre at the top is in the main metre again at once, and its small time signature goes
+- *Same as at the top* works also for a shape that has left a chain of several bars. There it could do nothing at all
+- A rhythm with an unusual number of steps no longer jumps to twice as many when its end is pulled left step by step
+- When a thud is added and brings another metre to the top, the tempo gets a whole number there too, not 33.3
+- A tempo over a thousand can be edited in the English version without falling to the slowest
+
 ## 1.64
 
 - **The large time signature rocks under the pointer like a counter.** Its digits go a little up, a little down and rest, the lower one a moment later. The button no longer grows. If your system asks for less motion, it stands still

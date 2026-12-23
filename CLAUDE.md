@@ -11,8 +11,10 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## Tests
 
 - `node test/core.test.cjs` needs only Node. `node test/browser.test.cjs` needs Playwright with Chromium; if it is missing, `npm install --no-save --no-package-lock playwright`.
-- Run them once, when the work is done; while fixing, only the part that failed, `node test/browser.test.cjs edit`. The part `time` can fail on a busy computer: run it alone before looking for a bug.
-- GitHub runs both on every push, in the engines of Chrome and Safari. Wait for it only when shipping.
+- `node test/theory.test.cjs` holds the page to the laws of music (`test/theory.cjs`), and `node test/browser.test.cjs laws` does so after random actions; the latter runs only when named and takes some fifteen seconds. If one fails, the page is wrong until theory, with a source, says otherwise. Never loosen a law to get a release out.
+- `WALKS=1000-1300 node test/browser.test.cjs laws` looks further. Do it once after changing metres, pulling, the thud, swing, drift or timing.
+- Run `core` and `browser` once, when the work is done; while fixing, only the part that failed, `node test/browser.test.cjs edit`. The part `time` can fail on a busy computer: run it alone before looking for a bug.
+- GitHub runs all of them on every push, in the engines of Chrome and Safari. Wait for it only when shipping.
 - The tests are kept few at the owner's request. Add one only for a fault in timing, sound, editing, or saved patterns and links, never for looks and animation.
 
 ## Shipping
