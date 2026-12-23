@@ -386,7 +386,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.64</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.65</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -512,11 +512,10 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
 /** The metre of a bar, also where no note fits: then every step is a count. */
 const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 64), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
 const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), s.bars && m.bars].join(':'); }).join('+');
-/** A metre of one's own differs from the main one. Where all shapes have come to the same one, it is the main metre, and none has its own; each keeps its strong beats. With a thud the main metre is always the thud's, and whatever is not in it has its own. Without one, where none is left in the main metre, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
+/** A metre of one's own differs from the main one: a shape has one exactly when its signature is not that at the top, and one that has come to it is in the main metre again, with its own strong beats. With a thud the main metre is always the thud's. Without one it stays while some shape is in it; where none is, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
 function tied(shapes, was) {
-  const signs = shapes.map(s => signsOf(s, shapes)), lead = signs[leadOf(shapes)]; if (lead) return shapes.every((s, i) => !s.own === (signs[i] === lead)) ? shapes : shapes.map((s, i) => cleanShape({ ...s, own: signs[i] !== lead }));
-  if (!shapes.some(s => s.own) || new Set(signs).size > 1 && !shapes.every(s => s.own)) return shapes;
-  const main = signs.includes(was) ? was : signs[mainOf(shapes)[0]]; return shapes.map((s, i) => { const { own, ...rest } = s; return signs[i] === main ? rest : s; });
+  const signs = shapes.map(s => signsOf(s, shapes)), main = signs[leadOf(shapes)] || (shapes.every(s => s.own) && signs.includes(was) ? was : signs[mainOf(shapes)[0]]);
+  return shapes.every((s, i) => !s.own === (signs[i] === main)) ? shapes : shapes.map((s, i) => cleanShape({ ...s, own: signs[i] !== main }));
 }
 /** The row of the thud that leads: the large signature goes by it (the owner's choice), for the ear takes the lowest sound for the strong beat. Of several it is the top one; -1 if there is none. */
 const leadOf = shapes => shapes.findIndex(s => s.snd === 'thud');
@@ -578,13 +577,14 @@ function regrid(s, k, wide, len, bars, stay) {
 }
 /** On which counts of a bar its beats begin. Eighths and shorter notes make beats in groups; longer ones are beats, or three of them are, as in 6/4. */
 const beatsIn = m => { const c = Math.max(1, beatNote(m) * m.bottom / 4); return m.bottom > 4 ? starts(m.groups) : Array.from({ length: Math.ceil(m.top / c) }, (_, i) => i * c); };
-/** How a row whose every hit is on a beat goes with the beats into the metre `to`: the counts `from` which it moves and those they move `to`, all beats or, if it is on every strong one and nowhere else, the strong ones; `seat` is the step of such a count in bar b, `rest` what lies between, nothing or soft hits throughout.
-    Nothing comes back for any other row: with a hit elsewhere, with steps that are neither counts nor beats (a polyrhythm), or plain, which takes the pulse; only a thud keeps to the beats then too. Nor between 4/4 and 2/2, where the same beat is only written longer, or if no hit would be left. */
+/** How a row whose every hit is on a beat goes with the beats into the metre `to`: the counts `from` which it moves and those they move `to`, all beats or, if it is on every strong one and nowhere else, the strong ones; `seat` is the step of such a count in bar b, not whole where there is none, `rest` what lies between, nothing or soft hits throughout.
+    Nothing comes back for any other row: with a hit elsewhere, with steps that are not all on beats (a polyrhythm; two in 4/4 are its strong beats and no polyrhythm), or plain, which takes the pulse; only a thud keeps to the beats then too. Nor between 4/4 and 2/2, where the same beat is only written longer, if few steps, spread evenly over the new bar, are on the same beats anyway, or if no hit would be left. */
 function byBeat(s, m, to) {
   if (!m?.top || Object.keys(s.nudge).length) return;
   const n = s.hits.length, counts = m.top * m.bars, B = beatsIn(m), S = starts(m.groups), loose = n % counts, all = count(s) === n, rest = all && n > B.length * m.bars ? '3' : '0';
-  if (loose && n !== B.length * m.bars || all && n === counts && m.bottom < 5 && s.snd !== 'thud' || m.bottom < 5 && to.bottom < 5 && [.5, 2].includes(beatNote(to) / beatNote(m))) return;
-  const seat = (a, b) => loose ? b * B.length + B.indexOf(a) : (b * m.top + a) * n / counts, bars = [...Array(m.bars).keys()], on = bars.flatMap(b => B.filter(a => s.hits[seat(a, b)] !== '0')), seats = new Set(bars.flatMap(b => B.map(a => seat(a, b))));
+  const beatAt = ({ top }, B) => [...s.hits].map((_, i) => B.findIndex(a => Math.abs(i * top * m.bars / n % top - a) < 1e-6)), few = loose && beatAt(m, B); if (few && (few.includes(-1) || to.top * m.bars <= MAX_STEPS && String(few) === String(beatAt(to, beatsIn(to))))) return;
+  if (all && n === counts && m.bottom < 5 && s.snd !== 'thud' || m.bottom < 5 && to.bottom < 5 && [.5, 2].includes(beatNote(to) / beatNote(m))) return;
+  const seat = (a, b) => +((b * m.top + a) * n / counts).toFixed(6), bars = [...Array(m.bars).keys()], on = bars.flatMap(b => B.filter(a => +s.hits[seat(a, b)])), seats = new Set(bars.flatMap(b => B.map(a => seat(a, b))));
   if ([...s.hits].some((c, i) => !seats.has(i) && c !== rest)) return;
   const f = S.length > 1 && S.length < B.length && on.join() === bars.flatMap(() => S).join() ? m => starts(m.groups) : beatsIn, way = { from: f(m), to: f(to), seat, rest };
   return way.from.slice(0, way.to.length).some(a => on.includes(a)) ? way : undefined;
@@ -609,7 +609,7 @@ function inMetre(s, was, top, per, groups, note) {
   if (all && stay && !plain) hits.forEach((c, i) => { if (c === '0') hits[i] = s.hits[Math.floor(i / len) * wide + i % len % wide]; });      // where every step sounds, the new ones do too
   if (!groups) groups = plain || [4, 6, 12].includes(top) ? usual(top, bottom) : byHits([{ hits: hits.join('') }], bars, top, bottom);
   if (way) return put({ ...s, nudge: {}, walk: Math.round(s.walk * k), hits: Array.from({ length: bars }, (_, b) => {
-    const row = Array(len).fill(way.rest), had = way.from.map(a => s.hits[way.seat(a, b)]), full = had.length > 1 && !had.includes('0'); way.to.forEach((a, i) => { row[a * r] = had[i] || (full ? had[1] : '0'); }); return row.join('');
+    const row = Array(len).fill(way.rest), had = way.from.map(a => s.hits[way.seat(a, b)] || '0'), full = had.length > 1 && !had.includes('0'); way.to.forEach((a, i) => { row[a * r] = had[i] || (full ? had[1] : '0'); }); return row.join('');
   }).join('') }, bars, groups);
   return put({ ...s, hits: plain ? pulse({ top, unit: 1 / per, groups, bars }, r) : hits.join(''), nudge, swing: plain || stay ? s.swing : 0, walk: Math.round(s.walk * k) }, bars, groups);
 }
@@ -625,6 +625,8 @@ function carry(e, s, j, way) {
     let f = 1; while (f < MAX_DIV && !whole(x * f)) f++; if (f > 1 && s.hits[j] === '0') return e; if (!whole(x * f) || n * f > MAX_STEPS) return null;
     if (f > 1) { const { hits, nudge } = regrid(e, f, len, len * f, m.bars); e = { ...e, hits: hits.join(''), nudge, swing: 0, walk: e.walk * f }; k *= f; }
     x = Math.round((b * len + x) * f);
+  } else if (way) {
+    const wide = o && s.hits.length / o.bars, b = Math.floor(j / wide), beat = o ? way.to.indexOf((j - b * wide) * o.top / wide) : -1; x = beat < 0 || beat >= way.from.length || b >= m.bars ? -1 : way.seat(way.from[beat], b); if (!Number.isInteger(x) || x < 0) return s.hits[j] === '0' ? e : null;
   } else if (n !== s.hits.length) return null;      // a polyrhythm keeps its steps in every metre
   const { [x]: _, ...nudge } = e.nudge; if (s.nudge[j]) nudge[x] = s.nudge[j] * k;
   return { ...e, hits: e.hits.slice(0, x) + s.hits[j] + e.hits.slice(x + 1), nudge };
@@ -692,7 +694,7 @@ function lengthen(shapes, i, n, k = 1) {
   const twin = same(T, root.beats) || near[0] && whole(T / bar(root)) ? root : [like, ...near].find(o => o && o !== s && whole(T / bar(o))) || shapes.find(o => o !== s && same(o.beats, T));
   const alone = () => { const m = T <= 2 * had[0].beats && grown(begun, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
   const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(mine.top || !like ? root : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
-  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(root), ...k < 1 && { tight: n } };
+  const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(k < 1 && !same(root.beats / root.hits.length, s.beats / s.hits.length) ? s : root), ...k < 1 && { tight: n } };      // shorter steps come back to what they were just before
   if ((like || shapes[1]) && signsOf(next, now) !== signsOf(like || s, like ? now : shapes)) next.own = true; return cleanShape(next);
 }
 /** Supports where the hits of these shapes fall. Sixteenths keep the usual ones as long as there is a hit on each. */
@@ -932,7 +934,7 @@ function dice(rnd = Math.random) {
     const kind = rnd(), snd = bag.pop();
     if (kind < .4) { const k = pick([2, 3, 5, 6, 7].filter(v => v !== beats)); shapes.push(turn(snd, even(k, k), beats)); }
     else if (kind < .75) { const n = pick([5, 7, 9, 11, 13]), k = pick([2, 3, 4, 5].filter(v => v < n)); shapes.push(step(snd, even(k, n), n > 5 ? pick([4, 4, 4, 5]) : 4, { own: true })); }
-    else { const n = beats * 4, k = pick([3, 5, 7, 9].filter(v => v < n)); let h = even(k, n); const r = Math.floor(rnd() * n); h = h.slice(r) + h.slice(0, r); shapes.push(turn(snd, h, beats, rnd() < .4 ? { swing: 1 / 6 } : {})); }
+    else { const n = beats * 4, k = pick([3, 5, 7, 9].filter(v => v < n)); let h = even(k, n); const r = snd === 'thud' ? 0 : Math.floor(rnd() * n); h = h.slice(r) + h.slice(0, r); shapes.push(turn(snd, h, beats, rnd() < .4 ? { swing: 1 / 6 } : {})); }
   }
   return thudFirst(settle(shapes.map(cleanShape)));
 }
@@ -1736,7 +1738,7 @@ function stepper(id, label, get, set, can) {
   input.addEventListener('focus', () => input.select());
   input.addEventListener('change', () => { const v = parseFloat(input.value.replace(',', '.')); if (Number.isFinite(v)) set(v, true); show(); const over = v - get(); if (Math.abs(over) >= 1) push(Math.sign(over)); });
   input.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); press(d, e.repeat); input.select(); } if (e.key === 'Enter') input.blur(); });
-  const show = () => { const v = get(); input.value = v == null ? '–' : fmt(v, 1).replace(/\s/g, ''); };
+  const show = () => { const v = get(); input.value = v == null ? '–' : fmt(v, 1).replace(/[\s,](?=\d{3})/g, ''); };
   steppers[id] = { press, show() { if (document.activeElement !== input || input.value === '' || !/[.,]$/.test(input.value)) show(); const t = label(); input.setAttribute('aria-label', t); minus.setAttribute('aria-label', `${t}: ${W.less}`); plus.setAttribute('aria-label', `${t}: ${W.moreOf}`); for (const [b, d] of [[minus, -1], [plus, 1]]) attr(b, 'aria-disabled', !can(d)); }, able(on) { for (const e of [minus, plus, input]) e.disabled = !on; box.style.opacity = on ? '' : .45; } };
 }
 /** A step more is an empty one at the end, a step less takes the last. What is on the others stays. */
@@ -1817,7 +1819,7 @@ const READY = ['2/4', '3/4', '4/4', '5/4', '5/8', '6/8', '7/8', '9/8', '12/8', '
 /** The metre as it is shown. Where steps are no note, each step stands for a beat. */
 const metreFor = s => metreIn(S.shapes, s), metreNow = () => metreFor(curBar());
 /** Whether two shapes have the same strong beats in a bar, and so one count. */
-const alike = (i, j, q) => String(metreFor(piece(S.shapes[i], q)).groups) === String(metreFor(piece(S.shapes[j], q)).groups);
+const alike = (i, j, q) => q < barsOf(S.shapes[i]).length && String(metreFor(piece(S.shapes[i], q)).groups) === String(metreFor(piece(S.shapes[j], q)).groups);
 /** `dry` only asks if it can be done. A strong beat set on a count is set only where that count is shared. */
 function setMetre(key, top, bottom, groups, dry) {
   const { shapes } = S, q = barNow(), main = mainOnes().filter(i => !key.startsWith('pier') || alike(i, sel, q)), made = JSON.stringify(shapes), seen = flat(shapes).flatMap(p => p.metre?.was?.all || []), per = bottom * (eighths([...shapes, ...seen]) === 3 ? 3 : 2) / 8, note = Number.isInteger(Math.log2(bottom)) ? undefined : bottom;
@@ -1831,10 +1833,10 @@ function setMetre(key, top, bottom, groups, dry) {
 const inBar = (s, q, p) => p && join(s, pieces(s).map((o, i) => i === q ? p : o));
 /** The chosen shape goes back to the common metre. If nothing else has changed since it left (`left`), it is again just as it was. */
 function rejoin() {
-  const like = topOne(), signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), m = metreOf(S.shapes, piece(old, barNow())), n = old.hits.length / m.bars;
-  const to = (s, was, { top, per, groups, note }) => per ? remetre(s, was, top, per, groups, note) : null, one = m.bars > 1 && whole(n) ? { ...old, hits: old.hits.slice(0, n), beats: old.beats / m.bars, nudge: {} } : old;
+  const like = topOne(), signs = pieces(like).map(metreFor), same = left?.sel === sel && left.made === JSON.stringify(S.shapes), { own, ...old } = same ? left.shape : cur(), first = piece(old, 0), m = metreOf(S.shapes, first), n = first.hits.length / m.bars;
+  const to = (s, was, { top, per, groups, note }) => per ? remetre(s, was, top, per, groups, note) : null, one = m.bars > 1 && whole(n) ? { ...first, hits: first.hits.slice(0, n), beats: first.beats / m.bars, nudge: {} } : first;
   const near = old.bars && !same && reaches(sel).filter(o => !o.own).sort((a, b) => Math.abs(a.beats - old.beats) - Math.abs(b.beats - old.beats))[0];      // bars pulled out of the common metre get as many whole ones as are nearest
-  const all = like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : near ? near : all ? all.includes(null) ? null : join(old, all) : to(old, m, signs[0]);
+  const all = !same && !near && like.bars && signs.map(t => to(one, { ...m, bars: 1 }, t)), back = same ? old : near ? near : all ? all.includes(null) ? null : join(old, all) : to(first, m, signs[0]);
   metred('metre' + sel, () => { S.shapes[sel] = back || { ...old, beats: like.beats, metre: like.metre, ...like.bars && { bars: like.bars, hits: like.hits, nudge: {} } }; }); left = null;
 }
 on('bSame', rejoin);

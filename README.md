@@ -53,6 +53,7 @@ Everything is plain JavaScript in `index.html`. The first script (`id="core"`) i
 
 ```bash
 node test/core.test.cjs
+node test/theory.test.cjs
 ```
 
 ```bash

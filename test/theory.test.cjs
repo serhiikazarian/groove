@@ -1,0 +1,45 @@
+// Run: node test/theory.test.cjs. Holds the arithmetic of the page, its ready patterns, links and MIDI files to the laws of music in theory.cjs. No dependencies. What is broken stops a release.
+const fs = require('fs'), vm = require('vm'), A = require('assert'), T = require('./theory.cjs'), { near, sum, strong } = T;
+const src = fs.readFileSync(require('path').join(__dirname, '../index.html'), 'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1], names = 'PRESETS cleanShape cleanGroove settle metreOf mainOf mainLoop signsOf tempoNote inMetre remetre usual lengthen pieces hitsBetween cycleOf countIn barsIn tied thudFirst dice pack unpack midiFile'.split(' ');
+const c = { btoa, atob, console }; vm.createContext(c); vm.runInContext(src + ';this.x={' + names + '}', c); const x = c.x, eq = (a, b, m) => A.deepStrictEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), m);
+const clean = o => x.settle([x.cleanShape(o)])[0], row = (hits, beats, metre, more) => clean({ snd: 'thud', hits, beats, metre, ...more }), signOf = s => { const m = x.metreOf([s], s); return m.top + '/' + m.bottom; }, on = s => [...s.hits].flatMap((h, i) => h === '0' ? [] : [i * s.beats / s.hits.length]);
+const common = { groups: [2, 2], per: 1 }, bell = { groups: [3, 3, 3, 3], per: 3 }, to = (s, sign, way = x.remetre) => { const [top, low] = T.open(sign), m = x.metreOf([s], s), threes = s.metre.per * 4 % 3 ? 2 : 3, note = Number.isInteger(Math.log2(low)) ? undefined : low, next = way(s, m, top, low * threes / 8, undefined, note); return next && x.cleanShape(next); };
+
+// Every signature from 1 to 32 over whatever a note can be, reached from 4/4 and from 12/8: the bar is as long as it says, an eighth stays as long as it was, the strong beats go by twos and threes, and the tempo counts the beat
+for (const [old, eighth] of [[row('2111', 4, common), .5], [row('2111', 4, bell), 1 / 3]]) for (const low of [2, 4, 8, 16, 32]) for (let top = 1; top <= 32; top++) {
+  const s = to(old, top + '/' + low); if (!s) continue; const sign = signOf(s), m = x.metreOf([s], s), bars = s.beats * m.per / m.top; A.equal(sign, top + '/' + low);
+  A(near(s.beats, bars * T.barLength(sign) * 2 * eighth), `${sign} lasts ${s.beats}`); A(T.grouped(sign, m.groups), `${sign} goes ${m.groups.join('+')}`); A(near(x.tempoNote([s]).shown, T.beatOf(sign, m.groups)), `the tempo of ${sign} counts ${x.tempoNote([s]).shown} of a quarter, not ${T.beatOf(sign, m.groups)}`);
+  eq(x.countIn([s], 1).map(h => h.level === 3), Array.from({ length: top }, (_, i) => !strong(m.groups).includes(i)), `the count before ${sign}`); A(near(x.mainLoop([s]), s.beats)); A(x.barsIn([s]).every(b => near(b, m.top / m.per)));
+}
+// The textbook: where the beats of a bar are, in its own counts, and its beat in quarters. Both a chosen metre and a thud that is on every beat, or on the strong ones, must be there
+const BOOK = { '2/4': [[0, 1], 1], '3/4': [[0, 1, 2], 1], '4/4': [[0, 1, 2, 3], 1], '5/4': [[0, 1, 2, 3, 4], 1], '2/2': [[0, 1], 2], '3/2': [[0, 1, 2], 2], '6/4': [[0, 3], 3], '6/8': [[0, 3], 1.5], '9/8': [[0, 3, 6], 1.5], '12/8': [[0, 3, 6, 9], 1.5], '5/8': [[0, 2], .5], '7/8': [[0, 2, 4], .5], '8/8': [[0, 3, 6], .5], '10/8': [[0, 3, 6, 8], .5] };
+for (const [sign, [beats, note]] of Object.entries(BOOK)) {
+  for (const hits of ['2111', '20101010', '2000100010001000']) { const s = to(row(hits, 4, common), sign); A(near(x.tempoNote([s]).shown, note), sign); if (sign[2] !== '2' && sign !== '4/4') eq(on(s).map(b => Math.round(b * s.metre.per * 1e6) / 1e6), beats, `a thud on every beat of 4/4, in ${sign}`); }
+  for (const hits of ['21', '2010', '20001000']) { const s = to(row(hits, 4, common), sign), at = on(s).map(b => b * s.metre.per), all = strong(s.metre.groups); if (sign[2] !== '2' && sign !== '4/4') A(at.every(c => beats.some(b => near(b, c))) && at[0] === 0, `a thud on 1 and 3 of 4/4, ${hits}, is on ${at.map(c => +(c + 1).toFixed(2))} of ${sign}`); }
+}
+// The ready patterns, as their sources give them (HANDOFF.md): the metre at the top, how it goes, and on which steps the rhythm is
+const READY = { Tresillo: ['4/4', , 'thud', 8, [1, 4, 7]], 'Son clave': ['4/4', , 'clack', 16, [1, 4, 7, 11, 13]], 'Bembé': ['12/8', '3+3+3+3', 'ding', 12, [1, 3, 5, 6, 8, 10, 12]], Jurjuna: ['10/8', '3+2+2+3', 'thud', 10, [1, 4, 6, 8]], Tamzara: ['9/8', '2+2+2+3', 'thud', 9, [1, 3, 5, 7, 8]], Daldala: ['5/8', '2+3', 'knock', 5, [1, 3, 4]],
+  'Kolomyika': ['2/4', , 'clack', 16, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]], 'Hanter-dro': ['3/4', , 'thud', 6, [1, 2, 3, 5]], 'French march': ['2/2', , 'knock', 8, [1, 2, 3, 4, 5]], 'After Reich': ['12/8', , 'clack', 12, [1, 2, 3, 5, 6, 8, 10, 11]], 'Seven sixteenths': ['7/16'], 'Seventeen sixteenths': ['17/16'], 'Thirteen twentieths': ['13/20'], Triplet: ['4/4', , 'tick', 3, [1, 2, 3]], Quintuplet: ['4/4', , 'thud', 5, [1, 2, 3, 4, 5]] };
+// The thud is on every strong beat. OURS, on purpose, and nowhere else: five in the time of four, 3+3+2 against 4/4, and a late feel
+const LEAVES = ['Quintuplet', 'Tresillo', 'The limp'], left = [];
+for (const p of x.PRESETS) {
+  const top = p.shapes[x.mainOf(p.shapes)[0]], sign = signOf(top), [want, groups, snd, steps, hits] = READY[p.en] || ['4/4']; A.equal(sign, want, p.en); if (groups) A.equal(top.metre.groups.join('+'), groups, p.en); A(!/\d/.test(p.uk + p.en), p.en);
+  if (snd) { const s = p.shapes.find(s => s.snd === snd); eq([s.hits.length, [...s.hits].flatMap((h, i) => h === '0' ? [] : [i + 1])], [steps, hits], p.en); }
+  for (const s of p.shapes) { const m = x.metreOf(p.shapes, s); A(T.grouped(signOf(s), m.groups) || p.en === 'Seventeen sixteenths', p.en); if (s.snd !== 'thud') continue; const at = on(s), all = Array.from({ length: Math.round(m.bars) }, (_, b) => strong(m.groups).map(c => (b * m.top + c) / m.per)).flat(); A(at[0] === 0, `${p.en}: no thud on the first beat`); if (!all.every(b => at.some(a => near(a, b)))) left.push(p.en); }
+}
+eq(left, LEAVES, 'ready patterns whose thud leaves a strong beat');
+// Steps in the same bar are even: a triplet is three in the time of the bar, and of two rows only the first hits fall together unless their numbers have a common divisor
+for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) { const [p, q] = [a, b].map(n => x.hitsBetween(row('1'.repeat(n), 4, common), 0, 4).map(h => h.beat)), gcd = (a, b) => b ? gcd(b, a % b) : a; p.forEach((v, i) => A(near(v, 4 * i / a))); A.equal(p.filter(v => q.some(w => near(v, w))).length, gcd(a, b), `${a} against ${b}`); }
+// The dice, a few hundred throws: real signatures, a main metre that is the thud's, and a thud on the first beat
+let seed = 1; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, throws = Array.from({ length: 400 }, () => x.dice(rnd));
+for (const g of throws) { const lead = g.findIndex(s => s.snd === 'thud'); A(lead < 1); g.forEach(s => { const m = x.metreOf(g, s); A(T.grouped(signOf(s), m.groups), signOf(s)); A.equal(!s.own, x.signsOf(s, g) === x.signsOf(g[x.mainOf(g)[0]], g)); }); if (!lead) A.notEqual(g[0].hits[0], '0', `the dice: a thud without the first beat, ${g[0].hits} in ${signOf(g[0])}`); }
+// Whatever is played, with swing, drift and hits beside their steps too: it sounds when the laws say, all comes together again when they say, a link opens the same music, and a MIDI file has the same bars, speed and notes
+const NOTES = { thud: 36, knock: 37, tick: 42, clack: 76, ding: 53, hiss: 82 };
+for (const [i, shapes] of [...x.PRESETS.map(p => p.shapes), ...throws].entries()) {
+  const g = x.cleanGroove({ bpm: 90 + i % 60, shapes: shapes.map((s, j) => i % 3 ? { ...s, swing: (i + j) % 4 ? s.swing : 1 / 3, ...(i + j) % 5 ? {} : { walk: 1, every: 1 + i % 3 }, ...(i + j) % 7 ? {} : { nudge: { [s.hits.search(/[1-3]/)]: .2 } } } : s) }), all = g.shapes, tell = JSON.stringify(all);
+  for (const s of all) { const got = x.hitsBetween(s, 0, 24 - 1e-9), want = T.heard(s, 0, 24 - 1e-9); eq(got.map(h => [+h.beat.toFixed(5), h.level]).sort(), want.map(h => [+h.at.toFixed(5), h.level]).sort(), tell); }
+  const C = x.cycleOf(all); A(near(C / T.fullCycle(all), 1), `all together after ${C}, not ${T.fullCycle(all)}: ${tell}`); const back = x.unpack(x.pack(g)); eq([back.bpm, back.shapes.map(s => [x.signsOf(s, back.shapes), T.heard(s, 0, 12), !!s.own])], [g.bpm, all.map(s => [x.signsOf(s, all), T.heard(s, 0, 12), !!s.own])], tell);
+  const top = all[x.mainOf(all)[0]], sign = signOf(top), k = T.barLength(sign) / (x.metreOf(all, top).top / x.metreOf(all, top).per), midi = T.readMidi(x.midiFile(all, g.bpm, 12)); A(near(midi.quarters / (g.bpm * k), 1, 1e-4), tell); eq(midi.signs, /20$/.test(sign) ? [] : [[0, sign]], tell);
+  const notes = all.filter(s => !s.mute).flatMap(s => T.heard(s, 0, 12).map(h => [NOTES[s.snd], h.at * k])).sort((a, b) => a[1] - b[1] || a[0] - b[0]), got = midi.notes.map(([t, n]) => [n, t]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); A.equal(got.length, notes.length, tell); for (const [n] of notes) { const of = a => a.filter(e => e[0] === n).map(e => e[1]); of(got).forEach((t, j) => A(near(t, of(notes)[j], 2e-3), tell)); }
+}
+console.log('ok');

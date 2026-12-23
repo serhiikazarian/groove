@@ -1,8 +1,8 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Only what a metronome cannot do without: opens, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch. Prints one line, or the faults.
+// Only what a metronome cannot do without: opens, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
-const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
+const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks } = require('./walk.cjs');
 const page = fs.readFileSync(path.join(__dirname, '../index.html'));
 const preset = n => `#presets .card:nth-child(${n + 2}) button`;      // the first card is "Surprise me", the second the metronome
 
@@ -149,6 +149,10 @@ const parts = {
     await sign(2); assert.equal(await hits(1), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(1), await hits(0)], [was, row]);
     await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector('html.ready'); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(1), was);
     await p.click('#bAdd'); assert.equal(await hits(2), '00000000');
+    // a shape that has left a chain of bars comes back to it with the button, just as it was
+    await use(4); await p.click('#bMetre'); await p.click('#bMore'); await p.keyboard.press('Escape'); const chain = JSON.stringify((await state()).shapes); assert.equal((await state()).shapes[2].bars.length, 2);
+    await p.click('.lane:nth-child(3) .pick'); await p.click('.lane:nth-child(3) .sign'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal((await state()).shapes[2].own, true);
+    await p.click('.lane:nth-child(3) .sign'); await p.click('#bSame'); await p.keyboard.press('Escape'); assert.equal(JSON.stringify((await state()).shapes), chain);
   },
   /** Every word on the page changes with the language, and nothing is left empty. */
   async words({ p, use }) {
@@ -171,6 +175,12 @@ const parts = {
     for (const [id, head] of [['#xMidi', 'MThd'], ['#xWav', 'RIFF']]) { const [d] = await Promise.all([p.waitForEvent('download'), p.click(id)]); assert.equal(fs.readFileSync(await d.path()).subarray(0, 4).toString(), head); }
     await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.fill('#saveName', '<b>моє</b>'); await p.click('#saveForm button'); assert.equal(await p.textContent('#mine .card:last-child span'), '<b>моє</b>');
     const before = await state(); await p.reload(); await wait(200); assert.deepEqual(await state(), before);
+  },
+  /** The laws of music (theory.cjs) hold after any actions in any order, for what is seen and what is heard: random walks through the page, always the same ones (walk.cjs). */
+  async laws({ b, url }) {
+    const open = async (clock, errors) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message)); await p.addInitScript(clock); await p.goto(url); return p; };
+    const [from, to] = (process.env.WALKS || '1-20').split('-').map(Number), half = from + to >> 1, all = await Promise.all((to > from ? [[from, half], [half + 1, to]] : [[from, to]]).map(([a, b]) => walks(open, a, b)));
+    const bad = all.flatMap(o => o.bad); assert.equal(bad.length, 0, `${bad.length} against the laws of music: ` + bad.slice(0, 5).map(e => `[walk ${e.k}, action ${e.i} ${e.act}] ${e.text.split('\n')[0]}`).join('; '));
   },
   /** On a laptop and on a phone: nothing is wider than the window, three shapes need no scrolling on a laptop, and no control moves when a number beside it changes. */
   async fit({ p, use, wait }) {
@@ -222,7 +232,7 @@ const parts = {
   // Chromium copes with all parts at once in one window. Other engines get two, each with one part at a time
   const windows = await Promise.all(Array.from({ length: chrome ? 1 : 2 }, () => browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}))), free = [...windows], queue = [], only = process.argv.slice(2); let bad = 0;
   const take = () => free.length ? free.shift() : new Promise(ok => queue.push(ok)), give = b => queue.length ? queue.shift()(b) : free.push(b);
-  await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : chrome || !CHROME_ONLY.includes(name)).map(async ([name, run]) => {
+  await Promise.all(Object.entries(parts).filter(([name]) => only.length ? only.includes(name) : name !== 'laws' && (chrome || !CHROME_ONLY.includes(name))).map(async ([name, run]) => {
     const b = chrome ? windows[0] : await take();
     const errors = [], opened = [], own = { newContext: async o => { const c = await b.newContext(o); opened.push(c); return c; } };
     try {
@@ -231,7 +241,7 @@ const parts = {
         const stop = AudioBufferSourceNode.prototype.stop; AudioBufferSourceNode.prototype.stop = function () { __s = __s.filter(x => x[3] !== this || x[0] <= this.context.currentTime); return stop.call(this); }; });      // what is taken back before its time is never heard
       const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForTimeout(250);
       const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))), wait = async ms => { await p.waitForTimeout(ms); await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); };      // and until it is drawn
-      let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck')), chrome ? 30000 : 60000); });
+      let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck')), process.env.WALKS ? 36e5 : name === 'laws' ? 180000 : chrome ? 30000 : 60000); });
       await Promise.race([limit, run({ b: own, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
         use: async n => { await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } })]).finally(() => clearTimeout(late));

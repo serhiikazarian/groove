@@ -1,0 +1,104 @@
+// The laws of music that Kolorytm must keep, written apart from the page: nothing here is taken from index.html, or a mistake there would be its own judge.
+// `theory.test.cjs` holds the arithmetic to them, the part `laws` of `browser.test.cjs` holds what is seen and heard. Either stops a release.
+// Sources: signatures, beats and dotted beats, https://viva.pressbooks.pub/openmusictheory/chapter/compound-meters-and-time-signatures/ ; unequal beats, https://openbooks.library.baylor.edu/rhythm/chapter/22/ ;
+// tuplets, https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/ ; swing, https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/
+// What theory leaves open is marked OURS: a convention of this page, which may be changed on purpose. The rest may not.
+const sum = a => a.reduce((x, y) => x + y, 0), near = (a, b, by = 1e-6) => Math.abs(a - b) <= by, whole = (v, by = 1e-6) => near(v, Math.round(v), by), power = v => whole(Math.log2(v));
+const mod = (a, n) => ((a % n) + n) % n, SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
+const open = sign => sign.split('/').map(Number);
+
+/** How long a bar is, in quarters: the upper number of the notes that the lower one names. */
+const barLength = sign => { const [top, low] = open(sign); return top * 4 / low; };
+/** The beat of a bar, in quarters. */
+function beatOf(sign, groups) {
+  const [top, low] = open(sign), note = 4 / low;
+  if (!power(low)) return 1;      // OURS: a twentieth is no note one can draw, so a quarter
+  if (top > 3 && groups.every(g => g % 3 === 0)) return 3 * note;      // compound: 6, 9, 12 in threes, a dotted note
+  if (low <= 4 || top <= 3 && low === 8) return note;      // simple: the lower number is the beat. OURS: 3/8 counts eighths, though it can be felt in one
+  if (low === 8) return top > 4 && groups.every(g => g % 2 === 0) ? 1 : note;      // unequal beats have only the eighth in common
+  if (top === 3) return 3 * note; let same = 1; while (groups.every(g => g % (2 * same) === 0)) same *= 2; if (same * note >= .5) return Math.min(1, same * note);      // what unequal beats have in common, if it is an eighth or longer
+  return 4 / 2 ** Math.max(2, Math.ceil(Math.log2(4 / (top * note)) - 1e-9));      // OURS: uneven sixteenths count quarters, or in a bar shorter than one the longest note that goes in it. Three of them are one dotted note
+}
+/** Where the strong beats of a bar are, counted from 0: where the groups begin. */
+const strong = groups => groups.map((_, i) => sum(groups.slice(0, i)));
+/** Whether a bar may be grouped so: by twos and threes; quarters in sixteenths go by four, with what is left over at the end; a beat cut into five by fives. Two strong beats never touch, but where every count is a beat by itself, as in 2/2. `free`: somebody has set strong beats by hand, and may leave out as many as they like. */
+function grouped(sign, groups, free) {
+  const [top, low] = open(sign); if (sum(groups) !== top) return false; if (top < 4 && groups.length === 1 || low < 4 && groups.every(g => g === 1)) return true; if (free) return groups.every(g => g > 1);
+  return groups.every(g => g >= 2 && (g < 4 || low > 8 && g <= low / 4 + 1));
+}
+/** The bars of a shape as it is kept: { n steps, beats, groups, bar: how long one bar is in beats }. `beats` are the page's own; only their proportions are used. */
+const barsOf = s => (s.bars || [{ n: s.hits.length, beats: s.beats, metre: s.metre }]).map(b => ({ ...b, groups: b.metre?.groups, per: b.metre?.per }));
+/** When step j sounds, in beats from the start of the loop, by even division of the bar. Swing makes late the second of two steps, and only steps that cut a count in two, four, eight. The step on the count never moves. */
+function timeOf(s, j, off = 0) {
+  let from = 0, start = 0; for (const b of barsOf(s)) { if (j >= from + b.n) { from += b.n; start += b.beats; continue; }
+    const i = j - from, each = b.beats / b.n, inCount = 1 / each / (b.per || 1), late = i % 2 && inCount > 1 && power(inCount) ? s.swing : 0; return start + (i + off + late) * each; }
+}
+/** Every hit of a shape from beat a to beat b: { at, level }. Drift moves the pattern earlier by whole steps, every so many loops. */
+function heard(s, a, b) {
+  const n = s.hits.length, out = [];
+  for (let k = Math.max(0, Math.floor(a / s.beats) - 1); k * s.beats < b + s.beats; k++) for (let i = 0; i < n; i++) if (s.hits[i] !== '0') {
+    const at = k * s.beats + timeOf(s, mod(i - Math.floor(k / s.every) * s.walk, n), s.nudge[i] || 0); if (at >= a - 1e-9 && at < b - 1e-9) out.push({ at, level: +s.hits[i] });
+  }
+  return out.sort((x, y) => x.at - y.at);
+}
+/** The smallest time after which all loops begin together again. */
+function fullCycle(shapes) {
+  const K = 27720, gcd = (a, b) => b ? gcd(b, a % b) : a, loops = shapes.map(s => Math.round(s.beats * K) * (s.walk ? s.every * s.hits.length / gcd(s.hits.length, s.walk) : 1)); return loops.reduce((a, b) => a / gcd(a, b) * b) / K;
+}
+/** When the counts of a loop come that `of` names for one bar, in beats. */
+const placesOf = (s, of) => { const { groups, per } = s.metre, top = sum(groups); return Array.from({ length: Math.round(s.beats * per / top) }, (_, b) => of(groups).map(c => (b * top + c) / per)).flat(); };
+const hitsOn = s => [...s.hits].flatMap((c, i) => c === '0' ? [] : [i * s.beats / s.hits.length]), simple = s => !s.bars && s.metre && !Object.keys(s.nudge).length && whole(s.beats * s.metre.per / sum(s.metre.groups));
+/** Whether the hits are on all strong beats and nowhere else; whether they are on beats alone, the first one among them. Beats are the counts, or where these are eighths and shorter, the groups. */
+const onStrong = s => simple(s) && (want => { const have = hitsOn(s); return have.length === want.length && have.every((v, i) => near(v, want[i])); })(placesOf(s, strong));
+const onBeats = s => simple(s) && (all => { const have = hitsOn(s); return have[0] === 0 && have.every(v => all.some(b => near(v, b))); })([...placesOf(s, strong), ...s.metre.per < 2 ? placesOf(s, g => Array.from({ length: sum(g) }, (_, i) => i)) : []]);
+
+/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: signatures above, signs: those of each shape, small: which show one, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint }. Gives back what is broken, in words. */
+function broken(seen) {
+  const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, small, note, number, counts, spots } = seen;
+  // 1. A main metre rules, and it is the thud's
+  const thud = shapes.findIndex(s => s.snd === 'thud'), up = top.join('+'), own = signs.map(a => a.join('+'));
+  law(thud < 1, 'the thud is not on top'); if (thud >= 0) law(up === own[thud], `the large metre is ${up}, the thud's ${own[thud]}`); else law(own.includes(up), `nobody plays the large metre ${up}`);
+  // 2. Every other metre is shown beside its shape, and only another one
+  own.forEach((sign, i) => {
+    const other = sign !== up || shapes[i].bars && shapes[i].own && !near(shapes[i].beats, shapes[thud < 0 ? own.findIndex((v, j) => v === up && !shapes[j].own) : thud]?.beats);      // 3/4 five times and 1/4 reads like 3/4 twice and 1/4
+    law(!!shapes[i].own === !!other, `shape ${i + 1} in ${sign} under ${up}: own ${!!shapes[i].own}`); law(small[i] === (shapes.length > 1 && (other || i === seen.sel)), `the small ${sign} of shape ${i + 1} is ${small[i] ? '' : 'not '}shown under ${up}`); });
+  // 3. The tempo counts the beat of the main metre
+  const groups = i => barsOf(shapes[i]).flatMap(b => Array(b.groups ? Math.round(b.beats * b.per / sum(b.groups)) || 1 : 1).fill(b.groups)), lead = thud >= 0 ? thud : own.indexOf(up), dot = note.dot ? 1.5 : 1, shown = 4 / note.note * dot, first = groups(lead)[0];
+  if (first && /\d$/.test(top[0])) law(near(shown, beatOf(top[0], first)), `the tempo of ${top[0]} as ${first.join('+')} counts ${shown} of a quarter`);
+  // 4. Numbers seen are times heard: signature, note and number of the tempo give exactly the loop that sounds, for every shape, so an eighth is equally long in all of them
+  const quarter = 60 / number / shown, beat = 60 / seen.bpm;
+  shapes.forEach((s, i) => barsOf(s).forEach((b, q) => {
+    const sign = signs[i][q]; if (!/\d$/.test(sign)) { law([1, 2, 4, 8, 16, 3].every(k => !whole(b.beats * k * 1.5) || !whole(b.beats * k)), `shape ${i + 1}, ${b.beats} beats, has no signature`); return; }
+    const times = b.beats * beat / (barLength(sign) * quarter); law(Math.round(times) >= 1 && near(times / Math.round(times), 1, .051 / number + 2e-3) && (!s.bars || true), `shape ${i + 1} lasts ${times.toFixed(3)} bars of ${sign}`);
+    // 5. Strong beats
+    if (b.groups) law(grouped(sign, b.groups, seen.free), `${sign} is grouped ${b.groups.join('+')}`);
+  }));
+  // 6. The strokes are the count of the bar, 1 2 3 …, longer on the strong beats
+  counts.forEach((row, i) => { if (!row.length || !groups(i)[0]) return; let at = 0; for (let q = 0; at < row.length; q++) { const g = groups(i)[q % groups(i).length], n = sum(g), bar = row.slice(at, at += n); law(bar.map(c => c[0]).join() === bar.map((_, j) => j + 1).join() && bar.length === n && bar.every(([, on], j) => on === strong(g).includes(j)), `the strokes of shape ${i + 1} do not show ${g.join('+')}`); } });
+  // 7. Left to right is time, on one scale for all: a sixteenth stands under a sixteenth
+  const scale = shapes.map((s, i) => s.hits.length > 1 && !Object.keys(s.nudge).length ? (spots[i].at(-1) - spots[i][0]) / timeOf(s, s.hits.length - 1) : NaN), most = Math.min(...scale.filter(v => v > 0));
+  shapes.forEach((s, i) => { spots[i].forEach((x, j) => law(!scale[i] || near(x - spots[i][0], timeOf(s, j) * scale[i], .6), `step ${j + 1} of shape ${i + 1} stands beside its time`)); if (scale[i] > 0 && s.beats * most > Math.max(26, 7.2 * s.hits.length)) law(near(scale[i] / most, 1, .02), `shape ${i + 1} is drawn on another scale`); });
+  // 8. The hint of the steps
+  if (seen.hint != null) { const e = hintWrong(seen.hint, barsOf(shapes[seen.sel])[seen.bar], signs[seen.sel][seen.bar], beat / quarter); law(!e, e); }
+  return bad;
+}
+/** "5 eighth notes" must last as long as the bar has it; "3 steps to a half note" too. */
+const NAMES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], TUPLETS = { 3: 'Triplet', 5: 'Quintuplet', 7: 'Septuplet' };
+function hintWrong(text, b, sign, k) {
+  const loop = b.beats * k, step = loop / b.n, bar = /\d$/.test(sign) ? barLength(sign) : loop, ok = (a, c) => near(a / c, 1, 4e-3); let m;
+  const notes = t => { const m = t.match(/^(?:(\d+)|an?) (dotted )?([\w-]+) notes?$/); return m && NAMES.includes(m[3]) ? +(m[1] || 1) * 4 / 2 ** NAMES.indexOf(m[3]) * (m[2] ? 1.5 : 1) : null; };
+  if (notes(text) != null) return +text.match(/^\d+/)[0] === b.n && ok(notes(text), loop) ? '' : `${text}: ${b.n} steps in ${loop} quarters`;
+  if (!(m = text.match(/^(?:(\w+): )?(\d+) steps? to (.+)$/))) return `what is "${text}"`;
+  const counts = m[3].match(/^(\d+) counts?$/), lasts = m[3] === 'the whole bar' ? bar : m[3] === 'the loop' ? loop : counts ? counts[1] * 4 / open(sign)[1] : notes(m[3]);
+  if (lasts == null || !ok(m[2] * step, lasts)) return `${text}: a step lasts ${step} quarters`;
+  return (TUPLETS[m[2]] || undefined) === m[1] || !m[1] ? '' : `${text} is no ${m[1]}`;
+}
+
+/** A MIDI file read as any other program reads it: the signatures, the tempo in quarters a minute, and when every note sounds, in quarters. */
+function readMidi(bytes) {
+  let at = 8; const u = n => { let v = 0; while (n--) v = v * 256 + bytes[at++]; return v; }, vlq = () => { let v = 0, b; do { b = bytes[at++]; v = v * 128 + (b & 127); } while (b & 128); return v; };
+  u(2); const tracks = u(2), ppq = u(2), out = { signs: [], notes: [], quarters: 120 };
+  for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); if (kind >> 4 === 9 && v) out.notes.push([t / ppq, n, v]); } } }
+  return out;
+}
+module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, broken, readMidi };
