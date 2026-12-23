@@ -371,7 +371,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.46</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.47</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1102,6 +1102,7 @@ function layout() {
   // The count stands over the first of the shapes that share it, and is not repeated under it.
   const told = new Map; lanes.forEach((lane, row) => {
     const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
+    lane.weigh = pieces(S.shapes[row]).flatMap((p, q) => { const n = p.hits.length, cut = n / (signs[q].top * signs[q].bars), finer = cut > 1 && whole(cut); return [...p.hits].map((_, i) => finer ? i % cut ? 1 : 2 : 0); });      // steps finer than the count: 2 stands on a count, 1 between two
     lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
@@ -1195,7 +1196,7 @@ function drawFloor(turns, now) {
     R.restore();
     R.fillStyle = colors.ink; R.globalAlpha = .8;
     for (const x of lane.lines) { const top = headH && lane.y - 12; R.fillRect(x - 1, TOP + row * laneH + top, 2, laneH - top); }      // the bar line, as in written music
-    for (let j = 0; j < lane.n; j++) { R.globalAlpha = .55; dot(R, x0 + lane.at[j], y + 16, Math.min(2.8, lane.len * .12)); R.fill(); }
+    for (let j = 0; j < lane.n; j++) { const v = lane.weigh[j]; R.globalAlpha = [.55, .45, .8][v]; dot(R, x0 + lane.at[j], y + 16, Math.min([2.8, 2.2, 3.7][v], lane.len * [.12, .12, .16][v])); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
     if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row, x0 + lane.at[h.i]));
   });

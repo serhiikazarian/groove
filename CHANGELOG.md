@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.47
+
+- **The dots show where the counts are.** Where a shape has more steps than counts, sixteen in 4/4 for one, the empty dots on the counts are a little larger and those between them a little smaller, so a row of dots reads as four times four at a glance. With one step to a count, and in triplets and other tuplets, all dots stay alike
+
 ## 1.46
 
 - **Play is cream on the dark page and black on the light one,** like the large time signature. It was the same blue as the jumping square, and the two ran together
