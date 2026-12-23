@@ -375,7 +375,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.49</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.50</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -1231,11 +1231,11 @@ function chip({ n, x, gap, large }, y) {
   const wide = (n > 9 ? 22 : 12) * large + 10; G.fillStyle = colors.ink; G.beginPath(); G.roundRect(x + gap - 5, y - 13, wide, 25, 7); G.fill();
   G.font = `700 ${21 * large}px Jost, Futura, sans-serif`; G.textAlign = 'center'; G.textBaseline = 'middle'; G.fillStyle = colors.ground; G.fillText(n, x + gap - 5 + wide / 2, y);
 }
-/** While it plays, the stroke of the count that has just come shoots up and sinks back, and on the first beat of a bar the signature above gives a hop, as the shapes do. */
+/** The strokes of the count stand still while it plays. On the first beat of a bar the signature above gives a hop, as the shapes do. */
 function drawBeat(row, beat, counting) {
   const { scale, y } = lanes[row], b = mod(beat, counting ? barsIn(S.shapes)[0] : scale.end) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c) return;
-  const up = calm.matches ? 0 : Math.exp(-(b - c.at) * 60 / bpmNow() / .12); if (counting) chip(c, TOP + row * laneH + y + middle()); if (up > .03) stroke(G, c, TOP + row * laneH + y, long(c.force) + 9 * up);
-  if (row !== crowned || i === lanes[row].now) return; lanes[row].now = i;
+  const up = calm.matches ? 0 : Math.exp(-(b - c.at) * 60 / bpmNow() / .12); if (counting) chip(c, TOP + row * laneH + y + middle());
+  if (i === lanes[row].now) return; lanes[row].now = i;
   if (c.n === 1 && up > .3) $('crown').children[S.shapes[mainOnes()[0]].bars ? c.q + 1 : 1]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
 }
 /** The ring of light under a pointer. It is drawn with the marks, so it is always a circle exactly round one, clear of the line above, and goes along when the mark is dragged. */
@@ -1312,7 +1312,7 @@ function frame(now) {
   const heard = beatHeard(), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
-  if (counting) { if (heard >= origin) drawBeat(crowned, heard, true); } else if (playing && !calm.matches) lanes.forEach((lane, row) => { if (lane.counted) drawBeat(row, beat); });
+  if (counting) { if (heard >= origin) drawBeat(crowned, heard, true); } else if (playing && !calm.matches) drawBeat(crowned, beat);
   drawHalos(now);
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
   S.shapes.forEach((s, row) => {
