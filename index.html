@@ -1594,7 +1594,7 @@ function placeMetre() {
 const metreBox = $('metre');
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
-  if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on;
+  if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on; lastKey = '';      // what is changed in another opening of the window is another step for Undo
   if (on) { opener = by; const main = mainOnes(); solo = !by.closest('#crown') && (main.length > 1 || main[0] !== sel); }      // the last shape in the common metre is the common metre
   if (!on && tied(S.shapes) !== S.shapes) changed(); paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.hidden ? $('bMetre') : opener).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
