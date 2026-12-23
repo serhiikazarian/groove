@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.73
+
+- **On a computer the panel at the bottom is one row,** and the shapes have the room that is won: in a small window they are a third higher. Steps, Play, the tempo and Fine-tune stay at the foot of the window
+- **The sound is chosen at the name of the shape.** Press the name of the chosen one, and all six sounds open beside it. On a phone the button above Play does it, as before
+- **Fine-tune is always in sight.** It opens above the row with Play, and the chosen shape stays in sight too. It used to open under Play, below the edge of a small window, and the page did not go there
+
 ## 1.72
 
 - **Four new patterns in which the thud leaves the first beat empty,** each after its sources:

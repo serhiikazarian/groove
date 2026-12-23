@@ -17,7 +17,7 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a step | nothing → hit → accent → soft |
 | Slide along empty steps | fills them with hits |
 | Drag a hit | moves it; hold Shift to land between steps |
-| Tap a shape's name | chooses it; its settings are below |
+| Tap a shape's name | chooses it; its settings are below. On a computer, a second tap opens the six sounds; on a phone, the button above Play does |
 | Pull the knob at the end of a track, seen when the pointer is near | makes it longer or shorter by whole steps, and its metre follows: 4/4 and a sixteenth are 17/16. A triplet or a quintuplet keeps its steps when it gets shorter: three in 4/4, in 3/4, in 2/4. Arrow keys do it too |
 | **steps** | into how many equal parts the bar is cut. Rest on it for a second to see what one part is: eighths, a triplet, a quintuplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
 | Tap a time signature | opens a window where it is chosen. The one beside the thud is the main metre, for all shapes that share it; any other, or every one if there is no thud, is for its shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |

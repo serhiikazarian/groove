@@ -118,18 +118,18 @@ const parts = {
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
   /** The thud leaves the others in 4/4, and the main metre goes along with the pull and with the choice in the window. Without a thud every shape shows its own metre and changes nobody else's, and the tempo goes by what most play. A pull is one step for Undo, two choices made slowly are two. */
-  async lead({ p, state, use, at, wait }) {
-    const top = () => p.getAttribute('.lane:nth-child(1) .sign', 'aria-label'); for (const thud of [true, false]) { await use(4); if (!thud) await p.click('#sounds [data-snd=clack]'); for (const i of thud ? [] : [2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(9)'); await p.keyboard.press('Escape'); } assert.deepEqual([await p.locator('.main').count(), await p.locator('.signs .sign:visible').count()], thud ? [1, 1] : [0, 3]);
+  async lead({ p, state, use, at, wait, sound }) {
+    const top = () => p.getAttribute('.lane:nth-child(1) .sign', 'aria-label'); for (const thud of [true, false]) { await use(4); if (!thud) await sound(1, 'clack'); for (const i of thud ? [] : [2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(9)'); await p.keyboard.press('Escape'); } assert.deepEqual([await p.locator('.main').count(), await p.locator('.signs .sign:visible').count()], thud ? [1, 1] : [0, 3]);
     const before = JSON.stringify(await state()), tempo = await p.inputValue('#nBpmIn'), last = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), u = (await at(0, 7))[0] - (await at(0, 6))[0], ly = last.y + last.height - 16;
     await p.mouse.move(last.x + 9, ly); await p.mouse.down(); for (const k of [1, 2]) { await p.mouse.move(last.x + 9 - u * k, ly); await wait(60); assert.deepEqual([await top(), await p.inputValue('#nBpmIn')], [['metre 7/8', '200'], ['metre 3/4', '100']][k - 1].map((v, i) => i && !thud ? '67' : v)); } assert.equal((await state()).shapes[0].beats, 3);
     await p.mouse.up(); assert.equal(await top(), 'metre 3/4'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [!thud, thud, thud]); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before);
     await p.click('.lane:nth-child(1) .sign'); for (const n of [7, 4]) { await p.click(`#picks button:nth-child(${n})`); assert.equal(await top(), n === 7 ? 'metre 7/8' : 'metre 5/4'); await wait(950); } await p.keyboard.press('Escape'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [!thud, false, false]); await p.click('#bUndo'); assert.equal(await top(), 'metre 7/8'); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before); }
   },
   /** A thud comes to the top: in the pattern from last time, from a lower shape and when it is added; the chosen shape stays chosen, and Undo brings back both. */
-  async thud({ p, state, hits }) {
+  async thud({ p, state, hits, sound }) {
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":112,"shapes":[{"snd":"knock","hits":"20","beats":1},{"snd":"thud","hits":"21","beats":1},{"snd":"tick","hits":"13","beats":1}]}')); await p.reload(); await p.waitForSelector('html.ready');
     const rows = () => p.$$eval('.lane', all => all.map(e => (e.matches('.sel') ? '*' : '') + e.querySelector('.pick').firstChild.textContent).join()); assert.equal(await rows(), '*thud,knock,tick'); assert.equal(await hits(0), '21');
-    await p.click('#sounds [data-snd=ding]'); await p.click('.lane:nth-child(3) .pick'); await p.click('#sounds [data-snd=thud]'); assert.equal(await rows(), '*thud,ding,knock'); assert.equal(await hits(0), '13');
+    await sound(1, 'ding'); await p.click('.lane:nth-child(3) .pick'); await sound(3, 'thud'); assert.equal(await rows(), '*thud,ding,knock'); assert.equal(await hits(0), '13');
     await p.click('#bUndo'); assert.equal(await rows(), 'ding,knock,*tick'); await p.click('#bRedo'); assert.equal(await rows(), '*thud,ding,knock'); await p.click('#bUndo'); await p.click('#bAdd'); assert.equal(await rows(), '*thud,ding,knock,tick'); assert.equal((await state()).bpm, 112);
   },
   /** A press outside an open window closes it and does nothing else, by mouse and by finger. */
@@ -151,7 +151,7 @@ const parts = {
     await p.click('#bAdd'); assert.equal(await hits(2), '00000000');
     // a shape gets a bar and another metre of its own, leaves the chain of the others and comes back to it, just as it was
     await use(4); await p.click('.main .sign'); await p.click('#bMore'); await p.keyboard.press('Escape'); const chain = await hits(1), second = async () => { const [a, s] = (await state()).shapes; return [a.bars.length, s.bars.length, !!s.own].join(); }; assert.equal(await second(), '2,2,false');
-    const inSecond = async (...ids) => { await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign:last-child'); for (const id of ids) await p.click(id); await p.keyboard.press('Escape'); };
+    const inSecond = async (...ids) => { if (await p.isHidden('.lane:nth-child(2) .sign')) await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign:last-child'); for (const id of ids) await p.click(id); await p.keyboard.press('Escape'); };
     await inSecond('#bMore'); assert.equal(await second(), '2,3,true'); await inSecond('#picks button:nth-child(7)'); assert.equal(await p.locator('.lane:nth-child(2) .sign').count(), 3); await inSecond('#bLess'); assert.equal(await second(), '2,2,false'); assert.equal(await hits(1), chain);
     await inSecond('#picks button:nth-child(7)'); assert.equal(await second(), '2,2,true'); await inSecond('#picks button:nth-child(3)'); assert.equal(await second(), '2,2,false'); assert.equal(await hits(1), chain);
   },
@@ -198,7 +198,7 @@ const parts = {
       for (let i = 0; i < 3; i++) await p.click('#bAdd'); for (let i = 0; i < 3; i++) { await p.click('.main .sign'); await p.click('#bMore', { force: true }); await p.keyboard.press('Escape'); } await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign'); await p.click('#picks button:nth-child(1)'); await p.keyboard.press('Escape'); if (await p.isHidden('#fine')) await p.click('#bFine');
       for (const open of [null, '.main .sign', '.lane:nth-child(2) .sign']) {
         if (open) await p.click(open); await p.mouse.move(1, 1); await wait(600); assert.deepEqual(await p.evaluate(() => {
-          const all = [...document.querySelectorAll('.pill, .sign, .stepper, .mute, #play, .now, #bAdd')].filter(e => e.offsetWidth && !e.matches('.now *')), layer = e => e.closest('[popover], #panel, .transport');
+          const all = [...document.querySelectorAll('.pill, .sign, .stepper, .mute, #play, .now, #bAdd')].filter(e => e.offsetWidth && !e.matches('.now *')), layer = e => e.closest('[popover]') || !!e.closest('#panel, .transport');      // on a wide page the panel and Play share a row
           const box = (e, grown) => { e.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); const r = e.getBoundingClientRect(), k = grown && e.matches('button') ? ((getComputedStyle(e).getPropertyValue('--grow') || 1.06) - 1) * 1.17 / 2 : 0; return [r.x - r.width * k, r.y - r.height * k, r.right + r.width * k, r.bottom + r.height * k]; };
           return all.flatMap(a => { const p = box(a, true); return all.filter(b => a !== b && layer(a) === layer(b)).filter(b => { const q = box(b); return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]; }).map(b => [a, b].map(e => e.id || e.className).join(' on ')); });
         }), [], `one on another, ${width} wide, ${open || 'no window'}`); await p.keyboard.press('Escape');
@@ -245,6 +245,7 @@ const parts = {
       let late; const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error('stuck')), process.env.WALKS ? 36e5 : name === 'laws' ? 180000 : chrome ? 30000 : 60000); });
       await Promise.race([limit, run({ b: own, c, p, url, errors, state, wait, hits: async i => (await state()).shapes[i].hits,
         use: async n => { await p.keyboard.press('Escape'); await p.click('#bOpen'); await p.click(preset(n)); await wait(50); },
+        sound: async (n, snd) => { const row = p.locator(`.lane:nth-child(${n})`); if (!await row.evaluate(e => e.matches('.sel'))) await row.locator('.pick').click(); await row.locator('.pick').click(); await p.click(`#sounds [data-snd=${snd}]`); await p.keyboard.press('Escape'); },      // the name of the chosen shape opens the sounds
         at: async (row, j) => { const r = await (await p.$(`.lane:nth-child(${row + 1}) .step:nth-child(${j + 1})`)).boundingBox(); return [j ? r.x + r.width / 2 : r.x + 12, r.y + r.height - 16]; } })]).finally(() => clearTimeout(late));
       assert.deepEqual(errors, []);
     } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n').slice(0, 8).join(' '), e.stack.match(/browser\.test\.cjs:\d+/)?.[0], errors); }
