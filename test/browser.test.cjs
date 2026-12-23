@@ -86,14 +86,14 @@ const parts = {
     const dots = await p.$$eval('.lane:first-child .step', all => all.map(b => b.getBoundingClientRect().left + parseFloat(b.style.getPropertyValue('--mark')))), late = [dots[0] + (dots[2] - dots[0]) * .8, (await at(0, 1))[1]];
     for (const want of ['21000000', '22000000']) { await p.mouse.click(...late); assert.equal(await hits(0), want); }
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
-    await use(8); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
+    await use(12); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
     await p.click('.count:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
     const nine = await board(); await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["1313131131",5,[2,2,3,3]]]');
     // the shape is in the main metre again when it equals it, once the window is closed
     await p.click('#nTop button:first-child'); assert.equal((await state()).shapes[1].own, true); await p.keyboard.press('Escape'); assert.equal(await board(), nine); assert(!(await state()).shapes[1].own);
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // beside the thud, the metre changes for no shape that has its own
-    await use(13); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,1.75,4');
+    await use(17); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,1.75,4');
     await p.click('.main .sign'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,6,4'); await p.keyboard.press('Escape');
     // shapes that have come to one metre one by one are changed together again; passing through it with the window open ties nothing
     await use(4); for (const i of [2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); }
@@ -162,7 +162,7 @@ const parts = {
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
   async files({ b, p, c, url, state, use, wait, errors }) {
-    await use(16); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use(1); const was = (await state()).shapes; await p.click('#bMenu');
+    await use(20); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use(1); const was = (await state()).shapes; await p.click('#bMenu');
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForTimeout(200);
     const key = g => g.shapes.map(s => [s.snd, s.hits, s.beats, s.metre, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
     await q.click('#bUndo'); assert.deepEqual(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state.shapes))), was, 'Undo brings back what the link replaced');
@@ -208,7 +208,7 @@ const parts = {
   /** After one visit the page opens without a network, a shared link too. */
   async offline({ b, url, errors }) {
     const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + 'live/'); await p.waitForSelector('html.ready');
-    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[8])));
+    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[12])));
     await c.setOffline(true); await p.reload(); await p.waitForSelector('html.ready'); await p.goto('about:blank'); await p.goto(url + 'live/' + link); await p.waitForSelector('html.ready'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
   },
   async touch({ b, url, errors }) {
