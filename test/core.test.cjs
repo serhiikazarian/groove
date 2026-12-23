@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise'.split(' ');
+const names='even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -71,6 +71,9 @@ const mid=[...x.midiFile(bell,104,4)],has=a=>mid.some((_,i)=>a.every((v,j)=>mid[
 {const bars=[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}],two=s({snd:'knock',hits:'21112010100',bars}),at=(o,a,b)=>x.hitsBetween(o,a,b).map(h=>h.beat);
 eq(two.beats,7.5);eq(at(two,0,15),[0,1,2,3,4,5,6,7.5,8.5,9.5,10.5,11.5,12.5,13.5]);const g={bpm:96,shapes:[two,s({hits:'21',own:true}),s({hits:'21',own:true,metre:bars[0].metre}),s({hits:two.hits,bars,own:true})]};eq(x.unpack(x.pack(g)),g);
 const mid=[...x.midiFile([two],96,15)],signs=mid.flatMap((v,i)=>v===255&&mid[i+1]===88?[mid[i+3]+'/'+2**mid[i+4]]:[]);eq(signs,['4/4','7/8','4/4','7/8']);
+// the main metre rules where another stands beside it: Silence counts its loops, a file bears it, and most shapes of a ready pattern are in it
+{const by=n=>x.PRESETS.find(p=>p.en===n).shapes,signs=v=>[...x.midiFile(v,100,x.cycleOf(v))].flatMap((b,i,m)=>b===255&&m[i+1]===88&&m[i+2]===4?[m[i+3]+'/'+2**m[i+4]]:[]);
+eq(['Seven sixteenths','Seventeen sixteenths','Kolomyika'].map(n=>[x.mainLoop(by(n)),signs(by(n))]),[[1.75,['7/16']],[4.25,['17/16']],[8,['2/4']]]);for(const p of x.PRESETS)A(x.mainOf(p.shapes).length*2>p.shapes.length,p.en)}
 const dal=x.addBar([{hits:'20110201102011020100',beats:10},{hits:'20100',beats:2.5},{hits:'13133',beats:2.5}].map(s)).map(s);eq(dal.map(o=>[o.hits.length,o.beats]),[[25,12.5],[25,12.5],[25,12.5]]);eq(at(dal[1],0,5.1),[0,1,2.5,3.5,5]);
 A(!s({hits:'2111',beats:4,bars:[bars[0],bars[1]]}).bars)}
 // shapes that have all come to one metre share it again, each with its own strong beats; while one is elsewhere, nothing changes

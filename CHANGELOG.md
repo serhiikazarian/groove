@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.53
+
+- **The main metre is heard, not only seen.** In *Seven sixteenths*, *Seventeen sixteenths* and *Thirteen twentieths* most shapes now play in the metre that stands at the top, and 4/4 is a quiet pulse without accents behind them. Before, two of three shapes were in 4/4, and louder than the main one
+- **Silence counts loops of the main metre.** Beside a longer shape it used to begin in the middle of a bar
+- **A MIDI file bears the main metre also when a shape has its own.** Before, such a file had none, and other programs opened 17/16 as 4/4. 13/20 cannot be written in MIDI
+
 ## 1.52
 
 - **The page stays still when the pointer is on Play.** With the ring of the full cycle round it, Play reached a few pixels past the bottom edge as it grew, so a scroll bar appeared and pushed everything aside

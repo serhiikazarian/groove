@@ -93,8 +93,8 @@ const parts = {
     await p.click('#nTop button:first-child'); assert.equal((await state()).shapes[0].own, true); await p.click('#bSame'); assert.equal(await board(), nine); assert(!(await state()).shapes[0].own);
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // from above, the metre changes for no shape that has its own
-    await use(13); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,4,4');
-    await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,4,4'); await p.keyboard.press('Escape');
+    await use(13); const lengths = async () => (await state()).shapes.map(s => s.beats).join(); assert.equal(await lengths(), '1.75,1.75,4');
+    await p.click('#bMetre'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,6,4'); await p.keyboard.press('Escape');
     // shapes that have come to one metre one by one are changed together again; passing through it with the window open ties nothing
     await use(4); for (const i of [1, 2, 3]) { await p.click(`.lane:nth-child(${i}) .pick`); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); }
     assert.equal(await lengths(), '3.5,3.5,3.5'); await p.click('#bMetre'); await p.click('#picks button:nth-child(4)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '5,5,5');

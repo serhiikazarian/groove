@@ -41,7 +41,7 @@ Your own patterns are saved in the browser. Under ⋯ you can export one as MIDI
 | Space | start and stop |
 | T | tap the tempo |
 | **Count-in** (in ⋯) | one or two bars are counted before the start, in the large time signature and with its strong beats |
-| **Silence** (in ⋯) | the sound drops out for some loops while the shapes keep bouncing, to test your own time |
+| **Silence** (in ⋯) | the sound drops out for some loops of the main metre while the shapes keep bouncing, to test your own time |
 | **Speeding up** (in ⋯) | the tempo rises by so much every so many bars, up to the one you set. The pattern's own tempo comes back when you stop |
 
 Everything works from the keyboard: Tab reaches each row of steps, arrows move along it, Enter changes a step. The interface is in English and Ukrainian.

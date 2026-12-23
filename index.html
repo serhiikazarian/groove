@@ -379,7 +379,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.52</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.53</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -675,6 +675,8 @@ function hitsBetween(s, from, to) {
 }
 
 /* For practice: a bar counted before the start, and a tempo that climbs. Both go by the bars of the large signature. */
+/** How long the loop of the main metre is, in beats: of the shapes in it, that of the longest. */
+const mainLoop = shapes => longest(mainOf(shapes).map(i => shapes[i]));
 /** How long each bar of the main metre is, in beats, in the order in which they come round. */
 const barsIn = shapes => pieces(shapes[mainOf(shapes)[0]]).flatMap(p => { const m = metreOf(shapes, p); return m.top ? Array(m.bars).fill(m.top * m.unit) : p.beats; });
 /** When bar n begins, and which bar a beat is in. */
@@ -751,11 +753,11 @@ function exportSpan(shapes, bpm, maxSeconds) {
 }
 const NOTES = { thud: 36, knock: 37, tick: 42, clack: 76, ding: 53, hiss: 82 }, PPQ = 960;
 const FORCE = { 1: .62, 2: 1, 3: .26 };
-/** In a file a beat is written as the note it is, and a metre that all shapes share is written down, so that 12/8 opens as 12/8. */
+/** In a file a beat is written as the note it is, and the main metre is written down, so that 17/16 opens as 17/16 also with 4/4 beside it: a file without one is read as 4/4. A lower number like 20 cannot be written. */
 function midiFile(shapes, bpm, beats) {
   const str = s => [...s].map(c => c.charCodeAt(0)), u32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8, n & 255];
   const vlq = n => { const o = [n & 127]; while (n >>= 7) o.unshift(n & 127 | 128); return o; };
-  const { beat } = tempoNote(shapes), ticks = beat * PPQ, end = Math.round(beats * ticks), signs = shapes.map(s => pieces(s).map(p => metreOf(shapes, p))), key = row => row.map(m => [m.top, m.bottom, row.length > 1 && m.bars]).join(), same = signs.every(row => key(row) === key(signs[0])) && signs[0].every(m => Number.isInteger(Math.log2(m.bottom))) ? signs[0] : [];
+  const { beat } = tempoNote(shapes), ticks = beat * PPQ, end = Math.round(beats * ticks), signs = shapes.map(s => pieces(s).map(p => metreOf(shapes, p))), main = signs[mainOf(shapes)[0]], same = main.every(m => Number.isInteger(Math.log2(m.bottom))) ? main : [];
   const turns = []; for (let t = 0; same.length && t < (same.length > 1 ? beats : 1e-6);) for (const m of same) { if (t < beats) turns.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), 24 * beatNote(m), 8]]); t += m.top * m.unit * m.bars; }
   const chunk = (events) => {
     events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -831,9 +833,9 @@ const PRESETS = [
   { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8, { metre: { groups: [2], per: 1 } }), turn('thud', '2121', 8, { metre: { groups: [2], per: 1 } })] },
   { uk: 'Гантер-дро', en: 'Hanter-dro', bpm: 92, shapes: [step('thud', '211010', 2), step('clack', '101110101010', 4, { vol: 55 })] },
   { uk: 'Французький марш', en: 'French march', bpm: 132, shapes: [step('knock', '11112000', 2, { metre: { groups: [1, 1], per: .5 } }), step('thud', '11', .5, { metre: { groups: [1, 1], per: .5 } })] },
-  { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), step('knock', '2000100010001000', 4, { own: true }), step('hiss', '1010101010101010', 4, { vol: 55, own: true })] },
-  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 112, shapes: [step('thud', '20010010001001000', 4), step('ding', '2000100010001000', 4, { vol: 60, own: true }), step('knock', '0000000010000000', 4, { own: true })] },
-  { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), step('thud', '20000100001000010000', 5, { own: true })] },
+  { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), step('hiss', '1331313', 4, { vol: 65 }), step('knock', '1000100010001000', 4, { vol: 30, own: true })] },
+  { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 112, shapes: [step('thud', '20010010001001000', 4), step('knock', '00000000001000000', 4), step('ding', '1000100010001000', 4, { vol: 15, own: true })] },
+  { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), step('thud', '2000010000100', 5), step('tick', '10000100001000010000', 5, { vol: 30, own: true })] },
   { uk: 'Кульгавий', en: 'The limp', bpm: 82, shapes: [turn('hiss', '10010100101001010010', 4), turn('knock', '0101', 4), turn('thud', '2000000100100000', 4, { nudge: { 7: .3, 10: -.25 } })] },
   { uk: 'Удвох за Райхом', en: 'After Reich', bpm: 162, shapes: [step('clack', '111011010110', 2, { metre: { groups: [3, 3, 3, 3], per: 2 } }), step('knock', '111011010110', 2, { walk: 1, every: 8, metre: { groups: [3, 3, 3, 3], per: 2 } })] },
   { uk: 'Майже разом', en: 'Almost together', bpm: 72, shapes: [turn('tick', '2111111111111111', 4), turn('clack', '211111111111111', 4)] },
@@ -964,7 +966,7 @@ function sound(name, level, vol, at, beat) {
 async function preview(name) { audio(); await wakeSound(); if (!playing) sound(name, 1, cur().vol, ctx.currentTime + .01); }
 const timeOf = beat => { const a = anchors.findLast(a => a.beat <= beat) || anchors[0]; return a.time + (beat - a.beat) * 60 / a.bpm; };
 const beatAt = time => { const a = anchors.findLast(a => a.time <= time) || anchors[0]; return a.beat + (time - a.time) * a.bpm / 60; };
-const quiet = beat => gap[1] > 0 && mod(loopAt(longest(S.shapes), beat), gap[0] + gap[1]) >= gap[0];
+const quiet = beat => gap[1] > 0 && mod(loopAt(mainLoop(S.shapes), beat), gap[0] + gap[1]) >= gap[0];
 
 const LATE = .25;      // seconds after which a hit that has sounded is no longer worth showing
 /** Books the next slice of hits on the audio clock. The timer only has to arrive roughly on time; the hits are exact.
