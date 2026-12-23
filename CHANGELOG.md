@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.41
+
+- **The hint for *Steps* uses the numbers one sees.** Eight steps in 10/8 were *4 steps to 5 counts*, the same thing halved, though neither number is on the screen. Now they are *8 steps to 10 eighth notes*: the steps as in the field, the notes as in the time signature. So it is in every metre, 5/4 and 7/16 too
+
 ## 1.40
 
 - **With swing every step stands where it sounds,** the empty ones too. Until now only the hits moved, and a grey dot stayed beside each late one, as if there were a step too many. Now the swing is seen along the whole track, and a tap or a drag goes by what is seen
