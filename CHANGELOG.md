@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.69
+
+- **One main time signature instead of two.** The large one above everything is gone: the main metre stands beside the thud and changes for all shapes that share it. Any other signature changes its own shape alone. Without a thud the main metre stands beside the first shape that plays it, and the floors have more room
+- **Light is the signature you are about to change,** of the shape and the bar you have chosen. The others are dark with bright digits. Nothing is greyed any more, which looked switched off. The strip of the chosen shape is a little lighter too
+- **Every shape can have bars of its own:** *Add a bar* and *Remove the bar* are in the window of each signature. Every bar shows its signature, right after its bar line, or on a phone in a row by the name
+- **Every signature does what only the large one did:** it rocks under the pointer, its digits roll, it hops on the first beat, and 4/20 has its surprise
+- *Same as at the top* is gone. Choose the same metre as beside the thud, and the shape is in the main metre again
+- The window of the metre no longer covers the shape it belongs to
+
 ## 1.68
 
 - ***How it works* is much shorter,** in both languages, and the menu fits a low window without scrolling. The version stands in its corner, on the right
