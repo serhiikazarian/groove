@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.49
+
+- **Two French rhythms among the patterns.** *Hanter-dro*, a chain dance from Brittany in 3/4: the red circle is the steps of the dancers, the other shape the first bar of a tune collected in 1927. *French march* in 2/2: the drum of the soldiers as Thoinot Arbeau wrote it down in 1589, five strokes and three silent, with a foot coming down on each count
+
 ## 1.48
 
 - **Clear, to the left of Patterns, gives a clean sheet:** one empty shape in the same metre and at the same tempo, ready for a rhythm of your own. Undo brings everything back in one step, and saved patterns are not touched. On a phone and in a narrow window it is an eraser

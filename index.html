@@ -375,7 +375,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.48</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.49</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -825,6 +825,8 @@ const PRESETS = [
   { uk: 'Тамзара', en: 'Tamzara', bpm: 100, shapes: [step('thud', '201010220', 2), step('tick', '131313113', 2, { vol: 55 })] },
   { uk: 'Далдала', en: 'Daldala', bpm: 112, shapes: [step('knock', '20110', 2), step('thud', '20100', 2), step('tick', '13133', 2, { vol: 55 })] },
   { uk: 'Коломийка', en: 'Kolomyika', bpm: 116, shapes: [turn('clack', '2111211121112010', 8, { metre: { groups: [2], per: 1 } }), turn('thud', '2121', 8, { metre: { groups: [2], per: 1 } })] },
+  { uk: 'Гантер-дро', en: 'Hanter-dro', bpm: 92, shapes: [step('thud', '211010', 2), step('clack', '101110101010', 4, { vol: 55 })] },
+  { uk: 'Французький марш', en: 'French march', bpm: 132, shapes: [step('knock', '11112000', 2, { metre: { groups: [1, 1], per: .5 } }), step('thud', '11', .5, { metre: { groups: [1, 1], per: .5 } })] },
   { uk: 'Сім шістнадцятих', en: 'Seven sixteenths', bpm: 100, shapes: [step('thud', '2001010', 4), step('knock', '2000100010001000', 4, { own: true }), step('hiss', '1010101010101010', 4, { vol: 55, own: true })] },
   { uk: 'Сімнадцять шістнадцятих', en: 'Seventeen sixteenths', bpm: 112, shapes: [step('thud', '20010010001001000', 4), step('ding', '2000100010001000', 4, { vol: 60, own: true }), step('knock', '0000000010000000', 4, { own: true })] },
   { uk: 'Тринадцять двадцятих', en: 'Thirteen twentieths', bpm: 76, shapes: [step('clack', '2010020100201', 5), step('thud', '20000100001000010000', 5, { own: true })] },
