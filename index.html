@@ -1788,7 +1788,7 @@ on('bMirror', () => { const moved = shiftOf(sel); rearrange('mirror' + performan
 on('bUndo', () => travel(past, future)); on('bRedo', () => travel(future, past));
 /** A clean sheet: one empty shape in the main metre, at the same tempo. One step back brings everything again. */
 on('bClear', () => metred('clear' + performance.now(), () => { S.shapes = settle([blank(S.shapes, topOne())]); sel = chosenBar = 0; last.length = 0; }));
-const throwDice = () => metred('dice' + performance.now(), () => { S.shapes = dice(); sel = Math.min(1, S.shapes.length - 1); last.length = 0; });
+const throwDice = () => metred('dice' + performance.now(), () => { S.shapes = dice(); sel = chosenBar = 0; last.length = 0; });
 $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +e.target.value; }));
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
