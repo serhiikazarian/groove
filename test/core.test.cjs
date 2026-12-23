@@ -122,8 +122,8 @@ for(const n of [5,7,10,11,13,14,17,19,20,22,23]){const [,top,low]=seen(by(four,n
 // the thud goes on top, and the main metre is its own
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
-// the page stays light: at most 100,000 bytes as sent; raised for tuplets that are pulled shorter, the digits that roll and the settings that open gradually
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<100000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 101,000 bytes as sent; raised for the trail of a drifting shape
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<101000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

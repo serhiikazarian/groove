@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.62
+
+- **A shape with Drift has a trail.** It follows the shape along the way it has just come, in its colour, thinner and paler the longer ago, so you see at once which shapes drift
+- A muted shape has none, nor does any shape while Silence is on. If your system asks for less motion, there are no trails
+
 ## 1.61
 
 - **Every track can be pulled to the left.** Triplets and quintuplets, such as the triangle on the first screen, only went to the right: no note measures two thirds of a triplet, so the end stood still. Now they keep their steps and the bar gets shorter beat by beat, 4/4, 3/4, 2/4, 1/4, as when you choose the metre. Pull the end back, now or later, and the triplet is there again
