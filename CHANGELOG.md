@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.54
+
+- **The strong beats have their numbers too.** Above the arches stood only the first and the last beat of a bar. Now every beat where a group begins has one: 4/4 reads 1, 3, 4, and 7/8 as 2+2+3 reads 1, 3, 5, 7. Tap a stroke to make its beat strong, and the number goes along
+
 ## 1.53
 
 - **The main metre is heard, not only seen.** In *Seven sixteenths*, *Seventeen sixteenths* and *Thirteen twentieths* most shapes now play in the metre that stands at the top, and 4/4 is a quiet pulse without accents behind them. Before, two of three shapes were in 4/4, and louder than the main one
