@@ -7,7 +7,7 @@
       let t = css; if (!CSS.supports('color', 'light-dark(red, red)')) t = t.replace(/light-dark\((#\w+), (#\w+)\)/g, dark.matches ? '$2' : '$1');
       if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) t = t.replace(/\blinear\([^)]*\)/g, 'cubic-bezier(.3, 1.6, .5, 1)');
       if (!CSS.supports('height', '1lh')) t = t.replace('1lh', '16px');      // the digits of a signature
-      if (old) t = t.replace(/:popover-open/g, '.popover-open') + '[popover]{display:none;z-index:9}#toast{z-index:10}.popover-open{display:block}';
+      if (old) t = t.replace(/:popover-open/g, '.popover-open') + '[popover]{z-index:9}#toast{z-index:10}[popover]:not(.popover-open){display:none}:where(.popover-open){display:block}';
       e.textContent = t;
     }
   };
