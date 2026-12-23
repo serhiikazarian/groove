@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.71
+
+- **Without a thud all shapes are equal.** Each shows its own time signature and its own count, and changing them changes that shape alone. The first one used to lead the others, though nobody had chosen it. Add a thud, and it leads again
+- The tempo, the count-in, Silence, the climbing tempo and MIDI still have to count something: without a thud it is the metre most shapes play, and in a draw that of the lowest sound. The order of the shapes means nothing. Saved patterns and links sound just as they did
+- ***Surprise me* always brings a thud.** More than half of its patterns had none
+
 ## 1.70
 
 - **Add a shape looks different:** a round plus right where the new shape will stand, under the first beat, and the words among the names. As a dark pill it was easily taken for one more time signature

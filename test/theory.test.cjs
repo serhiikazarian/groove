@@ -30,9 +30,9 @@ for (const p of x.PRESETS) {
 eq(left, LEAVES, 'ready patterns whose thud leaves a strong beat');
 // Steps in the same bar are even: a triplet is three in the time of the bar, and of two rows only the first hits fall together unless their numbers have a common divisor
 for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) { const [p, q] = [a, b].map(n => x.hitsBetween(row('1'.repeat(n), 4, common), 0, 4).map(h => h.beat)), gcd = (a, b) => b ? gcd(b, a % b) : a; p.forEach((v, i) => A(near(v, 4 * i / a))); A.equal(p.filter(v => q.some(w => near(v, w))).length, gcd(a, b), `${a} against ${b}`); }
-// The dice, a few hundred throws: real signatures, a main metre that is the thud's, and a thud on the first beat
+// The dice, a few hundred throws: real signatures, a main metre that is the thud's, and always a thud (the owner's choice), on the first beat
 let seed = 1; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, throws = Array.from({ length: 400 }, () => x.dice(rnd));
-for (const g of throws) { const lead = g.findIndex(s => s.snd === 'thud'); A(lead < 1); g.forEach(s => { const m = x.metreOf(g, s); A(T.grouped(signOf(s), m.groups), signOf(s)); A.equal(!s.own, x.signsOf(s, g) === x.signsOf(g[x.mainOf(g)[0]], g)); }); if (!lead) A.notEqual(g[0].hits[0], '0', `the dice: a thud without the first beat, ${g[0].hits} in ${signOf(g[0])}`); }
+for (const g of throws) { const lead = g.findIndex(s => s.snd === 'thud'); A(!lead); g.forEach(s => { const m = x.metreOf(g, s); A(T.grouped(signOf(s), m.groups), signOf(s)); A.equal(!s.own, x.signsOf(s, g) === x.signsOf(g[x.mainOf(g)[0]], g)); }); A.notEqual(g[0].hits[0], '0', `the dice: a thud without the first beat, ${g[0].hits} in ${signOf(g[0])}`); }
 // Whatever is played, with swing, drift and hits beside their steps too: it sounds when the laws say, all comes together again when they say, a link opens the same music, and a MIDI file has the same bars, speed and notes
 const NOTES = { thud: 36, knock: 37, tick: 42, clack: 76, ding: 53, hiss: 82 };
 for (const [i, shapes] of [...x.PRESETS.map(p => p.shapes), ...throws].entries()) {

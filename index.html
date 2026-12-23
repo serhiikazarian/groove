@@ -382,7 +382,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.70</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.71</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -508,17 +508,18 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
 /** The metre of a bar, also where no note fits: then every step is a count. */
 const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 64), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
 const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), s.bars && m.bars].join(':'); }).join('+');
-/** A metre of one's own differs from the main one: a shape has one exactly when its signature is not the main one, and one that has come to it is in the main metre again, with its own strong beats. With a thud the main metre is always the thud's. Without one it stays while some shape is in it; where none is, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
-function tied(shapes, was) {
-  const signs = shapes.map(s => signsOf(s, shapes)), main = signs[leadOf(shapes)] || (shapes.every(s => s.own) && signs.includes(was) ? was : signs[mainOf(shapes)[0]]);
+/** A metre of one's own differs from the main one: a shape has one exactly when its signature is not the main one, and one that has come to it is in the main metre again, with its own strong beats. */
+function tied(shapes) {
+  const signs = shapes.map(s => signsOf(s, shapes)), main = signs[mainOf(shapes)[0]];
   return shapes.every((s, i) => !s.own === (signs[i] === main)) ? shapes : shapes.map((s, i) => cleanShape({ ...s, own: signs[i] !== main }));
 }
 /** The row of the thud that leads: the main metre goes by it (the owner's choice), for the ear takes the lowest sound for the strong beat. Of several it is the top one; -1 if there is none. */
 const leadOf = shapes => shapes.findIndex(s => s.snd === 'thud');
-/** The rows of the shapes in the main metre: the thud's. Without a thud, the one that most shapes without a metre of their own share, or else that of the first. If all have their own, it is the one that most have, or of those the first. */
+/** The rows of the shapes in the main metre: the thud's. Without a thud all shapes are equal, whatever their order. Then the tempo, the count-in, Silence, the climb and MIDI still have to count something: what most shapes play, or in a draw what the lowest sound does. That one comes first. */
+const DEEP = ['thud', 'knock', 'clack', 'ding', 'tick', 'hiss'];
 function mainOf(shapes) {
   const lead = leadOf(shapes), sign = lead < 0 || signsOf(shapes[lead], shapes); if (lead >= 0) return shapes.flatMap((s, i) => i === lead || !s.own && signsOf(s, shapes) === sign ? [i] : []);
-  const by = {}, none = shapes.every(s => s.own), many = a => !none && shapes[a[0]].bars ? 9 : a.length; shapes.forEach((s, i) => { if (none || !s.own) (by[signsOf(s, shapes)] ??= []).push(i); }); return Object.values(by).reduce((a, b) => many(b) > many(a) ? b : a);
+  const by = {}, deep = i => DEEP.indexOf(shapes[i].snd); [...shapes.keys()].sort((a, b) => deep(a) - deep(b)).forEach(i => (by[signsOf(shapes[i], shapes)] ??= []).push(i)); return Object.values(by).reduce((a, b) => b.length > a.length ? b : a);
 }
 /** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The lower number names it. In 6, 9 or 12 grouped in threes it is three of them, a dotted note. Eighths and shorter notes in even groups, as in 8/8 = 2+2+2+2, make a longer note, up to a quarter; uneven ones, as in 3+2+2+3, have only the short note in common. But a sixteenth is too fast to be felt as a beat, so 7/16 and 17/16 count quarters, like the 4/4 beside them (the owner's choice), though their bar is no whole number of these. No bar counts a note longer than itself: 3/16 is one dotted eighth. A lower number like 20 is no note one could draw, so there it is a quarter. */
 function beatNote({ top, bottom, groups }) {
@@ -668,7 +669,7 @@ function grown(shapes, m, beats) {
 const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p => p.metre && [p.metre.groups, p.metre.per, p.metre.note])]);
 /** Only the length and the metre of a shape. */
 const bareOf = ({ hits, beats, bars, metre }) => { const m = ({ groups, per, note }) => ({ groups, per, note }); return { hits, beats, ...bars ? { bars: bars.map(b => ({ ...b, metre: m(b.metre) })) } : { metre: m(metre) } }; };
-/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. First come as many bars of it as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own. The last shape that leaves the main metre gets its own too, and `tied` chooses anew.
+/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. First come as many bars of it as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own. `tied` has the last word on that.
     Nothing comes back for a length that no note measures: a triplet can only be cut whole. With `k` below 1 the steps get shorter instead: so many of them in a shorter bar (`reaches`). */
 function lengthen(shapes, i, n, k = 1) {
   const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o), main = mainOf(shapes), like = main.includes(i) ? shapes[main.find(j => j !== i)] : shapes[main[0]], mine = metreOf(begun, had[0]);
@@ -686,8 +687,8 @@ function lengthen(shapes, i, n, k = 1) {
     }
     return all.length > 1 ? { bars: all, beats: T } : { metre: all[0].metre, beats: T };
   };
-  const bar = o => { const m = metreOf(shapes, piece(o, 0)); return o.bars ? o.beats : m.top * m.unit; }, near = i === leadOf(shapes) ? shapes : [];      // the thud has nobody to follow, so it joins whoever has bars that fit
-  const twin = same(T, root.beats) || near[0] && whole(T / bar(root)) ? root : [like, ...near].find(o => o && o !== s && whole(T / bar(o))) || shapes.find(o => o !== s && same(o.beats, T));
+  const bar = o => { const m = metreOf(shapes, piece(o, 0)); return o.bars ? o.beats : m.top * m.unit; }, lead = leadOf(shapes), near = i === lead ? shapes : [];      // the thud has nobody to follow, so it joins whoever has bars that fit. Without a thud every shape goes by its own bars
+  const twin = same(T, root.beats) || near[0] && whole(T / bar(root)) ? root : [lead < 0 ? null : like, ...near].find(o => o && o !== s && whole(T / bar(o))) || shapes.find(o => o !== s && same(o.beats, T));
   const alone = () => { const m = T <= 2 * had[0].beats && grown(begun, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
   const made = !mine.top && !like ? { beats: T } : (twin && cut(twin)) || cut(mine.top || !like ? root : like) || alone(); if (!made || !same(cleanBeats(T), T)) return null;
   const next = cleanShape({ ...rest, ...made, hits, nudge }), now = shapes.map((o, j) => j === i ? next : o), of = metresOf(next); if (had.every(chosen) && of !== metresOf(root)) next.from = { of, ...bareOf(k < 1 && !same(root.beats / root.hits.length, s.beats / s.hits.length) ? s : root), ...k < 1 && { tight: n } };      // shorter steps come back to what they were just before
@@ -922,11 +923,11 @@ const PRESETS = [
   { uk: 'Майже разом', en: 'Almost together', bpm: 72, shapes: [turn('tick', '2111111111111111', 4), turn('clack', '211111111111111', 4)] },
 ].map(p => ({ ...p, shapes: thudFirst(settle(p.shapes.map(cleanShape))) }));
 
-/** A throw of the dice, with taste: one steady shape and one to three that argue with it. */
+/** A throw of the dice, with taste: one steady shape and one to three that argue with it. One of them is always the thud (the owner's choice). */
 function dice(rnd = Math.random) {
-  const pick = a => a[Math.floor(rnd() * a.length)], bag = [...SOUNDS].sort(() => rnd() - .5);
+  const pick = a => a[Math.floor(rnd() * a.length)], more = pick([1, 2, 2, 3]), bag = SOUNDS.slice(1).sort(() => rnd() - .5); bag.splice(5 - Math.floor(rnd() * (more + 1)), 0, 'thud');
   const beats = pick([4, 4, 4, 3, 5, 7]), shapes = [turn(bag.pop(), even(beats, beats), beats, { vol: 65 })];
-  for (let n = pick([1, 2, 2, 3]); n--;) {
+  for (let n = more; n--;) {
     const kind = rnd(), snd = bag.pop();
     if (kind < .4) { const k = pick([2, 3, 5, 6, 7].filter(v => v !== beats)); shapes.push(turn(snd, even(k, k), beats)); }
     else if (kind < .75) { const n = pick([5, 7, 9, 11, 13]), k = pick([2, 3, 4, 5].filter(v => v < n)); shapes.push(step(snd, even(k, n), n > 5 ? pick([4, 4, 4, 5]) : 4, { own: true })); }
@@ -1014,7 +1015,7 @@ S = sent || opened(cleanGroove(own ?? START));
 const past = sent && own ? [[JSON.stringify(opened(cleanGroove(own))), 0]] : [], future = []; let lastKey = '', lastAt = 0;      // Undo brings back what a link has taken the place of
 /** Every change goes through here: it is undoable, saved and drawn. Quick repeats with the same key count as one. */
 function edit(key, fn) {
-  if (held && !pull && !isOpen && !key.startsWith('end')) free(); if (!held) topWas = signsOf(topOne(), S.shapes);
+  if (held && !pull && !isOpen && !key.startsWith('end')) free();
   const now = performance.now(), before = JSON.stringify(S), at = sel;
   unbook(); fn();
   S.shapes = S.shapes.map(cleanShape); S.bpm = cleanBpm(S.bpm);
@@ -1028,10 +1029,10 @@ function edit(key, fn) {
 /** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
 function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
 function changed() { const old = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); layout(); stirUp(old); }
-/* The thud, or the last shape of the main metre, may only be passing through other metres: its end is pulled. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. The signatures and the tempo go along, by what letting go would give (`ahead`). Then `free` lets the new main metre be chosen, once. */
-let held = null, topWas; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held ? tied(S.shapes, held.was) : S.shapes, topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
-function hold(row, shapes) { if (!held && shapes.length > 1 && (row === leadOf(shapes) || String(mainOf(shapes)) === String(row))) held = { shapes, was: signsOf(shapes[mainOf(shapes)[0]], shapes) }; }
-function free() { if (!held) return; clearTimeout(held.timer); const { was } = held; unbook(); paced(() => { held = null; S.shapes = tied(S.shapes, was); }); lastKey = ''; changed(); }
+/* The thud, or without one any shape, may only be passing through other metres: its end is pulled. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. The signatures and the tempo go along, by what letting go would give (`ahead`). Then `free` lets the new main metre be chosen, once. */
+let held = null; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held ? tied(S.shapes) : S.shapes, topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
+function hold(row, shapes) { if (!held && shapes.length > 1 && [row, -1].includes(leadOf(shapes))) held = { shapes }; }
+function free() { if (!held) return; clearTimeout(held.timer); unbook(); paced(() => { held = null; S.shapes = tied(S.shapes); }); lastKey = ''; changed(); }
 const cur = () => S.shapes[sel];
 /** Where the metre changes, one bar is chosen: its steps are counted, and the window of the metre is about it. */
 let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length - 1), curBar = () => piece(cur(), barNow());
@@ -1111,7 +1112,7 @@ const metred = (key, fn) => edit(key, () => paced(fn)), paced = fn => {
   if (up) playAt(Math.max(S.bpm, nearest(high)));
 };
 /** Shapes that all share one metre belong together again (`tied`). Not while the window of the metre is open: there one may only be passing through. It is no change of its own for Undo. */
-function tie() { const next = tied(S.shapes, topWas); if (next !== S.shapes) { unbook(); paced(() => { S.shapes = next; }); } }
+function tie() { const next = tied(S.shapes); if (next !== S.shapes) { unbook(); paced(() => { S.shapes = next; }); } }
 /** A tempo set by hand is the pattern's own from then on, and a climb starts anew from it. */
 function setBpm(v) { S.bpm = cleanBpm(v); playAt(S.bpm); }
 let tickerUrl;
@@ -1157,7 +1158,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 18, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
+let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'strip', 'chosen', 'halo'], box = document.createElement('div');
@@ -1206,11 +1207,11 @@ function place() {
   // Floors share one scale of time, so a sixteenth stands under a sixteenth and a shorter bar is a shorter floor. Only one too tiny to be touched is stretched.
   lanes = S.shapes.map((s, row) => { const T = s.beats, n = s.hits.length, mine = flow?.row === row, own = Math.min(x1 - x0, Math.max(T * ppb, n * 7, 22)) / T / ppb, wide = T * ppb * (mine ? flow.held ? flow.stretch : flow.stretch += (own - flow.stretch) * flow.q : own), k = wide / T, more = mine ? flow.beats - T : 0, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
     return { T, n, k, at, more, wide: wide + more * k, now: flow && lanes[row]?.now, len: glide('len' + row, (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2), fade: glide('fade' + row, Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6)), true: Math.abs(wide - T * ppb) < 1 }; });
-  // The count stands over the first of the shapes that share it, and is not repeated under it.
+  // The count stands over the first of the shapes that share it, and is not repeated under it. Without a thud every shape has its own, for a stroke that is tapped changes that shape alone.
   const told = new Map; lanes.forEach((lane, row) => {
     const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
     lane.weigh = pieces(S.shapes[row]).flatMap((p, q) => { const n = p.hits.length, cut = n / (signs[q].top * signs[q].bars), finer = cut > 1 && whole(cut); return [...p.hits].map((_, i) => finer ? i % cut ? 1 : 2 : 0); });      // steps finer than the count: 2 stands on a count, 1 between two
-    lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
+    lane.counted = !isLed() || !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
     lane.again = glide('again' + row, !S.shapes[row].walk && lane.T < L - 1e-6 ? 1 : 0);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
@@ -1223,14 +1224,14 @@ function place() {
   lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - Math.max(lane.y + 16, lane.tags.length && 33) - size * SIZE[s.snd] / 2; if (lane.counted || lane.tags.length) rise = Math.min(rise, Math.max(9, room / Math.min(1, far[row] / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
   rise = glide('rise', rise); drawn = '';
 }
-/** The main metre stands beside the shape that leads it, the thud, and changes for all that share it. A shape in another one always shows it. One that shares the main metre shows it only while it is chosen, for there one gives it another. */
+/** The main metre stands beside the shape that leads it, the thud, and changes for all that share it. A shape in another one always shows it. One that shares the main metre shows it only while it is chosen, for there one gives it another. Without a thud no shape leads (the owner's choice): each shows its own and changes nobody else's. */
 const signsAt = row => $('lanes').children[row].querySelector('.signs');
 function placeSigns() {
-  const main = mainOnes(); [lead0] = main;
+  const main = mainOnes(), led = isLed(); [lead0] = main; leads = led ? [lead0] : main;
   S.shapes.forEach((s, row) => {
-    const box = signsAt(row), own = row === lead0 || !main.includes(row), all = (own ? pieces(s) : [piece(s, row === sel ? barNow() : 0)]).map(metreFor);
+    const box = signsAt(row), own = !led || row === lead0 || !main.includes(row), all = (own ? pieces(s) : [piece(s, row === sel ? barNow() : 0)]).map(metreFor);
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(signButton(row, box.children.length));
-    box.hidden = !own && row !== sel; box.classList.toggle('main', row === lead0); box.classList.toggle('many', all.length > 1);
+    box.hidden = !own && row !== sel; box.classList.toggle('main', led && row === lead0); box.classList.toggle('many', all.length > 1);
     all.forEach((m, q) => {
       const b = box.children[q], on = row === sel && (!own || q === barNow()), puff = own && m.top === 4 && m.bottom === 20, leaf = b.querySelector('.leaf'); showSign(b, m, isOpen && on); b.classList.toggle('on', on); attr(b, 'aria-current', all.length > 1 && on);
       if (puff && !leaf) b.append($('leaf').content.cloneNode(true)); else if (!puff) leaf?.remove();
@@ -1243,7 +1244,7 @@ function placeTags({ k }, row) {
   const x = barsOf(S.shapes[row]).slice(0, -1).map((b, q) => Math.min(x0 + (from += b.beats) * k + 5, x1 + ROOM - (all.length - q) * (wide + gap) + gap)); x.forEach((v, q) => { if (q) x[q] = Math.max(v, x[q - 1] + wide + gap); all[q]?.style.setProperty('--x', x[q] + 'px'); }); return x.map(v => [v, v + wide]);
 }
 /** The rows of the shapes in the main metre. */
-const mainOnes = () => mainOf(ahead());
+const mainOnes = () => mainOf(ahead()), isLed = () => leadOf(S.shapes) >= 0;
 /** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
 function lightBar(beat) {
   S.shapes.forEach((s, row) => { const all = signsAt(row).children, at = mod(beat, s.beats) + 1e-6; let from = 0; const q = playing && all.length > 1 ? barsOf(s).findIndex(b => at < (from += b.beats)) : -1; for (let i = 0; i < all.length; i++) all[i].classList.toggle('plays', i === q); });
@@ -1352,12 +1353,12 @@ function chip({ n, x, gap, large }, y) {
   const wide = (n > 9 ? 22 : 12) * large + 10; G.fillStyle = colors.ink; G.beginPath(); G.roundRect(x + gap - 5, y - 13, wide, 25, 7); G.fill();
   G.font = `700 ${21 * large}px Jost, Futura, sans-serif`; G.textAlign = 'center'; G.textBaseline = 'middle'; G.fillStyle = colors.ground; G.fillText(n, x + gap - 5 + wide / 2, y);
 }
-/** In the count-in, the count that is heard. */
-function drawBeat(beat) { const row = lanes[lead0].owner, { scale, y } = lanes[row], b = mod(beat, barsIn(ruler())[0]) + 1e-6, c = scale.findLast(c => c.at <= b); if (c) chip(c, TOP + row * laneH + y + middle()); }
-/** The strokes of the count stand still while it plays. On the first beat of a bar its signature gives a hop, as the shapes do. In the count-in only the main one does. */
+/** In the count-in, the count that is heard, above the shape that leads, or without a thud above all in that metre. */
+function drawBeat(beat) { for (const lead of leads) { const row = lanes[lead].owner, { scale, y } = lanes[row], b = mod(beat, barsIn(ruler())[0]) + 1e-6, c = scale.findLast(c => c.at <= b); if (c) chip(c, TOP + row * laneH + y + middle()); } }
+/** The strokes of the count stand still while it plays. On the first beat of a bar its signature gives a hop, as the shapes do. In the count-in only those do that are counted. */
 function hopSigns(beat, counting) {
   if (calm.matches) return; lanes.forEach((lane, row) => {
-    if (counting && row !== lead0) return; const { scale } = lanes[lane.owner], b = mod(beat, counting ? barsIn(ruler())[0] : lane.T) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c || i === lane.now) return; lane.now = i;
+    if (counting && !leads.includes(row)) return; const { scale } = lanes[lane.owner], b = mod(beat, counting ? barsIn(ruler())[0] : lane.T) + 1e-6, i = scale.findLastIndex(c => c.at <= b), c = scale[i]; if (!c || i === lane.now) return; lane.now = i;
     if (c.n === 1 && (b - c.at) * 60 / bpmNow() < .14) signsAt(row).children[c.q]?.firstChild.animate({ translate: ['0 0', '0 -3px', '0 0', '0 -.5px', '0 0'] }, { duration: 340, easing: 'ease-out' });
   });
 }
@@ -1653,7 +1654,7 @@ function stepAt({ at, n, wide }, x) { const turn = Math.floor(x / wide); x -= tu
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
 $('lanes').addEventListener('click', e => {
   const b = e.target.closest('.count'); if (!b) return; showMetre(false);
-  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
+  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !isLed() || !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
   const m = metreNow(); setMetre('pier' + c.n, m.top, m.bottom, prop(m.groups, c.n - 1));
 });
 $('lanes').addEventListener('keydown', e => {
@@ -1852,7 +1853,7 @@ const metreBox = $('metre');
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */
 function showMetre(on, by, keys) {
   if (on === isOpen) return; const back = !on && metreBox.contains(document.activeElement); isOpen = on; lastKey = '';      // what is changed in another opening of the window is another step for Undo
-  if (on) { opener = by; solo = sel !== lead0; }
+  if (on) { opener = by; solo = !isLed() || sel !== lead0; }
   if (!on) { free(); if (tied(S.shapes) !== S.shapes) changed(); } paint(); placeSigns(); if (!on) { metreBox.hidePopover(); if (back) (opener.isConnected ? opener : signsAt(sel).lastChild).focus(); return; }
   metreBox.showPopover(); placeMetre(); wake(); if (keys) $('nTopIn').focus();
 }
