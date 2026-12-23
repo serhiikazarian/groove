@@ -4,7 +4,7 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.76
 
-- **The page opens on older iPhones,** such as the 8 and X, from iOS 16 on. Since 1.46 it had been blank before iOS 17.4
+- **The page opens on older iPhones,** such as the 8 and X, from iOS 16 on. Before iOS 17.4 it had always been blank
 - **Tap a step while nothing plays, and you hear it,** as loud as it will be in the pattern. A step made empty is silent, and so is a muted shape
 - **WAV files are as loud as the page.** They were quieter, the more shapes the more, up to 7 dB in *Ladder*. And the page no longer stands still while a long one is being made
 - MIDI: with very small steps the end of one note no longer cuts the next one short
