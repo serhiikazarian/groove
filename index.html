@@ -33,7 +33,7 @@
   --strip: light-dark(#faf8f3, #232323); --chosen: light-dark(#ffffff, #2d2d2d); --halo: light-dark(#0000001f, #ffffff2e);
   --ink: light-dark(#121212, #f1ede4);
   --muted: light-dark(#5a564e, #a7a298);
-  /* Play: light on dark and dark on light, like the large signature. */
+  /* Play: light on dark and dark on light, like the signature of the chosen shape. */
   --go-light: light-dark(#4a4844, #ffffff);
   --go: light-dark(#1f1e1c, #f1ede4);
   --go-deep: light-dark(#050505, #c6c0b2);
@@ -122,7 +122,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
 .signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 70px); }
 .signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
-.signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); box-shadow: var(--shadow-pressed); }
+.signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
 .signs b { height: 1lh; overflow: clip; mask: linear-gradient(#0000, #000 9% 91%, #0000); } .signs .metre b { width: 23px; } .signs b span { position: absolute; inset: 0; }
 .signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
@@ -503,12 +503,12 @@ const countsOf = m => Array.from({ length: m.bars }, (_, b) => m.groups.flatMap(
 /** The metre of a bar, also where no note fits: then every step is a count. */
 const metreIn = (shapes, s) => { const m = metreOf(shapes, s), n = s.hits.length; return m.top ? m : { top: n, groups: usual(n, 64), unit: s.beats / n, bars: 1 }; }, signOf = m => m.top + '/' + m.bottom;
 const signsOf = (s, shapes) => pieces(s).map(p => { const m = metreIn(shapes, p); return [signOf(m), s.bars && m.bars].join(':'); }).join('+');
-/** A metre of one's own differs from the main one: a shape has one exactly when its signature is not that at the top, and one that has come to it is in the main metre again, with its own strong beats. With a thud the main metre is always the thud's. Without one it stays while some shape is in it; where none is, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
+/** A metre of one's own differs from the main one: a shape has one exactly when its signature is not the main one, and one that has come to it is in the main metre again, with its own strong beats. With a thud the main metre is always the thud's. Without one it stays while some shape is in it; where none is, a new one is chosen: `was`, the signature of the old one, if some shape has it all the same, or else what most play (`mainOf`). So it does not matter which shape left last. */
 function tied(shapes, was) {
   const signs = shapes.map(s => signsOf(s, shapes)), main = signs[leadOf(shapes)] || (shapes.every(s => s.own) && signs.includes(was) ? was : signs[mainOf(shapes)[0]]);
   return shapes.every((s, i) => !s.own === (signs[i] === main)) ? shapes : shapes.map((s, i) => cleanShape({ ...s, own: signs[i] !== main }));
 }
-/** The row of the thud that leads: the large signature goes by it (the owner's choice), for the ear takes the lowest sound for the strong beat. Of several it is the top one; -1 if there is none. */
+/** The row of the thud that leads: the main metre goes by it (the owner's choice), for the ear takes the lowest sound for the strong beat. Of several it is the top one; -1 if there is none. */
 const leadOf = shapes => shapes.findIndex(s => s.snd === 'thud');
 /** The rows of the shapes in the main metre: the thud's. Without a thud, the one that most shapes without a metre of their own share, or else that of the first. If all have their own, it is the one that most have, or of those the first. */
 function mainOf(shapes) {
@@ -744,7 +744,7 @@ function hitsBetween(s, from, to) {
   return out.sort((a, b) => a.beat - b.beat);
 }
 
-/* For practice: a bar counted before the start, and a tempo that climbs. Both go by the bars of the large signature. */
+/* For practice: a bar counted before the start, and a tempo that climbs. Both go by the bars of the main metre. */
 /** How long the loop of the main metre is, in beats: of the shapes in it, that of the longest. */
 const mainLoop = shapes => longest(mainOf(shapes).map(i => shapes[i]));
 /** How long each bar of the main metre is, in beats, in the order in which they come round. */
@@ -1840,8 +1840,8 @@ for (const [top, bottom] of READY) { const b = make('button', { type: 'button', 
 /** The window leaves in sight what it was opened from. In a wide one that is all the first signatures and the controls below; on a phone, the strip of the shape. */
 function placeMetre() {
   const gut = gutter(), beside = !onPhone() && innerWidth - x0 + 16 - gut >= 560; metreBox.style.setProperty('--x', (beside ? x0 - 16 : gut) + 'px');
-  const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h, panel - h];
-  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? foot - h) + 'px');
+  const lane = $('lanes').children[sel].getBoundingClientRect(), h = metreBox.offsetHeight, foot = $('nBpm').getBoundingClientRect().top - 14, panel = Math.min(foot, $('panel').getBoundingClientRect().top - 6), ways = [lane.bottom + 6, lane.top - 6 - h];
+  const fits = floor => ways.find(y => y >= 8 && y + h <= floor + .5); metreBox.style.setProperty('--y', Math.max(8, (beside ? fits(panel) : null) ?? fits(foot) ?? (panel - h < 8 ? foot : panel) - h) + 'px');
 }
 const metreBox = $('metre');
 /** `by` is the button that opened it; with `keys` the focus goes in, and comes back to that button. */

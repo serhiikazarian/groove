@@ -20,14 +20,14 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a shape's name | chooses it; its settings are below |
 | Pull the knob at the end of a track, seen when the pointer is near | makes it longer or shorter by whole steps, and its metre follows: 4/4 and a sixteenth are 17/16. A triplet or a quintuplet keeps its steps when it gets shorter: three in 4/4, in 3/4, in 2/4. Arrow keys do it too |
 | **steps** | into how many equal parts the bar is cut. Rest on it for a second to see what one part is: eighths, a triplet, a quintuplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
-| Tap a time signature | opens a window where it is chosen. The large one is the main metre, and it goes with the thud if there is one; the small one is for the chosen shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
+| Tap a time signature | opens a window where it is chosen. The one beside the thud is the main metre, for all shapes that share it; any other is for its shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
 | **Fine-tune** | volume, swing, shifting, spreading the hits evenly (three over 8 steps become 3+3+2), mirroring, copying the shape, and **Drift**: the pattern slips ahead by itself every few loops, as in Reich's *Clapping Music* |
 
-Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. The main one stands large above everything. The chosen shape shows its own, small: pale while it follows the main metre, raised if it has another. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler.
+Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 or 9/8. The main one stands beside the thud, or without one beside the first shape that plays it. A shape in another metre always shows it, any other only while it is chosen. The one you are about to change is light. The count has the strong beat largest, the relatively strong one bold and the weak ones a little paler.
 
-In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. The strokes above the arches are the beats: tap one to make it strong, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. A shape with hits on the beats only goes with the beats: four even hits of 4/4 become 1, 4, 7 and 10 of 12/8. Only the number of the tempo may change: it counts the beat of the large time signature, and the note beside it says which: a half in 2/2, a dotted quarter in 6/8, 9/8 and 12/8, an eighth in uneven metres such as 5/8, 7/8 and 10/8, and a quarter in uneven sixteenths such as 7/16 and 17/16. For a polymeter, tap the small signature of a shape and choose another; **Same as at the top** brings it back.
+In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. The strokes above the arches are the beats: tap one to make it strong, and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. A shape with hits on the beats only goes with the beats: four even hits of 4/4 become 1, 4, 7 and 10 of 12/8. Only the number of the tempo may change: it counts the beat of the main metre, and the note beside it says which: a half in 2/2, a dotted quarter in 6/8, 9/8 and 12/8, an eighth in uneven metres such as 5/8, 7/8 and 10/8, and a quarter in uneven sixteenths such as 7/16 and 17/16. For a polymeter, choose a shape, tap its signature and take another; the same one as beside the thud brings it back.
 
-**Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Every bar has its signature above, and a short line is under the one that is playing. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one that is a little lighter on the track.
+**Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Beside the thud this is for all shapes that share its metre, beside another shape for that one alone. Every bar has its signature, and a short line is under the one that is playing. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one that is a little lighter on the track.
 
 While Silence is on, the line under the board says how many loops are heard and how many are not. While the tempo is set to rise, it says by how much, how often and up to what.
 
@@ -41,7 +41,7 @@ Your own patterns are saved in the browser. Under ⋯ you can export one as MIDI
 |---|---|
 | Space | start and stop |
 | T | tap the tempo |
-| **Count-in** (in ⋯) | one or two bars are counted before the start, in the large time signature and with its strong beats |
+| **Count-in** (in ⋯) | one or two bars are counted before the start, in the main metre and with its strong beats |
 | **Silence** (in ⋯) | the sound drops out for some loops of the main metre while the shapes keep bouncing, to test your own time |
 | **Speeding up** (in ⋯) | the tempo rises by so much every so many bars, up to the one you set. The pattern's own tempo comes back when you stop |
 
