@@ -92,7 +92,7 @@ const bars=x.barsIn([s({hits:'21112010100',bars:[{n:4,beats:4,metre:{groups:[2,2
 for(let n=0;n<200;n++)for(const b of [bars,[1.75],[.65],[4/3]]){const at=x.barStart(b,n);A.equal(x.barOf(b,at),n);A.equal(x.barOf(b,at+b[n%b.length]-1e-6),n)}
 const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}])}
 // the page stays light: 87 KB as sent with the ring under a pointer
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<88000,'index.html has grown to '+sent+' bytes as sent');
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<89000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

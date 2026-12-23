@@ -202,7 +202,11 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 
 /* Transport */
 .transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
-#play { width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
+#play { position: relative; width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
+/* The ring round Play fills until all shapes are together on their first beat again, and flares there. */
+#play::before, #play::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(var(--go) calc(var(--gone) * 1turn), var(--sunk) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px)); }
+#play::after { background: var(--go); opacity: var(--flare); scale: calc(1.1 - .1 * var(--flare)); }
+#play:not(.long)::before, #play:not(.long)::after { display: none; }
 #play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 35.2px; }
 .tempo { height: 63px; } .tempo .long { font-size: 26.6px; width: 4.1ch; }
@@ -1110,6 +1114,7 @@ function layout() {
     const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
     lane.weigh = pieces(S.shapes[row]).flatMap((p, q) => { const n = p.hits.length, cut = n / (signs[q].top * signs[q].bars), finer = cut > 1 && whole(cut); return [...p.hits].map((_, i) => finer ? i % cut ? 1 : 2 : 0); });      // steps finer than the count: 2 stands on a count, 1 between two
     lane.counted = !told.has(key); if (lane.counted) told.set(key, row); lane.owner = told.get(key);
+    lane.again = !S.shapes[row].walk && lane.T < L - 1e-6;
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
@@ -1139,6 +1144,12 @@ const mainOnes = (shapes = S.shapes) => mainOf(shapes);
 function lightBar(beat) {
   const s = S.shapes[mainOnes()[0]], on = playing && !!s.bars, at = on ? mod(beat, s.beats) + 1e-6 : 0, box = $('crown'); let from = 0;
   box.classList.toggle('plays', on); box.style.setProperty('--at', on ? Math.max(0, barsOf(s).findIndex(b => at < (from += b.beats))) : 0);
+}
+/** How much of the full cycle has gone by, on the ring round Play. It is there only when shapes come together later than the longest one ends. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
+function fillRing(beat) {
+  const e = $('play'), C = cycleOf(S.shapes), long = C < Infinity && C > longest(S.shapes) + 1e-6, k = loopAt(C, beat), gone = Math.max(0, beat - k * C), sec = 60 / bpmNow(), t = long && playing && k > 0 && !calm.matches ? gone * sec : 9;
+  e.classList.toggle('long', long); e.style.setProperty('--gone', long && playing ? (gone / C).toFixed(4) : 0); e.style.setProperty('--flare', t < 3 ? Math.exp(-t / .35).toFixed(3) : 0);
+  const ease = v => (v = clamp(v, 0, 1)) * v * (3 - 2 * v); return C * sec < 8 ? 0 : ease(t / .2) * (1 - ease((t - 1.2) / .3));
 }
 /** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
 const soft = (c, color, { wide, fade }) => {
@@ -1207,6 +1218,13 @@ function drawFloor(turns, now) {
     if (!s.walk) for (const h of hitsOf(s, k)) mark(R, lane, h, x0 + mod(h.beat, lane.T) * lane.k, y, stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1, faint, colors.ink, paperOf(row, x0 + lane.at[h.i]));
   });
   R.globalAlpha = 1;
+}
+/** The repeat sign of written music, two dots, a thin line and a thick one, at the end of a floor shorter than the longest: from here the shape goes back to its start, and what is empty after it is not silence. A drifting shape has none, for its next loop is another. When all shapes meet at the end of the full cycle, :| smiles for a moment. */
+function drawRepeat(row, smile) {
+  const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = Math.min(1, lane.wide / lane.n / 15), faint = .85 * strength(S.shapes[row]), bar = x - 1.5 * k, bend = 6 * k * smile;
+  G.fillStyle = G.strokeStyle = colors.ink; G.globalAlpha = faint; G.lineWidth = 3 * k; G.beginPath(); G.moveTo(bar - bend, y - 27); G.quadraticCurveTo(bar + bend, y - 13, bar - bend, y + 1); G.stroke();
+  for (const up of [9, 18]) { dot(G, x - 10.5 * k, y - up, 1.9 * k); G.fill(); }
+  G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, 28);
 }
 /** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. The stronger the beat, the longer the stroke. No lines run through the arches. Only the first and the last beat of a bar have a number, and every bar has them. Where it is tight the numbers get smaller, then the last one goes, then the first; the strokes stay. */
 function drawCounts({ scale, y }, row, now) {
@@ -1315,10 +1333,11 @@ function frame(now) {
   if (counting) { if (heard >= origin) drawBeat(crowned, heard, true); } else if (playing && !calm.matches) drawBeat(crowned, beat);
   drawHalos(now);
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
+  const smile = fillRing(beat);
   S.shapes.forEach((s, row) => {
     const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
     if (p.j && !counting && !calm.matches && !hush) drawJump(row, p);
-    drawGround(row, now);
+    drawGround(row, now); if (lanes[row].again) drawRepeat(row, smile);
     if (s.walk) drawDrift(row, beat, glow, hush); else if (glow) drawLanding(row, glow, hush);
     drawShape(row, p, now, age, hush);
   });
@@ -1352,9 +1371,10 @@ function drawJump(row, p) {
 /** The line of the floor. It gives a little under each landing. */
 function drawGround(row, now) {
   const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, mine = calm.matches ? [] : dents.filter(d => d.row === row);
-  G.strokeStyle = soft(G, colors.ink, lane); G.lineWidth = 2; G.globalAlpha = strength(S.shapes[row]); G.beginPath();
+  G.strokeStyle = lane.again ? colors.ink : soft(G, colors.ink, lane); G.lineWidth = 2; G.globalAlpha = strength(S.shapes[row]); G.beginPath();
   if (!mine.length) { G.moveTo(x0, y); G.lineTo(x0 + end, y); }
-  else for (let x = 0; x <= end; x += 3) {
+  else for (let q = 0; q < end + 3; q += 3) {
+    const x = Math.min(q, end);
     let v = y;
     for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); }
     G.lineTo(x0 + x, v);
