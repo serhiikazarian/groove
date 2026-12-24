@@ -2144,7 +2144,7 @@ function wordFor(el, forms, n) {
   for (const e of el.children) e.classList.toggle('on', e.dataset.form === plural(n));
 }
 /** The number of the tempo. While it climbs, it is the one that is heard. */
-let told; function showTempo() { told = tempo(); steppers.nBpm.show(); $('nBpmIn').classList.toggle('long', /\d{4}|.{5}/.test($('nBpmIn').value)); }
+let told; function showTempo() { told = tempo(); steppers.nBpm.show(); $('nBpmIn').classList.toggle('long', /\d{4}|\D/.test($('nBpmIn').value)); }
 /** All that changes when it stops: the sign on the button, at once, and the tempo, which may have climbed. */
 function paintPlay() { const on = playing || starting === 'on'; attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', on ? W.stop : W.play); showTempo(); }
 function paint() {

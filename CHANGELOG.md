@@ -15,6 +15,7 @@ The text under the newest version becomes its release on GitHub.
 - **Drift: the word itself moves.** When the pattern shifts, the letters of *drift* start to the left one after another and settle. The two angles beside it are gone
 - **Drift: the dots have the trail now,** not the flying shape. It streams behind a dot on its way and closes up as the dot arrives. A dot about to leave no longer lights up in the colour of the track
 - **Drift: the name no longer lies on the line between two tracks.** It stands higher, as a whole
+- A tempo with a fraction, such as 82.5, is no longer cut off at its right edge
 - The string of the chosen track stirs for two seconds instead of three
 - The leaf at 4/20 no longer freezes halfway: it stays eight seconds instead of eleven and a half
 
