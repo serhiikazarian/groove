@@ -39,6 +39,17 @@ const oddPart = v => {
 };
 const powerBelow = v => 2 ** Math.floor(Math.log2(v));
 
+/** The note of a step that lasts `num / den` of a whole one, without its tuplet `odd`: `up / down`, written as `note`, with a `dot` if that is three of something.
+    `own` is the number of a tuplet that the metre itself is, `beat` its beat in quarters. */
+function bareNote({ num, den, odd, own, beat }) {
+  const plain = den / odd * (odd > 1 ? powerBelow(odd) : 1), h = greatestDivisor(num, plain), up = num / h, down = plain / h;
+  const isDotted = up === 3, note = isDotted ? down / 2 : down;
+  const losesDot = isDotted && odd > 1 && odd !== own && (powerOfTwo(beat) || 6 / note < beat);
+  return {
+    dot: isDotted && !losesDot, note: losesDot && odd < 1.5 * powerBelow(odd) ? note / 2 : note,
+    isPlain: powerOfTwo(down) && down <= 64 && (up === 1 || up === 3),
+  };
+}
 /** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. The rules are in HANDOFF.md, "The note in that hint".
     Where no note fits, a ratio: 6:5 is six steps in the time of five counts. Six to one beat are a sextuplet and not two triplets.
     `lasts` is how long a whole tuplet is, in whole notes.
@@ -52,13 +63,7 @@ export function stepNote(shapes, s) {
   const by = greatestDivisor(counts, m.bottom * n), num = counts / by, den = m.bottom * n / by;
   // `odd` is the number of the tuplet, 1 if there is none; `own` that of the metre itself, for a twentieth is a tuplet already, five to a quarter, and three of them are a dotted note of it
   const odd = oddPart(den), own = oddPart(m.bottom), oneLasts = odd * num / den, beat = beatNote(m);
-  // the note without its tuplet: `up / down` of a whole one, with a dot if that is three of something
-  const plain = den / odd * (odd > 1 ? powerBelow(odd) : 1), h = greatestDivisor(num, plain), up = num / h, down = plain / h;
-  let dot = up === 3, note = dot ? down / 2 : down;
-  if (dot && odd > 1 && odd !== own && (powerOfTwo(beat) || 6 / note < beat)) {
-    dot = false;
-    if (odd < 1.5 * powerBelow(odd)) note /= 2;
-  }
+  const { note, dot, isPlain } = bareNote({ num, den, odd, own, beat });
   const over = odd > 1 && !dot && !powerOfTwo(beat) && note < m.bottom;
   const least = over ? whole(4 * oneLasts / beat) ? 1 : 3 : odd === 3 && oneLasts * 8 === beat && n % 6 === 0 ? 2 : 1;
   // tuplets that go across the beats are joined into a longer one, up to the whole bar. Six are left to the sextuplet, and the time must be that of ordinary notes
@@ -68,8 +73,7 @@ export function stepNote(shapes, s) {
   };
   const joined = odd > 1 && odd !== own ? [1, 2, 3, 4, 6, 8].map(k => k * least).find(fits) : least;
   if (!joined) return ratio;
-  const written = powerOfTwo(down) && down <= 64 && (up === 1 || up === 3) && note >= 1;
   const short = odd <= own || oneLasts <= counts / m.bottom;
-  if (!written || !short || over && 2 * oneLasts * m.bottom > 3 * odd) return ratio;
+  if (!isPlain || note < 1 || !short || over && 2 * oneLasts * m.bottom > 3 * odd) return ratio;
   return { note: over ? 2 * note : note, dot, tuplet: odd > 1 ? odd * joined : 0, lasts: oneLasts * joined, over: over && oneLasts * joined * m.bottom };
 }

@@ -55,30 +55,33 @@ function swingOf(row, now) {
   const h = now - rest.hum, air = h > 0 && humming(now) ? hum(h, now) : 0;
   return { one: swing + air * Math.sin(h / 24), two: .4 * air * Math.sin(h / 12), moves: swing || air };
 }
-/** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour.
-    The string is thicker upwards only, so its lower edge is that of the floor, and it is held between the bar lines (or the repeat sign) and never runs under them. */
-export function drawGround(row, now, smile, dips) {
-  const lane = view.lanes[row], { x0 } = view, y = floorY(row) + 1, end = x0 + lane.wide;
-  // it is held from `a` to `b` and has its colour up to `stop`: just chosen, the colour runs along it
+/** Between which places the string of a shape is held, `a` and `b`, up to where it has its colour, `stop`, for as it is chosen the colour runs along it, and where the floor ends beside the repeat sign, `edge`. */
+function heldBetween(row, now, smile) {
+  const lane = view.lanes[row], { x0 } = view, end = x0 + lane.wide;
   const [from, to] = lane.bar || [x0, end], edge = end - 3 * signSize(lane) * lane.again * clamp(1 - 4 * smile, 0, 1);
   const a = from < x0 + 1 ? x0 : crisp(from + 1.5), b = to > end - 1 ? edge : crisp(to - 1.5);
   const left = Math.exp(-(calm.matches ? 1e9 : now - plucked.at) / 110), part = row === chosen ? 1 - left : row === plucked.was ? left : 0;
-  const stop = part < .01 ? a : part > .99 ? b : a + (b - a) * part;
-
-  const { one, two, moves } = swingOf(row, now);
+  return { a, b, edge, stop: part < .01 ? a : part > .99 ? b : a + (b - a) * part };
+}
+/** The line of the floor as points [x, y], more than its two ends only where it is not straight. */
+function lineOf(row, now, dips, a, b) {
+  const { wide } = view.lanes[row], { x0 } = view, y = floorY(row) + 1, { one, two, moves } = swingOf(row, now), xs = [x0, x0 + wide];
   const bent = x => {
     if (!moves || x <= a || x >= b) return 0;
     const p = Math.PI * (x - a) / (b - a);
     return one * Math.sin(p) + two * Math.sin(2 * p);
   };
-  // points only where it is not straight
-  const xs = [x0, end];
   if (moves || dips.length) {
-    for (let q = 3; q < lane.wide; q += 3) if (moves || dips.some(d => Math.abs(q - d.at) < REACH + 3)) xs.push(x0 + q);
+    for (let q = 3; q < wide; q += 3) if (moves || dips.some(d => Math.abs(q - d.at) < REACH + 3)) xs.push(x0 + q);
     xs.push(a, b);
     xs.sort((p, q) => p - q);
   }
-  const ys = xs.map(x => y + sag(dips, x - x0) + bent(x));
+  return xs.map(x => [x, y + sag(dips, x - x0) + bent(x)]);
+}
+/** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour.
+    The string is thicker upwards only, so its lower edge is that of the floor, and it is held between the bar lines (or the repeat sign) and never runs under them. */
+export function drawGround(row, now, smile, dips) {
+  const lane = view.lanes[row], { a, b, edge, stop } = heldBetween(row, now, smile), points = lineOf(row, now, dips, a, b);
   const line = (color, thick, up, clip) => {
     front.save();
     front.beginPath();
@@ -87,7 +90,7 @@ export function drawGround(row, now, smile, dips) {
     front.strokeStyle = fading(lane, color, lane.again);
     front.lineWidth = thick;
     front.beginPath();
-    xs.forEach((x, i) => front.lineTo(x, ys[i] - up));
+    for (const [x, y] of points) front.lineTo(x, y - up);
     front.stroke();
     front.restore();
   };

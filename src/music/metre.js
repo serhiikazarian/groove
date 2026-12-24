@@ -67,6 +67,18 @@ export function eighths(shapes) {
   return parts.some(d => d % 3 === 0) && !parts.some(d => d % 3 && d % 2 === 0) ? 3 : 2;
 }
 
+/** Too long for one bar, it is several bars of a shorter shape, if one goes in evenly. */
+function inBarsOfAnother(all, beats) {
+  const [inner] = all.filter(o => o.beats >= 2 && o.beats <= 7 && whole(beats / o.beats)).sort((a, b) => b.beats - a.beats);
+  const metre = inner && metreOf(all, inner);
+  if (metre?.top) return { ...metre, bars: metre.bars * Math.round(beats / inner.beats) };
+}
+/** No ordinary note measures it: a beat is cut into `per` counts, or there is no signature at all. */
+function inOtherNotes(T, isInThrees) {
+  const [top, per] = fraction(T);
+  if (isInThrees || top > MAX_STEPS) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
+  return { top, bottom: 4 * per, per, note: 4 * per, unit: 1 / per, groups: byBeats(top, per), bars: 1 };
+}
 /** The time signature of a shape: { top, bottom, per: counts in a beat, unit: beats in a count, groups: counts in each, bars: how many of them in the loop }.
     It depends on the length of the loop and on the hits of all shapes that share it, so these always have the same.
     Where even such notes do not fit it has none: then only the beats are counted, the last perhaps unfinished. */
@@ -75,12 +87,8 @@ export function metreOf(shapes, s) {
   const same = all.filter(o => Math.abs(o.beats - beats) < 1e-9);
   const given = givenMetre(first) || same.map(givenMetre).find(Boolean);
   if (given) return given;
-  // too long for one bar: it is several bars of a shorter shape, or of an ordinary length
-  if (beats > 7) {
-    const [inner] = all.filter(o => o.beats >= 2 && o.beats <= 7 && whole(beats / o.beats)).sort((a, b) => b.beats - a.beats);
-    const metre = inner && metreOf(all, inner);
-    if (metre?.top) return { ...metre, bars: metre.bars * Math.round(beats / inner.beats) };
-  }
+  const several = beats > 7 && inBarsOfAnother(all, beats);
+  if (several) return several;
   const isRound = Number.isInteger(beats);
   const T = isRound && beats > 7 ? [4, 3, 5, 7].find(b => beats % b === 0) || beats : beats, bars = beats / T;
   const made = (per, groups) => ({ top: total(groups), bottom: NOTE[per], per, unit: 1 / per, groups, bars });
@@ -92,11 +100,7 @@ export function metreOf(shapes, s) {
     return made(1, { 1: [1], 4: [2, 2], 6: [3, 3] }[T] || split(T, [3, 2], rows.length ? asks(rows) : () => -1).groups);
   }
   const per = (three ? [3, 6, 12] : [2, 4, 8]).find(p => whole(T * p));
-  if (!per) {
-    const [top, d] = fraction(T);
-    if (three || top > MAX_STEPS) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
-    return { top, bottom: 4 * d, per: d, note: 4 * d, unit: 1 / d, groups: byBeats(top, d), bars: 1 };
-  }
+  if (!per) return inOtherNotes(T, three);
   if (three && isRound) return made(per, Array(T).fill(3));
   const top = Math.round(T * per), beat = three ? 3 : per, ask = asks(onCounts(same, top));
   return made(per, split(top, three ? [3, 2] : per === 2 ? [2, 3] : [4, 3, 2], i => ask(i) + (i % beat ? 0 : .01)).groups);

@@ -52,6 +52,13 @@ function regrid(s, k, wide, len, bars, stay) {
   return { hits, nudge };
 }
 
+/** The same hits on steps so many times `finer`. */
+function onFiner(s, finer, wide, bars) {
+  if (finer === 1) return s;
+  const { hits, nudge } = regrid(s, finer, wide, wide * finer, bars);
+  return { ...s, hits: hits.join(''), nudge, swing: 0, walk: s.walk * finer };
+}
+
 /** On which counts of a bar its beats begin. Eighths and shorter notes make beats in groups; longer ones are beats, or three of them are, as in 6/4. */
 export function beatsIn(m) {
   if (m.bottom > 4) return starts(m.groups);
@@ -89,6 +96,24 @@ const alongBeats = (s, way, bars, len, r) => Array.from({ length: bars }, (_, b)
   return row.join('');
 }).join('');
 
+const isTooLong = (top, per, bars, r) => bars * top * r > MAX_STEPS || bars * top / per > MAX_BEATS;
+/** Whether a row with a hit on every step has nothing special about them: the same throughout, but for the first, in the loop or in every bar, or the pulse of its metre. */
+function isPlain({ hits }, was, isLoose) {
+  const wide = hits.length / was.bars, bar = hits.slice(0, wide), alike = row => /^.(.?)\1*$/.test(row);
+  return alike(hits) || alike(bar) && bar.repeat(was.bars) === hits || !isLoose && pulse(was, wide / was.top) === hits;
+}
+/** How many steps a new count gets, where a beat has had `inBeat`, and in how many bars there is room for them. Nothing comes back if not even one bar has it. */
+function roomFor(top, per, inBeat, bars, plain) {
+  let r = inBeat / per;
+  if (!whole(r)) {
+    r = 1;
+    while (!plain && !whole(per * r / inBeat)) r++;
+  }
+  const finest = r = Math.round(r);
+  while (isTooLong(top, per, bars, r) && bars > 1) bars--;
+  while (isTooLong(top, per, bars, r) && r > 1) do r--; while (finest % r);
+  return isTooLong(top, per, bars, r) ? null : { r, bars };
+}
 /** A shape in another metre; `was` is the one it has, `per` says how many of the new counts make a beat.
     Steps that go with the counts go on doing so: the row gets longer or shorter with the bar, and every hit sounds where it did in its bar. A plain row, with a hit on every step and nothing special about them, takes the pulse of the new bar, and a row with hits on the beats only goes with the beats (`byBeat`).
     Any other number of steps is a polyrhythm: it stays, and spreads over the new bar. Without `groups` they follow the hits. Nothing comes back if there would be more counts than steps can be. */
@@ -99,28 +124,18 @@ export function inMetre(s, was, top, per, groups, note) {
   const put = (shape, bars, groups) => ({ ...shape, beats: bars * top / per, metre: { groups, per, ...note && { note } } });
   if (top === was.top && per === was.per && (!groups || String(groups) === String(was.groups))) return put(s, was.bars, was.groups);
 
-  const tooLong = (bars, r) => bars * top * r > MAX_STEPS || bars * top / per > MAX_BEATS;
   const way = !loose && byBeat(s, was, { top, bottom, groups: groups || usual(top, bottom) });
   let { bars } = was;
   if (!Number.isInteger(n / was.bars / was.top) && !way) {
-    while (tooLong(bars, 1) && bars > 1) bars--;
-    return tooLong(bars, 1) ? null : put(s, bars, groups || usual(top, bottom));
+    while (isTooLong(top, per, bars, 1) && bars > 1) bars--;
+    return isTooLong(top, per, bars, 1) ? null : put(s, bars, groups || usual(top, bottom));
   }
 
-  const wide = n / bars, bar = s.hits.slice(0, wide), all = count(s) === n && !Object.keys(s.nudge).length;
-  const alike = hits => /^.(.?)\1*$/.test(hits);      // the same digit throughout, but for the first
-  const plain = way || all && (alike(s.hits) || alike(bar) && bar.repeat(bars) === s.hits || !loose && pulse(was, n / was.bars / was.top) === s.hits);
-  // `r` is how many steps a new count has
-  const inBeat = loose ? per : +(n / s.beats).toFixed(6);
-  let r = inBeat / per;
-  if (!whole(r)) {
-    r = 1;
-    while (!plain && !whole(per * r / inBeat)) r++;
-  }
-  const finest = r = Math.round(r);
-  while (tooLong(bars, r) && bars > 1) bars--;
-  while (tooLong(bars, r) && r > 1) do r--; while (finest % r);
-  if (tooLong(bars, r)) return null;
+  const wide = n / bars, all = count(s) === n && !Object.keys(s.nudge).length, plain = way || all && isPlain(s, was, loose);
+  const inBeat = loose ? per : +(n / s.beats).toFixed(6), room = roomFor(top, per, inBeat, bars, plain);
+  if (!room) return null;
+  const { r } = room;
+  ({ bars } = room);
 
   const len = top * r, k = per * r / inBeat, stay = Math.abs(k - 1) < 1e-6;      // steps in a bar, and new steps in an old one
   const walk = Math.round(s.walk * k);
@@ -153,11 +168,8 @@ function carry(e, s, j, way) {
     while (finer < MAX_DIV && !whole(x * finer)) finer++;
     if (finer > 1 && s.hits[j] === '0') return e;
     if (!whole(x * finer) || n * finer > MAX_STEPS) return null;
-    if (finer > 1) {
-      const { hits, nudge } = regrid(e, finer, len, len * finer, there.bars);
-      e = { ...e, hits: hits.join(''), nudge, swing: 0, walk: e.walk * finer };
-      k *= finer;
-    }
+    e = onFiner(e, finer, len, there.bars);
+    k *= finer;
     x = Math.round((b * len + x) * finer);
   } else if (way) {
     x = beat < 0 || beat >= way.from.length || b >= there.bars ? -1 : way.seat(way.from[beat], b);

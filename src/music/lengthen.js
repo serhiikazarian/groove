@@ -1,6 +1,6 @@
 /* The end of a track is pulled: whole steps are added or taken, and the metre follows. The rules and their sources are in HANDOFF.md, "Metre: pulling the end of a floor". */
 import { powerOfTwo, thousandths, total, whole } from './numbers.js';
-import { MAX_BARS, MAX_BEATS, MAX_STEPS, allBars, piece, pieces } from './shape.js';
+import { MAX_BARS, MAX_BEATS, MAX_STEPS, allBars, firstSteps, piece, pieces } from './shape.js';
 import { bareMetre, byBeats, eighths, givenMetre, metreOf, plainly, signsOf, usual } from './metre.js';
 import { beatNote, countsInBeat } from './notes.js';
 import { cleanBeats, cleanShape } from './clean-shape.js';
@@ -16,6 +16,24 @@ function withoutOnes(groups) {
   }
   return groups;
 }
+/** The same groups in the longest notes that count them, quarters at the longest; three groups of two quarters are three half notes. */
+function inLongestNotes(groups, bottom) {
+  while (bottom > 4 && !(bottom & 1) && powerOfTwo(bottom) && groups.every(g => g % 2 === 0)) {
+    groups = withoutOnes(groups.map(g => g / 2));
+    bottom /= 2;
+  }
+  return bottom === 4 && String(groups) === '2,2,2' ? [[3], 2] : [groups, bottom];
+}
+/** `top` counts in the groups `old`, then more like the shortest of them. What is longer than five is halved. */
+function filled(top, old) {
+  const each = Math.min(...old), groups = [];
+  for (let q = 0, left = top; left > 0; q++) {
+    const g = Math.min(left, old[q] || each);
+    groups.push(...g > 5 ? [g - (g >> 1), g >> 1] : [g]);
+    left -= g;
+  }
+  return withoutOnes(groups);
+}
 /** The metre of a bar so many beats long, made by adding to the end of a bar in metre `m` or cutting it: the groups there are stay in their places, more come after them, and a count left over joins its neighbour. So 4/4 and a sixteenth are 17/16 as 4+4+4+5, 7/8 less an eighth, 2+2+2, is 3/4, and 2/2 and a half note are 3/2.
     From a plain metre, 4/4 or 3/4, it is grouped as the same signature chosen in the window; only 9/8 and the like, which there go by threes, keep the beats they were made of. Nothing comes back if no note measures it. */
 function grown(shapes, m, beats) {
@@ -27,23 +45,8 @@ function grown(shapes, m, beats) {
   // whole beats first, then the rest, as when it is chosen
   if (m.note && note === m.note && String(m.groups) === String(byBeats(m.top, perBeat))) return plainOr({ groups: byBeats(top, perBeat), per: perBeat, note });
 
-  const finer = note / m.bottom, old = groupsIn(m, note, finer, perBeat), each = Math.min(...old);
-  let groups = [], bottom = note;
-  for (let q = 0, left = top; left > 0; q++) {
-    const g = Math.min(left, old[q] || each);
-    groups.push(...g > 5 ? [g - (g >> 1), g >> 1] : [g]);
-    left -= g;
-  }
-  groups = withoutOnes(groups);
   if (top === note && note > 8 && !m.note) return { groups: [2, 2], per: 4 * inQuarters };      // sixteen sixteenths are 4/4
-  while (bottom > 4 && !(bottom & 1) && powerOfTwo(bottom) && groups.every(g => g % 2 === 0)) {
-    groups = withoutOnes(groups.map(g => g / 2));
-    bottom /= 2;
-  }
-  if (bottom === 4 && String(groups) === '2,2,2') {
-    bottom = 2;
-    groups = [3];
-  }
+  let [groups, bottom] = inLongestNotes(filled(top, groupsIn(m, note, note / m.bottom, perBeat)), note);
   const n = total(groups), wasUsual = m.bottom < 8 && !m.note && beatNote(m) % 1.5 && String(m.groups) === String(usual(m.top, m.bottom));
   if (wasUsual && (n % 3 || n < 6)) groups = usual(n, bottom);
   return plainOr({ groups, per: bottom * inQuarters, ...!powerOfTwo(bottom) && { note: bottom } });
@@ -94,6 +97,22 @@ function cutLike(r, shapes, ends) {
   return all.length > 1 ? { bars: all, beats: T } : { metre: all[0].metre, beats: T };
 }
 
+/** Where each of `n` steps ends, from 0 on: those there are, then more like the last one, all `k` times as long. */
+function endsOf(s, n, k) {
+  const lens = pieces(s).flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)), ends = [0];
+  for (let j = 0; j < n; j++) ends.push(ends[j] + (lens[j] ?? lens.at(-1)) * k);
+  return ends;
+}
+/** Whether a loop with these `ends` of its steps is whole bars like those of shape `o`, with a step on every bar line. */
+function joins(shapes, o, ends) {
+  const T = ends.at(-1), bars = barsIn([o]);
+  if (!goesIn(shapes, o, T)) return false;
+  let q = 0, at;
+  while ((at = barStart(bars, q)) < T - 1e-6 && ends.some(e => same(e, at))) q++;
+  return same(at, T);
+}
+const goesIn = (shapes, o, T) => whole(T / (o.bars ? o.beats : barLength(metreOf(shapes, o))));
+
 /** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are.
     The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew.
     The rule: a track keeps its own metre. Its whole bars stay as they are, and what is left over is a bar of its own, or joins the last one if it is no longer than one beat (`joint`).
@@ -101,34 +120,19 @@ function cutLike(r, shapes, ends) {
     Nothing comes back for a length that no note measures, a triplet can only be cut whole, nor where a bar line would fall inside a step. With `k` below 1 the steps get shorter instead: so many of them in a shorter bar (`reaches`). */
 export function lengthen(shapes, i, n, k = 1) {
   const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o);
-  // how long every step is, where it ends, and so the new length
-  const lens = pieces(s).flatMap(p => Array(p.hits.length).fill(p.beats / p.hits.length)), ends = [0];
-  while (lens.length < n) lens.push(lens.at(-1));
-  lens.length = n;
-  for (const v of lens) ends.push(ends.at(-1) + v * k);
-  const T = ends[n];
+  const ends = endsOf(s, n, k), T = ends[n];
   if (n > MAX_STEPS || T > MAX_BEATS) return null;
 
   // whose bars it takes: its own, if they go in evenly; or else those of the main metre, if a step stands on every bar line, or a single bar that is just as long; or else its own again, with another last one
   const main = mainOf(shapes), like = shapes[main.includes(i) ? main.find(j => j !== i) : main[0]], mine = metreOf(begun, had[0]), lead = leadOf(shapes);
-  const goesIn = o => whole(T / (o.bars ? o.beats : barLength(metreOf(shapes, o))));
-  const linesOnSteps = o => {
-    const bars = barsIn([o]);
-    let q = 0, at;
-    while ((at = barStart(bars, q)) < T - 1e-6 && ends.some(e => same(e, at))) q++;
-    return same(at, T);
-  };
-  const joins = o => goesIn(o) && linesOnSteps(o);
-  const model = same(T, root.beats) || mine.top && goesIn(root) ? root
-    : lead >= 0 && i !== lead && like !== s && joins(like) ? like
+  const model = same(T, root.beats) || mine.top && goesIn(shapes, root, T) ? root
+    : lead >= 0 && i !== lead && like !== s && joins(shapes, like, ends) ? like
     : shapes.find(o => o !== s && !o.bars && same(o.beats, T) && metreOf(shapes, o).bars === 1);
   const cut = r => cutLike(r, begun, ends);
   const made = !mine.top && !like ? { beats: T } : model && cut(model) || cut(mine.top || !like ? root : like);
   if (!made || !same(cleanBeats(T), T)) return null;
 
-  const { bars, metre, own, from, ...rest } = s, hits = s.hits.slice(0, n).padEnd(n, '0');
-  const nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n));
-  const next = cleanShape({ ...rest, ...made, hits, nudge }), of = metresOf(next);
+  const { bars, metre, own, from, ...rest } = s, next = cleanShape({ ...rest, ...made, ...firstSteps(s, n) }), of = metresOf(next);
   if (had.every(givenMetre) && of !== metresOf(root)) {
     const shrunk = k < 1 && !same(root.beats / root.hits.length, s.beats / s.hits.length);      // shorter steps come back to what they were just before
     next.from = { of, ...bareOf(shrunk ? s : root), ...k < 1 && { tight: n } };

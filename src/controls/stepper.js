@@ -5,6 +5,27 @@ import { formatted, words } from '../page/words.js';
 const HOLD = 420, REPEAT = 75;      // milliseconds until a button that is held down begins to repeat, and between the repeats
 const steppers = [];
 
+/** The number can be typed, and the arrow keys go by one. */
+function listenToTyping(input, { get, set, write, push, press }) {
+  listen(input, 'focus', () => input.select());
+  listen(input, 'change', () => {
+    const v = parseFloat(input.value.replace(',', '.'));
+    if (Number.isFinite(v)) set(v, true);
+    write();
+    const over = v - get();
+    if (Math.abs(over) >= 1) push(Math.sign(over));      // more was asked for than it can be
+  });
+  listen(input, 'keydown', e => {
+    const way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (way) {
+      e.preventDefault();
+      e.stopPropagation();
+      press(way, e.repeat);
+      input.select();
+    }
+    if (e.key === 'Enter') input.blur();
+  });
+}
 /** `label` says what it is, `get` gives the number and `set(v, typed)` changes it. `can(way)` says whether it can go up (1) or down (-1); if not, the button is dimmed and a press only pushes the number. */
 export function stepper(id, { label, get, set, can }) {
   const box = $(id), less = makeButton({ textContent: '−' }), more = makeButton({ textContent: '+' }), ways = [[less, -1], [more, 1]];
@@ -33,24 +54,7 @@ export function stepper(id, { label, get, set, can }) {
     onHold(b, { after: () => HOLD, whenHeld: () => press(way) && REPEAT, press: () => press(way) });
     listen(b, 'keydown', e => { if (e.repeat && !can(way)) e.preventDefault(); });
   }
-  listen(input, 'focus', () => input.select());
-  listen(input, 'change', () => {
-    const v = parseFloat(input.value.replace(',', '.'));
-    if (Number.isFinite(v)) set(v, true);
-    write();
-    const over = v - get();
-    if (Math.abs(over) >= 1) push(Math.sign(over));      // more was asked for than it can be
-  });
-  listen(input, 'keydown', e => {
-    const way = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-    if (way) {
-      e.preventDefault();
-      e.stopPropagation();
-      press(way, e.repeat);
-      input.select();
-    }
-    if (e.key === 'Enter') input.blur();
-  });
+  listenToTyping(input, { get, set, write, push, press });
 
   const it = {
     press,

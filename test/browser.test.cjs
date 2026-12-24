@@ -10,7 +10,7 @@ const browser = require('playwright')[engine],
   fs = require('fs'),
   http = require('http'),
   path = require('path'),
-  { walks, practice } = require('./walk.cjs');
+  { walks, practice, clockByHand } = require('./walk.cjs');
 const page = require('../tools/build.cjs').build(); // as it is sent
 const named = [...fs.readFileSync(path.join(__dirname, '../src/music/ready.js'), 'utf8').matchAll(/^ *\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]),
   preset = name => {
@@ -21,6 +21,14 @@ const named = [...fs.readFileSync(path.join(__dirname, '../src/music/ready.js'),
 const live = page.match(/id="version">.*? ([\d.]+)</)[1],
   kept = { version: live, wait: Promise.resolve() }; // what the site under /kept/ has, and when it answers
 const DRAWN = 'html.ready .step'; // the steps come with the first picture, a moment after the page is ready: a press before that finds nothing
+/** A page in a window of its own, whose errors are written down. Its sound can be given a clock by hand. */
+const freshPage = async (b, errors, options = { locale: 'en-US' }) => {
+  const c = await b.newContext(options);
+  await c.addInitScript(`window.clockByHand = ${clockByHand}`);
+  const p = await c.newPage();
+  p.on('pageerror', e => errors.push(e.message));
+  return { c, p };
+};
 const lengthsOf = state => async () => (await state()).shapes.map(s => s.beats).join();
 
 const parts = {
@@ -49,9 +57,7 @@ const parts = {
   },
   /** Pressing play redraws the controls. However slow that is, the first sounds are booked before it. */
   async first({ b, url, errors }) {
-    const c = await b.newContext({ locale: 'en-US' }),
-      p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message));
+    const { c, p } = await freshPage(b, errors);
     await p.goto(url);
     await p.waitForSelector(DRAWN);
     const order = await p.evaluate(async () => {
@@ -95,14 +101,12 @@ const parts = {
     const e = await c.newPage();
     await e.addInitScript(() => {
       localStorage.setItem('kolo.now', '{"bpm":120,"shapes":[{"snd":"knock","hits":"1111","beats":4}]}');
-      window.__now = 0.9;
+      window.__now = 1;
       window.__on = new Set();
       window.Worker = class {
         terminate() {}
       };
-      Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => __now });
-      ConstantSourceNode.prototype.start = () => (__now = Math.max(__now, 1)); // the page books nothing before the clock has gone on a little after this
-      ConstantSourceNode.prototype.stop = () => {};
+      clockByHand(() => __now);
       AudioBufferSourceNode.prototype.start = function (t) {
         this.t = t;
         __on.add(this);
@@ -242,9 +246,7 @@ const parts = {
   },
   /** The browser calls the sound awake while the loudspeaker still starts, the first time and after a long silence, and the clock stands meanwhile. Nothing is booked for then: it would come out by itself after Stop, or right before the start of the next Play. */
   async rouse({ b, url, errors }) {
-    const c = await b.newContext({ locale: 'en-US' }),
-      p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message));
+    const { c, p } = await freshPage(b, errors);
     await p.addInitScript(() => {
       const { get } = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime');
       window.__later = 0;
@@ -290,13 +292,14 @@ const parts = {
   },
   /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */
   async tracks({ b, url, errors }) {
-    const c = await b.newContext({ viewport: { width: 1280, height: 800 } }),
-      p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message));
+    const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 800 } });
     const row = (snd, hits, vol) => ({ snd, hits, vol, beats: 4 });
     await p.addInitScript(
       s => localStorage.setItem('kolo.now', s),
-      JSON.stringify({ bpm: 100, shapes: [row('knock', '2111', 80), row('knock', '2111', 30), row('tick', '211', 80), row('ding', '2', 80)] })
+      JSON.stringify({
+        bpm: 100,
+        shapes: [row('knock', '2111', 80), row('knock', '2111', 30), row('tick', '211', 80), row('ding', '2', 80)],
+      })
     );
     await p.goto(url);
     await p.waitForSelector(DRAWN);
@@ -696,10 +699,12 @@ const parts = {
   /** A press outside an open window closes it and does nothing else, by mouse and by finger. */
   async outside({ b, url, errors }) {
     for (const hasTouch of [false, true]) {
-      const c = await b.newContext({ viewport: hasTouch ? { width: 390, height: 844 } : { width: 1280, height: 800 }, hasTouch, locale: 'en-US' }),
-        p = await c.newPage();
+      const { c, p } = await freshPage(b, errors, {
+        viewport: hasTouch ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+        hasTouch,
+        locale: 'en-US',
+      });
       p.setDefaultTimeout(5000);
-      p.on('pageerror', e => errors.push(e.message));
       await p.goto(url);
       await p.waitForSelector(DRAWN);
       const press = async sel => {
@@ -879,10 +884,8 @@ const parts = {
   /** The laws of music (theory.cjs) hold after any actions in any order, for what is seen and what is heard: random walks through the page, always the same ones (walk.cjs). */
   async laws({ b, url }) {
     const open = async (clock, errors) => {
-      const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', reducedMotion: 'reduce' }),
-        p = await c.newPage();
+      const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 800 }, locale: 'en-US', reducedMotion: 'reduce' });
       p.setDefaultTimeout(15000);
-      p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(clock);
       await p.goto(url);
       return p;
@@ -1126,9 +1129,7 @@ const parts = {
   },
   /** A browser from before the spring of 2024 gets `app/old.js`: made here of a new one, with what that one lacked taken away. The windows open, one at a time, choose and close, and no colour is left unread. */
   async old({ b, url, errors }) {
-    const c = await b.newContext({ locale: 'en-US' }),
-      p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message));
+    const { c, p } = await freshPage(b, errors);
     await p.addInitScript(() => {
       const real = CSS.supports,
         lacks = /popover|light-dark|color-mix|linear\(|lh$/;
@@ -1183,9 +1184,7 @@ const parts = {
   /** The shapes wait for the sound and never jump back, though the loudspeaker says only after the start how late it is, or its clock stands still; then they are where the sound is. Until the first beat they shiver, all together, and are calm as it is heard, so nothing of that is left in the first jump. All clocks are set by hand, 10 ms at a time. */
   async onward({ b, url, errors }) {
     const start = async (latency, clock) => {
-      const c = await b.newContext({ locale: 'en-US' }),
-        p = await c.newPage();
-      p.on('pageerror', e => errors.push(e.message));
+      const { c, p } = await freshPage(b, errors);
       await p.addInitScript(() =>
         localStorage.setItem('kolo.now', '{"bpm":60,"shapes":[{"snd":"knock","hits":"2000","beats":8},{"snd":"tick","hits":"2000","beats":8}]}')
       );
@@ -1208,10 +1207,7 @@ const parts = {
           performance.now = () => real + 200 + ms;
           window.requestAnimationFrame = f => frames.push(f);
           await new Promise(done => requestAnimationFrame(done)); // a picture that had been asked for is drawn first
-          let isRoused = false; // the page books nothing before the clock has gone on a little after this
-          ConstantSourceNode.prototype.start = () => (isRoused = true);
-          ConstantSourceNode.prototype.stop = () => {};
-          Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => (isRoused ? 1 + timeAt(ms) / 1000 : 0.9) });
+          clockByHand(() => 1 + timeAt(ms) / 1000);
           Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => lateBy(ms) });
           const brush = CanvasRenderingContext2D.prototype,
             { translate, transform } = brush;
@@ -1309,9 +1305,7 @@ const parts = {
     }
   },
   async touch({ b, url, errors }) {
-    const c = await b.newContext({ viewport: { width: 390, height: 580 }, hasTouch: true, isMobile: true, locale: 'en-US' }),
-      p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message));
+    const { c, p } = await freshPage(b, errors, { viewport: { width: 390, height: 580 }, hasTouch: true, isMobile: true, locale: 'en-US' });
     await p.goto(url);
     await p.waitForSelector(DRAWN);
     await p.waitForTimeout(200);

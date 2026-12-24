@@ -40,6 +40,13 @@ const ACTIONS = {
 };
 const FREE = ['use', 'any', 'undo', 'redo', 'tempo', 'link']; // the only ones that may set another speed
 
+/** Before the page: the clock of the sound goes by `time`. The page wakes the loudspeaker first and books nothing before the clock has gone on a little, so until then it is a little behind. */
+function clockByHand(time) {
+  let isRoused = false;
+  ConstantSourceNode.prototype.start = () => (isRoused = true);
+  ConstantSourceNode.prototype.stop = () => {};
+  Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => time() - (isRoused ? 0 : 0.1) });
+}
 /** Before the page: the clock is set by hand, and everything booked is written down. */
 function clock() {
   window.__now = 1;
@@ -51,15 +58,9 @@ function clock() {
     terminate() {}
   };
   const names = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
-  let made = 0,
-    isRoused = false; // the page books nothing before the clock has gone on a little after this
-  ConstantSourceNode.prototype.start = () => (isRoused = true);
-  ConstantSourceNode.prototype.stop = () => {};
-  for (const [key, get] of [
-    ['currentTime', () => (isRoused ? __now : __now - 0.1)],
-    ['state', () => 'running'],
-  ])
-    Object.defineProperty(BaseAudioContext.prototype, key, { get });
+  let made = 0;
+  clockByHand(() => __now);
+  Object.defineProperty(BaseAudioContext.prototype, 'state', { get: () => 'running' });
   const create = BaseAudioContext.prototype.createBuffer;
   BaseAudioContext.prototype.createBuffer = function (...a) {
     const b = create.apply(this, a);
@@ -325,24 +326,29 @@ function sounded({ seen, sounds, end }, live) {
     const to = i < live ? Math.max(from, seen[i + 1].now + 0.03) : end,
       inside = (t, by) => t > from + by && t < to - by; // at the very edge of a change a hit may belong to either side
     const want = shapes
-        .filter(s => !s.mute)
-        .flatMap(s =>
-          T.heard(s, b0 - 1e-3, b0 + ((to - t0) * bpm) / 60 + 0.01).map(h => ({ t: t0 + ((h.at - b0) * 60) / bpm, snd: s.snd, high: h.level === 2 }))
-        ),
-      like = a => b => near(a.t, b.t, 2e-5) && a.snd === b.snd && a.high === b.high,
-      some = (a, all) => all.filter(like(a)).length;
-    for (const [here, there, word] of [
-      [want, sounds, 'is not heard'],
-      [sounds, want, 'is heard and not written'],
-    ]) {
-      const h = here.find(h => inside(h.t, 0.002) && some(h, here) !== some(h, there));
-      if (h) {
-        bad.push(`after ${seen[i].act} (${i}): ${h.snd} at ${h.t.toFixed(4)} ${word}`);
-        break;
-      }
-    }
+      .filter(s => !s.mute)
+      .flatMap(s =>
+        T.heard(s, b0 - 1e-3, b0 + ((to - t0) * bpm) / 60 + 0.01).map(h => ({
+          t: t0 + ((h.at - b0) * 60) / bpm,
+          snd: s.snd,
+          high: h.level === 2,
+        }))
+      );
+    const odd = oddOneOut(want, sounds, 2e-5, h => inside(h.t, 0.002));
+    if (odd) bad.push(`after ${seen[i].act} (${i}): ${odd.h.snd} at ${odd.h.t.toFixed(4)} ${odd.word}`);
   }
   return bad;
+}
+/** The first hit that is due and not heard, or heard and not due, `by` seconds apart at most; only of those that `counts`. */
+function oddOneOut(want, sounds, by, counts) {
+  const some = (a, all) => all.filter(b => near(a.t, b.t, by) && a.snd === b.snd && a.high === b.high).length;
+  for (const [here, there, word] of [
+    [want, sounds, 'is not heard'],
+    [sounds, want, 'is heard and not due'],
+  ]) {
+    const h = here.find(h => counts(h) && some(h, here) !== some(h, there));
+    if (h) return { h, word };
+  }
 }
 /** What an action must leave alone, and what it must do. */
 function moved(a, b, name) {
@@ -477,15 +483,8 @@ function rehearsed({ from, end, state, signs, gap, climb, goal, note, sounds }, 
           want.push({ t: t + ((h.at - b * bar) * 60) / bpm, snd: s.snd, high: h.level === 2 });
     t += (bar * 60) / bpm;
   }
-  const like = a => b => near(a.t, b.t, 1e-4) && a.snd === b.snd && a.high === b.high,
-    some = (a, all) => all.filter(like(a)).length;
-  for (const [here, there, word] of [
-    [want, sounds, 'is not heard'],
-    [sounds, want, 'is heard and not due'],
-  ]) {
-    const h = here.find(h => h.t < end && some(h, here) !== some(h, there));
-    if (h) return `${h.snd} at ${(h.t - from).toFixed(3)} ${word}, ${sign}, ${JSON.stringify({ lead, gap, climb, goal })}`;
-  }
+  const odd = oddOneOut(want, sounds, 1e-4, h => h.t < end);
+  if (odd) return `${odd.h.snd} at ${(odd.h.t - from).toFixed(3)} ${odd.word}, ${sign}, ${JSON.stringify({ lead, gap, climb, goal })}`;
 }
 /** Walks number `from` to `to`, and what they have found. */
 async function walks(open, from, to, long = 40) {
@@ -543,4 +542,4 @@ async function practice(open) {
   for (const text of errors) bad.push({ k: 'practice', i: 0, act: 'play', text });
   return { bad, checked };
 }
-module.exports = { walks, practice, clock, dice };
+module.exports = { walks, practice, clock, clockByHand, dice };
