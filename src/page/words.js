@@ -1,7 +1,7 @@
 /* Every word on the page, in both languages. The owner writes the Ukrainian ones, and their colloquial tone is on purpose. */
 import { store } from './storage.js';
 
-export const WORDS = {
+const WORDS = {
   en: {
     title: 'Kolorytm', version: 'Version', renew: 'Update to', clear: 'Clear', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
     stepsWord: 'Steps', counts1: { one: 'count', other: 'counts' }, tuplets: { 3: 'Triplet', 5: 'Quintuplet', 6: 'Sextuplet', 7: 'Septuplet' }, to: ' to ', aBar: 'the whole bar', aLoop: 'the loop', most: 'at most', bars1: { other: 'bars' }, quarters1: { other: 'quarter notes' }, dotted1: { other: 'dotted quarters' },

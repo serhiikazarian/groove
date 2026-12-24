@@ -6,7 +6,7 @@
 
    What keeps the parts apart is checked every time, and the page is not built if one of these does not hold:
    - the folders stand one above another, in the order of FOLDERS, and a file takes only from its own folder and from those before it, never in a circle;
-   - every name that another file gives is taken openly, and what is taken is used;
+   - every name that another file gives is taken openly, what is taken is used, and what is given is taken (from the core the tests take things too);
    - no two files have the same name for two things: it once took the place of another without a word, and Even out wiped the hits;
    - only the file that has a name gives it another value. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -93,6 +93,8 @@ function check(parts) {
     const inTexts = new Set(pieces.filter(t => t[0] === '`').join(' ').match(/[\w$]+/g));
     for (const name of taken) if (!used.has(name) && !inTexts.has(name)) fault(`takes ${name} and does not use it`);
   }
+  const wanted = new Set(parts.flatMap(p => p.takes.flatMap(t => t.names)));
+  for (const { file, gives } of parts) if (levelOf(file) >= CORE) for (const name of gives) if (!wanted.has(name)) faults.push(`${file} gives ${name}, which no other file takes`);
   if (faults.length) throw Error([...new Set(faults)].join('\n'));
 }
 

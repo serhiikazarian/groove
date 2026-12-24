@@ -57,7 +57,7 @@ function groupsIn(m, note, finer, perBeat) {
 }
 
 /** The lengths and metres of a shape in a word: by it is known whether they have been changed since. */
-export const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p => p.metre && [p.metre.groups, p.metre.per, p.metre.note])]);
+const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p => p.metre && [p.metre.groups, p.metre.per, p.metre.note])]);
 /** Only the length and the metre of a shape. */
 function bareOf({ hits, beats, bars, metre }) {
   const bare = ({ was, ...m }) => m;
