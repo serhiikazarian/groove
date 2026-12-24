@@ -41,8 +41,8 @@ export function stepper(id, { label, get, set, can }) {
     });
     listen(b, 'pointerup pointerleave pointercancel', () => clearTimeout(timer));
     listen(b, 'contextmenu', e => e.preventDefault());
-    listen(b, 'click', () => {
-      if (!wasHeld) press(way);
+    listen(b, 'click', e => {
+      if (!wasHeld || !e.detail) press(way);      // the click that ends a hold does nothing; one from a key always does, for a hold may have ended beside the button
       wasHeld = false;
     });
     listen(b, 'keydown', e => { if (e.repeat && !can(way)) e.preventDefault(); });

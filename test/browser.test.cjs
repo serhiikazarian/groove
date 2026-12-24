@@ -106,8 +106,14 @@ const parts = {
     // a slide along empty steps fills them and leaves the rest; a step more is an empty one
     await drag(await at(0, 7), await at(0, 1)); assert.equal(await hits(0), '21111111'); await p.click('#bUndo'); assert.equal(await hits(0), '20001010');
     await p.click('#nSteps button:last-child'); assert.equal(await hits(0), '200010100'); await p.click('#bUndo'); await wait(30);
+    // held down, + goes on; let go beside it, it still answers the next key
+    const more = p.locator('#nSteps button:last-child'), many = async () => (await hits(0)).length; await more.hover(); await p.mouse.down(); await p.waitForFunction(() => kolo.state.shapes[0].hits.length > 8); await p.mouse.move(5, 5); await p.mouse.up();
+    const held = await many(); await more.focus(); await p.keyboard.press('Enter'); assert.equal(await many(), held + 1, 'a key after a hold'); while (await many() > 8) await p.keyboard.press('Control+z');
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
+    // four taps half a second apart are 120, and a long pause begins anew
+    const tapAt = (...times) => p.evaluate(times => { for (const t of times) { const e = new PointerEvent('pointerdown', { bubbles: true }); Object.defineProperty(e, 'timeStamp', { value: t }); document.getElementById('tap').dispatchEvent(e); } }, times);
+    await tapAt(1e6, 1e6 + 500, 1e6 + 1000, 1e6 + 1500); assert.equal((await state()).bpm, 120); await tapAt(2e6, 2e6 + 400); assert.equal((await state()).bpm, 150);
     // with swing a late step stands where it sounds, empty or not, and a tap there finds it
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":100,"shapes":[{"snd":"tick","hits":"20000000","beats":4,"swing":0.5}]}')); await p.reload(); await p.waitForSelector(DRAWN);
     const dots = await p.$$eval('.lane:first-child .step', all => all.map(b => b.getBoundingClientRect().left + parseFloat(b.style.getPropertyValue('--mark')))), late = [dots[0] + (dots[2] - dots[0]) * .8, (await at(0, 1))[1]];

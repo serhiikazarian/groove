@@ -26,7 +26,7 @@ export const view = {
   leads: [0],                 // the rows that lead
   sharp: 0,                   // points of the screen to one of the page
   drawn: '',                  // what the picture of the floor shows; empty if it has to be drawn again
-  opening: null,              // Fine-tune is opening or closing (controls/fine-tune.js)
+  opening: null,              // Fine-tune is opening or closing (controls/panel.js)
   moving: null,               // a shape comes or goes (board/moving.js)
 };
 

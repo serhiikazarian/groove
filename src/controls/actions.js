@@ -78,8 +78,8 @@ for (const [id, by] of [['bEarlier', -1], ['bLater', 1]]) {      // a finger tha
   });
   listen(b, 'pointerup pointerleave pointercancel', () => clearTimeout(timer));
   listen(b, 'contextmenu', e => e.preventDefault());
-  listen(b, 'click', () => {
-    if (!wasTold) rearrange('rotate' + chosen, i => i + by);
+  listen(b, 'click', e => {
+    if (!wasTold || !e.detail) rearrange('rotate' + chosen, i => i + by);
     wasTold = false;
   });
 }

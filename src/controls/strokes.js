@@ -52,5 +52,5 @@ listen(tracks, 'keydown', e => {
   e.stopPropagation();
   const all = [...b.parentNode.children].filter(b => !isFixed(b)), next = all[mod(all.indexOf(b) + way, all.length)];
   for (const other of all) other.tabIndex = other === next ? 0 : -1;
-  next.focus();
+  next?.focus();      // there is none where all are fixed
 });
