@@ -30,7 +30,7 @@
   --surface: light-dark(#f6f3ec, #1c1c1c);
   --raised: light-dark(#ffffff, #2b2b2b);
   --sunk: light-dark(#dcd7cb, #303030);
-  --strip: light-dark(#faf8f3, #232323); --chosen: light-dark(#ffffff, #2d2d2d); --halo: light-dark(#0000001f, #ffffff2e);
+  --halo: light-dark(#0000001f, #ffffff2e);
   --ink: light-dark(#121212, #f1ede4);
   --muted: light-dark(#5a564e, #a7a298);
   /* Play: light on dark and dark on light, like the signature of the chosen shape. */
@@ -102,8 +102,8 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 #lanes { position: absolute; inset: 16px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
-.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 9px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
-.pick { min-height: 44px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
+.head { position: absolute; z-index: 2; left: calc(var(--gut) - 8px); bottom: 9px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
+.pick { min-height: 40px; padding: 2px 6px 2px 8px; border-radius: 12px; position: relative; display: flex; align-items: center; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 42px; height: 30.4px; font-weight: 600; font-size: 15.2px; line-height: 15.2px; text-align: center; font-variant-numeric: tabular-nums; }
 .metre b { position: absolute; width: 19px; left: 0; top: 0; } .metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
@@ -112,8 +112,8 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 /* Drift: its name and two angles that point to where the hits go. */
 .slip { position: absolute; left: 8px; bottom: -5px; height: 18px; display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 16px; color: var(--ink); }
-.slip span { color: var(--muted); } .slip svg { flex: none; width: 28px; height: 18px; margin: 0 -3px 0 -5px; fill: currentColor; stroke: none; overflow: visible; } .off .slip svg { opacity: .4; }
-.pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
+.slip span { color: var(--muted); } .slip svg { color: var(--c); flex: none; width: 28px; height: 18px; margin: 0 -3px 0 -5px; fill: currentColor; stroke: none; overflow: visible; } .off .slip svg { opacity: .4; }
+.pick > b { font-weight: 600; font-size: 17px; line-height: 22px; }
 /* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
 .signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
@@ -127,7 +127,6 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 /* 4/20 */
 .leaf { position: absolute; left: calc(100% - 21px); top: -11px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
 @keyframes peek { 0% { transform: translate(-19px, 22px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
-.sel .pick > b { font-weight: 700; }
 .mute { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .mute svg { width: 21px; height: 21px; }
 .mute[aria-pressed=true] { color: var(--ink); background: var(--sunk); box-shadow: var(--shadow-well); }
@@ -138,12 +137,12 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .step::after { content: ''; position: absolute; left: var(--mark); bottom: 16px; width: var(--ring); height: var(--ring); translate: -50% 50%; border-radius: 99px; }
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .sounds button:hover i { scale: 1.16; }
-  .shift .count:hover::after { opacity: 1; } .pick:hover, .mute:hover { background: var(--sunk); } }
+  .shift .count:not([aria-disabled=true]):hover::after { opacity: 1; } .mute:hover { background: var(--sunk); } }
 /* The count over the arches. A stroke is a button that makes its beat strong and so gives it a number: with Shift, or a long press of a finger. The light spot goes as far round both on every side. */
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
-.count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } #lanes:not(.shift) .count { cursor: default; } .count::after { content: attr(data-n); position: absolute; top: 2px; height: var(--h); left: calc(50% - 7px); padding: 0 6px 0 calc(7px + var(--gap)); border-radius: 9px; font-weight: 700; line-height: 26px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
+.count { position: absolute; height: 28px; } #lanes:not(.shift) .count { cursor: default; } .count::after { content: attr(data-n); position: absolute; top: 2px; height: var(--h); left: calc(50% - 7px); padding: 0 6px 0 calc(7px + var(--gap)); border-radius: 9px; font-weight: 700; line-height: 26px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; }
-/* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps, where nothing else ever stands. It is seen only while a pointer is near the end, or it is held or has the focus; where there is no pointer, the chosen shape shows its own. */
+/* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps. It is seen only while a pointer is near, or it is held or has the focus; without a pointer the chosen shape shows its own. */
 .end { position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .45s ease .12s; }
 .end.near, .end.held, .end:focus-visible { opacity: 1; transition: opacity .24s ease; } .off .end:is(.near, .held) { opacity: .5; } @media (hover: none) { .sel .end { opacity: .8; } }
 .end svg { position: absolute; left: 6px; bottom: 5px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; scale: .7; transition: scale .4s cubic-bezier(.3, 1.1, .5, 1), color .2s, background .2s; } .end.near svg, .end:focus-visible svg { scale: 1; } @media (hover: none) { .end svg { scale: 1; } } .end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
@@ -189,7 +188,6 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 #acts { grid-area: acts; align-content: start; justify-content: end; }
 /* With a mouse there is Shift for this, so the switch is only for fingers. */
 @media not all and (any-pointer: coarse) { .check.touch { display: none; } }
-#bLang { margin-top: 24px; }
 .pill[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
 #bSound { display: none; }
 .check { margin-top: 16px; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
@@ -222,7 +220,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#menu > :first-child { grid-row: span 2; } #version { place-self: end; line-height: 40px; }
+.foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
 #metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
 #metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -268,9 +266,13 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .panel { grid-template: "fine fine" auto "nums acts" 63px / auto minmax(0, 1fr); } .fine { margin-bottom: 14px; }
   .transport { place-self: end center; align-items: center; padding-inline: 0; padding-top: 0; background: none; } #tap { margin: 0; } .fine .pill { min-height: 42px; } .pick > b { translate: 0 -1px; }
   .sounds { inset: var(--y, 0) auto auto var(--x, 0); width: max-content; padding: 8px; border-radius: 24px; overflow: visible; } .sounds:not(:popover-open) { display: none; } .sounds:popover-open { animation: out var(--spring); }
-  /* with Drift the name has a second line; the button goes round both, and the name stays where it is */
-  .drifts { margin: 8px 0 -4px; min-height: 40px; padding-block: 2.5px 14.5px; } .drifts .slip { bottom: 1px; }
-  .sel .pick > b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 3px 4px 9px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; } .pick[aria-expanded=true] { background: var(--sunk); }
+  /* Every name is a button that opens the sounds, words in one column, angles in another. That of the chosen shape has its colour, like its string. */
+  .head { min-width: 156px; } .pick { flex: none; width: 96px; min-height: 34px; margin-left: 8px; padding: 0 14px; border-radius: 17px; justify-content: space-between; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
+  .pick::after { content: ''; width: 6px; height: 6px; margin: -3px 1px 0; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s, translate .2s; } .pick[aria-expanded=true]::after { rotate: -135deg; translate: 0 3px; }
+  .sel .pick { background: var(--c); color: light-dark(#fff, #121212); } .sel .pick:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } .lane.sel .pick * { color: inherit; }
+  .pick:is([aria-expanded=true], :active) { box-shadow: var(--shadow-well); }
+  /* with Drift it grows downwards, so the name keeps its line */
+  .drifts { min-height: 48px; padding-bottom: 14px; margin-bottom: -14px; } .slip { left: 14px; bottom: 7px; }
 }
 @media (min-width: 761px) and (max-width: 880px) { .num { display: grid; justify-items: center; gap: 0; } .num > p { line-height: 16px; } .num .stepper { height: 47px; } .transport { gap: 12px; } }
 @media (min-width: 761px) and (max-height: 560px) { .fine { max-height: calc(100dvh - 200px); overflow: auto; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); } }
@@ -292,14 +294,14 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
   #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
   .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
-  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :first-child { grid-row: auto; } #version { justify-self: start; line-height: 20px; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
+  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
   .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 7px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
-  .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
+  .pick { gap: 10px; }
   .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .metre { height: 26.6px; } .metre i { height: 34px; }
   .signs { display: flex; gap: 5px; left: auto; top: 6px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; height: 31.2px; } .signs .metre b { margin-block: .9px -.9px; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
-  .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
+  .pick > b { font-size: 16px; }
   #bAdd { flex-direction: row-reverse; width: auto; margin-left: calc(var(--x0) - var(--gut) - 20px); }
   .transport { gap: 12px; }
   .tempo { flex: 0 1 270px; } #tempoNote { margin-left: auto; } .tempo input { margin-right: auto; } .tempo button { width: 42px; } #tap { flex: none; padding-inline: 17px; }
@@ -389,11 +391,10 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <h2 data-t="take">Take it with you</h2>
   <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div>
   <input id="xUrl" readonly hidden data-l="link">
-  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label>
-  <button class="pill" id="bLang"></button></div>
+  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.79</p>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.80</p><button class="pill" id="bLang"></button></div>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -622,7 +623,7 @@ function inMetre(s, was, top, per, groups, note) {
   }).join('') }, bars, groups);
   return put({ ...s, hits: plain ? pulse({ top, unit: 1 / per, groups, bars }, r) : hits.join(''), nudge, swing: plain || stay ? s.swing : 0, walk: Math.round(s.walk * k) }, bars, groups);
 }
-/* What a shorter bar has no room for is not lost: a metre chosen by hand remembers, in `was`, the pattern as it came into it and as it was in the metres before (`all`, the first is where it began). It is kept with the pattern, so Undo and a reload know it too, but not in a link. */
+/* What a shorter bar has no room for is remembered in `was`: the pattern as it came into this metre and as it was in the metres before (`all`, the first is where it began). It is kept with the pattern, but not in a link. */
 const kept = ({ hits, nudge, beats, swing, walk, metre }) => ({ hits, nudge, beats, swing, walk, metre }), forget = s => { for (const b of [s, ...s.bars || []]) if (b.metre) delete b.metre.was; };
 /** A remembered pattern `e` with step j of `s` put where it sounds in it, on finer steps if need be; or on the same beat, if it went `way` by the beats. Nothing comes back if it has no place there. */
 function carry(e, s, j, way) {
@@ -976,7 +977,7 @@ const WORDS = {
     title: 'Kolorytm', version: 'Version', clear: 'Clear', patterns: 'Patterns', dice: 'Surprise me', undo: 'Undo', redo: 'Redo', more: 'More', add: 'Add a shape', shape: 'Chosen shape', sound: 'Sound',
     stepsWord: 'Steps', counts1: { one: 'count', other: 'counts' }, tuplets: { 3: 'Triplet', 5: 'Quintuplet', 6: 'Sextuplet', 7: 'Septuplet' }, to: ' to ', aBar: 'the whole bar', aLoop: 'the loop', most: 'at most', bars1: { other: 'bars' }, quarters1: { other: 'quarter notes' }, dotted1: { other: 'dotted quarters' },
     lengths: ['whole', 'half', 'quarter', 'eighth', 'sixteenth', 'thirty-second', 'sixty-fourth'], areNotes: (k, i, dot) => `${k} ${dot ? 'dotted ' : ''}${W.lengths[i]} note${k === 1 ? '' : 's'}`, someNotes: (k, i) => W.areNotes(k, i), aNote: (i, dot) => `${dot ? 'a dotted' : i === 3 ? 'an' : 'a'} ${W.lengths[i]} note`,
-    hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fine: 'Fine-tune',
+    hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fixed: ['The first beat is strong already', 'No two strong beats side by side'], fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, end: 'End of the track', steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
     silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a beat',
@@ -991,7 +992,7 @@ const WORDS = {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
     stepsWord: 'Кроки', counts1: { one: 'долю', few: 'долі', many: 'долей', other: 'долі' }, tuplets: { 3: 'Тріоль', 5: 'Квінтоль', 6: 'Секстоль', 7: 'Септоль' }, to: ' на ', aBar: 'весь такт', aLoop: 'все коло', most: 'щонайбільше', bars1: { few: 'такти' }, quarters1: { few: 'чверті' }, dotted1: { few: 'чверті з крапкою' },
     lengths: ['ціл', 'половинн', 'чверт', 'восьм', 'шістнадцят', 'тридцять друг', 'шістдесят четверт'], areNotes: (k, i, dot, one = 'а') => `${k} ${W.lengths[i]}${{ one: i === 2 ? 'ь' : one, few: 'і' }[plural(k)] || (i === 2 ? 'ей' : 'их')}${dot ? ' з крапкою' : ''}`, someNotes: (k, i) => W.areNotes(k, i, 0, 'у'), aNote: (i, dot) => W.lengths[i] + (i === 2 ? 'ь' : 'у') + (dot ? ' з крапкою' : ''),
-    hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fine: 'Тонкощі',
+    hits1: { one: 'удар', few: 'удари', many: 'ударів', other: 'удару' }, metre: 'розмір', top: 'Скільки долей у такті', bottom: 'Тривалість долі', main: 'Головний розмір', solo: 'Розмір цієї фігури', beatAt: (i, on) => `Доля ${i}${on ? ', опора' : ''}`, fixed: ['Перша доля й так сильна', 'Дві сильні долі поруч не стоять'], fine: 'Тонкощі',
     volume: 'Гучність', swing: 'Свінг', walk: 'Зсув', walkEvery: 'Кіл між зсувами', walkPer: { one: 'кожне', few: 'кожні', many: 'кожні', other: 'кожні' }, end: 'Кінець доріжки', steps1: { one: 'крок', few: 'кроки', many: 'кроків', other: 'кроку' }, turns1: { one: 'коло', few: 'кола', many: 'кіл', other: 'кола' }, earlier: 'Раніше', later: 'Пізніше', allEarlier: 'Усі удари на крок раніше', allLater: 'Усі удари на крок пізніше', evenly: 'Вирівняти', mirror: 'Віддзеркалити', copy: 'Копіювати', remove: 'Прибрати',
     tap: 'Тап', play: 'Грати', stop: 'Стоп', tempo: 'Темп, ударів на хвилину', less: 'менше', moreOf: 'більше', ready: 'З чого почати', mine: 'Твої', save: 'Зберегти цей', saveName: 'Назва', saved: 'Збережено', kept: 'Попередній ритм — у «Ритмах»', badLink: 'Посилання пошкоджене', noSound: 'Звуку немає. Тапни ще раз',
     silence: 'Тиша', gapOff: 'Без тиші', gap: (a, b) => `${a} ${a > 1 ? 'кола' : 'коло'} чути, ${b} ні`, noSwing: 'Треба два кроки на долю',
@@ -1132,7 +1133,7 @@ function playAt(bpm) { if (!playing) return; const at = { time: timeOf(head), be
 /** A change of the climb while it plays: it goes on from the tempo that is heard, or back to the pattern's own. */
 function setClimb(fn) { unbook(); fn(); playAt(rate[0] && playing ? Math.min(anchors.at(-1).bpm, goalBpm()) : S.bpm); pump(); paint(); }
 const setTempo = (v, by = 0) => edit('bpm', () => { delete S.asked; setBpm((by > 0 ? Math.floor(v) : by < 0 ? Math.ceil(v) : v) / pace()); });
-/** A change that may give the tempo another note, as a new metre does. The number goes to the nearest whole one, and so does the speed, by a hair: what is shown is what sounds. `asked` is the tempo set by hand and its note, so that coming back to that note brings back exactly that tempo. A tempo that has climbed stays as high as it is. */
+/** A change that may give the tempo another note, as a new metre does. The number goes to the nearest whole one, and the speed with it. `asked` is the tempo set by hand and its note, so that coming back to that note brings back exactly that tempo. A tempo that has climbed stays as high as it is. */
 const metred = (key, fn) => edit(key, () => paced(fn)), paced = fn => {
   const was = pace(), high = rate[0] && playing ? anchors.at(-1).bpm : 0, up = high > S.bpm + .01; fn(); const k = pace(), [bpm, k0] = S.asked || [S.bpm, was], same = (a, b) => Math.abs(a - b) < 1e-9; if (same(k, was)) return;
   if (same(k, k0)) { delete S.asked; setBpm(bpm); } else { S.asked = [bpm, k0]; setBpm(nearest(bpm)); }
@@ -1188,7 +1189,7 @@ const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss:
 let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
-  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'strip', 'chosen', 'halo'], box = document.createElement('div');
+  const names = [...SOUNDS, 'ink', 'muted', 'ground', 'halo'], box = document.createElement('div');
   for (const n of names) box.append(Object.assign(document.createElement('i'), { style: `color:var(--${n})` }));
   document.body.append(box); names.forEach((n, i) => { colors[n] = getComputedStyle(box.children[i]).color; }); box.remove();
 }
@@ -1330,13 +1331,10 @@ function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) 
   c.restore();
 }
 
-const strength = s => s.mute ? .4 : 1, paperOf = (row, x = -1) => row !== sel ? colors.ground : x >= lanes[row].bar?.[0] && x < lanes[row].bar[1] ? colors.chosen : colors.strip;
+const strength = s => s.mute ? .4 : 1;
 /** What stands still: beats, arches, marks. Redrawn when something changes or a drifting pattern takes its step. */
 function drawFloor(turns, now) {
   R.clearRect(0, 0, w, 9999);
-  R.fillStyle = colors.strip; R.beginPath(); R.rect(0, TOP + sel * laneH, w, laneH); R.fill();
-  const mine = lanes[sel];      // where the metre changes, the chosen bar is a tone lighter: the steps and the small signature are about it
-  if (mine.bar) { const [a, b] = mine.bar, top = headH && mine.y - 12; R.fillStyle = soft(R, colors.chosen, mine); R.fillRect(a, TOP + sel * laneH + top, b - a, laneH - top); }
   lanes.forEach((lane, row) => drawCounts(lane, row, now));
   S.shapes.forEach((s, row) => {
     const lane = lanes[row], { T, k, wide, more, weigh } = lane, y = floorY(row), turn = turns[row], from = turn * T, faint = strength(s), inside = x => clamp((wide - x) / 6, 0, 1);
@@ -1349,7 +1347,7 @@ function drawFloor(turns, now) {
     for (const { at, r, o, v } of fold('dot' + row, dots, ['r', 'o'])) { R.globalAlpha = o * v * inside(at * k); dot(R, x0 + at * k, y + 16, r); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
     const marks = s.walk ? [] : hitsOf(s, turn).map(h => ({ id: h.i, h, at: mod(h.beat, T), x: lane.at[h.i] }));
-    for (const { h, at, x, v } of fold('mark' + row, marks)) { const o = v * inside(at * k); if (o) mark(R, lane, h, x0 + at * k, y, (stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1) * o, faint, colors.ink, paperOf(row, x0 + x)); }
+    for (const { h, at, x, v } of fold('mark' + row, marks)) { const o = v * inside(at * k); if (o) mark(R, lane, h, x0 + at * k, y, (stir[row]?.marks.has(h.i) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1) * o, faint, colors.ink, colors.ground); }
   });
   R.globalAlpha = 1;
 }
@@ -1406,7 +1404,7 @@ function mark(c, lane, h, x, y, scale, alpha, color, paper) {
 
 /** Whether a hit that has sounded is still where it sounded. After an edit another one may bear its number, and must not light up for it. */
 const stands = (s, h) => s.hits[h.i] > 0 && Math.abs(h.k * s.beats + hitAt(s, h.i, h.k) - h.beat) < 1e-6;
-/** The sign of drift: two supple angles, one after the other and the second smaller, like a wake, that point to the left. They stand still until the hits move; exactly then they run to the left, one angle for every step of the move, up to four. Each arm follows its tip a little later, which makes them supple. Where motion is unwelcome they blink instead. `kicks` is the same run when Drift is set by hand; `born` means that there was no sign yet. */
+/** The sign of drift: two unequal angles that point to the left and run exactly when the hits move, one for every step of the move, up to four. Each arm follows its tip a little later. Where motion is unwelcome they blink instead. `kicks` is the same run when Drift is set by hand; `born` means that there was no sign yet. */
 const RUN = 1500, kicks = [];
 function drawAngles(row, s, beat, now) {
   const sec = 60 / bpmNow(), wait = s.every * s.beats, turn = loopAt(wait, beat), kick = kicks[row], still = calm.matches;
@@ -1435,7 +1433,7 @@ function drawDrift(row, beat, glow, hush) {
     if (c === '0') return;
     const h = { level: +c }, lit = last[row]?.i === i && stands(s, last[row]) ? glow : 0;
     for (const m of playing ? seats(s, i, beat, ...(calm.matches ? [0, 0] : [GLIDE * bpmNow() / 60, REST * bpmNow() / 60])) : slide(s, i, 0, 0)) {
-      const x = x0 + mod(m.at, lane.T) * lane.k; mark(G, lane, h, x, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paperOf(row, x)); }
+      const x = x0 + mod(m.at, lane.T) * lane.k; mark(G, lane, h, x, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : colors.ground); }
   });
   drawAngles(row, s, beat, performance.now());
 }
@@ -1464,7 +1462,7 @@ function frame(now) {
   refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
   if (counting && heard >= origin) drawBeat(heard); if (playing && (!counting || heard >= origin)) hopSigns(counting ? heard : beat, counting);
-  drawHalos(now);
+  drawHalos(now); if (sel !== plucked.row) plucked = { row: sel, was: plucked.row, at: now };
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
   const smile = fillRing(beat);
   S.shapes.forEach((s, row) => {
@@ -1478,7 +1476,7 @@ function frame(now) {
   if (settling && now - settling.at >= SETTLE) settling = null;
   lightBar(beat);
   hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = flow.ms = 0;
-  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || last.some(h => h && now - h.at < 600)) wake();
+  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
 function refreshFloor(spots, now) {
@@ -1501,28 +1499,30 @@ function drawJump(row, p) {
   for (const o of s.walk ? [0] : [0, end, -end]) if (a + o < end && b + o > 0) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
   G.restore();
 }
-/** The line of the floor. It gives a little under each landing. */
+/** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour. */
+let plucked = {};
 function drawGround(row, now) {
-  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, mine = calm.matches ? [] : dents.filter(d => d.row === row);
-  G.strokeStyle = soft(G, colors.ink, lane, lane.again); G.lineWidth = 2; G.globalAlpha = strength(S.shapes[row]); G.beginPath();
-  if (!mine.length) { G.moveTo(x0, y); G.lineTo(x0 + end, y); }
+  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, mine = calm.matches ? [] : dents.filter(d => d.row === row), path = new Path2D, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
+  G.strokeStyle = soft(G, colors.ink, lane, lane.again); G.lineWidth = 2; G.globalAlpha = strength(S.shapes[row]);
+  if (!mine.length && !swing) { path.moveTo(x0, y); path.lineTo(x0 + end, y); }
   else for (let q = 0; q < end + 3; q += 3) {
     const x = Math.min(q, end);
-    let v = y;
+    let v = y + swing * Math.sin(Math.PI * x / end);
     for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); }
-    G.lineTo(x0 + x, v);
+    path.lineTo(x0 + x, v);
   }
-  G.stroke();
+  G.stroke(path); if (part < .01) return;
+  const [a, b] = lane.bar || [x0, x0 + end]; G.save(); G.beginPath(); G.rect(a, 0, (b - a) * part, 9999); G.clip(); G.strokeStyle = soft(G, colors[S.shapes[row].snd], lane, lane.again); G.lineWidth = 4; G.stroke(path); G.restore();
 }
 /** The mark that has just sounded, in a shape without drift. */
 function drawLanding(row, glow, hush) {
   const s = S.shapes[row], lane = lanes[row], { i } = last[row]; if (!stands(s, last[row])) return;
-  mark(G, lane, { level: +s.hits[i] }, x0 + mod(hitAt(s, i, 0), lane.T) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, paperOf(row, x0 + lane.at[i]));
+  mark(G, lane, { level: +s.hits[i] }, x0 + mod(hitAt(s, i, 0), lane.T) * lane.k, floorY(row), 1 + .6 * glow, strength(s), glow > .3 && !hush ? colors[s.snd] : colors.ink, colors.ground);
 }
 const SETTLE = 380, HOP = 300, hops = [], slips = [];      // milliseconds; `slips`: how far a shape still is from its place after its loop has changed under it
 /** While nothing plays, a shape hops where it stands when it is touched. */
 const hop = row => { if (playing || settling || calm.matches || !lanes[row] || hops[row]) return; hops[row] = performance.now(); wake(); };
-/** The trail of a drifting shape. Drift carries the pattern to the left, so the trail streams to the right, along the arches, thinner and paler the further away. It grows out of the shape as a loop begins and ends with the floor. `dx` and `dy` are how far the middle of the shape is from its place, for it turns, and an edit may have moved it. */
+/** The trail of a drifting shape, to the right along the arches, thinner and paler the further away. `dx` and `dy` are how far the middle of the shape is from its place, for it turns, and an edit may have moved it. */
 const TRAIL = .45;      // seconds; on a small screen, where that is hidden behind the shape, at least so far that it is seen
 function drawTrail(row, beat, d, alpha, dx = 0, dy = 0) {
   const s = S.shapes[row], lane = lanes[row], { T, k, wide } = lane, turn = loopAt(T, beat), sec = 60 / bpmNow(), at = beat - turn * T, edge = Math.min(24, wide / 3);
@@ -1552,7 +1552,7 @@ function drawShape(row, p, now, age, hush, beat) {
 }
 
 /* ---------- Touching the board ---------- */
-/* Every step is a real button lying over its bit of floor, so fingers, keys and screen readers all reach it. */
+/* Every step is a button over its bit of floor. On a wide page the arches above only choose the shape. */
 const shiftOf = row => { const s = S.shapes[row]; return shiftAt(s, loopAt(s.beats, shownBeat())); };
 function placeSteps(turns) {
   S.shapes.forEach((s, row) => {
@@ -1563,17 +1563,17 @@ function placeSteps(turns) {
     if (![...box.children].some(b => b.tabIndex === 0)) box.firstChild.tabIndex = 0;
     // A step reaches half a step either way, but the first one never past the start of the floor, where the names are.
     const lead = Math.min(14, at[1] / 2);
-    box.style.cssText = `left:${x0 - lead}px;top:${headH}px;--ring:${2 * haloSize(lane)}px`;
+    box.style.cssText = `left:${x0 - lead}px;top:${slim ? headH : laneH - PAD - 30}px;--ring:${2 * haloSize(lane)}px`;
     [...box.children].forEach((b, j) => { const left = j ? (at[j] + at[j - 1]) / 2 : -lead; b.style.width = (at[j] + at[j + 1]) / 2 - left + 'px'; const i = mod(j + shift, lane.n); b.style.setProperty('--mark', mod(stepTime(s, j, s.nudge[i]), lane.T) * lane.k - left + 'px'); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
   });
 }
-/** The strokes of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
+/** The strokes of the count as buttons. The first beat is always strong, and no two strong ones stand side by side: such a stroke says so. */
 function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
     const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.cssText = `--y:${y + middle() - 1}px;--h:${32 - middle()}px`;
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
-    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px;--gap:${c.gap}px;font-size:${19 * c.large}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
-    const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
+    all.forEach((c, j) => { const b = box.children[j], left = j ? c.step / 2 : 14; attr(b, 'aria-disabled', c.n < 3 || c.n > c.top - 1); b.style.cssText = `left:${c.x - left}px;width:${left + c.step / 2}px;--gap:${c.gap}px;font-size:${19 * c.large}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    const free = [...box.children].filter(b => !fixed(b)), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of box.children) b.tabIndex = b === at ? 0 : -1;
   });
 }
 /* The end of a floor is a handle. Pulled, it makes the loop longer or shorter by whole steps ('lengthen'), and the metre follows.
@@ -1676,17 +1676,19 @@ function stepUnder(row, clientX) {
 function stepAt({ at, n, wide }, x) { const turn = Math.floor(x / wide); x -= turn * wide; const j = clamp(at.findLastIndex(a => a <= x), 0, n - 1); return turn * n + j + (x - at[j]) / (at[j + 1] - at[j]); }
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
 /* A stroke answers only on purpose: to a mouse with Shift, to a finger that rests on it, to keys and screen readers. */
-for (const t of ['keydown', 'keyup', 'pointermove', 'blur']) addEventListener(t, e => $('lanes').classList.toggle('shift', !!e.shiftKey));
+const fixed = b => b.ariaDisabled === 'true', why = b => toast(W.fixed[+(b.dataset.n > 1)], b); let asked;
+for (const t of ['keydown', 'keyup', 'pointermove', 'blur']) addEventListener(t, e => { $('lanes').classList.toggle('shift', !!e.shiftKey); const b = e.shiftKey && !grab && document.querySelector('.count[aria-disabled=true]:hover'); if (b && b !== asked) why(b); else if (asked && !b) $('toast').classList.remove('on'); asked = b; });
 { let rest; const at = (t, f) => $('lanes').addEventListener(t, e => { clearTimeout(rest); const b = e.target.closest('.count'); if (b) f?.(b, e); });
   at('click', (b, e) => { if (e.shiftKey || !e.detail) strengthen(b); }); at('contextmenu', (b, e) => e.preventDefault()); at('pointerup'); at('pointercancel');
   at('pointerdown', (b, e) => { if (e.pointerType !== 'mouse' && !e.shiftKey) rest = setTimeout(strengthen, 450, b); }); }
 function strengthen(b) {
+  if (fixed(b)) return why(b);
   showMetre(false); const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !isLed() || !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
   const m = metreNow(); setMetre('pier' + c.n, m.top, m.bottom, prop(m.groups, c.n - 1));
 }
 $('lanes').addEventListener('keydown', e => {
   const b = e.target.closest('.count'), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !d) return; e.preventDefault(); e.stopPropagation();
-  const all = [...b.parentNode.children].filter(b => !b.disabled), next = all[mod(all.indexOf(b) + d, all.length)]; for (const o of all) o.tabIndex = o === next ? 0 : -1; next.focus();
+  const all = [...b.parentNode.children].filter(b => !fixed(b)), next = all[mod(all.indexOf(b) + d, all.length)]; for (const o of all) o.tabIndex = o === next ? 0 : -1; next.focus();
 });
 let grab = null;
 for (const t of ['pointerover', 'pointermove', 'pointerleave']) $('lanes').addEventListener(t, e => { const b = e.target.closest('.step'), row = grab?.moved ? grab.row : b ? rowOf(b) : -1; hand = e.pointerType !== 'touch' && t !== 'pointerleave' && { row, x: e.clientX }; wake(); });
@@ -1714,7 +1716,8 @@ $('lanes').addEventListener('pointermove', e => {
 let dragged = false;
 for (const t of ['pointerup', 'pointercancel']) $('lanes').addEventListener(t, () => { dragged = !!grab?.moved; grab = null; $('lanes').classList.remove('drag'); if (dragged) setTimeout(() => { dragged = false; }); });
 $('lanes').addEventListener('click', e => {
-  const b = e.target.closest('.step'); if (!b || dragged) return;
+  const b = e.target.closest('.step'); if (dragged) return;
+  if (!b) { if (!slim && !e.shiftKey && !e.target.closest('button:not(.count)') && e.target.closest('.lane')) { sel = rowOf(e.target); changed(); hop(sel); } return; }      // beside the steps a press only chooses the shape
   sel = rowOf(b); const i = e.detail ? stepUnder(sel, e.clientX).i : +b.dataset.i; if (cur().bars) chosenBar = barAt(cur(), mod(i - shiftOf(sel), cur().hits.length))[0];
   edit('step' + sel + '.' + i, () => { const s = cur(); setHit(s, i, (+s.hits[i] + 1) % 4); });
   const { snd, hits, mute } = cur(); $('live').textContent = W.levels[hits[i]]; if (!playing && !mute && +hits[i]) preview(snd, +hits[i]);      // what was set is heard, as loud as it will be
@@ -1743,6 +1746,10 @@ $('sounds').addEventListener('toggle', () => { for (const lane of $('lanes').chi
 /** On a phone one button shows the sound of the chosen shape and opens all six. */
 function showSound() { const b = $('bSound'), { snd } = cur(); b.lastChild.textContent = W[snd]; attr(b, 'aria-label', `${W.sound}: ${W[snd]}`); if (b.dataset.snd !== snd) { b.dataset.snd = snd; icon(b.firstChild, snd, 28, 25, 20); } }
 const pickSound = on => { $('panel').classList.toggle('picking', on); attr($('bSound'), 'aria-expanded', on); };
+/** A sound is chosen, so the window goes. The keys get the focus back; after a click it is nowhere, so that Space plays. */
+function shutSounds(keys) {
+  const b = slim ? $('bSound') : $('lanes').children[sel].querySelector('.pick'); if (slim) { pickSound(false); layout(); } else $('sounds').hidePopover(); b.focus({ preventScroll: true }); if (!keys) b.blur();
+}
 /** Scrolls to the chosen shape, above what covers the foot of the page. */
 /* Every nine seconds or so «цок» tips over one edge and rocks to rest on its flat side. Between times nothing runs. */
 const LEFT = '9% 97%', RIGHT = '91% 97%', ROCK = { rotate: [0, -10, 0, 0, 5, 0, 0, -2.5, 0, 0, 1, 0].map(a => a + 'deg'), offset: [0, .2, .4, .4, .54, .68, .68, .78, .88, .88, .94, 1], transformOrigin: [LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT, LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT], easing: ['ease-out', 'ease-in', 'linear'] };
@@ -1833,7 +1840,7 @@ const throwDice = () => metred('dice' + performance.now(), () => { S.shapes = di
 $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +e.target.value; }));
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
-/* Fine-tune comes up little by little, and the floors make room for it at the same pace (the owner's wish). `rising` is this movement: `p` goes from 0, closed, to 1, open; `shut` and `open` are how high a floor is then, and `full` how high the settings are. */
+/* Fine-tune comes up little by little, and the floors make room for it at the same pace. `rising` is this movement: `p` goes from 0, closed, to 1, open; `shut` and `open` are how high a floor is then, and `full` how high the settings are. */
 const RISE = 420, atRest = on => { rising = null; $('fine').style = $('panel').style = ''; $('fine').hidden = !on; layout(); };
 function showFine(on, now) {
   const e = $('fine'), p = rising ? rising.p : +!e.hidden; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); if (now || calm.matches || p === +on) { atRest(on); if (on) seeChosen(); return; }
@@ -1852,7 +1859,8 @@ on('bSound', () => { const open = !$('panel').classList.contains('picking'); if 
 $('gap').addEventListener('change', e => { unbook(); gap = GAPS[e.target.value]; pump(); paint(); });
 $('lead').addEventListener('change', e => { lead = +e.target.value; store.set('lead', lead); });
 $('climb').addEventListener('change', e => setClimb(() => { rate = RATES[e.target.value]; }));
-for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', () => { metred('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); seeChosen(soundsOpen()); if (soundsOpen()) placeSounds(); }); $('sounds').append(b); }
+for (const n of SOUNDS) { const b = make('button', { type: 'button' }, make('i'), make('span')); b.setAttribute('role', 'radio'); b.dataset.snd = n; b.addEventListener('click', e => { metred('snd' + sel, () => { cur().snd = n; }); preview(n); hop(sel); if (e.isTrusted) shutSounds(!e.detail);      // the arrow keys only try them, one after another
+  seeChosen(soundsOpen()); if (soundsOpen()) placeSounds(); }); $('sounds').append(b); }
 
 /* ---------- The metre by hand ---------- */
 let isOpen = false, opener, solo = false;      // solo: the change is for the chosen shape alone, not for all in the common metre
@@ -1907,7 +1915,7 @@ on('bLess', () => { const q = barNow(); metreEdit('bar-', all => all.map(s => jo
 let shut = false;
 addEventListener('pointerdown', e => {
   const open = document.querySelector('[popover]:popover-open:not(#toast)'); shut = !!open && !open.contains(e.target); if (!shut) return;
-  if (isOpen) showMetre(false); else open.hidePopover(); if (e.target.closest('#play')) shut = false; else e.stopPropagation();
+  if (isOpen) showMetre(false); else open.hidePopover(); if (e.target.closest(slim ? '#play' : '#play, .lane:not(.sel) .pick')) shut = false; else e.stopPropagation();
 }, true);
 for (const t of ['mousedown', 'click']) addEventListener(t, e => { if (shut && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
 
@@ -1958,7 +1966,9 @@ on('xLink', async () => {
   try { await navigator.clipboard.writeText(link.value); toast(W.linked); } catch { link.hidden = false; link.focus(); link.select(); toast(W.noCopy); }
 });
 $('menu').addEventListener('beforetoggle', () => { $('xUrl').hidden = true; });
-let toastTimer; function toast(t) { const e = $('toast'); e.textContent = $('live').textContent = t; e.hidePopover(); e.showPopover(); e.classList.add('on');
+/** A word at the foot of the page, or right above what it is about. */
+let toastTimer; function toast(t, by) { const e = $('toast'); e.textContent = $('live').textContent = t; e.hidePopover(); e.style = ''; e.showPopover(); e.classList.add('on');
+  if (by) { const r = by.getBoundingClientRect(), half = e.offsetWidth / 2 + gutter(); e.style.inset = `${Math.max(8, r.top - e.offsetHeight - 6)}px auto auto ${clamp((r.left + r.right) / 2, half, innerWidth - half)}px`; }
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
 
 /* ---------- Showing the state in the controls ---------- */
@@ -1983,15 +1993,15 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { const again = sel === i; sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); if (again && !slim) return openSounds(!e.detail); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); hop(i); if (e.target.closest('.slip')) showFine(true); else if (!slim) openSounds(!e.detail); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
     const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), make('div', { className: 'signs' }), make('div', { className: 'steps' }), endOf(i), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
   }
   S.shapes.forEach((s, i) => {
-    const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
+    const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute); lane.style.setProperty('--c', `var(--${s.snd})`); p.dataset.snd = s.snd;
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(lane.lastChild, 'aria-label', W.metre); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
-    p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; attr(p, 'aria-label', `${W[s.snd]}: ${say(k, W.hits1)}, ${say(n, W.steps1)}, ${W.metre} ${signs.map(m => m.top + '/' + (m.bottom ?? '–')).join(' + ')}`); attr(p, 'aria-pressed', i === sel);
-    const slip = p.children[1]; slip.hidden = !s.walk; p.classList.toggle('drifts', !!s.walk); if (+slip.dataset.walk !== s.walk) { if (s.walk && root.classList.contains('ready')) kicks[i] = { at: performance.now(), born: !+slip.dataset.walk }; slip.dataset.walk = s.walk; } if (!s.walk) return; slip.children[1].style.color = `var(--${s.snd})`; slip.firstChild.textContent = W.walk.toLowerCase();
+    p.firstChild.textContent = W[s.snd]; attr(p, 'aria-label', `${W[s.snd]}: ${say(k, W.hits1)}, ${say(n, W.steps1)}, ${W.metre} ${signs.map(m => m.top + '/' + (m.bottom ?? '–')).join(' + ')}`); attr(p, 'aria-pressed', i === sel);
+    const slip = p.children[1]; slip.hidden = !s.walk; p.classList.toggle('drifts', !!s.walk); if (+slip.dataset.walk !== s.walk) { if (s.walk && root.classList.contains('ready')) kicks[i] = { at: performance.now(), born: !+slip.dataset.walk }; slip.dataset.walk = s.walk; } if (!s.walk) return; slip.firstChild.textContent = W.walk.toLowerCase();
     slip.title = `${W.walk}: ${say(s.walk, W.steps1)} ${W.walkPer[plural(s.every)]} ${say(s.every, W.turns1)}`;
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }

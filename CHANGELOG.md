@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.80
+
+- **The window of sounds closes as soon as one is chosen,** on a phone too. With the keyboard, arrows still try the sounds one after another, and Enter closes
+- **On a computer the name of every shape is a button that opens the sounds at once,** also of a shape that was not chosen. Its arrow turns over while they are open
+- **A shape is chosen by a press on its arches,** and nothing else changes. Hits are set along the floor and a little above it, as before
+- **The chosen shape is no longer on a pale strip.** Its floor is a string in the colour of the shape: as it is chosen, the string is plucked, the colour runs along it, and leaves the last one. The name has the same colour. Where the metre changes, the coloured part is the chosen bar
+- **A stroke that cannot become strong says why** when it is pointed at with Shift or held with a finger: the first beat is strong already, and no two strong beats stand side by side
+- In the menu the version is on the left and the button of the language on the right
+
 ## 1.79
 
 - **Drift is shown by its two angles alone.** The strokes that counted the loops are gone. The angles stand still and run to the left exactly when the pattern moves
