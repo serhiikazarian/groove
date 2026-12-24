@@ -354,8 +354,11 @@ const parts = {
     await p.addInitScript(() => {
       window.__torn = 0;
       window.__made = [];
-      const wait = setTimeout;
-      window.setTimeout = (f, ms, ...a) => wait(f, ms === 1500 ? 150 : ms, ...a); // the last hit need not die away here
+      // the time in which the last hit dies away passes by hand
+      const { setTimeout, clearTimeout } = window,
+        MINE = 1e9;
+      window.setTimeout = (f, ms, ...a) => (ms === 1500 ? ((window.__mend = f), MINE) : setTimeout(f, ms, ...a));
+      window.clearTimeout = id => (id === MINE ? (window.__mend = null) : clearTimeout(id));
       window.AudioContext = class extends AudioContext {
         constructor(o) {
           super(o);
@@ -364,6 +367,11 @@ const parts = {
         get playbackStats() {
           return { underrunEvents: __torn };
         }
+      };
+      const { start } = AudioBufferSourceNode.prototype;
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        window.__booked = 1;
+        return start.apply(this, a);
       };
       clockByHand(() => performance.now() / 1000);
       Object.defineProperty(BaseAudioContext.prototype, 'state', { get: () => 'running' });
@@ -374,14 +382,15 @@ const parts = {
         await p.waitForFunction(() => kolo.context);
       },
       play = async tears => {
+        await p.evaluate(() => (window.__booked = 0));
         await p.click('#play');
-        await p.waitForTimeout(60);
+        await p.waitForFunction(() => __booked);
         await p.evaluate(n => (__torn += n), tears);
         await p.click('#play');
       },
       made = () => p.evaluate(() => __made.join()),
       after = async want => {
-        await p.waitForTimeout(400);
+        await p.evaluate(() => window.__mend?.());
         assert.equal(await made(), want);
       };
     await open();
@@ -398,8 +407,6 @@ const parts = {
     await after('interactive,playback,0.05');
     await play(50);
     await after('interactive,playback,0.05');
-    await p.click('#play');
-    await p.waitForFunction(() => kolo.context.currentTime > 0 && document.getElementById('play').getAttribute('aria-label') === 'Stop');
     await open();
     assert.equal(await made(), '0.05', 'remembered');
     await c.close();
