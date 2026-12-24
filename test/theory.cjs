@@ -21,6 +21,13 @@ function beatOf(sign, groups) {
 }
 /** Where the strong beats of a bar are, counted from 0: where the groups begin. */
 const strong = groups => groups.map((_, i) => sum(groups.slice(0, i)));
+/** Those of them that lead the bar. Four equal beats of three or four counts are like 4/4: the third is stronger than the second and the fourth, so 12/8 has 1 and 7. https://human.libretexts.org/Courses/Sierra_College/Equipping_the_Musical_Ear/04%3A_Compound_Meter/4.05%3A_Compound_Quadruple_Meter */
+const leading = groups => strong(groups).filter((_, i) => !(groups.length === 4 && groups[0] > 2 && groups.every(g => g === groups[0])) || i % 2 === 0);
+/** The signature says how the bar goes. Six eighths in twos are 3/4 and not 6/8 (https://www.open.edu/openlearn/history-the-arts/music/an-introduction-music-theory/content-section-3.8), so notes in nothing but twos are written in the note twice as long; and what is whole quarters needs no 15/20 (a piece in 4/3 "could be more legibly written out in 4/4", https://en.wikipedia.org/wiki/Time_signature). Gives back what is broken. 2/8 and 4/8 are written so by habit. */
+function notPlain(sign, groups) {
+  const [top, low] = open(sign); if (!power(low)) return groups.every(g => g === low / 4) ? `${sign} is ${groups.length}/4` : '';
+  return groups.length > 2 && groups.every(g => g === 2) && (low > 4 || low === 4 && top === 6) ? `${sign} goes in twos, that is ${top / 2}/${low / 2}` : '';
+}
 /** Whether a bar may be grouped so: by twos and threes; quarters in sixteenths go by four, with what is left over at the end; a beat cut into five by fives. Two strong beats never touch, but where every count is a beat by itself, as in 2/2. `free`: somebody has set strong beats by hand, and may leave out as many as they like. */
 function grouped(sign, groups, free) {
   const [top, low] = open(sign); if (sum(groups) !== top) return false; if (top < 4 && groups.length === 1 || low < 4 && groups.every(g => g === 1)) return true; if (free) return groups.every(g => g > 1);
@@ -49,24 +56,26 @@ function fullCycle(shapes) {
 const placesOf = (s, of) => { const { groups, per } = s.metre, top = sum(groups); return Array.from({ length: Math.round(s.beats * per / top) }, (_, b) => of(groups).map(c => (b * top + c) / per)).flat(); };
 const hitsOn = s => [...s.hits].flatMap((c, i) => c === '0' ? [] : [i * s.beats / s.hits.length]), simple = s => !s.bars && s.metre && !Object.keys(s.nudge).length && whole(s.beats * s.metre.per / sum(s.metre.groups));
 /** Whether the hits are on all strong beats and nowhere else; whether they are on beats alone, the first one among them. Beats are the counts, or where these are eighths and shorter, the groups. */
-const onStrong = s => simple(s) && (want => { const have = hitsOn(s); return have.length === want.length && have.every((v, i) => near(v, want[i])); })(placesOf(s, strong));
+const onStrong = s => simple(s) && [leading, strong].map(of => placesOf(s, of)).some(want => { const have = hitsOn(s); return have.length === want.length && have.every((v, i) => near(v, want[i])); });
 const onBeats = s => simple(s) && (all => { const have = hitsOn(s); return have[0] === 0 && have.every(v => all.some(b => near(v, b))); })([...placesOf(s, strong), ...s.metre.per < 2 ? placesOf(s, g => Array.from({ length: sum(g) }, (_, i) => i)) : []]);
 
-/** A track pulled by its end keeps its own metre: whole bars of it stay, and only the last one is longer or shorter, more than a half and at most one and a half of a bar. Where the new length is no whole number of its bars, two things may take their place: a shape other than the thud may be whole bars of the main metre, if a step stands on every bar line; and a loop just as long as the one bar of another shape may share that bar. A signature stands once, where the metre changes, and a bar line never falls inside a step.
-    OURS is that a pull works so. That a signature holds until another one comes is notation. `root` is the shape before it was first pulled, `to` as it is now, `others` the rest, `main` the shape that leads, if that is another one. Gives back what is broken, in words. */
+/** The longest rest that joins the bar before it: one beat, or where the beats are unequal, one count. */
+function joins({ groups, per, note }) { const low = note || (power(per) ? 4 * per : per * 8 / 3), count = 4 / low, top = sum(groups), beat = beatOf(top + '/' + low, groups), even = low <= 4 || groups.every(g => whole(g * count / beat)); return even ? Math.max(1, beat / count) / per : 1 / per; }
+/** A track pulled by its end keeps its own metre: whole bars of it stay, and what is left over joins the last one if it is no longer than a beat (`joins`), or else is a bar of its own: 19/16 is a bar of 4/4 and one of 3/16, https://www.premierguitar.com/obsessive-progressive-how-to-decode-advanced-polymeters . Where the new length is no whole number of its bars, two things may take their place: a shape other than the thud may be whole bars of the main metre, if a step stands on every bar line; and a loop just as long as the one bar of another shape may share that bar. A signature stands once, where the metre changes, and a bar line never falls inside a step.
+    OURS is that a pull works so, and where a rest is short enough to join. That a signature holds until another one comes is notation. `root` is the shape before it was first pulled, `to` as it is now, `others` the rest, `main` the shape that leads, if that is another one. Gives back what is broken, in words. */
 function pulledWrong(root, to, others, main) {
   const one = s => barsOf(s).length === 1 && s.metre, bar = s => sum(s.metre.groups) / s.metre.per, name = b => b.groups.join('+') + ' by ' + b.per + (b.note ? ' of ' + b.note : ''), as = s => barsOf(s).map(b => ({ ...b, note: b.metre?.note })); if (!one(root)) return '';
-  const B = bar(root), own = name(as(root)[0]), all = as(to), T = to.beats, starts = all.map((_, i) => sum(all.slice(0, i).map(b => b.n))), said = all.map(b => `${name(b)}, ${+(b.beats / B).toFixed(3)} bars`).join(' | ');
+  const B = bar(root), J = joins({ ...barsOf(root)[0], note: root.metre.note }), own = name(as(root)[0]), all = as(to), T = to.beats, starts = all.map((_, i) => sum(all.slice(0, i).map(b => b.n))), said = all.map(b => `${name(b)}, ${+(b.beats / B).toFixed(3)} bars`).join(' | ');
   if (all.some(b => !b.groups)) return ''; for (let i = 1; i < all.length; i++) if (!near(timeOf({ ...to, swing: 0 }, starts[i]), sum(all.slice(0, i).map(b => b.beats)))) return `a bar line inside a step: ${said}`;
   if (whole(T / B)) return all.length === 1 && name(all[0]) === own ? '' : `${T / B} whole bars of ${own} have become ${said}`;
   if (all.length === 1) {
     const other = others.find(o => one(o) && name(as(o)[0]) === name(all[0]) && near(bar(o), T) && near(o.beats, T)); if (other) return '';
     if (main && all[0].groups && (one(main) ? name(as(main)[0]) === name(all[0]) : false) && whole(T / bar(main))) return Array.from({ length: Math.round(T / bar(main)) }, (_, k) => k * bar(main) * to.hits.length / T).every(v => whole(v)) ? '' : `a bar line of the main metre inside a step: ${said}`;
-    return T <= 1.5 * B + 1e-6 ? '' : `one bar out of ${+(T / B).toFixed(3)}: ${said}`;
+    return T <= B + J + 1e-6 ? '' : `one bar out of ${+(T / B).toFixed(3)}: ${said}`;
   }
   if (main && !one(main)) return '';      // whole rounds of a main metre that itself changes
   const last = all.at(-1); if (all.length !== 2 || name(all[0]) !== own || !whole(all[0].beats / B)) return `its own bars of ${own} are not kept: ${said}`;
-  return last.beats > .5 * B + 1e-6 && last.beats <= 1.5 * B + 1e-6 && near(last.beats, sum(last.groups) / last.per) ? '' : `the last bar is ${said}`;
+  return (last.beats > B ? last.beats - B <= J + 1e-6 : last.beats > J + 1e-6) && near(last.beats, sum(last.groups) / last.per) ? '' : `the last bar is ${said}`;
 }
 
 /** The shape whose metre the tempo, the count-in, Silence, the climb and a file go by: the thud, or else the lowest sound among those in the metre that most play. */
@@ -96,7 +105,7 @@ function broken(seen) {
     const sign = signs[i][q]; if (!/\d$/.test(sign)) { law([1, 2, 4, 8, 16, 3].every(k => !whole(b.beats * k * 1.5) || !whole(b.beats * k)), `shape ${i + 1}, ${b.beats} beats, has no signature`); return; }
     const times = b.beats * beat / (barLength(sign) * quarter); law(Math.round(times) >= 1 && near(times / Math.round(times), 1, .051 / number + 2e-3), `shape ${i + 1} lasts ${times.toFixed(3)} bars of ${sign}`);
     // 5. Strong beats
-    if (b.groups) law(grouped(sign, b.groups, seen.free), `${sign} is grouped ${b.groups.join('+')}`);
+    if (b.groups) { law(grouped(sign, b.groups, seen.free), `${sign} is grouped ${b.groups.join('+')}`); law(!notPlain(sign, b.groups), notPlain(sign, b.groups)); }
   }));
   // 6. The strokes are the count of the bar, 1 2 3 …, longer on the strong beats
   counts.forEach((row, i) => { if (!row.length || !groups(i)[0]) return; let at = 0; for (let q = 0; at < row.length; q++) { const g = groups(i)[q % groups(i).length], n = sum(g), bar = row.slice(at, at += n); law(bar.map(c => c[0]).join() === bar.map((_, j) => j + 1).join() && bar.length === n && bar.every(([, on], j) => on === strong(g).includes(j)), `the strokes of shape ${i + 1} do not show ${g.join('+')}`); } });
@@ -139,4 +148,4 @@ function readMidi(bytes) {
   for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); (kind >> 4 === 9 && v ? out.notes : out.ends).push([t / ppq, n, v]); } } }
   return out;
 }
-module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, pulledWrong, mainly, broken, noteWrong, readMidi };
+module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, leading, notPlain, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, pulledWrong, mainly, broken, noteWrong, readMidi };
