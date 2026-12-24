@@ -22,7 +22,7 @@ async function walk({ first, acts, live }) {
   const key = (el, key, more) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more })), esc = () => key(document.body, 'Escape'), sel = () => all('.lane').findIndex(e => e.matches('.sel'));
   const put = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }, slide = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); }, lane = r => at(all('.lane'), r), sign = e => e.getAttribute('aria-label').match(/[\d–]+\/[\d–]+/g) || [];
   const LOW = [2, 4, 8, 16, 32, 4, 8, 8, 20, 12, 28], doing = {
-    use(r) { $('bOpen').click(); at(all('#presets button').slice(1), r).click(); }, any() { $('bOpen').click(); all('#presets button')[0].click(); }, pick(r) { lane(r).querySelector('.pick').click(); },
+    use(r) { $('bOpen').click(); at(all('#presets button').slice(1), r).click(); }, any() { $('bOpen').click(); all('#presets button')[0].click(); }, pick(r) { lane(r).querySelector('.pick').click(); esc(); },
     metre(r, q) { const led = all('.main .sign'); at(led.length ? led : all('.signs .sign'), q).click(); at(all('#picks button'), r).click(); esc(); }, type(r, q) { (q < .5 && document.querySelector('.main .sign') || lane(r).querySelector('.sign')).click(); put('nBottomIn', at(LOW, r)); put('nTopIn', 1 + Math.floor(q * 40 % 1 * 19)); esc(); },
     solo(r, q) { lane(q).querySelector('.sign').click(); at(all('#picks button'), r).click(); esc(); }, pass(r, q) { lane(q).querySelector('.sign').click(); at(all('#picks button'), q * 7 % 1).click(); at(all('#picks button'), r).click(); esc(); },
     strong(r) { at(all('.count:not([aria-disabled=true])'), r)?.click(); }, tap(r, q) { at([...lane(q).querySelectorAll('.step')], r).click(); },
@@ -31,9 +31,9 @@ async function walk({ first, acts, live }) {
     more(r, q) { at([...lane(r).querySelectorAll('.sign')], q).click(); $('bMore').click(); esc(); }, less(r, q) { at([...lane(r).querySelectorAll('.sign')], q).click(); $('bLess').click(); esc(); }, walk(r, q) { put('nWalkIn', Math.floor(r * 4)); put('nEveryIn', 1 + Math.floor(q * 4)); }, swing(r) { if (!$('rSwing').disabled) slide('rSwing', 50 + Math.floor(r * 26)); },
     undo() { $('bUndo').click(); }, redo() { $('bRedo').click(); }, tempo(r) { put('nBpmIn', 40 + Math.floor(r * 160)); }, clear() { $('bClear').click(); }, link() { $('xLink').click(); $('xUrl').hidden = false; const url = $('xUrl').value; $('xUrl').hidden = true; location.replace(url); },
   };
-  const see = () => { __draw(); const me = sel(), chosen = all('.lane')[me]; return { now: __now, state: JSON.stringify(S()), sel: me, lead: all('.signs').findIndex(e => e.matches('.main')), top: all('.main .sign').flatMap(sign), signs: all('.pick').map(sign), shown: all('.signs').map(e => e.hidden ? [] : [...e.children].flatMap(sign)), note: JSON.parse($('tempoNote').dataset.key), number: +$('nBpmIn').value.replace(',', ''),
-    bar: 0, counts: all('.lane').map(e => [...e.querySelectorAll('.count')].map(b => [+b.dataset.n, b.getAttribute('aria-pressed') === 'true'])), spots: all('.lane').map(e => { const steps = [...e.querySelectorAll('.step')]; let x = parseFloat(e.querySelector('.steps').style.left); return steps.map((b, j) => { const from = x; x += parseFloat(b.style.width); return S().shapes[+e.dataset.row || all('.lane').indexOf(e)].nudge[b.dataset.i] ? null : from + parseFloat(b.style.getPropertyValue('--mark')); }); }),
-    hint: S().shapes[me].bars ? null : document.querySelector('#hint span').textContent, written: S().shapes[me].bars ? null : JSON.parse($('hint').firstChild.dataset.key) }; };
+  const see = () => { __draw(); const me = sel(), bar = [...all('.signs')[me].children].findIndex(e => e.matches('[aria-current=true]')); return { now: __now, state: JSON.stringify(S()), sel: me, lead: all('.signs').findIndex(e => e.matches('.main')), top: all('.main .sign').flatMap(sign), signs: all('.pick').map(sign), shown: all('.signs').map(e => e.hidden ? [] : [...e.children].flatMap(sign)), note: JSON.parse($('tempoNote').dataset.key), number: +$('nBpmIn').value.replace(',', ''),
+    bar: S().shapes[me].bars ? bar : 0, steps: +$('nStepsIn').value, counts: all('.lane').map(e => [...e.querySelectorAll('.count')].map(b => [+b.dataset.n, b.getAttribute('aria-pressed') === 'true'])), spots: all('.lane').map((e, row) => { const steps = [...e.querySelectorAll('.step')]; let x = parseFloat(e.querySelector('.steps').style.left); return steps.map((b, j) => { const from = x; x += parseFloat(b.style.width); return S().shapes[row].nudge[b.dataset.i] ? null : from + parseFloat(b.style.getPropertyValue('--mark')); }); }),
+    hint: document.querySelector('#hint span').textContent, written: JSON.parse($('hint').firstChild.dataset.key) }; };
   const seen = [], start = JSON.stringify(S()); doing.use(first); if (live) { $('play').click(); while (!__on.size && !window.__tick) await new Promise(ok => setTimeout(ok)); } seen.push({ act: 'use', ...see() });
   for (const [name, r, q, wait] of acts) { __later(); if (live) { __now += wait; __tick(); } let bad; try { doing[name](r, q); if (name === 'link') await new Promise(ok => { addEventListener('hashchange', () => setTimeout(ok), { once: true }); setTimeout(ok, 300); }); } catch (e) { bad = e.message; } seen.push({ act: name, r, q, bad, ...see() }); }
   if (live) { for (let i = 0; i < 3; i++) { __now += .5; __tick(); } } const sounds = [...__on].map(n => ({ t: n.t, snd: n.buffer.snd, high: n.playbackRate.value > 1, gain: n.to.gain.value })), end = __now;
@@ -93,10 +93,10 @@ async function walks(open, from, to, long = 40) {
   }
   return { bad, checked };
 }
-/** Every ready pattern with the count-in, Silence and the climbing tempo. */
+/** Every ready pattern, as many as there are, with the count-in, Silence and the climbing tempo. */
 async function practice(open) {
-  const bad = [], errors = [], page = await open(clock, errors); let checked = 0; await page.waitForSelector('html.ready');
-  for (let n = 1; n <= 19; n++) { const lead = n % 3, text = rehearsed(await page.evaluate(rehearse, { n: n, lead, gap: n % 5, climb: n % 6, long: 9 }), lead); checked++; if (text) bad.push({ k: 'practice', i: n, act: 'play', text }); }
+  const bad = [], errors = [], page = await open(clock, errors); let checked = 0; await page.waitForSelector('html.ready'); const many = await page.evaluate(() => PRESETS.length);
+  for (let n = 1; n <= many; n++) { const lead = n % 3, text = rehearsed(await page.evaluate(rehearse, { n: n, lead, gap: n % 5, climb: n % 6, long: 9 }), lead); checked++; if (text) bad.push({ k: 'practice', i: n, act: 'play', text }); }
   for (const text of errors) bad.push({ k: 'practice', i: 0, act: 'play', text });
   return { bad, checked };
 }

@@ -10,6 +10,6 @@ cat >> "$notes" <<'END'
 
 **Play it:** https://serhiikazarian.github.io/groove/
 
-It is one file. Download `index.html` and it works offline. Not yet tried on real phones.
+It is one file. Download `index.html` and it works offline, in any browser since the spring of 2024. Not yet tried on real phones.
 END
 gh release create "v$version" index.html --target "$GITHUB_SHA" --title "Kolorytm $version" --notes-file "$notes" --latest

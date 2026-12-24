@@ -4,7 +4,7 @@ A visual polyrhythmic sequencer that also works as a metronome.
 
 Each rhythm is a shape that bounces along its own strip of floor. Every landing is a hit, and the longer the wait for the next one, the higher the jump. You can see how a pattern is built and where several rhythms part and meet, with no notation to read.
 
-**[Open Kolorytm](https://serhiikazarian.github.io/groove/)** in any modern browser. There is nothing to install. After the first visit it opens without a network too, and a phone can keep it on the home screen. The page itself is one file, `index.html`, and a downloaded copy works offline.
+**[Open Kolorytm](https://serhiikazarian.github.io/groove/)** in any modern browser. There is nothing to install. After the first visit it opens at once, without a network too, and a phone can keep it on the home screen. The page itself is one file, `index.html`, and a downloaded copy works offline.
 
 *Kolorytm* (Колоритм) is made of two Ukrainian words, *kolo*, "circle", and *rytm*, "rhythm", and it sounds close to *koloryt*, "colour". In the Ukrainian version *kolo* is also the word for a loop.
 
@@ -17,7 +17,7 @@ A pattern has up to six shapes, each with its own sound and up to 32 steps. You 
 | Tap a step | nothing → hit → accent → soft |
 | Slide along empty steps | fills them with hits |
 | Drag a hit | moves it; hold Shift to land between steps |
-| Tap a shape's name | chooses it; its settings are below. On a computer, a second tap opens the six sounds; on a phone, the button above Play does |
+| Tap a shape's name | chooses it; its settings are below. On a computer it also opens the six sounds; on a phone, the button above Play does |
 | Pull the knob at the end of a track, seen when the pointer is near | makes it longer or shorter by whole steps, and its metre follows: 4/4 and a sixteenth are 17/16. A triplet or a quintuplet keeps its steps when it gets shorter: three in 4/4, in 3/4, in 2/4. Arrow keys do it too |
 | **steps** | into how many equal parts the bar is cut. Rest on it for a second to see what one part is: eighths, a triplet, a quintuplet. A new step is empty: tap it. Another number of them in the same bar makes a polyrhythm (3 against 4) |
 | Tap a time signature | opens a window where it is chosen. The one beside the thud is the main metre, for all shapes that share it; any other, or every one if there is no thud, is for its shape alone. Bars of different metres make a polymeter (7/16 over 4/4) |
@@ -27,7 +27,7 @@ Each loop is a bar, so every shape has its own time signature, such as 4/4, 6/8 
 
 In the metre window, tap a ready time signature, or use + and − for any other. Both numbers can be typed too: 13/20 is thirteen steps, five to a beat. The strokes above the arches are the beats: hold Shift and click one to make it strong and give it a number (on a phone, press it for half a second), and 2+2+3 becomes 3+2+2. The speed stays the same, an eighth is as long as before, and hits you have placed stay where they sound. A shape with hits on the beats only goes with the beats: four even hits of 4/4 become 1, 4, 7 and 10 of 12/8. Only the number of the tempo may change: it counts the beat of the main metre, and the note beside it says which: a half in 2/2, a dotted quarter in 6/8, 9/8 and 12/8, an eighth in uneven metres such as 5/8, 7/8 and 10/8, and a quarter in uneven sixteenths such as 7/16 and 17/16. For a polymeter, choose a shape, tap its signature and take another; the same one as beside the thud brings it back.
 
-**Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Beside the thud this is for all shapes that share its metre, beside another shape for that one alone. Every bar has its signature. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one that is a little lighter on the track.
+**Add a bar** in the same window makes the metre change as the music goes on, 4/4 and then 7/8, up to four bars. Beside the thud this is for all shapes that share its metre, beside another shape for that one alone. Every bar has its signature. Tap a signature to change that bar; steps are counted for the bar you have chosen, the one whose floor has the colour of the shape.
 
 While Silence is on, the line under the board says how many loops are heard and how many are not. While the tempo is set to rise, it says by how much, how often and up to what.
 

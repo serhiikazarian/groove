@@ -1,11 +1,12 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
 // Only what a metronome cannot do without: opens, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
-const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
+const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
 const page = require('../tools/slim.cjs').slim(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'));      // as it is sent
-const preset = n => `#presets .card:nth-child(${n + 2}) button`;      // the first card is "Surprise me", the second the metronome
+const named = [...page.matchAll(/^ +\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]), preset = name => { assert(named.includes(name), 'no pattern ' + name); return `#presets .card:nth-child(${named.indexOf(name) + 2}) button`; };      // the first card is "Surprise me"
 
+const live = page.match(/id="version">.*? ([\d.]+)</)[1], kept = { version: live, wait: Promise.resolve() };      // what the site under /kept/ has, and when it answers
 const DRAWN = 'html.ready .step';      // the steps come with the first picture, a moment after the page is ready: a press before that finds nothing
 const lengthsOf = state => async () => (await state()).shapes.map(s => s.beats).join();
 
@@ -62,7 +63,7 @@ const parts = {
   },
   /** Sounds are booked on the audio clock at exactly the right moment, also after the tempo changes. */
   async time({ p, state, use, wait }) {
-    await use(1); await p.fill('#nBpmIn', '120'); await p.keyboard.press('Enter');
+    await use('Triplet'); await p.fill('#nBpmIn', '120'); await p.keyboard.press('Enter');
     await p.keyboard.press('Space'); await p.waitForFunction(() => kolo.context?.currentTime > 2.6, null, { timeout: 15000 });
     const got = (await p.evaluate(() => __s.map(x => x[0]))).sort((a, b) => a - b), want = [];
     for (let k = 0; k < 10; k++) { for (let i = 0; i < 4; i++) want.push(k * 2 + i * .5); for (let i = 0; i < 3; i++) want.push(k * 2 + i * 2 / 3); }
@@ -80,13 +81,13 @@ const parts = {
   },
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
   async edit({ p, state, hits, use, at, wait, choose }) {
-    await use(1); for (const want of ['2121', '2131', '2101', '2111']) { await p.mouse.click(...await at(0, 2)); assert.equal(await hits(0), want); }
+    await use('Triplet'); for (const want of ['2121', '2131', '2101', '2111']) { await p.mouse.click(...await at(0, 2)); assert.equal(await hits(0), want); }
     // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not
     await wait(150); assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
     await p.mouse.click(...await at(1, 1)); assert.equal(await hits(1), '221'); await p.keyboard.press('Control+z'); assert.equal(await hits(1), '211'); await p.click('#bRedo'); assert.equal(await hits(1), '221');
     await p.focus('.lane:nth-child(1) .step'); for (const k of ['ArrowRight', 'ArrowRight', 'Enter']) await p.keyboard.press(k); await wait(60); assert.equal(await hits(0), '2121');
     const drag = async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, a[1]); await p.mouse.move(...b); await p.mouse.up(); await wait(30); };
-    await use(4); await drag(await at(0, 3), await at(0, 4)); assert.equal(await hits(0), '20001010');
+    await use('Tresillo'); await drag(await at(0, 3), await at(0, 4)); assert.equal(await hits(0), '20001010');
     // a slide along empty steps fills them and leaves the rest; a step more is an empty one
     await drag(await at(0, 7), await at(0, 1)); assert.equal(await hits(0), '21111111'); await p.click('#bUndo'); assert.equal(await hits(0), '20001010');
     await p.click('#nSteps button:last-child'); assert.equal(await hits(0), '200010100'); await p.click('#bUndo'); await wait(30);
@@ -99,35 +100,35 @@ const parts = {
   },
   /** The metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back. */
   async metre({ p, state, use, choose }) {
-    await use(12); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
+    await use('Tamzara'); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
     await p.click('.count:nth-child(4)'); assert.equal(await board(), first); await p.click('.count:nth-child(4)', { modifiers: ['Shift'] }); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
     const nine = await board(); await choose(2); assert.equal(await board(), nine, 'choosing changes nothing'); await p.click('.lane:nth-child(2) .sign'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["1313131131",5,[2,2,3,3]]]');
     // the shape is in the main metre again when it equals it, once the window is closed
     await p.click('#nTop button:first-child'); assert.equal((await state()).shapes[1].own, true); await p.keyboard.press('Escape'); assert.equal(await board(), nine); assert(!(await state()).shapes[1].own);
     for (let i = 0; i < 9 && await p.isEnabled('#bUndo') && await board() !== first; i++) await p.click('#bUndo'); assert.equal(await board(), first); await p.keyboard.press('Escape');
     // beside the thud, the metre changes for no shape that has its own
-    const lengths = lengthsOf(state); await use(17); assert.equal(await lengths(), '1.75,1.75,4');
+    const lengths = lengthsOf(state); await use('Seven sixteenths'); assert.equal(await lengths(), '1.75,1.75,4');
     await p.click('.main .sign'); await p.click('#picks button:nth-child(9)'); assert.equal(await lengths(), '6,6,4'); await p.keyboard.press('Escape');
   },
   /** Shapes that have come to one metre one by one are changed together again; passing through it with the window open ties nothing. */
   async together({ p, state, hits, use, choose }) {
     const lengths = lengthsOf(state);
-    await use(4); for (const i of [2, 3]) { await choose(i); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); }
+    await use('Tresillo'); for (const i of [2, 3]) { await choose(i); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); }
     for (const [n, want] of [[7, '3.5,3.5,3.5'], [4, '5,5,5']]) { await p.click('.main .sign'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); assert.equal(await lengths(), want); }
     for (const l of ['3.5,3.5,3.5', '4,3.5,3.5', '4,3.5,4']) { await p.click('#bUndo'); assert.equal(await lengths(), l); } await p.click('.main .sign'); for (const l of ['3.5,3.5,3.5', '4,3.5,4']) { await p.click(`#picks button:nth-child(${l[0] === '4' ? 3 : 7})`); assert.equal(await lengths(), l); } await p.keyboard.press('Escape');
     // one bar more, in 7/8: all shapes get it, its steps are counted alone, and a tap falls on the right step
-    await use(4); await p.click('.main .sign'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
+    await use('Tresillo'); await p.click('.main .sign'); await p.click('#bMore'); await p.click('#picks button:nth-child(7)'); await p.keyboard.press('Escape'); assert.equal(await lengths(), '7.5,7.5,7.5'); assert.equal(await p.inputValue('#nStepsIn'), '7');
     const was7 = await hits(0); await p.click('.lane:nth-child(1) .step:nth-child(10)'); assert.deepEqual([...await hits(0)].flatMap((c, i) => c === was7[i] ? [] : [i]), [9]);
     await p.click('.main .sign'); await p.click('#bLess'); assert.equal(await lengths(), '3.5,3.5,3.5'); await p.keyboard.press('Escape');
   },
   /** The end of a floor pulled: a step less, and pushed at the edge of the page some more; hits cut off come back while it is held, and all of it is one step for Undo. */
   async pull({ p, state, hits, use, at, wait }) {
-    const lengths = lengthsOf(state); await use(4); const full = await hits(0), end = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), x = end.x + 9, y = end.y + end.height - 16, unit = (await at(0, 7))[0] - (await at(0, 6))[0];
+    const lengths = lengthsOf(state); await use('Tresillo'); const full = await hits(0), end = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), x = end.x + 9, y = end.y + end.height - 16, unit = (await at(0, 7))[0] - (await at(0, 6))[0];
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - unit * 2, y); assert.equal(await hits(0), full.slice(0, 6)); assert.equal(await lengths(), '3,4,4'); await p.mouse.move(x, y); assert.equal(await hits(0), full);
     await p.mouse.move(x + 9, y); await p.waitForFunction(() => kolo.state.shapes[0].hits.length > 9); await p.mouse.up(); assert.equal((await hits(0)).slice(0, 10), full + '00'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [false, true, true]);
     await p.click('#bUndo'); assert.equal(await hits(0), full); assert.equal(await lengths(), '4,4,4');
     // a triplet gets shorter too, beat by beat with the same three hits, and becomes a triplet again when it is pulled back, also in another pull
-    await use(3); const tri = p.locator('.lane:nth-child(2) .end'), three = async () => { const s = (await state()).shapes[1]; return s.hits + ' ' + s.beats; }, sign = () => p.getAttribute('.lane:nth-child(2) .sign', 'aria-label');
+    await use('Ladder'); const tri = p.locator('.lane:nth-child(2) .end'), three = async () => { const s = (await state()).shapes[1]; return s.hits + ' ' + s.beats; }, sign = () => p.getAttribute('.lane:nth-child(2) .sign', 'aria-label');
     for (const [key, want, metre] of [['ArrowLeft', '211 3', '3/4'], ['ArrowLeft', '211 2', '2/4'], ['ArrowRight', '211 3', '3/4'], ['ArrowRight', '211 4', '4/4'], ['ArrowRight', '211000 8', '4/4']]) { await tri.focus(); await p.keyboard.press(key); await wait(950); assert.equal(await three(), want); assert.equal(await sign(), 'metre ' + metre); }
   },
   /** Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between. */
@@ -139,7 +140,7 @@ const parts = {
   },
   /** The thud leaves the others in 4/4, and the main metre goes along with the pull and with the choice in the window. Without a thud (the part equal) every shape shows its own metre and changes nobody else's, and the tempo goes by what most play. A pull is one step for Undo, two choices made slowly are two. */
   async lead({ p, state, use, at, wait, sound, choose, thud = true }) {
-    const top = () => p.getAttribute('.lane:nth-child(1) .sign', 'aria-label'); await use(4); if (!thud) await sound(1, 'clack'); for (const i of thud ? [] : [2, 3]) { await choose(i); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(9)'); await p.keyboard.press('Escape'); } assert.deepEqual([await p.locator('.main').count(), await p.locator('.signs .sign:visible').count()], thud ? [1, 1] : [0, 3]);
+    const top = () => p.getAttribute('.lane:nth-child(1) .sign', 'aria-label'); await use('Tresillo'); if (!thud) await sound(1, 'clack'); for (const i of thud ? [] : [2, 3]) { await choose(i); await p.click(`.lane:nth-child(${i}) .sign`); await p.click('#picks button:nth-child(9)'); await p.keyboard.press('Escape'); } assert.deepEqual([await p.locator('.main').count(), await p.locator('.signs .sign:visible').count()], thud ? [1, 1] : [0, 3]);
     const before = JSON.stringify(await state()), tempo = await p.inputValue('#nBpmIn'), last = await (await p.$('.lane:nth-child(1) .end')).boundingBox(), u = (await at(0, 7))[0] - (await at(0, 6))[0], ly = last.y + last.height - 16;
     await p.mouse.move(last.x + 9, ly); await p.mouse.down(); for (const k of [1, 2]) { await p.mouse.move(last.x + 9 - u * k, ly); await wait(60); assert.deepEqual([await top(), await p.inputValue('#nBpmIn')], [['metre 7/8', '200'], ['metre 3/4', '100']][k - 1].map((v, i) => i && !thud ? '67' : v)); } assert.equal((await state()).shapes[0].beats, 3);
     await p.mouse.up(); assert.equal(await top(), 'metre 3/4'); assert.deepEqual((await state()).shapes.map(s => !!s.own), [!thud, thud, thud]); await p.click('#bUndo'); assert.equal(JSON.stringify(await state()), before);
@@ -166,26 +167,26 @@ const parts = {
   },
   /** To another metre and back, each time with a window of its own: every hit is there again, and so is the tempo, a whole number in both. */
   async back({ p, state, hits, use, choose }) {
-    await use(5); const was = await hits(1), row = await hits(0), sign = async n => { await p.click('.main .sign'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
+    await use('Son clave'); const was = await hits(1), row = await hits(0), sign = async n => { await p.click('.main .sign'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
     await sign(2); assert.equal(await hits(1), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(1), await hits(0)], [was, row]);
     await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector(DRAWN); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(1), was);
     await p.click('#bAdd'); assert.match(await hits(2), /[12]/, 'a new shape plays at once');
   },
   /** A shape gets a bar and another metre of its own, leaves the chain of the others and comes back to it, just as it was. */
   async chain({ p, state, hits, use, choose }) {
-    await use(4); await p.click('.main .sign'); await p.click('#bMore'); await p.keyboard.press('Escape'); const chain = await hits(1), second = async () => { const [a, s] = (await state()).shapes; return [a.bars.length, s.bars.length, !!s.own].join(); }; assert.equal(await second(), '2,2,false');
+    await use('Tresillo'); await p.click('.main .sign'); await p.click('#bMore'); await p.keyboard.press('Escape'); const chain = await hits(1), second = async () => { const [a, s] = (await state()).shapes; return [a.bars.length, s.bars.length, !!s.own].join(); }; assert.equal(await second(), '2,2,false');
     const inSecond = async (...ids) => { if (await p.isHidden('.lane:nth-child(2) .sign')) await choose(2); await p.click('.lane:nth-child(2) .sign:last-child'); for (const id of ids) await p.click(id); await p.keyboard.press('Escape'); };
     await inSecond('#bMore'); assert.equal(await second(), '2,3,true'); await inSecond('#picks button:nth-child(7)'); assert.equal(await p.locator('.lane:nth-child(2) .sign').count(), 3); await inSecond('#bLess'); assert.equal(await second(), '2,2,false'); assert.equal(await hits(1), chain);
     await inSecond('#picks button:nth-child(7)'); assert.equal(await second(), '2,2,true'); await inSecond('#picks button:nth-child(3)'); assert.equal(await second(), '2,2,false'); assert.equal(await hits(1), chain);
   },
   /** Every word on the page changes with the language, and nothing is left empty. */
   async words({ p, use }) {
-    await use(4); await p.click('#bFine'); const words = () => p.evaluate(() => [...document.querySelectorAll('[data-t],.pick,#help dt')].map(e => e.textContent)), en = await words();
+    await use('Tresillo'); await p.click('#bFine'); const words = () => p.evaluate(() => [...document.querySelectorAll('[data-t],.pick,#help dt')].map(e => e.textContent)), en = await words();
     await p.click('#bMenu'); await p.click('#bLang'); const uk = await words();
     uk.forEach((t, i) => { assert(t && !/undefined/.test(t)); assert(!/[a-z]{4}/i.test(t.replace(/Shift|Enter|Ctrl/g, '')), t); assert.notEqual(t, en[i]); });
   },
   async files({ b, p, c, url, state, use, wait, errors }) {
-    await use(20); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use(1); const was = (await state()).shapes; await p.click('#bMenu');
+    await use('The limp'); await p.click('#bMenu'); await p.click('#xLink'); const link = await p.evaluate(() => navigator.clipboard.readText()), want = await state(); await use('Triplet'); const was = (await state()).shapes; await p.click('#bMenu');
     const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(link); await q.waitForSelector(DRAWN);
     const key = g => g.shapes.map(s => [s.snd, s.hits, s.beats, s.metre, s.walk, s.every, s.vol]); assert.deepEqual(key(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state)))), key(want)); assert.equal(await q.evaluate(() => location.hash), '');
     await q.click('#bUndo'); assert.deepEqual(await q.evaluate(() => JSON.parse(JSON.stringify(kolo.state.shapes))), was, 'Undo brings back what the link replaced');
@@ -211,7 +212,7 @@ const parts = {
   async fit({ p, use, wait, choose, sizes = [[1280, 620]] }) {
     await p.click('#bMenu'); await p.click('#bLang'); await p.keyboard.press('Escape');
     for (const [width, height] of sizes) {
-      await p.setViewportSize({ width, height }); await use(4); await wait(300);
+      await p.setViewportSize({ width, height }); await use('Tresillo'); await wait(300);
       const [over, down] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.equal(over, 0, `${width} wide`); if (width > 1000) assert(down <= 0, `${down} px too tall`);
       assert.deepEqual(await p.evaluate(() => {
         const where = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(' '), moved = [];
@@ -230,15 +231,33 @@ const parts = {
     }
   },
   async phone(own) { await parts.fit({ ...own, sizes: [[390, 844]] }); },
-  /** After one visit the page opens without a network, a shared link too. */
+  /** Where there is least room: a narrow window of a computer and the smallest phone. */
+  async narrow(own) { await parts.fit({ ...own, sizes: [[768, 620], [360, 740]] }); },
+  /** After one visit the page opens at once, without a network too, and a shared link as well. A newer version takes its place by itself only while nothing has been touched; later it waits in the menu, and nothing is lost. */
   async offline({ b, url, errors }) {
-    const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url + 'live/'); await p.waitForSelector(DRAWN);
-    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS[12])));
-    await c.setOffline(true); await p.reload(); await p.waitForSelector(DRAWN); await p.goto('about:blank'); await p.goto(url + 'live/' + link); await p.waitForSelector(DRAWN); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
+    const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(), site = url + 'kept/', version = v => p.waitForFunction(v => document.getElementById('version').textContent.endsWith(' ' + v) && document.querySelector('html.ready .step'), v); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(site); await p.waitForSelector(DRAWN);
+    await p.evaluate(() => navigator.serviceWorker.ready); const link = await p.evaluate(() => '#g=' + pack(cleanGroove(PRESETS.find(p => p.en === 'Tamzara'))));
+    let answer; const newer = v => { kept.version = v; kept.wait = new Promise(ok => { answer = ok; }); };
+    newer('9.9'); await p.goto(site); await version(live); answer(); await version('9.9');      // opened while the site did not answer
+    newer('9.10'); await p.goto(site); await version('9.9'); await p.click('.lane:nth-child(1) .step:nth-child(2)'); const hits = await p.evaluate(() => kolo.state.shapes[0].hits); answer(); await p.waitForSelector('#bMenu.new'); await version('9.9');
+    await p.click('#bMenu'); assert.equal(await p.textContent('#bNew'), 'Update to 9.10'); await p.click('#bNew'); await version('9.10'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), hits);
+    await c.setOffline(true); await p.reload(); await version('9.10'); await p.goto('about:blank'); await p.goto(site + link); await p.waitForSelector(DRAWN); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
+  },
+  /** A browser from before the spring of 2024 gets `app/old.js`: made here of a new one, with what that one lacked taken away. The windows open, one at a time, choose and close, and no colour is left unread. */
+  async old({ b, url, errors }) {
+    const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(() => {
+      const real = CSS.supports, lacks = /popover|light-dark|color-mix|linear\(|lh$/; CSS.supports = (...a) => !lacks.test(a.join()) && real.apply(CSS, a); for (const k of ['showPopover', 'hidePopover', 'togglePopover', 'popover']) delete HTMLElement.prototype[k];
+      addEventListener('click', e => { if (e.target.closest('[popovertarget]')) e.preventDefault(); }, true);      // else the browser would open the window itself
+    });
+    await p.goto(url + 'live/'); await p.waitForSelector(DRAWN); assert.deepEqual(await p.evaluate(() => [...document.styleSheets].flatMap(s => s.ownerNode.textContent.match(/light-dark\(|color-mix\(|\blinear\(|\dlh\b|:popover-open/g) || [])), [], 'styles it cannot read');
+    const open = () => p.evaluate(() => [...document.querySelectorAll('.popover-open')].filter(e => e.offsetWidth && e.id !== 'toast').map(e => e.id).join()), has = async want => assert.equal(await open(), want);
+    await has(''); await p.click('#bMenu'); await has('menu'); await p.keyboard.press('Escape'); await has(''); await p.click('#bOpen'); await has('patterns'); await p.click(preset('Tamzara')); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
+    await p.click('.main .sign'); await has('metre'); await p.click('#picks button:nth-child(1)'); await p.keyboard.press('Escape'); await has(''); await p.click('.lane:nth-child(2) .pick'); await has('sounds'); await p.click('#sounds [data-snd=ding]'); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[1].snd), 'ding');
   },
   async touch({ b, url, errors }) {
     const c = await b.newContext({ viewport: { width: 390, height: 580 }, hasTouch: true, isMobile: true, locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForSelector(DRAWN); await p.waitForTimeout(200);
-    await p.tap('#bOpen'); await p.tap(preset(4)); await p.waitForTimeout(80);
+    await p.tap('#bOpen'); await p.tap(preset('Tresillo')); await p.waitForTimeout(80);
     const cdp = await c.newCDPSession(p), hits = () => p.evaluate(() => kolo.state.shapes[0].hits), at = async j => { const r = await (await p.$(`.lane:nth-child(1) .step:nth-child(${j + 1})`)).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height - 20 }; };
     const swipe = async (a, z) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [a] }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + (z.x - a.x) * i / 6, y: a.y + (z.y - a.y) * i / 6 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(150); };
     await swipe(await at(3), await at(5)); assert.equal(await hits(), '20000110');
@@ -249,13 +268,17 @@ const parts = {
     await p.tap('#bSound'); await p.tap('#sounds button:nth-child(5)'); assert.equal(await p.evaluate(() => kolo.state.shapes[0].snd), 'ding');
     await p.evaluate(() => document.querySelector('.lane:last-child .pick').click()); await p.tap('#bFine'); // the page scrolls there by itself, on a busy computer later than usual
     await p.waitForFunction(() => document.querySelector('.sel').getBoundingClientRect().bottom <= document.getElementById('panel').getBoundingClientRect().top + 1).catch(() => assert.fail('the chosen shape is not in sight'));
+    // a stroke of the count that is held makes its beat strong, and a mere tap does nothing
+    await p.tap('#bFine'); await p.tap('#bOpen'); await p.tap(preset('Tamzara')); await p.waitForTimeout(80); const stroke = p.locator('.lane:nth-child(1) .count:nth-child(4)'), groups = () => p.evaluate(() => kolo.state.shapes.map(s => s.metre.groups.join('+')).join());
+    await stroke.tap(); assert.equal(await groups(), '2+2+2+3,2+2+2+3'); const r = await stroke.boundingBox(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.x + r.width / 2, y: r.y + r.height / 2 }] });
+    await p.waitForFunction(() => kolo.state.shapes.every(s => s.metre.groups.join('+') === '3+2+2+2')); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); assert.equal(await groups(), '3+2+2+2,3+2+2+2');
   },
 };
 
 (async () => {
-  const server = http.createServer((q, r) => { const own = q.url.match(/^\/live\/((sw\.js|app\/[\w.-]+)?)$/);      // only under /live/ are the other files there, as on the real site
+  const server = http.createServer((q, r) => { const own = q.url.match(/^\/(?:live|kept)\/((sw\.js|app\/[\w.-]+)?)$/);      // only under /live/ and /kept/ are the other files there, as on the real site
     if (own?.[1]) { r.setHeader('content-type', { js: 'text/javascript', png: 'image/png' }[own[1].split('.').pop()] || 'application/manifest+json'); return r.end(fs.readFileSync(path.join(__dirname, '..', own[1]))); }
-    r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
+    r.setHeader('content-type', 'text/html'); if (q.url.startsWith('/kept/')) return kept.wait.then(() => r.end(page.replace(`</span> ${live}<`, `</span> ${kept.version}<`))); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
   // Chromium copes with all parts at once in one window. Other engines get two, each with one part at a time
   const windows = await Promise.all(Array.from({ length: chrome ? 1 : 2 }, () => browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}))), free = [...windows], queue = [], took = []; let bad = 0;
   // Without names all parts run but laws. A share, 1/3, 2/3 or 3/3, is every third of them: whatever parts there are, each is in one of the shares

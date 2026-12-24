@@ -7,10 +7,13 @@ The text under the newest version becomes its release on GitHub.
 - **The first press of Play is heard at once.** The sound is prepared while the page opens, and the button changes as it is pressed. In a fresh browser the first hit comes about 0.05 s after the press, up to now it was 0.14 s, and on a slow computer 0.2 s
 - **Stop never cuts a hit in two,** which was a quiet click now and then. After Stop the shapes finish their turn on the way home and the lit arch fades; up to now both stopped dead
 - **Shapes move evenly.** They went by the clock of the sound card, which ticks in steps; the unevenness is thirteen times smaller now
+- **The page opens at once.** On a new device Play is there first, in 0.3 s on a slow phone network where the screen was empty for a second, and if it is pressed before the rest has come, the pattern starts as soon as it is there. From the second visit on nothing is waited for: a slow or silent network cost up to three seconds
+- **A new version comes by itself** if nothing has been touched yet. Otherwise a dot at the menu tells of it, and *Update to …* in the menu brings it; the pattern stays
 - **Fine-tune and a new track open with much less work for the browser,** and so does the hint of *Steps*
 - **The hiss turns in flight on low arches too,** and still lands with its usual lean
 - A change made while the browser is busy no longer loses or doubles a hit. With *Speeding up*, a change of the metre no longer makes the pattern stumble, and a two-bar count-in keeps its tempo
-- The page is 15% lighter to load. How it works and what it can do has not changed
+- In Firefox 120 to 124 no button worked; now they do. In a MIDI file no hit can be swallowed by another a hair before it on a second track
+- The page is 14% lighter to load. How it works and what it can do has not changed
 
 ## 1.86
 

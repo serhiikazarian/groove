@@ -22,7 +22,7 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 
 - Work on a branch, and touch `main` only when the owner says to ship. A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was.
 - To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, run `node tools/guard.cjs ship`, then push the same commit to `main`, never with force. Not earlier, or everything is tested again. GitHub makes the tag and the release. Check that the live page is the new one.
-- The live page is `index.html` without its comments (`tools/slim.cjs`); the tests try that same page. So write a comment only on lines of its own or after six spaces at the end of a line, or it is sent along. To compare the live page with the branch, slim the branch first.
+- The live page is `index.html` without its comments and indents (`tools/slim.cjs`); the tests try that same page. So write a comment only on lines of its own or after six spaces at the end of a line, or it is sent along. To compare the live page with the branch, slim the branch first.
 - Notes alone (`*.md`) need no new version: the same page is published again and no release is made.
 
 ## Several sessions at once

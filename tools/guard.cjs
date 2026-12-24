@@ -6,7 +6,7 @@ const quiet=(...a)=>{try{return git(...a)}catch{return null}};
 
 const LOOK_BACK=8;      // releases whose changes must still be there
 const PAGE=['index.html','sw.js','app','font'];
-const CODE=['index.html','sw.js','test','tools','.github'];
+const CODE=['index.html','sw.js','app/old.js','test','tools','.github'];
 
 const ship=process.argv[2]==='ship',onMain=ship||process.env.GITHUB_REF==='refs/heads/main';
 if(ship)git('fetch','--quiet','--tags',...(git('rev-parse','--is-shallow-repository')==='true'?['--unshallow']:[]),'origin','+refs/heads/main:refs/remotes/origin/main');      // a cloud session has only the last commits at first

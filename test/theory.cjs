@@ -59,7 +59,7 @@ function mainly(shapes, own) {
   return rows.reduce((a, b) => LOW.indexOf(shapes[b].snd) < LOW.indexOf(shapes[a].snd) ? b : a);
 }
 
-/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, hint, written: the note in the hint }. Gives back what is broken, in words. */
+/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, bar: which bar is chosen, or -1 if that is not written, steps: how many it has, hint, written: the note in the hint }. Gives back what is broken, in words. */
 function broken(seen) {
   const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, lead: first0, shown: beside, note, number, counts, spots } = seen;
   // 1. A main metre rules, and it is the thud's. OURS, the owner's choice: without a thud no shape leads, and what the tempo has to count is what most play, or in a draw what the lowest sound does; bass is what a listener takes for the strong beat (Lerdahl and Jackendoff, Metrical Preference Rule 6)
@@ -77,7 +77,7 @@ function broken(seen) {
   const quarter = 60 / number / shown, beat = 60 / seen.bpm;
   shapes.forEach((s, i) => barsOf(s).forEach((b, q) => {
     const sign = signs[i][q]; if (!/\d$/.test(sign)) { law([1, 2, 4, 8, 16, 3].every(k => !whole(b.beats * k * 1.5) || !whole(b.beats * k)), `shape ${i + 1}, ${b.beats} beats, has no signature`); return; }
-    const times = b.beats * beat / (barLength(sign) * quarter); law(Math.round(times) >= 1 && near(times / Math.round(times), 1, .051 / number + 2e-3) && (!s.bars || true), `shape ${i + 1} lasts ${times.toFixed(3)} bars of ${sign}`);
+    const times = b.beats * beat / (barLength(sign) * quarter); law(Math.round(times) >= 1 && near(times / Math.round(times), 1, .051 / number + 2e-3), `shape ${i + 1} lasts ${times.toFixed(3)} bars of ${sign}`);
     // 5. Strong beats
     if (b.groups) law(grouped(sign, b.groups, seen.free), `${sign} is grouped ${b.groups.join('+')}`);
   }));
@@ -87,8 +87,9 @@ function broken(seen) {
   const scale = shapes.map((s, i) => s.hits.length > 1 && !Object.keys(s.nudge).length ? (spots[i].at(-1) - spots[i][0]) / timeOf(s, s.hits.length - 1) : NaN), most = Math.min(...scale.filter(v => v > 0));
   shapes.forEach((s, i) => { spots[i].forEach((x, j) => law(!scale[i] || near(x - spots[i][0], timeOf(s, j) * scale[i], .6), `step ${j + 1} of shape ${i + 1} stands beside its time`)); if (scale[i] > 0 && s.beats * most > Math.max(26, 7.2 * s.hits.length)) law(near(scale[i] / most, 1, .02), `shape ${i + 1} is drawn on another scale`); });
   // 8. The hint of the steps
-  if (seen.hint != null) { const e = hintWrong(seen.hint, barsOf(shapes[seen.sel])[seen.bar], signs[seen.sel][seen.bar], beat / quarter, seen.written); law(!e, e); }
-  if (seen.written && !seen.written.ratio) { const b = barsOf(shapes[seen.sel])[seen.bar], e = noteWrong(seen.written, b.beats * beat / quarter, b.n, signs[seen.sel][seen.bar], b.groups); law(!e, e); }
+  const mine = signs[seen.sel], said = barsOf(shapes[seen.sel]).map((b, q) => ({ b, q, sign: mine[q] })).filter(({ q, b, sign }) => seen.bar >= 0 ? q === seen.bar : b.n === seen.steps && beside[seen.sel].includes(sign));      // several bars like that all have the same hint
+  law(said.length && said.every(({ b }) => b.n === seen.steps), `${seen.steps} steps are not those of the chosen bar`);
+  for (const { b, sign } of said) { const e = hintWrong(seen.hint, b, sign, beat / quarter, seen.written) || (seen.written && !seen.written.ratio ? noteWrong(seen.written, b.beats * beat / quarter, b.n, sign, b.groups) : ''); law(!e, e); }
   return bad;
 }
 /** "5 eighth notes" must last as long as the bar has it; "3 steps to a half note" too. */

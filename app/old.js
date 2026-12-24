@@ -1,4 +1,4 @@
-/* For browsers from before the spring of 2024, such as an iPhone 8 or X, which end at iOS 16.7. Only they load this file. It teaches them what the page is written with: light-dark(), linear(), the unit lh and windows that open over the page (popover). */
+/* For browsers from before the spring of 2024, such as an iPhone 8 or X, which end at iOS 16.7. Only they load this file. It teaches them what the page is written with: light-dark(), linear(), color-mix(), the unit lh and windows that open over the page (popover). */
 {
   const old = !CSS.supports('selector(:popover-open)'), dark = matchMedia('(prefers-color-scheme: dark)');
   const sheets = [...document.querySelectorAll('style')].map(e => [e, e.textContent]).filter(([, css]) => css.includes('light-dark('));
@@ -6,6 +6,7 @@
     for (const [e, css] of sheets) {
       let t = css; if (!CSS.supports('color', 'light-dark(red, red)')) t = t.replace(/light-dark\((#\w+), (#\w+)\)/g, dark.matches ? '$2' : '$1');
       if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) t = t.replace(/\blinear\([^)]*\)/g, 'cubic-bezier(.3, 1.6, .5, 1)');
+      if (!CSS.supports('color', 'color-mix(in srgb, red, red)')) t = t.replace(/color-mix\(in srgb, (var\([^()]*\))(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '$1');      // only the first of the two colours
       if (!CSS.supports('height', '1lh')) t = t.replace('1lh', '16px');      // the digits of a signature
       if (old) t = t.replace(/:popover-open/g, '.popover-open') + '[popover]{z-index:9}#toast{z-index:10}[popover]:not(.popover-open){display:none}:where(.popover-open){display:block}';
       e.textContent = t;
