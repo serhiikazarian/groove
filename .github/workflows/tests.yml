@@ -81,6 +81,7 @@ jobs:
       - run: node test/browser.test.cjs ${{ matrix.part }}      # laws: the laws of music, in what is seen and heard after any actions
         env:
           ENGINE: ${{ matrix.engine }}
+          HOME: /root      # without it Firefox does not start here
 
   # What is on main goes live once the guard and every test have passed. Until the owner sets Settings > Pages > Source to "GitHub Actions", GitHub publishes main by itself and this does nothing
   publish:
