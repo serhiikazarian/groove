@@ -4,6 +4,11 @@ The text under the newest version becomes its release on GitHub.
 
 ## 1.89
 
+- **A time signature says how the bar really goes.** Six eighths in twos are three quarters, so they are written 3/4, no longer 6/8; likewise 8/8 in twos is 4/4, 10/8 is 5/4 and 6/4 is 3/2. Every hit sounds when it did, and saved rhythms and links too: only the signature changes, and with it the note and number of the tempo
+- **12/8 goes like 4/4:** its third beat is stronger than the second and the fourth, in the strokes and in the count-in. A thud on 1 and 3 of 4/4 comes to 1 and 7 of 12/8, no longer to all four beats, and so does the thud of a new track. A thud on all four stays on all four
+- **What is left of a pulled track is a bar of its own,** once it is longer than one beat, or than one count where the beats are unequal: a 7/16 pulled to seventeen sixteenths is 7/16, 7/16, 3/16 instead of 7/16 and 10/16. Up to one beat still joins the last bar, so 4/4 and a sixteenth stay 17/16
+- **Twentieths go in whole beats:** 5/20 is written 1/4, 10/20 is 2/4, 15/20 is 3/4, and a longer bar of them is grouped alike however it was made
+- 14/8 chosen in the window begins with two threes, as 8/8 and 10/8 do. In twos it would be 7/4
 - **The page opens whole, in one frame.** Until everything is there only the ground is seen, on a slow network too. In 1.88 the lower panel with Play could still come first, and a browser that kept 1.87 showed its lone Play once more before the new version took its place
 - **A new version takes the place of the old one without a flash:** the old picture stays until the new one is whole
 - **It opens a little sooner,** by about a sixth, for nothing is laid out before it can be seen. And it opens in any case: without its typeface, without storage, and even if its script fails
