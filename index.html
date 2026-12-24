@@ -116,13 +116,13 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .pick > b { font-weight: 600; font-size: 17px; line-height: 22px; }
 /* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
-.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 55px; height: 28px; box-shadow: inset 0 1px 0 light-dark(#ffffffe6, #ffffff1a), 0 1px 2px light-dark(#2822182e, #00000099); }
+.signs .sign { --grow: 1 !important; position: absolute; top: var(--air); left: var(--x); width: 55px; height: 28px; box-shadow: inset 0 1px 0 light-dark(#ffffffe6, #ffffff1a), 0 1px 2px light-dark(#2822182e, #00000099); }
 .signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 48.5px); }
 .signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
 .signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
 .signs b { height: 1lh; } .signs .metre b { width: 23px; margin-block: .4px -.4px; } .signs b span { position: absolute; inset: 0; transform-origin: 50% 50% -5px; }
-@media (min-width: 761px) { .signs .metre { scale: .69; } #lanes:not(.roomy) .sign { top: 3px; } #lanes:not(.roomy) .mute { --grow: 1.03; } }
+@media (min-width: 761px) { .signs .metre { scale: .69; } #lanes:not(.roomy) .mute { --grow: 1.03; } }
 /* 4/20 */
 .leaf { position: absolute; left: calc(100% - 21px); top: -11px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
 @keyframes peek { 0% { transform: translate(-19px, 22px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
@@ -1112,7 +1112,7 @@ function edit(key, fn) {
 }
 /** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
 function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
-function changed() { const old = lanes.map(l => l.id), were = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); remember(); paint(); moveFrom(old); layout(); stirUp(were); }
+function changed() { const were = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); remember(); paint(); moveFrom(were); layout(); stirUp(were); }
 /* The thud, or without one any shape, may only be passing through other metres: its end is pulled. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. The signatures and the tempo go along, by what letting go would give (`ahead`). Then `free` lets the new main metre be chosen, once. */
 let held = null; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held ? tied(S.shapes) : S.shapes, topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
 function hold(row, shapes) { if (!held && shapes.length > 1 && [row, -1].includes(leadOf(shapes))) held = { shapes }; }
@@ -1257,7 +1257,7 @@ function tap(at) {
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
 const TOP = 16, PAD = 32, ROOM = 50, KNOB = 20, LOW = 84;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is; the lowest track on a wide page: any higher, and all is in the window without scrolling
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, foot, laneAt, deep = 0, laneH, headH, size, crest, rise, wait, tall, lanes = [], floors = [], moving = null, colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
+let w, x0, x1, ppb, foot, laneAt, deep = 0, laneH, headH, size, crest, rise, wait, tall, air, lanes = [], floors = [], moving = null, colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'halo'], box = document.createElement('div');
@@ -1299,9 +1299,9 @@ function layout() {
 }
 /** Gives every track its place and height. */
 function arrange() {
-  const narrow = slim, n = S.shapes.length, box = $('lanes'); laneH = rising ? mixed(rising.shut, rising.open, rising.p) : laneAt; tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
+  const narrow = slim, n = S.shapes.length, box = $('lanes'); laneH = rising ? mixed(rising.shut, rising.open, rising.p) : laneAt; tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1); air = narrow ? 0 : clamp((laneH - 80) / 4, 1, 6);      // how much further than need be the signature and the count stand from the line above
   size = clamp((laneH - headH) * .26, 22, 48); crest = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
-  floors = S.shapes.map((_, i) => ({ top: mix(moving?.was[i].top, TOP + i * laneH), high: mix(moving?.was[i].high, laneH) })); tall = mix(moving?.tall, tall); size = mix(moving?.size, size);
+  floors = S.shapes.map((_, i) => ({ top: mix(moving?.was[i].top, TOP + i * laneH), high: mix(moving?.was[i].high, laneH) })); tall = mix(moving?.tall, tall); size = mix(moving?.size, size); air = Math.round(mix(moving?.air, air)); box.style.setProperty('--air', air + Math.round(clamp((laneH - 76) / 4, 3, 6)) + 'px');
   place(); box.classList.toggle('roomy', laneH >= 100); placeCounts();
   const h = TOP + n * laneH; board.style.height = mix(moving?.deep, h) + 'px'; let end = TOP; box.style.gridTemplateRows = moving ? floors.map(f => -end + (end = f.top + f.high) + 'px').join(' ') : ''; end = TOP;
   floors.forEach((f, i) => { const e = box.children[i], late = moving?.row === i; e.style.marginTop = moving ? f.top - end + 'px' : ''; end = f.top + f.high; if (late) e.style.setProperty('--in', grownBy(i)); e.classList.toggle('late', late); });
@@ -1310,18 +1310,18 @@ function arrange() {
 /** The canvases get their new size right before they are drawn on, and only once for a movement: throwing them away is slow. */
 function resize() { fit(under, R, w, deep); const dpr = fit(over, G, w, deep); deep = 0; if (dpr !== sharp) { sharp = dpr; drawIcons(); } }
 /* When a shape comes or goes, the others get another height, and their arches too. `moving` is the way there: `was` is where every strip was, `row` the new one, which opens from nothing. Any other change of the number of shapes, as with a ready pattern, is there at once. */
-const mixed = (from, to, p) => from + (to - from) * p, mix = (from, to) => moving ? mixed(from, to, moving.p) : to, idOf = s => s.snd + s.hits + s.beats;
+const mixed = (from, to, p) => from + (to - from) * p, mix = (from, to) => moving ? mixed(from, to, moving.p) : to, idOf = s => ({ id: s.snd + s.hits + s.beats, all: JSON.stringify(s) });
 function moveFrom(old) {
   const now = S.shapes.map(idOf), d = now.length - old.length;
   if (!d) return;
   moving = null;
   if (Math.abs(d) > 1 || !/^(add|remove|$)/.test(lastKey) || calm.matches || rising || isOpen || soundsOpen()) return;
-  // the one that came or went is where the two lists part, and after it they must be the same
-  const [more, less] = d > 0 ? [now, old] : [old, now], r = more.findIndex((id, i) => id !== less[i]);
-  if (less.some((id, i) => i >= r && id !== more[i + 1])) return;
+  // the one that came or went is that without which the two lists are the same. Of several that look alike it is the one that leaves the others unchanged in everything, and then the chosen one
+  const [more, less, mine] = d > 0 ? [now, old, sel] : [old, now, plucked.row], same = (r, key) => less.filter((s, i) => s[key] === more[i + (i >= r)][key]).length;
+  const [r] = more.map((_, r) => r).filter(r => same(r, 'id') === less.length).sort((a, b) => same(b, 'all') - same(a, 'all') || (b === mine) - (a === mine)); if (r == null) return;
   const last = floors.at(-1), deep = last.top + last.high, was = [...floors];
   if (d > 0) was.splice(r, 0, { top: was[r]?.top ?? deep, high: 0 }); else was.splice(r, 1);
-  moving = { p: 0, was, row: d > 0 ? r : -1, deep, tall, size, rise, wait };
+  moving = { p: 0, was, row: d > 0 ? r : -1, deep, tall, air, size, rise, wait };
   if (plucked.row >= r) plucked.row = d < 0 && plucked.row === r ? -1 : plucked.row + d;
 }
 function moveOn(now) { const t = clamp((now - (moving.at ??= now)) / RISE, 0, 1), last = moving.row === S.shapes.length - 1; moving.p = smooth(t); if (t === 1) moving = null; if (t === 1 || board.clientWidth !== w) layout(); else arrange(); if (last && (slim || laneAt <= LOW)) seeChosen(true); }
@@ -1343,7 +1343,7 @@ function place() {
     lane.again = glide('again' + row, !S.shapes[row].walk && lane.T < L - 1e-6 ? 1 : 0);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(36 * tall) - 18; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; lane.id = idOf(s); });
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(36 * tall) - 18 + air; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; Object.assign(lane, idOf(s)); });
   // a number that stands already, at the same place, over a shape above is not written again; its stroke stays
   lanes.forEach(({ scale }, row) => scale?.forEach(c => { if (lanes.slice(0, row).some(a => a.scale?.some(d => d.shown && d.n === c.n && Math.abs(d.x - c.x) < 1))) c.shown = false; }));
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3);
@@ -1351,7 +1351,7 @@ function place() {
   placeEnds();
   if (lanes.some((lane, row) => row && lane.counted)) rise -= narrow ? 16 : clamp((laneH - 76) / 3, 0, 14);      // the count of a lower shape needs room above its arches
   const far = lanes.map(({ T, more }, row) => longestJump(S.shapes[row], more)); wait = glide('wait', Math.max(...far) || 1);
-  lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - Math.max(lane.y + 16, lane.tags.length && 33) - size * SIZE[s.snd] / 2; if (lane.counted || lane.tags.length) rise = Math.min(rise, Math.max(9, room / Math.min(1, far[row] / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
+  lanes.forEach((lane, row) => { const s = S.shapes[row], room = laneH - PAD - Math.max(lane.y + 16, lane.tags.length && 33 + air) - size * SIZE[s.snd] / 2; if (lane.counted || lane.tags.length) rise = Math.min(rise, Math.max(9, room / Math.min(1, far[row] / wait || 1) ** .5)); });      // the strokes stand above the arches, never on them
   rise = mix(moving?.rise, glide('rise', rise)); wait = mix(moving?.wait, wait); drawn = '';
 }
 /** The main metre stands beside the shape that leads it, the thud, and changes for all that share it. Which signatures are seen is in HANDOFF.md, "The main metre stands". */

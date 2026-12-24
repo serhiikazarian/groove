@@ -4,7 +4,7 @@
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
 const page = require('../tools/slim.cjs').slim(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'));      // as it is sent
-const named = [...page.matchAll(/^ +\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]), preset = name => { assert(named.includes(name), 'no pattern ' + name); return `#presets .card:nth-child(${named.indexOf(name) + 2}) button`; };      // the first card is "Surprise me"
+const named = [...page.matchAll(/^ *\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]), preset = name => { assert(named.includes(name), 'no pattern ' + name); return `#presets .card:nth-child(${named.indexOf(name) + 2}) button`; };      // the first card is "Surprise me"
 
 const live = page.match(/id="version">.*? ([\d.]+)</)[1], kept = { version: live, wait: Promise.resolve() };      // what the site under /kept/ has, and when it answers
 const DRAWN = 'html.ready .step';      // the steps come with the first picture, a moment after the page is ready: a press before that finds nothing
@@ -78,6 +78,21 @@ const parts = {
   async sleep({ p, wait }) {
     await p.click('#play'); await wait(300); await p.evaluate(() => kolo.context.suspend()); assert.equal(await p.evaluate(() => kolo.context.state), 'suspended');
     await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForFunction(() => kolo.context.state === 'running');
+  },
+  /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */
+  async tracks({ b, url, errors }) {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); const row = (snd, hits, vol) => ({ snd, hits, vol, beats: 4 });
+    await p.addInitScript(s => localStorage.setItem('kolo.now', s), JSON.stringify({ bpm: 100, shapes: [row('knock', '2111', 80), row('knock', '2111', 30), row('tick', '211', 80), row('ding', '2', 80)] })); await p.goto(url); await p.waitForSelector(DRAWN);
+    // what every strip is like right after the press, in every picture on the way, and at rest. `was` are the rows as they stood before, by their new numbers; -1 is the one that opens
+    const go = async (id, choose, was) => { const bad = await p.evaluate(async ([id, choose, was]) => {
+      const see = () => { const top = document.getElementById('lanes').getBoundingClientRect().top; return [...document.querySelectorAll('.lane')].map(e => { const r = e.getBoundingClientRect(); return [r.top - top, r.height]; }); }, near = (a, b) => Math.abs(a - b) < 1.5, wait = () => new Promise(done => requestAnimationFrame(done));
+      if (choose != null) document.querySelectorAll('.lane .pick')[choose].click(); document.querySelectorAll('[popover]').forEach(e => e.matches(':popover-open') && e.hidePopover()); await wait();
+      const before = see(); document.getElementById(id).click(); const all = [see()], still = () => all.length > 9 && String(all.at(-1)) === String(all.at(-9)); while (!still()) { await wait(); all.push(see()); }
+      const end = all.at(-1), high = end[0][1]; if (end.length !== was.length) return `${end.length} rows`; if (!end.every(([t, h], i) => near(h, high) && near(t, i * high))) return 'not at their places in the end: ' + end;
+      for (const [i, w] of was.entries()) { if (w < 0 ? all[0][i][1] > 3 : !near(all[0][i][0], before[w][0])) return `row ${i + 1} starts from ${all[0][i]}`; for (const k of [0, 1]) { const way = all.map(a => a[i][k]), to = Math.sign(way.at(-1) - way[0]); if (way.some((v, j) => j && (v - way[j - 1]) * to < -1.5)) return `row ${i + 1} goes to and fro`; } }
+    }, [id, choose, was]); assert(!bad, `${id} ${was}: ${bad}`); };
+    // the first free sound is the thud, so what is copied or added goes on top
+    await go('bRemove', 0, [1, 2, 3]); await go('bUndo', null, [-1, 0, 1, 2]); await go('bRemove', 1, [0, 2, 3]); await go('bUndo', null, [0, -1, 1, 2]); await go('bCopy', 2, [-1, 0, 1, 2, 3]); await go('bUndo', null, [1, 2, 3, 4]); await go('bRemove', 3, [0, 1, 2]); await go('bAdd', null, [-1, 0, 1, 2]);
   },
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
   async edit({ p, state, hits, use, at, wait, choose }) {
@@ -232,7 +247,8 @@ const parts = {
   },
   async phone(own) { await parts.fit({ ...own, sizes: [[390, 844]] }); },
   /** Where there is least room: a narrow window of a computer and the smallest phone. */
-  async narrow(own) { await parts.fit({ ...own, sizes: [[768, 620], [360, 740]] }); },
+  async narrow(own) { await parts.fit({ ...own, sizes: [[768, 620]] }); },
+  async small(own) { await parts.fit({ ...own, sizes: [[360, 740]] }); },
   /** After one visit the page opens at once, without a network too, and a shared link as well. A newer version takes its place by itself only while nothing has been touched; later it waits in the menu, and nothing is lost. */
   async offline({ b, url, errors }) {
     const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(), site = url + 'kept/', version = v => p.waitForFunction(v => document.getElementById('version').textContent.endsWith(' ' + v) && document.querySelector('html.ready .step'), v); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(site); await p.waitForSelector(DRAWN);

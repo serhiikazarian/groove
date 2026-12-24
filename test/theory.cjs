@@ -59,7 +59,7 @@ function mainly(shapes, own) {
   return rows.reduce((a, b) => LOW.indexOf(shapes[b].snd) < LOW.indexOf(shapes[a].snd) ? b : a);
 }
 
-/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, bar: which bar is chosen, or -1 if that is not written, steps: how many it has, hint, written: the note in the hint }. Gives back what is broken, in words. */
+/** What stands on the page, held to the laws. `seen` is { bpm, shapes, sel, top: the signatures of the shape that leads, signs: those of each shape, lead: that shape, or -1, shown: the signatures that stand beside each, note, number: the tempo, counts: the strokes of each shape, spots: where its steps stand, bar: which bar is chosen, or -1 if that is not written, steps: how many it has, light: which signatures are light, hint, written: the note in the hint }. Gives back what is broken, in words. */
 function broken(seen) {
   const bad = [], law = (ok, text) => { if (!ok) bad.push(text); }, { shapes, top, signs, lead: first0, shown: beside, note, number, counts, spots } = seen;
   // 1. A main metre rules, and it is the thud's. OURS, the owner's choice: without a thud no shape leads, and what the tempo has to count is what most play, or in a draw what the lowest sound does; bass is what a listener takes for the strong beat (Lerdahl and Jackendoff, Metrical Preference Rule 6)
@@ -89,6 +89,7 @@ function broken(seen) {
   // 8. The hint of the steps
   const mine = signs[seen.sel], said = barsOf(shapes[seen.sel]).map((b, q) => ({ b, q, sign: mine[q] })).filter(({ q, b, sign }) => seen.bar >= 0 ? q === seen.bar : b.n === seen.steps && beside[seen.sel].includes(sign));      // several bars like that all have the same hint
   law(said.length && said.every(({ b }) => b.n === seen.steps), `${seen.steps} steps are not those of the chosen bar`);
+  law(seen.light.length === 1 && seen.light[0][0] === seen.sel && (seen.bar < 0 || seen.light[0][1] === seen.bar), `light signatures at ${JSON.stringify(seen.light)}, chosen is shape ${seen.sel + 1}, bar ${seen.bar + 1}`);
   for (const { b, sign } of said) { const e = hintWrong(seen.hint, b, sign, beat / quarter, seen.written) || (seen.written && !seen.written.ratio ? noteWrong(seen.written, b.beats * beat / quarter, b.n, sign, b.groups) : ''); law(!e, e); }
   return bad;
 }
