@@ -6,7 +6,7 @@
 
    What keeps the parts apart is checked every time, and the page is not built if one of these does not hold:
    - the folders stand one above another, in the order of FOLDERS, and a file takes only from its own folder and from those before it, never in a circle;
-   - every name that another file has is taken openly, and what is taken is used;
+   - every name that another file gives is taken openly, and what is taken is used;
    - no two files have the same name for two things: it once took the place of another without a word, and Even out wiped the hits;
    - only the file that has a name gives it another value. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
