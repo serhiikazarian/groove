@@ -56,7 +56,7 @@ jobs:
       - run: node test/core.test.cjs
       - run: node test/theory.test.cjs      # the laws of music: a release that breaks one stays out
 
-  # Chromium is Chrome and Edge, webkit is Safari. Safari's engine is slow, so its tests go on four computers at once: the parts in three shares, and the laws of music
+  # Chromium is Chrome and Edge, webkit is Safari, firefox is itself. Safari's engine is slow, so its tests go on four computers at once: the parts in three shares, and the laws of music
   browser:
     needs: passed
     if: ${{ !cancelled() && needs.passed.outputs.already != 'yes' }}
@@ -70,8 +70,9 @@ jobs:
           - { engine: webkit, part: 2/3 }
           - { engine: webkit, part: 3/3 }
           - { engine: webkit, part: laws }
+          - { engine: firefox, part: '' }
     runs-on: ubuntu-latest
-    # Both engines and all they need are already in it: Ubuntu's download server is at times so slow that installing them takes over ten minutes
+    # All three engines and what they need are already in it: Ubuntu's download server is at times so slow that installing them takes over ten minutes
     container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 15
     steps:
