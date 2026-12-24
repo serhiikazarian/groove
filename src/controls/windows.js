@@ -7,6 +7,8 @@ import { hideMetre } from './metre-window.js';
 /* A press anywhere outside an open window closes it and does nothing else, so that no hit is changed by the way. Only Play also plays, and on a wide page the name of another shape opens its sounds. */
 let onlyCloses = false;
 listen(window, 'pointerdown', e => {
+  const typed = document.activeElement;
+  if (typed?.matches('.stepper input') && e.target !== typed) typed.blur();      // a typed number counts without Enter, and before the press does anything
   const open = openWindow();
   onlyCloses = !!open && !open.contains(e.target);
   if (!onlyCloses) return;

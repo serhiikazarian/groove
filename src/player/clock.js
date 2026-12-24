@@ -1,5 +1,5 @@
 /* Beats and seconds. Sound goes by the clock of the sound card, and the picture by one of its own, led by it. */
-import { ctx } from './loudspeaker.js';
+import { ctx, rousedAt } from './loudspeaker.js';
 
 /** { time, beat, bpm }: from this time and beat on that tempo is played. The last one goes on for ever. */
 export const anchors = [];
@@ -33,8 +33,10 @@ export function audible(now = performance.now()) {
 const SOON = .25;      // seconds in which most of a small correction is made; further behind than that the picture leaps after the sound
 /** `firstAt` is when the first beat sounds; `lastShown` what the last picture showed, once the first beat has begun: { time, at: when that was by the page }. */
 let firstAt = 0, lastShown = null;
-/** Seconds that the first beat waits at most for a loudspeaker to say how late it is. One that has not said it by then never does, and is not waited for again. */
+/** Seconds after it was roused that a loudspeaker is waited for at most to say how late it is. One that has not said it by then never does, and is not waited for again. */
 let patience = .2;
+/** When the first beat may be shown. */
+const showsAt = () => isDelayKnown() ? firstAt : Math.max(firstAt, rousedAt + patience);
 export function resetPictureClock(time) {
   apart = lastShown = null;
   firstAt = time;
@@ -42,7 +44,7 @@ export function resetPictureClock(time) {
 /** What the picture shows, in seconds of the sound clock. Without `now`, the time of a picture, it only tells. */
 export function audibleOnward(now) {
   const at = now ?? performance.now(), heard = audible(at);
-  if (!lastShown && (heard < firstAt || !isDelayKnown() && heard < firstAt + patience)) return Math.min(heard, firstAt - 1e-6);
+  if (!lastShown && heard < showsAt()) return Math.min(heard, firstAt - 1e-6);
   const time = lastShown ? following(heard, at) : isDelayKnown() ? heard : firstAt;
   if (now != null) {
     lastShown = { time, at };
@@ -58,4 +60,4 @@ function following(heard, at) {
   return onward + Math.sign(off) * Math.min(Math.abs(off) * (1 - Math.exp(-gone / SOON)), most * gone);
 }
 /** How many seconds the picture still waits on the floor for the first beat, 0 once that has begun. */
-export const untilFirst = now => lastShown ? 0 : Math.max(0, firstAt + (isDelayKnown() ? 0 : patience) - audible(now));
+export const untilFirst = now => lastShown ? 0 : Math.max(0, showsAt() - audible(now));

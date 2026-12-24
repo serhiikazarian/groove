@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.95
+
+- **Play answers at once.** The mouse starts and stops the track as the button goes down; up to now the page waited until it came up again, some 0.08 s. The first beat stands 0.03 s ahead instead of 0.05, on a slow computer still 0.05, and a mouse coming near Play wakes the sound beforehand where the browser allows it. From the press to the first movement it takes about 0.07 s here, up to now 0.18. What the loudspeaker needs by itself, more over Bluetooth, comes on top as before
+- **The knock is heard beside the thud,** which makes room for it for a moment. The tick and the ding are a little quieter
+- **Loud beats are no longer cut off,** not even with six of the loudest shapes at once, live and in the WAV file
+- **A typed number counts without Enter.** A metre, tempo or number of steps stays when one presses elsewhere or leaves with Tab. Escape drops it
+- **If the sound tears because the computer cannot keep up,** the page takes a larger reserve after Stop and remembers it there. Play then comes a little later on that computer only. Chrome and Edge tell of it from version 146, other browsers do not
+- In Firefox the very first hit is as loud as the others
+
 ## 1.94
 
 - **No stray sound before the track begins.** The browser says the sound is ready while the loudspeaker is still waking, at the first Play and in Chrome also after half a minute of silence. A second press at that moment let the first beat out by itself, after Stop or right before the track. Now Play wakes the loudspeaker first and begins once it really runs
@@ -73,25 +82,15 @@ The text under the newest version becomes its release on GitHub. Here the last r
 
 ## 1.87
 
-- **The first press of Play is heard at once.** The sound is prepared while the page opens, and the button changes as it is pressed. In a fresh browser the first hit comes about 0.05 s after the press, up to now it was 0.14 s, and on a slow computer 0.2 s
-- **Stop never cuts a hit in two,** which was a quiet click now and then. After Stop the shapes finish their turn on the way home and the lit arch fades; up to now both stopped dead
-- **Shapes move evenly.** They went by the clock of the sound card, which ticks in steps; the unevenness is thirteen times smaller now
-- **The page opens at once.** On a new device Play is there first, in 0.3 s on a slow phone network where the screen was empty for a second, and if it is pressed before the rest has come, the pattern starts as soon as it is there. From the second visit on nothing is waited for: a slow or silent network cost up to three seconds
-- **A new version comes by itself** if nothing has been touched yet. Otherwise a dot at the menu tells of it, and *Update to …* in the menu brings it; the pattern stays
-- **Fine-tune and a new track open with much less work for the browser,** and so does the hint of *Steps*
-- **More air under the line between two tracks:** the time signature stands as far below it as the name does above. Of two tracks that look alike, the right one closes when it is removed
-- **The hiss turns in flight on low arches too,** and still lands with its usual lean
-- A change made while the browser is busy no longer loses or doubles a hit. With *Speeding up*, a change of the metre no longer makes the pattern stumble, and a two-bar count-in keeps its tempo
-- In Firefox 120 to 124 no button worked; now they do. In a MIDI file no hit can be swallowed by another a hair before it on a second track
-- The page is 14% lighter to load. How it works and what it can do has not changed
+The first Play is heard at once, Stop cuts no hit in two, the kept page opens without waiting for the network, and a new version is offered in the menu.
 
 ## 1.86
 
-- **A new shape comes out smoothly.** Its track opens little by little, and the others make room for it at the same pace. Up to now they all became lower at once, and their arches could suddenly be half as high. The same goes for a copy, for *Remove* and for Undo of these. Hits, time signatures and tempo were never changed by it
+A track opens and closes gradually, and the others make room for it at the same pace.
 
 ## 1.85
 
-- **The plus of *Add a shape* stands further left,** under the speakers and next to its words, as high as the names above it. On a phone nothing changes
+The plus of *Add a shape* stands under the speakers, next to its words.
 
 ## 1.84
 

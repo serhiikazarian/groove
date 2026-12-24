@@ -4,11 +4,14 @@ import { hitsBetween } from '../music/time.js';
 import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/main-metre.js';
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
-import { book, cancel, ctx, letRing, soundReady } from './loudspeaker.js';
+import { book, cancel, countTears, ctx, letRing, mendSoon, slowest, soundReady } from './loudspeaker.js';
 import { anchors, audible, audibleOnward, beatAt, resetPictureClock, timeOf, untilFirst } from './clock.js';
 import { goalBpm, pace } from './pace.js';
 
-const LEAD = .05;      // seconds from Play to the first beat
+/** Whether the first beat has once been booked at the last moment. */
+let wasTight = false;
+/** Seconds from Play to the first beat. The sound card takes what is booked in bites, of 10 ms for most, and two of them are enough to book the first beat in time. A slow computer gets more. */
+const lead = () => wasTight || slowest > 100 ? .05 : Math.min(.05, .01 + 2 * (ctx.baseLatency || .02));
 const SURE = .03;      // seconds: what is due sooner may have begun already, so it is left alone
 const LATE = .25;      // seconds after which a hit that has sounded is no longer worth showing
 
@@ -119,11 +122,14 @@ export function begin() {
   seen = [];
   counted = practice.countIn;
   head = origin = -counted * barsIn(ruler())[0];
-  const begins = ctx.currentTime + LEAD;
+  const begins = ctx.currentTime + lead();
   resetPictureClock(begins);
+  countTears();
   anchors.splice(0, anchors.length, { time: begins, beat: head, bpm: pattern.bpm });
   climbOn(pattern.bpm);
   playing = true;
+  pump(.1);      // the first beat of all shapes before anything else, so that it is in time
+  wasTight ||= ctx.currentTime > begins - .005;
   pump(2);      // enough to cover the drawing and the start of the timer, both slow on a phone
   stopTicker = ticker();
 }
@@ -133,6 +139,7 @@ export function halt() {
   playing = false;
   stopTicker();
   seen = [];
+  mendSoon();
 }
 
 let tickerUrl;

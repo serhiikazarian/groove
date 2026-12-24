@@ -46,6 +46,7 @@ function clockByHand(time) {
   ConstantSourceNode.prototype.start = () => (isRoused = true);
   ConstantSourceNode.prototype.stop = () => {};
   Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => time() - (isRoused ? 0 : 0.1) });
+  Object.defineProperty(AudioContext.prototype, 'baseLatency', { get: () => 0.02 }); // then the first beat comes 0.05 s after Play on every computer
 }
 /** Before the page: the clock is set by hand, and everything booked is written down. */
 function clock() {

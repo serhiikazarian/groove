@@ -1,7 +1,7 @@
 /* Runs in the head of the page, before anything is shown, and in every browser, so it is written in the old way.
    `sound` wakes the sound, which a browser allows only in the press itself. */
 var early = {
-  make: function () { return early.ctx = early.ctx || new (window.AudioContext || webkitAudioContext)({ latencyHint: 'interactive' }); },
+  make: function (hint) { return early.ctx = early.ctx || new (window.AudioContext || webkitAudioContext)({ latencyHint: hint }); },
   sound: function () {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';

@@ -290,6 +290,183 @@ const parts = {
     }
     await c.close();
   },
+  /** A typed number counts without Enter: with a press anywhere else, which still does nothing but close the window, with Tab and with the same signature. Escape drops it, and what cannot be goes back. */
+  async typed({ p, state, use }) {
+    await use('Triplet');
+    await p.setViewportSize({ width: 1280, height: 800 });
+    const sign = '.lane:nth-child(1) .sign',
+      reads = async () => (await p.innerText(sign)).replace(/\s+/g, '/'),
+      board = async () => JSON.stringify((await state()).shapes),
+      open = async (top, bottom) => {
+        await p.click(sign);
+        await p.fill('#nTopIn', top);
+        if (bottom) await p.fill('#nBottomIn', bottom);
+      },
+      first = await board(),
+      was = await reads();
+    await open('3', '3');
+    await p.mouse.click(640, 8);
+    assert(!(await p.isVisible('#metre')));
+    const three = await board();
+    assert.notEqual(three, first, 'kept');
+    assert.equal((await state()).shapes[0].beats, 4);
+    for (let i = 0; i < 2 && (await board()) !== first; i++) await p.click('#bUndo'); // two numbers, typed slowly, are two steps
+    assert.equal(await board(), first, 'Undo');
+    await open('5');
+    await p.click('.lane:nth-child(1) .step:nth-child(2)');
+    const five = await board();
+    assert.equal((await state()).shapes[0].beats, 5);
+    await p.click('#bUndo');
+    assert.equal(await board(), first, 'the press sets no hit');
+    await open('5');
+    await p.click(sign);
+    assert.equal(await board(), five, 'the same signature again');
+    await p.click('#bUndo');
+    await open('5');
+    await p.keyboard.press('Tab');
+    await p.keyboard.press('Escape');
+    assert.equal(await board(), five, 'Tab');
+    await p.click('#bUndo');
+    await open('5');
+    await p.keyboard.press('Escape');
+    assert.equal(await board(), first, 'Escape');
+    for (const nothing of ['', 'x', await p.inputValue('#nTopIn')]) {
+      await open(nothing);
+      await p.mouse.click(640, 8);
+      assert.equal(await board(), first, `“${nothing}”`);
+    }
+    assert.equal(await reads(), was);
+    await p.fill('#nBpmIn', '97');
+    await p.click('#play');
+    assert.equal((await state()).bpm, 97, 'the tempo, with a press of Play');
+    await p.click('#play');
+    await p.fill('#nStepsIn', '7');
+    await p.click('.lane:nth-child(2) .pick');
+    assert.deepEqual(
+      (await state()).shapes.map(s => s.hits.length),
+      [7, ...JSON.parse(first).slice(1).map(s => s.hits.length)],
+      'steps, of the shape they were typed for'
+    );
+  },
+  /** Where the sound tears while it plays, it is made anew after Stop with a larger reserve, once and then once more, and the browser remembers it. A few tears, or those outside of playing, change nothing. The picture starts with the new sound as with the old. */
+  async torn({ b, url, errors }) {
+    const { c, p } = await freshPage(b, errors);
+    await p.addInitScript(() => {
+      window.__torn = 0;
+      window.__made = [];
+      // the time in which the last hit dies away passes by hand
+      const { setTimeout, clearTimeout } = window,
+        MINE = 1e9;
+      window.setTimeout = (f, ms, ...a) => (ms === 1500 ? ((window.__mend = f), MINE) : setTimeout(f, ms, ...a));
+      window.clearTimeout = id => (id === MINE ? (window.__mend = null) : clearTimeout(id));
+      window.AudioContext = class extends AudioContext {
+        constructor(o) {
+          super(o);
+          __made.push(o.latencyHint);
+        }
+        get playbackStats() {
+          return { underrunEvents: __torn };
+        }
+      };
+      const { start } = AudioBufferSourceNode.prototype;
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        window.__booked = 1;
+        return start.apply(this, a);
+      };
+      clockByHand(() => performance.now() / 1000);
+      Object.defineProperty(BaseAudioContext.prototype, 'state', { get: () => 'running' });
+    });
+    const open = async () => {
+        await p.goto(url);
+        await p.waitForSelector(DRAWN);
+        await p.waitForFunction(() => kolo.context);
+      },
+      play = async tears => {
+        await p.evaluate(() => (window.__booked = 0));
+        await p.click('#play');
+        await p.waitForFunction(() => __booked);
+        await p.evaluate(n => (__torn += n), tears);
+        await p.click('#play');
+      },
+      made = () => p.evaluate(() => __made.join()),
+      after = async want => {
+        await p.evaluate(() => window.__mend?.());
+        assert.equal(await made(), want);
+      };
+    await open();
+    await play(5);
+    await p.evaluate(() => (__torn += 50));
+    await play(5);
+    await after('interactive');
+    await play(50);
+    await play(0); // pressed again at once, it plays on with the old one
+    await after('interactive');
+    await play(50);
+    await after('interactive,playback');
+    await play(50);
+    await after('interactive,playback,0.05');
+    await play(50);
+    await after('interactive,playback,0.05');
+    await open();
+    assert.equal(await made(), '0.05', 'remembered');
+    await c.close();
+  },
+  /** One press of Play is one press, however it is made: a mouse plays as it goes down, a finger as it is lifted, a key once however long it is held. The right button, and a finger that only scrolls, do nothing. */
+  async press({ b, url, errors }) {
+    const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 700 }, hasTouch: true, locale: 'en-US' });
+    // the sound is awake at once, also where there is no sound card
+    await p.addInitScript(() => {
+      clockByHand(() => performance.now() / 1000);
+      Object.defineProperty(BaseAudioContext.prototype, 'state', { get: () => 'running' });
+    });
+    await p.goto(url);
+    await p.waitForSelector(DRAWN);
+    const box = await (await p.$('#play')).boundingBox(),
+      [x, y] = [box.x + box.width / 2, box.y + box.height / 2],
+      { mouse, keyboard } = p,
+      is = async (want, how) => {
+        await p.waitForTimeout(120);
+        assert.equal(await p.getAttribute('#play', 'aria-label'), want, how);
+      };
+    await mouse.move(x, y);
+    await mouse.down();
+    await is('Stop', 'a mouse goes down');
+    await mouse.up();
+    await is('Stop', 'it comes up');
+    await mouse.down();
+    await mouse.move(x, y - 300);
+    await mouse.up();
+    await is('Play', 'it comes up elsewhere');
+    await p.focus('#play');
+    await keyboard.press('Enter');
+    await is('Stop', 'Enter after that');
+    await keyboard.press('Space');
+    await is('Play', 'Space on the button');
+    await p.evaluate(() => document.activeElement.blur());
+    for (let i = 0; i < 3; i++) await keyboard.down('Space');
+    await keyboard.up('Space');
+    await is('Stop', 'Space held');
+    await p.evaluate(() => document.getElementById('play').click());
+    await is('Play', 'the click of a screen reader');
+    await mouse.click(x, y, { button: 'right' });
+    await is('Play', 'the right button');
+    await mouse.dblclick(x, y);
+    await is('Play', 'a double click');
+    await p.touchscreen.tap(x, y);
+    await is('Stop', 'a finger');
+    await p.touchscreen.tap(x, y);
+    await is('Play', 'a finger again');
+    if (engine === 'chromium') {
+      const cdp = await c.newCDPSession(p),
+        finger = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await finger('touchStart', { x, y });
+      await is('Play', 'a finger comes down');
+      for (let i = 1; i < 8; i++) await finger('touchMove', { x, y: y - i * 15 });
+      await finger('touchEnd');
+      await is('Play', 'a finger scrolls');
+    }
+    await c.close();
+  },
   /** A knock beside a thud is as loud as by itself, and nothing is cut off, not even six of the loudest shapes at once, in the mix of each browser too. */
   async balance({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors);
