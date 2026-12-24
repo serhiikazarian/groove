@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.86
+
+- **A new shape comes out smoothly.** Its track opens little by little, and the others make room for it at the same pace. Up to now they all became lower at once, and their arches could suddenly be half as high. The same goes for a copy, for *Remove* and for Undo of these. Hits, time signatures and tempo were never changed by it
+
 ## 1.85
 
 - **The plus of *Add a shape* stands further left,** under the speakers and next to its words, as high as the names above it. On a phone nothing changes
