@@ -17,6 +17,7 @@ function clock() {
 }
 /** In the page: does the actions, and tells after each what is seen. */
 async function walk({ first, acts, live }) {
+  { let seed = 1 + Math.floor(first * 2e9); Math.random = () => (seed = seed * 48271 % 2147483647) / 2147483647; }      // "Surprise me" throws the same in the same walk, or a walk that has failed could not be repeated
   const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)], S = () => kolo.state, at = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
   const key = (el, key, more) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more })), esc = () => key(document.body, 'Escape'), sel = () => all('.lane').findIndex(e => e.matches('.sel'));
   const put = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }, slide = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); }, lane = r => at(all('.lane'), r), sign = e => e.getAttribute('aria-label').match(/[\d–]+\/[\d–]+/g) || [];
@@ -67,7 +68,7 @@ function moved(a, b, name) {
 }
 /** For practice, all three at once: the count-in, Silence and the climbing tempo go by the bars of the main metre. In the page: a ready pattern is played for so many seconds. */
 async function rehearse({ n, lead, gap, climb, long }) {
-  const $ = id => document.getElementById(id), put = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }; if ($('play').getAttribute('aria-label') === 'Stop') $('play').click(); __on.clear(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  const $ = id => document.getElementById(id), put = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }; if ($('play').getAttribute('aria-label') === 'Stop') $('play').click(); __on.clear(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   $('bOpen').click(); document.querySelectorAll('#presets button')[n].click(); put('lead', lead); put('gap', gap); put('climb', climb); const from = __now; $('play').click(); for (let i = 0; i < 20; i++) await null; await new Promise(ok => setTimeout(ok));
   while (__now < from + long) { __now += .25; __tick(); } const text = id => $(id).selectedOptions[0].textContent.match(/\d+/g)?.map(Number);
   return { from, end: __now, state: JSON.parse(JSON.stringify(kolo.state)), signs: [...document.querySelectorAll('.pick')].map(e => e.getAttribute('aria-label').match(/\d+\/\d+/)[0]), gap: text('gap'), climb: text('climb'), goal: +$('nGoalIn').value, note: JSON.parse($('tempoNote').dataset.key), sounds: [...__on].map(n => ({ t: n.t, snd: n.buffer.snd, high: n.playbackRate.value > 1 })) };
@@ -90,8 +91,13 @@ async function walks(open, from, to, long = 40) {
     let free = false; got.seen.forEach((s, i) => { checked++; if (s.bad) tell(i, 'cannot: ' + s.bad); const { bpm, shapes } = JSON.parse(s.state); free ||= s.act === 'strong'; for (const t of T.broken({ ...s, bpm, shapes, free })) tell(i, t); if (i && i <= long) for (const t of moved(got.seen[i - 1], s, s.act)) tell(i, t); });
     if (live) for (const t of sounded(got, long)) tell(-1, t); if (!acts.some(a => a[0] === 'link') && got.undone !== got.start && got.seen.length < 300) tell(-1, 'Undo does not lead back to where it began ');
   }
-  await page.reload(); await page.waitForSelector('html.ready');
-  for (let n = 1; n <= 19; n++) { const lead = n % 3, text = rehearsed(await page.evaluate(rehearse, { n: n, lead, gap: n % 5, climb: n % 6, long: 9 }), lead); checked++; if (text) bad.push({ k: 'practice', i: n, act: 'play', text }); }
   return { bad, checked };
 }
-module.exports = { walks, clock, dice };
+/** Every ready pattern with the count-in, Silence and the climbing tempo. */
+async function practice(open) {
+  const bad = [], errors = [], page = await open(clock, errors); let checked = 0; await page.waitForSelector('html.ready');
+  for (let n = 1; n <= 19; n++) { const lead = n % 3, text = rehearsed(await page.evaluate(rehearse, { n: n, lead, gap: n % 5, climb: n % 6, long: 9 }), lead); checked++; if (text) bad.push({ k: 'practice', i: n, act: 'play', text }); }
+  for (const text of errors) bad.push({ k: 'practice', i: 0, act: 'play', text });
+  return { bad, checked };
+}
+module.exports = { walks, practice, clock, dice };
