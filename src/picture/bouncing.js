@@ -5,7 +5,7 @@ import { loopAt } from '../music/main-metre.js';
 import { jumpAt, jumps } from '../music/time.js';
 import { calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
-import { bpmNow, landed, playing, shownBeat } from '../player/player.js';
+import { bpmNow, landed, playing } from '../player/player.js';
 import { front, wake } from './canvases.js';
 import { colors, fading } from './colors.js';
 import { SIZE, arch, figure } from './figures.js';
@@ -107,16 +107,9 @@ export function awayFromHome(now) {
 export function endSettling(now) { if (settling && now - settling.at >= SETTLE) settling = null; }
 /** How far a shape still is from its place after its loop has changed under it: { at, x, up } of each. */
 const slips = [], left = (slip, now) => slip ? Math.exp((slip.at - now) / 70) : 0;
-function slipFrom(row, was, is) {
+export function slipFrom(row, was, is) {
   const now = performance.now(), old = slips[row], e = left(old, now);
   slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) };
-}
-
-/** Does something that changes the loop of a shape. While it plays, the shape does not leap to its new place but slips there. */
-export function slipping(row, change) {
-  const spot = () => whereIs(row, shownBeat()), was = playing && !calm.matches && spot();
-  change();
-  if (was) slipFrom(row, was, spot());
 }
 
 /** A hop on the spot, while nothing plays: how high the shape is, how far it has turned and how flat it is as it comes down. */

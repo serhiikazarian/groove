@@ -4,8 +4,9 @@ import { barsOf } from '../music/shape.js';
 import { reaches } from '../music/lengthen.js';
 import { board, calm, listen, nudgeAside, rowOf, sideways, tracks } from '../page/dom.js';
 import { busy, choose, chooseBar, chosen, held, hold, pattern, repaint, ruler } from '../state/state.js';
+import { playing, shownBeat } from '../player/player.js';
 import { changed, dropEmptyStep, free, keepStep, metred } from '../editing/editing.js';
-import { slipping } from '../picture/bouncing.js';
+import { slipFrom, whereIs } from '../picture/bouncing.js';
 import { wake } from '../picture/canvases.js';
 import { ease, flow, spring } from '../picture/flow.js';
 import { hand } from '../picture/marks.js';
@@ -18,12 +19,12 @@ const fromStart = clientX => clientX - board.getBoundingClientRect().left - view
 function setLength({ row, key, base }, to) {
   if (!to || thousandths(to.beats) === thousandths(pattern.shapes[row].beats)) return;
   keepStep(key);      // one pull is one step for Undo, however long it lasts
-  slipping(row, () => {
-    choose(row);
-    chooseBar(barsOf(to).length - 1);
-    hold(row, base);
-    metred(key, () => { pattern.shapes = base.map((s, i) => i === row ? to : s); });
-  });
+  const spot = () => whereIs(row, shownBeat()), was = playing && !calm.matches && spot();
+  choose(row);
+  chooseBar(barsOf(to).length - 1);
+  hold(row, base);
+  metred(key, () => { pattern.shapes = base.map((s, i) => i === row ? to : s); });
+  if (was) slipFrom(row, was, spot());
 }
 
 /* ---------- By hand ---------- */

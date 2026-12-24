@@ -1,12 +1,12 @@
 /* The steps: a tap changes a hit, a drag moves it, and a drag from an empty step fills all on its way. */
 import { clamp, mod } from '../music/numbers.js';
 import { barAt, stepTime } from '../music/shape.js';
-import { $, isMouse, laneOf, listen, rowOf, sideways, tracks } from '../page/dom.js';
+import { $, calm, isMouse, laneOf, listen, rowOf, sideways, tracks } from '../page/dom.js';
 import { words } from '../page/words.js';
 import { choose, chooseBar, chosen, current, pattern } from '../state/state.js';
-import { playing, preview } from '../player/player.js';
+import { playing, preview, shownBeat } from '../player/player.js';
 import { changed, edit } from '../editing/editing.js';
-import { hop, slipping } from '../picture/bouncing.js';
+import { hop, slipFrom, whereIs } from '../picture/bouncing.js';
 import { wake } from '../picture/canvases.js';
 import { hand, shiftOf, stepAt, stepUnder } from '../picture/marks.js';
 import { view } from '../picture/view.js';
@@ -79,10 +79,10 @@ function moveTo(grab, e) {
   const by = e.clientX - (grab.last ?? grab.x);      // since the last move, for what is seen on the way (picture/tow.js)
   grab.last = e.clientX;
   if (to === grab.to && off === grab.off) return;
-  slipping(grab.row, () => {
-    Object.assign(grab, { to, off, by, isFree, at: mod(lane.at[j] + off * evenStep(j), lane.wide) });
-    putHit(grab, to, off);
-  });
+  const spot = () => whereIs(grab.row, shownBeat()), was = playing && !calm.matches && spot();
+  Object.assign(grab, { to, off, by, isFree, at: mod(lane.at[j] + off * evenStep(j), lane.wide) });
+  putHit(grab, to, off);
+  if (was) slipFrom(grab.row, was, spot());
 }
 /** The hit that is held goes to step `to`, `off` it by a part of a step. */
 function putHit(grab, to, off) {
