@@ -24,7 +24,7 @@ function endOfText(code, i) {
   return i + 1;
 }
 function endOfPattern(code, i) {
-  for (let inClass = false; ; ) {
+  for (let inClass = false; ;) {
     i++;
     if (code[i] === '\\') i++;
     else if (code[i] === '[') inClass = true;
@@ -37,7 +37,9 @@ function endOfPattern(code, i) {
 }
 /** A script in its smallest pieces: words, numbers, texts, patterns and signs, one by one. `gap` tells that something stood before the piece, a space or a comment, and `line` that it went over the end of a line. */
 function* piecesOf(code) {
-  let before = '', gap = false, line = false;
+  let before = '',
+    gap = false,
+    line = false;
   for (let i = 0, end; i < code.length; i = end) {
     const c = code[i];
     end = i;
@@ -51,11 +53,16 @@ function* piecesOf(code) {
     }
     if (/['"`]/.test(c)) end = endOfText(code, i);
     else if (c === '/' && BEFORE_PATTERN.test(before)) end = endOfPattern(code, i);
-    else for (end = i + 1; WORD.test(c) && WORD.test(code[end] || '') || /[\d.]/.test(c) && /^[\d.]+$/.test(code.slice(i, end + 1)) && end < code.length;) end++;
+    else
+      for (
+        end = i + 1;
+        (WORD.test(c) && WORD.test(code[end] || '')) || (/[\d.]/.test(c) && /^[\d.]+$/.test(code.slice(i, end + 1)) && end < code.length);
+      )
+        end++;
     const text = code.slice(i, end);
     yield { text, gap, line };
     before = (before + text).slice(-20);
-    if (WORD.test(text.at(-1)) && !WORD.test(text[0])) before = ')';      // after a text or a pattern a slash divides
+    if (WORD.test(text.at(-1)) && !WORD.test(text[0])) before = ')'; // after a text or a pattern a slash divides
     gap = line = false;
   }
 }
@@ -63,18 +70,21 @@ function* piecesOf(code) {
 function slimScript(code) {
   let out = '';
   for (const { text, gap, line } of piecesOf(code)) {
-    const a = out.at(-1) || '', b = text[0];
+    const a = out.at(-1) || '',
+      b = text[0];
     if (line && !/[;,{([=?:&|+\-*<>.!]/.test(a || ';') && !/[;,)\]}.?:&|=*<>]/.test(b)) out += '\n';
-    else if (WORD.test(a) && WORD.test(b) || gap && (a === b && /[-+/]/.test(a) || /\d/.test(a) && b === '.')) out += ' ';
+    else if ((WORD.test(a) && WORD.test(b)) || (gap && ((a === b && /[-+/]/.test(a)) || (/\d/.test(a) && b === '.')))) out += ' ';
     out += text;
   }
   return out;
 }
 /** Styles. A colon keeps the space before it, for `a :hover` is not `a:hover`; a comma keeps the one after it, for app/old.js looks for `light-dark(#fff, #000)`. */
-const slimStyles = css => css
-  .replace(/("[^"]*"|'[^']*'|url\([^)"']*\))|(?:\/\*[^]*?\*\/|\s)+/g, (all, text) => text || ' ')
-  .replace(/("[^"]*"|'[^']*'|url\([^)"']*\))| ?([{};]) ?|(:) /g, (all, text, sign, colon) => text || sign || colon)
-  .replace(/;}/g, '}').trim();
+const slimStyles = css =>
+  css
+    .replace(/("[^"]*"|'[^']*'|url\([^)"']*\))|(?:\/\*[^]*?\*\/|\s)+/g, (all, text) => text || ' ')
+    .replace(/("[^"]*"|'[^']*'|url\([^)"']*\))| ?([{};]) ?|(:) /g, (all, text, sign, colon) => text || sign || colon)
+    .replace(/;}/g, '}')
+    .trim();
 const slimPage = html => html.replace(/<!--[^]*?-->/g, '').replace(/^\s+/gm, '');
 
 module.exports = { piecesOf, slimPage, slimScript, slimStyles };
