@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.79
+
+- **Drift is shown by its two angles alone.** The strokes that counted the loops are gone. The angles stand still and run to the left exactly when the pattern moves
+- The light behind the name of a shape with *Drift* goes round both lines and no longer cuts the lower one
+
 ## 1.78
 
 - **The strokes above the arches answer only with Shift.** Hold it and click a stroke: the beat becomes strong and gets its number, or loses both. On a phone, press the stroke for half a second. A plain click or tap changes nothing any more
