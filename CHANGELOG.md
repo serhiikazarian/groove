@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.90
+
+- **The hint of *Steps* no longer cuts a bar across its beats.** Nine steps in 6/8 were called a triplet, three triplets of a quarter note each, and three quarters are 3/4. Now they are nine steps to the whole bar. Likewise 15 steps in 6/8 and 12/8, 18 in 12/8, and 10 and 14 in 3/4. The sound is the same
+- In uneven bars, such as 15 steps in 10/8 or 6 in 8/8, the hint says how many steps go to how many eighths
+- *Swing* asks for two steps to a count, no longer to a beat, for in 6/8 a beat has three eighths
+
 ## 1.89
 
 - **A time signature says how the bar really goes.** Six eighths in twos are three quarters, so they are written 3/4, no longer 6/8; likewise 8/8 in twos is 4/4, 10/8 is 5/4 and 6/4 is 3/2. Every hit sounds when it did, and saved rhythms and links too: only the signature changes, and with it the note and number of the tempo
