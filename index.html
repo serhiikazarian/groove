@@ -582,16 +582,26 @@ function beatNote({ top, bottom, groups }) {
 function tempoNote(shapes) {
   const m = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0)), beat = m.top ? 4 * m.per / m.bottom : eighths(shapes) / 2; return { beat, shown: m.top ? beatNote(m) : beat };
 }
+/** Whether tuplets of so many counts agree with the beats of the bar: each takes whole beats, or a beat has whole tuplets. Three triplets of a quarter each are 3/4 and not 6/8. */
+function nested(m, span) {
+  const beat = beatNote(m) * m.bottom / 4, at = two(m.bottom) && m.bottom > 4 && m.top > 3 ? starts(m.groups) : Array.from({ length: Math.ceil(m.top / beat) }, (_, i) => i * beat);
+  const beats = Array.from({ length: m.bars }, (_, b) => at.map(a => b * m.top + a)).flat(), cuts = Array.from({ length: Math.round(m.top * m.bars / span) }, (_, i) => i * span);
+  const within = (a, b) => a.every(v => b.some(o => Math.abs(o - v) < 1e-6)); return within(cuts, beats) || within(beats, cuts);
+}
 /** The note that a step is, as it would be written: { note: 8, dot, tuplet: 3 } is an eighth of a triplet. The rules are in HANDOFF.md, "The note in that hint". Where no note fits, a ratio: 6:5 is six steps in the time of five counts. Six to one beat are a sextuplet and not two triplets. `lasts` is how long a whole tuplet is, in whole notes. `over`: a dotted beat has no parts longer than a count, so five in 6/8 are eighths in the time of six, 5:6, and not quarters. */
 function stepNote(shapes, s) {
   const m = metreOf(shapes, s); if (!m.top) return null;
+  const ratio = () => { const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q }; };
   const n = s.hits.length, counts = m.top * m.bars, g = gcd(counts, m.bottom * n), num = counts / g, den = m.bottom * n / g;
   const oddOf = v => { while (v % 2 === 0) v /= 2; return v; }, odd = oddOf(den), own = oddOf(m.bottom), lasts = odd * num / den, beat = beatNote(m);      // `own`: a twentieth is a tuplet by itself, five to a quarter, and three of them are a dotted note of it
   const up = num, down = den / odd * (odd > 1 ? 2 ** Math.floor(Math.log2(odd)) : 1), h = gcd(up, down), a = up / h, b = down / h;
   let dot = a === 3, note = dot ? b / 2 : b; if (dot && odd > 1 && odd !== own && (two(beat) || 6 / note < beat)) { dot = false; if (odd < 1.5 * 2 ** Math.floor(Math.log2(odd))) note /= 2; }
-  const long = odd > 1 && !dot && !two(beat) && note < m.bottom, k = long ? whole(4 * lasts / beat) ? 1 : 3 : odd === 3 && lasts * 8 === beat && n % 6 === 0 ? 2 : 1;
+  const long = odd > 1 && !dot && !two(beat) && note < m.bottom, one = long ? whole(4 * lasts / beat) ? 1 : 3 : odd === 3 && lasts * 8 === beat && n % 6 === 0 ? 2 : 1;
+  // tuplets that go across the beats are joined into a longer one, up to the whole bar. Six are left to the sextuplet, and the time must be that of ordinary notes
+  const inTime = k => lasts * k * note / (dot ? 1.5 : 1), fits = k => n % (odd * k) === 0 && (k === one || odd * k !== 6) && (two(+inTime(k).toFixed(6)) || two(+(inTime(k) / 3).toFixed(6))) && nested(m, lasts * k * m.bottom);
+  const k = odd > 1 && odd !== own ? [1, 2, 3, 4, 6, 8].map(f => f * one).find(fits) : one; if (!k) return ratio();
   if (two(b) && b <= 64 && (a === 1 || a === 3) && note >= 1 && (odd <= own || lasts <= counts / m.bottom) && !(long && 2 * lasts * m.bottom > 3 * odd)) return { note: long ? 2 * note : note, dot, tuplet: odd > 1 ? odd * k : 0, lasts: lasts * k, over: long && lasts * k * m.bottom };
-  const q = gcd(n, counts); return { ratio: n / q + ':' + counts / q };
+  return ratio();
 }
 
 /* The metre chosen by hand. A bar stands on its supports, the strong beat and the relatively strong ones. */
@@ -1061,7 +1071,7 @@ const WORDS = {
     hits1: { one: 'hit', other: 'hits' }, metre: 'metre', top: 'Upper number', bottom: 'Lower number', main: 'Main metre', solo: 'Metre of this shape', beatAt: (i, on) => `Count ${i}${on ? ', support' : ''}`, fixed: ['The first beat is strong already', 'No two strong beats side by side'], fine: 'Fine-tune',
     volume: 'Volume', swing: 'Swing', walk: 'Drift', walkEvery: 'Loops between drifts', walkPer: { one: 'every', other: 'every' }, end: 'End of the track', steps1: { one: 'step', other: 'steps' }, turns1: { one: 'loop', other: 'loops' }, earlier: 'Earlier', later: 'Later', allEarlier: 'All hits a step earlier', allLater: 'All hits a step later', evenly: 'Even out', mirror: 'Mirror', copy: 'Copy', remove: 'Remove',
     tap: 'Tap', play: 'Play', stop: 'Stop', tempo: 'Tempo, beats per minute', less: 'less', moreOf: 'more', ready: 'To start from', mine: 'Yours', save: 'Save this one', saveName: 'Name', saved: 'Saved', kept: 'The previous pattern is in Patterns', badLink: 'This link is damaged', noSound: 'No sound. Tap once more',
-    silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a beat',
+    silence: 'Silence', gapOff: 'No silence', gap: (a, b) => `${a} ${a > 1 ? 'loops' : 'loop'} on, ${b} off`, noSwing: 'Needs two steps to a count',
     practice: 'Practice', leadName: 'Count-in', climbName: 'Speeding up', leadOff: 'No count-in', lead: n => `Count-in: ${n > 1 ? 'two bars' : 'one bar'}`, climbOff: 'No speeding up', climb: (by, n) => `Tempo +${by} every ${n > 1 ? n + ' bars' : 'bar'}`, goalWord: 'up to', goal: 'Speed up to',
     free: 'Dragged hits may land between steps', take: 'Take it with you', link: 'Copy link', linked: 'Link copied', noCopy: 'The browser did not allow copying', noFile: 'The file was not saved',
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
