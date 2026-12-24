@@ -11,6 +11,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 - **A typed number counts without Enter.** A metre, tempo or number of steps stays when one presses elsewhere or leaves with Tab. Escape drops it
 - **If the sound tears because the computer cannot keep up,** the page takes a larger reserve after Stop and remembers it there. Play then comes a little later on that computer only. Chrome and Edge tell of it from version 146, other browsers do not
 - In Firefox the very first hit is as loud as the others
+- The name of a muted shape is no longer struck through: it is hollow, like the shape itself, and on a phone paler
 
 ## 1.94
 
