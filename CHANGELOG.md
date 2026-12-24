@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.88
+
+- **A track pulled by its end keeps its own metre.** Its whole bars stay as they are, and only the last one gets longer or shorter: from 2/2 it goes to 3/2, two bars of 2/2, then 2/2 and 3/2. Up to now the thud could take the metre of any other track whose bars happened to fit: beside a 5/8 it went 2/2, 5/8, 2/2, 3/2, and the note and number of the tempo jumped with it
+- **A time signature stands only where the metre changes,** as in written music. Three bars of 2/2 and one of 3/2 show two signatures, where there were four. So a long track can be pulled to lengths that were missing, such as 11 or 13 half notes
+- Lengths at which a bar line would fall inside a step are left out, and with them signatures nobody would write, such as 14/4 and 28/8
+- **A track shows its time signature when the one just above it has another,** also if it shares the metre of the thud. Under a 9/8 a track in 3/2 without a signature looked like 9/8
+- **The page opens whole.** For a moment Play stood alone on the empty ground; now everything comes at once. Only on a slow network does the lower panel with Play come first
+
 ## 1.87
 
 - **The first press of Play is heard at once.** The sound is prepared while the page opens, and the button changes as it is pressed. In a fresh browser the first hit comes about 0.05 s after the press, up to now it was 0.14 s, and on a slow computer 0.2 s

@@ -409,7 +409,7 @@ addEventListener('load', function () { setTimeout(function () { document.documen
   <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.87</p><button class="pill" id="bNew" hidden><span data-t="renew">Update to</span> </button><button class="pill" id="bLang"></button></div>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.88</p><button class="pill" id="bNew" hidden><span data-t="renew">Update to</span> </button><button class="pill" id="bLang"></button></div>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -760,11 +760,9 @@ function lengthen(shapes, i, n, k = 1) {
   };
   // whose bars it takes: its own, if they go in evenly; or else those of the main metre, if a step stands on every bar line, or a single bar that is just as long; or else its own again, with another last one
   const lead = leadOf(shapes), fits = o => whole(T / (o.bars ? o.beats : long(metreOf(shapes, o))));
-  const joins = o => fits(o) && barsIn([o]).every((_, q, bars) => Array.from({ length: Math.round(T / total(bars)) }, (_, k) => barStart(bars, q + k * bars.length)).every(onStep));
+  const joins = o => { const bars = barsIn([o]); let n = 0, at; while ((at = barStart(bars, n)) < T - 1e-6 && onStep(at)) n++; return fits(o) && same(at, T); };
   const twin = same(T, root.beats) || mine.top && fits(root) ? root : lead >= 0 && i !== lead && like !== s && joins(like) ? like : shapes.find(o => o !== s && !o.bars && same(o.beats, T) && metreOf(shapes, o).bars === 1);
-  /** One bar of a metre of its own, for want of anything better. */
-  const alone = () => { const near = mine.top ? mine : metreOf(shapes, like || s), m = T <= 1.5 * (near.top ? long(near) : had[0].beats) + 1e-6 && grown(begun, near, T); return m && { metre: m, beats: T }; };
-  const made = !mine.top && !like ? { beats: T } : twin && cut(twin) || cut(mine.top || !like ? root : like) || alone();
+  const made = !mine.top && !like ? { beats: T } : twin && cut(twin) || cut(mine.top || !like ? root : like);
   if (!made || !same(cleanBeats(T), T)) return null;
 
   const { bars, metre, own, from, ...rest } = s, hits = s.hits.slice(0, n).padEnd(n, '0'), nudge = Object.fromEntries(Object.entries(s.nudge).filter(([j]) => j < n));
@@ -1361,7 +1359,7 @@ const signsAt = row => $('lanes').children[row].querySelector('.signs');
 function placeSigns() {
   const main = mainOnes(), led = isLed(); [lead0] = main; leads = led ? [lead0] : main;
   S.shapes.forEach((s, row) => {
-    const box = signsAt(row), own = !led || row === lead0 || !main.includes(row), all = (own ? pieces(s) : [piece(s, row === sel ? barNow() : 0)]).map(metreFor);
+    const box = signsAt(row), own = !led || row === lead0 || !main.includes(row) || !main.includes(row - 1), all = (own ? pieces(s) : [piece(s, row === sel ? barNow() : 0)]).map(metreFor);
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(signButton(row, box.children.length));
     box.hidden = !own && row !== sel; box.classList.toggle('main', led && row === lead0); box.classList.toggle('many', all.length > 1);
     all.forEach((m, q) => {
