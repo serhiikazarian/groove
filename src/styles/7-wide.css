@@ -120,7 +120,8 @@
   #bAdd svg { width: 40px; height: 40px; padding: 7px; }
   .transport { gap: 12px; }
   .tempo { flex: 0 1 270px; }
-  #tempoNote { margin-left: auto; }
+  .beat { margin-left: auto; }
+  .beat .hint { max-width: min(215px, 100vw - 145px); }
   .tempo input { margin-right: auto; }
   .tempo button { width: 42px; }
   #tap { flex: none; padding-inline: 17px; }
@@ -158,7 +159,8 @@
   .tempo input { font-size: 26.6px; }
   .tempo .long { font-size: 20px; width: 4.1ch; }
   .tempo button { width: 32px; }
-  #tempoNote { width: 19px; margin-right: 2px; }
+  #tempoNote { width: 19px; }
+  .beat { margin-right: 2px; }
   .transport { gap: 8px; }
   #metre { grid-template-columns: 139px minmax(0, 1fr); gap: 10px; padding: 10px; }
   .now .stepper button { width: 30px; }
@@ -169,7 +171,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::after { transition: none !important; }
-  #metre, .sounds, #hint { animation: none !important; }
+  #metre, .sounds, .hint { animation: none !important; }
   .leaf { transform: none !important; }
   button, .sounds i, #bAdd svg { scale: none !important; }
 }

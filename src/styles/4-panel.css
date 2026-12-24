@@ -11,22 +11,22 @@
   margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); touch-action: manipulation; user-select: none;
   -webkit-user-select: none; -webkit-touch-callout: none;
 }
-/* What the steps are, a triplet or sixteenths: springs up in the colour of the shape when the pointer has rested on them for a second, or a finger on the word. */
-#hint {
+/* Springs up when the pointer has rested on something for a second, or a finger for half of one: over the steps in the colour of the shape, a triplet or sixteenths, and over the note of the tempo. */
+.hint {
   position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px;
   width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px;
   color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none;
   opacity: 0; transform-origin: 24px 100%; transition: opacity .16s;
 }
 /* drawn while the pointer rests, so that it only has to spring up */
-.num:hover #hint { will-change: opacity; }
-#hint.on { opacity: 1; transition: opacity .1s; animation: pop var(--spring); }
+:is(.num, .beat):hover .hint { will-change: opacity; }
+.hint.on { opacity: 1; transition: opacity .1s; animation: pop var(--spring); }
 @keyframes pop {
   from { scale: .3; rotate: -9deg; }
 }
-#hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; }
-#hint .notation { color: inherit; }
-#hint i:empty { display: none; }
+.hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; }
+.hint .notation { color: inherit; }
+.hint i:empty { display: none; }
 .stepper {
   display: flex; align-items: center; height: 55px; padding: 0 5px; border-radius: 99px; background: var(--sunk);
   box-shadow: var(--shadow-well);
@@ -36,8 +36,12 @@
 .notation svg { height: 22px; overflow: visible; stroke-width: 1.8; }
 .notation svg .full { fill: currentColor; }
 .notation sup { margin-left: -1px; font-size: 13px; line-height: 13px; }
-#tempoNote { width: 21px; margin: 0 5px 2px 0; }
+/* The note that the tempo counts. A finger needs more room than it takes. */
+.beat { position: relative; display: flex; margin: 0 5px 2px 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.beat::before { content: ''; position: absolute; inset: -14px -5px -12px; }
+.beat .hint { background: var(--ink); color: var(--ground); padding-inline: 16px; text-shadow: none; }
 /* room for the widest note, so that nothing beside it moves */
+#tempoNote { width: 21px; }
 #tempoNote svg { height: 28.5px; }
 .stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
 .stepper input {

@@ -9,6 +9,7 @@ import { shownAs } from '../player/pace.js';
 import { bpmNow, playing } from '../player/player.js';
 import { setTempo } from '../editing/editing.js';
 import { pictureBegins } from '../board/frame.js';
+import { hintAt } from './hint.js';
 import { drawNote } from './notation.js';
 import { stepper } from './stepper.js';
 
@@ -18,7 +19,11 @@ const number = stepper('nBpm', {
   set: (v, isTyped) => setTempo(v, isTyped ? 0 : v - tempoNow()),
 });
 export const pressTempo = number.press;
-$('nBpm').firstChild.after(make('span', { id: 'tempoNote', className: 'notation' }));
+const noteName = make('span', { id: 'tempoHint', className: 'hint', role: 'tooltip' });
+const noteBox = make('span', { className: 'beat' }, make('span', { id: 'tempoNote', className: 'notation' }), noteName);
+$('nBpm').firstChild.after(noteBox);
+hintAt(noteBox, noteBox, noteName);
+$('nBpmIn').setAttribute('aria-describedby', 'tempoHint');
 
 let shown;
 /** While it climbs, the number is the tempo that is heard. */
@@ -30,8 +35,9 @@ export function showTempo() {
 }
 pictureBegins.tells(() => { if (climbs() && playing && tempoNow() !== shown && document.activeElement !== $('nBpmIn')) showTempo(); });
 export function paintTempoNotes() {
-  const { shown } = tempoNote(ahead()), dot = powerOfTwo(shown / 3);
-  for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot });
+  const { shown } = tempoNote(ahead()), dot = powerOfTwo(shown / 3), note = (dot ? 6 : 4) / shown;
+  for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note, dot });
+  noteName.textContent = words.theNote(Math.log2(note), dot);
 }
 
 const TAPS_APART = 2000, TAPS_COUNTED = 6;      // milliseconds after which tapping begins anew; taps that count
