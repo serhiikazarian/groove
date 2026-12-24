@@ -102,6 +102,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 #lanes { position: absolute; inset: 16px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
+.lane::after { content: ''; position: absolute; inset: auto var(--gut) 0; height: 1px; background: var(--halo); pointer-events: none; }
 .head { position: absolute; z-index: 2; left: calc(var(--gut) - 8px); bottom: 9px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
 .pick { min-height: 40px; padding: 2px 6px 2px 8px; border-radius: 12px; position: relative; display: flex; align-items: center; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
@@ -116,14 +117,13 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .pick > b { font-weight: 600; font-size: 17px; line-height: 22px; }
 /* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
-.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
-.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 56px); }
+.signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 55px; height: 28px; box-shadow: inset 0 1px 0 light-dark(#ffffffe6, #ffffff1a), 0 1px 2px light-dark(#2822182e, #00000099); }
+.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 48.5px); }
 .signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
 .signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
 .signs b { height: 1lh; } .signs .metre b { width: 23px; margin-block: .4px -.4px; } .signs b span { position: absolute; inset: 0; transform-origin: 50% 50% -5px; }
-.signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
-@media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } #lanes:not(.roomy) .mute { --grow: 1.03; } }
+@media (min-width: 761px) { .signs .metre { scale: .69; } #lanes:not(.roomy) .sign { top: 3px; } #lanes:not(.roomy) .mute { --grow: 1.03; } }
 /* 4/20 */
 .leaf { position: absolute; left: calc(100% - 21px); top: -11px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
 @keyframes peek { 0% { transform: translate(-19px, 22px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
@@ -269,8 +269,10 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   /* Every name is a button that opens the sounds, words in one column, angles in another. That of the chosen shape has its colour, like its string. */
   .head { min-width: 156px; } .pick { flex: none; width: 96px; min-height: 34px; margin-left: 8px; padding: 0 14px; border-radius: 17px; justify-content: space-between; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
   .pick::after { content: ''; width: 6px; height: 6px; margin: -3px 1px 0; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s, translate .2s; } .pick[aria-expanded=true]::after { rotate: -135deg; translate: 0 3px; }
-  .sel .pick { background: var(--c); color: light-dark(#fff, #121212); } .sel .pick:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } .lane.sel .pick * { color: inherit; }
+  .sel .pick { background: var(--c); color: light-dark(#fff, #121212); } .sel .pick:is([data-snd=tick], [data-snd=ding]) { color: #121212; } .sel .pick[data-snd=hiss] { background: light-dark(#69635a, #d2ccbf); } .lane.sel .pick * { color: inherit; }
   .pick:is([aria-expanded=true], :active) { box-shadow: var(--shadow-well); }
+  /* What a press would choose shows its colour round the name. */
+  @media (hover: hover) { .lane:not(.sel):hover { cursor: pointer; } .lane:not(.sel):hover:not(:has(.mute:hover)) .pick { box-shadow: var(--shadow-raised), 0 0 0 2px var(--c); } }
   /* with Drift it grows downwards, so the name keeps its line */
   .drifts { min-height: 48px; padding-bottom: 14px; margin-bottom: -14px; } .slip { left: 14px; bottom: 7px; }
 }
@@ -300,7 +302,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { gap: 10px; }
   .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .metre { height: 26.6px; } .metre i { height: 34px; }
-  .signs { display: flex; gap: 5px; left: auto; top: 6px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; height: 31.2px; } .signs .metre b { margin-block: .9px -.9px; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
+  .signs { display: flex; gap: 5px; left: auto; top: 6px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 2px; left: 0; width: 50px; height: 26px; } .signs .sign::after { inset: -8px -2px -10px; } .signs .metre { scale: .74; height: 31.2px; } .signs .metre b { margin-block: .9px -.9px; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); }
   .pick > b { font-size: 16px; }
   #bAdd { flex-direction: row-reverse; width: auto; margin-left: calc(var(--x0) - var(--gut) - 20px); }
   .transport { gap: 12px; }
@@ -394,7 +396,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.80</p><button class="pill" id="bLang"></button></div>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.81</p><button class="pill" id="bLang"></button></div>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -484,8 +486,8 @@ function addBar(shapes) {
 }
 /** How many eighths make a beat, 2 or 3. It is one answer for the whole board, so that an eighth is equally long in every signature and they can be compared. */
 function eighths(shapes) {
-  shapes = flat(shapes); const own = shapes.find(s => chosen(s) && !s.metre.note), parts = shapes.filter(s => !s.metre?.note).map(s => fraction(s.beats)[1]);
-  return own ? own.metre.per * 4 % 3 ? 2 : 3 : parts.some(d => d % 3 === 0) && !parts.some(d => d % 3 && d % 2 === 0) ? 3 : 2;
+  shapes = flat(shapes); const parts = shapes.filter(s => !s.metre?.note).map(s => fraction(s.beats)[1]), own = shapes.find(s => chosen(s) && (!s.metre.note || !parts.length));      // twelfths alone tell it too
+  return own ? 4 * own.metre.per / bottomOf(own.metre) === 1.5 ? 3 : 2 : parts.some(d => d % 3 === 0) && !parts.some(d => d % 3 && d % 2 === 0) ? 3 : 2;
 }
 /** The digits on the counts of a loop that has so many of them, for every shape that has a step on each. */
 const onCounts = (shapes, counts) => shapes.filter(o => o.hits.length % counts === 0).map(o => [...o.hits].filter((_, i) => i % (o.hits.length / counts) === 0).join(''));
@@ -1274,10 +1276,6 @@ function placeTags({ k }, row) {
 }
 /** The rows of the shapes in the main metre. */
 const mainOnes = () => mainOf(ahead()), isLed = () => leadOf(S.shapes) >= 0;
-/** Where the metre changes, a short line is under the signature of the bar that is playing, and nowhere when nothing plays. */
-function lightBar(beat) {
-  S.shapes.forEach((s, row) => { const all = signsAt(row).children, at = mod(beat, s.beats) + 1e-6; let from = 0; const q = playing && all.length > 1 ? barsOf(s).findIndex(b => at < (from += b.beats)) : -1; for (let i = 0; i < all.length; i++) all[i].classList.toggle('plays', i === q); });
-}
 /** How much of the full cycle has gone by, on the ring round Play. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
 function fillRing(beat) {
   const e = $('play'), C = cycleOf(S.shapes), long = C < Infinity && C > longest(S.shapes) + 1e-6, k = loopAt(C, beat), gone = Math.max(0, beat - k * C), sec = 60 / bpmNow(), t = long && playing && k > 0 && !calm.matches ? gone * sec : 9;
@@ -1474,7 +1472,6 @@ function frame(now) {
   });
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
-  lightBar(beat);
   hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = flow.ms = 0;
   if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || last.some(h => h && now - h.at < 600)) wake();
 }
