@@ -110,12 +110,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .metre i, .now::before { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px; height: 38px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099); }
 .sign { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 63px; height: 42px; flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
 .sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
-/* Drift: its name, two angles that point to where the hits go, and a stroke for every loop until they do. The strokes light up one after another towards the angles, and the long one is the last loop before the move. */
+/* Drift: its name and two angles that point to where the hits go. */
 .slip { position: absolute; left: 8px; bottom: -5px; height: 18px; display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 16px; color: var(--ink); }
 .slip span { color: var(--muted); } .slip svg { flex: none; width: 28px; height: 18px; margin: 0 -3px 0 -5px; fill: currentColor; stroke: none; overflow: visible; } .off .slip svg { opacity: .4; }
-.slip i { display: flex; flex-direction: row-reverse; align-items: center; height: 14px; margin-top: 1px; }
-.slip u { width: var(--gap); height: 7px; } .slip u:last-child { height: 14px; }
-.slip u::before { content: ''; display: block; width: 2px; height: 100%; background: currentColor; opacity: .32; transition: opacity .15s; } .slip u.on::before { opacity: 1; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
 /* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one that is about to be changed, of the chosen shape and bar, is light on dark and dark on light, like Play; the others have bright digits, or they look switched off. Where the metre changes there is one for each bar, the others right after the line their bar begins with, as in written music, and a short line is under the one that is playing. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
@@ -271,6 +268,8 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .panel { grid-template: "fine fine" auto "nums acts" 63px / auto minmax(0, 1fr); } .fine { margin-bottom: 14px; }
   .transport { place-self: end center; align-items: center; padding-inline: 0; padding-top: 0; background: none; } #tap { margin: 0; }
   .sounds { inset: var(--y, 0) auto auto var(--x, 0); width: max-content; padding: 8px; border-radius: 24px; overflow: visible; } .sounds:not(:popover-open) { display: none; } .sounds:popover-open { animation: out var(--spring); }
+  /* with Drift the name has a second line; the button goes round both, and the name stays where it is */
+  .drifts { margin: 8px 0 -4px; min-height: 40px; padding-block: 2.5px 14.5px; } .drifts .slip { bottom: 1px; }
   .sel .pick > b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 3px 4px 9px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; } .pick[aria-expanded=true] { background: var(--sunk); }
 }
 @media (min-width: 761px) and (max-width: 880px) { .num { display: grid; justify-items: center; gap: 0; } .num > p { line-height: 16px; } .num .stepper { height: 47px; } .transport { gap: 12px; } }
@@ -1396,27 +1395,25 @@ function mark(c, lane, h, x, y, scale, alpha, color, paper) {
 
 /** Whether a hit that has sounded is still where it sounded. After an edit another one may bear its number, and must not light up for it. */
 const stands = (s, h) => s.hits[h.i] > 0 && Math.abs(h.k * s.beats + hitAt(s, h.i, h.k) - h.beat) < 1e-6;
-/** The sign of drift: two supple angles, one after the other and the second smaller, like a wake, that point to the left. They draw together with every loop and pull back before the move; exactly on it they run to the left, one angle for every step of the move, up to four. Each arm follows its tip a little later, which makes them supple. `kicks` is the same run when Drift is set by hand; `born` means that there was no sign yet. */
+/** The sign of drift: two supple angles, one after the other and the second smaller, like a wake, that point to the left. They stand still until the hits move; exactly then they run to the left, one angle for every step of the move, up to four. Each arm follows its tip a little later, which makes them supple. Where motion is unwelcome they blink instead. `kicks` is the same run when Drift is set by hand; `born` means that there was no sign yet. */
 const RUN = 1500, kicks = [];
 function drawAngles(row, s, beat, now) {
-  const sec = 60 / bpmNow(), T = s.beats, wait = s.every * T, k = loopAt(T, beat), turn = loopAt(wait, beat), kick = kicks[row], live = playing && !calm.matches, d = Math.min(1, wait * sec / 1.4), smooth = v => (v = clamp(v, 0, 1)) * v * (3 - 2 * v);
-  // seconds since the last move and until the next one; in a short loop they go faster
-  let since = live && turn > 0 ? (beat - turn * wait) * sec / d : 9, left = live ? ((turn + 1) * wait - beat) * sec / d : 9, tight = 1, steps = Math.min(4, s.walk), born = false;
-  if (kick && !calm.matches) { const t = (now - kick.at) / 1000; if (t < RUN / 1000 && t < since) { since = t; left = 9; tight = 0; if (born = kick.born) steps = 2; } }
-  const step = playing ? mod(k, s.every) : 0, near = q => s.every > 1 ? .5 * q / (s.every - 1) : 0, grown = live ? bounce((beat - k * T) * sec / .5) : 1;
-  const close = step ? near(step - 1) + (near(step) - near(step - 1)) * grown : 0, pull = close + (1 - close) * smooth(1 - left / .5);
-  let path = '';
+  const sec = 60 / bpmNow(), wait = s.every * s.beats, turn = loopAt(wait, beat), kick = kicks[row], still = calm.matches;
+  // seconds since the last move; in a short loop they go faster
+  let since = playing && turn > 0 ? (beat - turn * wait) * sec / Math.min(1, wait * sec / 1.4) : 9, steps = Math.min(4, s.walk), born = false, path = '';
+  const blink = still && since < .3; if (still) since = 9;
+  if (kick && !still) { const t = (now - kick.at) / 1000; if (t < RUN / 1000 && t < since) { since = t; if (born = kick.born) steps = 2; } }
   for (let i = born ? 2 : 0; i < steps + 2; i++) {
     // where the angle is `late` seconds ago: its x and how large it is
     const at = late => {
-      const t = since - late - .03 * i, run = steps * bounce(t < 0 ? 0 : t / (1 + .15 * steps)), c = pull + tight * (since < 1.5 ? 1 - bounce(t < 0 ? 0 : t / .8) : 0), place = i - run;
-      return [9 + (7.4 - 2.2 * c) * place + 2.4 * c, clamp((place < 0 ? 1 + place : 2 - place) / .85, 0, 1) * (1 - .26 * clamp(place, 0, 1)), c];
+      const t = since - late - .03 * i, place = i - steps * bounce(t < 0 ? 0 : t / (1 + .15 * steps));
+      return [9 + 7.4 * place, clamp((place < 0 ? 1 + place : 2 - place) / .85, 0, 1) * (1 - .26 * clamp(place, 0, 1))];
     };
-    const [tip, size, c] = at(0), [mid] = at(.03), [end] = at(.065), [inTip] = at(.02), [inMid] = at(.05); if (size < .2) continue;
-    const h = 6.6 * size * (1 + .06 * c), deep = (8 - 2 * c) * size, thick = 3.8 * size, f = v => v.toFixed(2), arm = (x, y) => `${f(x)} ${f(9 + y * h)}`, far = end + deep;
+    const [tip, size] = at(0), [mid] = at(.03), [end] = at(.065), [inTip] = at(.02), [inMid] = at(.05); if (size < .2) continue;
+    const deep = 8 * size, thick = 3.8 * size, f = v => v.toFixed(2), arm = (x, y) => `${f(x)} ${f(9 + y * 6.6 * size)}`, far = end + deep;
     path += `M${arm(far, -1)}C${arm(mid + deep / 2, -.62)} ${arm(tip, -.3)} ${arm(tip, 0)}S${arm(mid + deep / 2, .62)} ${arm(far, 1)}C${arm(inMid + thick + deep * .42, .5)} ${arm(inTip + thick, .24)} ${arm(inTip + thick, 0)}S${arm(inMid + thick + deep * .42, -.5)} ${arm(far, -1)}z`;
   }
-  $('lanes').children[row]?.querySelector('.slip path').setAttribute('d', path);
+  const e = $('lanes').children[row]?.querySelector('.slip path'); if (e) { e.setAttribute('d', path); e.style.opacity = blink ? .3 : ''; }
 }
 
 /** The marks of a drifting shape. Each lights up where it sounded, like any other, and only then goes quietly to its next place. */
@@ -1430,9 +1427,6 @@ function drawDrift(row, beat, glow, hush) {
       const x = x0 + mod(m.at, lane.T) * lane.k; mark(G, lane, h, x, y, 1 + .6 * lit, m.a * faint, lit > .3 && !hush ? colors[s.snd] : colors.ink, m.a < 1 ? 'transparent' : paperOf(row, x)); }
   });
   drawAngles(row, s, beat, performance.now());
-  // one stroke for every loop begun since the last move
-  const box = $('lanes').children[row]?.querySelector('.slip'), k = loopAt(lane.T, beat), lit = playing ? mod(k, s.every) + 1 : 0; if (!box || +box.dataset.lit === lit && +box.dataset.k === k) return;
-  box.dataset.lit = lit; box.dataset.k = k; [...box.lastChild.children].forEach((u, i) => u.classList.toggle('on', i < lit));
 }
 
 const audible = () => ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
@@ -1974,7 +1968,7 @@ function paint() {
   const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
-    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { const again = sel === i; sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); if (again && !slim) return openSounds(!e.detail); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg><i></i>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
+    const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { const again = sel === i; sel = i; changed(); if (e.target.closest('.slip')) return showFine(true); if (again && !slim) return openSounds(!e.detail); hop(i); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
     m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
     const lane = make('div', { className: 'lane' }, make('div', { className: 'head' }, m, p), make('div', { className: 'signs' }), make('div', { className: 'steps' }), endOf(i), make('div', { className: 'counts' })); attr(lane.lastChild, 'role', 'group'); attr(lane, 'role', 'group'); box.append(lane);
   }
@@ -1982,8 +1976,8 @@ function paint() {
     const lane = box.children[i], m = lane.querySelector('.mute'), p = lane.querySelector('.pick'), k = count(s), n = s.hits.length, signs = pieces(s).map(metreFor); lane.classList.toggle('sel', i === sel); lane.classList.toggle('off', s.mute);
     attr(lane, 'aria-label', `${i + 1}. ${W[s.snd]}`); attr(lane.lastChild, 'aria-label', W.metre); attr(m, 'aria-label', `${W.mute}: ${W[s.snd]}`); m.title = s.mute ? W.unmute : W.mute; attr(m, 'aria-pressed', s.mute);
     p.firstChild.textContent = p.firstChild.dataset.wide = W[s.snd]; attr(p, 'aria-label', `${W[s.snd]}: ${say(k, W.hits1)}, ${say(n, W.steps1)}, ${W.metre} ${signs.map(m => m.top + '/' + (m.bottom ?? '–')).join(' + ')}`); attr(p, 'aria-pressed', i === sel);
-    const slip = p.children[1], bar = slip.lastChild; slip.hidden = !s.walk; if (+slip.dataset.walk !== s.walk) { if (s.walk && root.classList.contains('ready')) kicks[i] = { at: performance.now(), born: !+slip.dataset.walk }; slip.dataset.walk = s.walk; } if (!s.walk) return; slip.children[1].style.color = `var(--${s.snd})`; slip.style.setProperty('--gap', s.every > 10 ? '4px' : '6px'); slip.firstChild.textContent = W.walk.toLowerCase(); bar.hidden = s.every === 1;      // with a move in every loop there is nothing to count
-    slip.title = `${W.walk}: ${say(s.walk, W.steps1)} ${W.walkPer[plural(s.every)]} ${say(s.every, W.turns1)}`; if (bar.children.length !== s.every) { bar.replaceChildren(...Array.from({ length: s.every }, () => make('u'))); slip.dataset.lit = ''; }
+    const slip = p.children[1]; slip.hidden = !s.walk; p.classList.toggle('drifts', !!s.walk); if (+slip.dataset.walk !== s.walk) { if (s.walk && root.classList.contains('ready')) kicks[i] = { at: performance.now(), born: !+slip.dataset.walk }; slip.dataset.walk = s.walk; } if (!s.walk) return; slip.children[1].style.color = `var(--${s.snd})`; slip.firstChild.textContent = W.walk.toLowerCase();
+    slip.title = `${W.walk}: ${say(s.walk, W.steps1)} ${W.walkPer[plural(s.every)]} ${say(s.every, W.turns1)}`;
   });
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
