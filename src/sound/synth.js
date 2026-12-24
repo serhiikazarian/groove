@@ -1,9 +1,11 @@
 /* Six short sounds, computed rather than sampled. */
 
 /** How loud each is beside the others. */
-export const GAIN = { thud: .95, knock: .7, tick: .42, clack: .5, ding: .34, hiss: .34 };
+export const GAIN = { thud: .95, knock: .73, tick: .35, clack: .5, ding: .28, hiss: .34 };
 /** How loud a hit is by its level: 1 hit, 2 accent, 3 soft. 4 is only in the count-in: beats 2 and 4 of 12/8. */
 export const FORCE = { 1: .62, 2: 1, 3: .26, 4: .42 };
+/** A knock louder than `from`, in dB, turns the thud down for a moment, or it is lost in it: by 4 dB at an accent, by 2.8 at a hit. */
+export const YIELD = { from: -18, ratio: 1.4 };
 /** An accent is a little higher too. */
 export const ACCENT_RATE = 1.09;
 
