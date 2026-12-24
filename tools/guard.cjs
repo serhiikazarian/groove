@@ -62,6 +62,8 @@ if(!faults.length){
     for(const m of git('diff','-U0','--no-renames',from,to,'--',...CODE).matchAll(/^(?:diff --git a\/(.+) b\/\1|@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@.*)$/gm)){
       if(m[1]){file=m[1];continue}
       const [old,fresh,now,here]=[text(from,file),text(to,file),text(main,file),text('HEAD',file)];
+      // a file that came with the release goes back only by being gone again. Its empty past would else be found in any blank line
+      if(m[2]==='0'&&quiet('cat-file','-e',from+':'+file)===null){if(quiet('cat-file','-e',main+':'+file)!==null&&quiet('cat-file','-e','HEAD:'+file)===null)undone.push(file+' is gone');continue}
       const [a,an,b,bn]=[+m[2],+(m[3]??1),+m[4],+(m[5]??1)];
       // where one side is empty, its place is known by the lines around it
       const was=old.lines.slice(...an?[a-1,a-1+an]:[Math.max(0,a-1),a+1]),became=fresh.lines.slice(...bn?[b-1,b-1+bn]:[Math.max(0,b-1),b+1]);
