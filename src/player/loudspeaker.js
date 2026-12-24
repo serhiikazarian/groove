@@ -20,12 +20,15 @@ function openSound() {
   out.release.value = .08;
   out.connect(ctx.destination);
 }
+/** Milliseconds that the longest of the sounds took to compute, about 8 on a good computer. */
+export let slowest = 0;
 /** Computes the next sound that is not there yet. */
 function makeVoice() {
   const name = SOUNDS.find(n => !voices[n]);
   if (!name) return false;
-  const wave = synth(name, ctx.sampleRate), buffer = ctx.createBuffer(1, wave.length, ctx.sampleRate);
+  const from = performance.now(), wave = synth(name, ctx.sampleRate), buffer = ctx.createBuffer(1, wave.length, ctx.sampleRate);
   buffer.copyToChannel(wave, 0);
+  slowest = Math.max(slowest, performance.now() - from);
   return voices[name] = buffer;
 }
 /** Everything the first press of Play needs is made beforehand, bit by bit, so that it is heard at once. The sound itself stays asleep until then. */
@@ -47,7 +50,8 @@ export async function wakeSound() {
 /* The browser calls the sound awake before the loudspeaker is, and after some 30 s of silence Chrome lets that rest again and wakes it only at the first sound. Meanwhile the clock stands, for seconds if the loudspeaker is slow. A hit booked for then comes out torn, or by itself after Stop. So something that nobody hears wakes the loudspeaker first, and hits are booked once the clock has gone on for a moment. */
 const RESTS = 20;      // seconds of silence after which it may be at rest
 const PATIENT = 3000;      // milliseconds that a standing clock is waited for
-let soundsUntil = -Infinity, rousedAt = 0;
+let soundsUntil = -Infinity;
+export let rousedAt = 0;
 /** Wakes the sound and the loudspeaker. It takes a press, or the browser does not allow it. */
 export function rouse() {
   const isAwake = ctx.state === 'running' && ctx.currentTime - soundsUntil < RESTS, awake = wakeSound();
