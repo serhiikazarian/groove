@@ -9,22 +9,22 @@ import { flow, fold } from './flow.js';
 import { hum, humming, rest } from './rest.js';
 import { floorY, strengthOf, view } from './view.js';
 
-/** Where shapes have just landed: { row, x, amp, at }. */
+/** Where shapes have just landed: { row, x, amp, at, again }, `again` if it came round from the end of the floor. */
 const dents = [];
 const DENT = 600;      // milliseconds
 export const dentsLeft = () => dents.length > 0;
 export const isDented = row => dents.some(d => d.row === row);
-export const dentAt = (row, x, amp, now) => { dents.push({ row, x, amp, at: now }); };
+export const dentAt = (row, x, amp, now, again) => { dents.push({ row, x, amp, at: now, again }); };
 export function smoothOldDents(now) { while (dents.length && now - dents[0].at > DENT) dents.shift(); }
 
 const REACH = 102;      // how far from its middle a dent is felt
-/** Where the floor of a shape gives in this picture, and how much. Near an end it is felt at the other one too. */
+/** Where the floor of a shape gives in this picture, and how much. Near an end it is felt at the other one too, but at the right one only when the shape has come from there: as the track starts nothing has, and a twitch there had no cause (the owner). */
 export function dipsOf(row, now) {
   if (calm.matches) return [];
   const { wide } = view.lanes[row];
   return dents.filter(d => d.row === row).flatMap(d => {
     const ms = now - d.at, v = d.amp * Math.exp(-ms / 110) * Math.cos(ms / 14);
-    return [d.x, d.x + wide, d.x - wide].filter(at => at > -REACH && at < wide + REACH).map(at => ({ at, v }));
+    return [d.x, d.x - wide, ...d.again ? [d.x + wide] : []].filter(at => at > -REACH && at < wide + REACH).map(at => ({ at, v }));
   });
 }
 /** How far the floor gives at a place. */

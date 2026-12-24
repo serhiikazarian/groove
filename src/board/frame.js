@@ -90,7 +90,7 @@ function noteLandings(now) {
     if (!lane) continue;
     const press = clamp((now - (landed[h.row]?.at ?? -1e9)) / FULL, .3, 1);
     beginGlow(landed[h.row] = { ...h, at: now, press });
-    if (!h.hush) dentAt(h.row, mod(h.beat, lane.T) * lane.k, { 1: 5, 2: 9, 3: 2.5 }[h.level] * press, now);
+    if (!h.hush) dentAt(h.row, mod(h.beat, lane.T) * lane.k, { 1: 5, 2: 9, 3: 2.5 }[h.level] * press, now, h.beat >= lane.T);
   }
   smoothOldDents(now);
 }
