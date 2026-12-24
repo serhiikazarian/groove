@@ -2,6 +2,7 @@
 import { mod } from '../music/numbers.js';
 import { hitsBetween } from '../music/time.js';
 import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/main-metre.js';
+import { trim } from '../sound/level.js';
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
 import { book, cancel, countTears, ctx, dropUnheard, letRing, mendSoon, slowest, soundReady } from './loudspeaker.js';
@@ -20,6 +21,7 @@ export let playing = false;
 export let origin = 0;
 let head = 0;          // up to this beat all is booked
 let counted = 0;       // bars in the count-in
+let level = 1;         // what every hit is multiplied by, so that a dense pattern is not too loud
 let before = null;     // the anchors before a change, while it is being made
 let seen = [];         // hits that are booked and not shown yet
 let stopTicker;
@@ -57,7 +59,7 @@ export function pump(seconds = document.hidden ? 2.5 : 1) {
   pattern.shapes.forEach((s, row) => {
     for (const h of hitsBetween(s, head, to)) {
       const at = timeOf(h.beat), hush = s.mute || quiet(h.beat);
-      if (!hush && at > now - .01) book(s.snd, h.level, s.vol, Math.max(at, now), h.beat);
+      if (!hush && at > now - .01) book(s.snd, h.level, s.vol * level, Math.max(at, now), h.beat);
       seen.push({ ...h, at, row, hush });
     }
   });
@@ -79,6 +81,7 @@ function rebook() {
   before = null;
   cancel(head);
   seen = seen.filter(h => h.beat < head);
+  level = trim(pattern.shapes, bpmBooked());
 }
 
 /** From now on another tempo. Only after `unbook`, or it waits for what is booked. */
@@ -113,6 +116,7 @@ function riseUntil(time) {
     const next = nextRise(climb, anchors.at(-1).beat), at = timeOf(next.beat);
     if (at > time) return;
     anchors.push({ time: at, ...next });
+    level = trim(pattern.shapes, next.bpm);
   }
 }
 
@@ -121,6 +125,7 @@ export function begin() {
   dropUnheard();
   before = null;
   seen = [];
+  level = trim(pattern.shapes, pattern.bpm);
   counted = practice.countIn;
   head = origin = -counted * barsIn(ruler())[0];
   const begins = ctx.currentTime + lead();
@@ -175,11 +180,11 @@ export const shownBeat = () => Math.max(0, beatHeard());
 
 let tries = 0;
 /** One hit by itself, while nothing plays: what is chosen or set is heard at once. Of several that wait for the sound to wake only the last one is. */
-export async function preview(name, level = 1) {
+export async function preview(name, force = 1) {
   const mine = ++tries;
   await soundReady();
   if (mine !== tries || playing || ctx.state !== 'running') return;
   dropUnheard();
-  book(name, level, current().vol, ctx.currentTime + .01);
+  book(name, force, current().vol * trim(pattern.shapes, pattern.bpm), ctx.currentTime + .01);
   letRing();
 }

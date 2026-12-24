@@ -5,7 +5,7 @@ const fs = require('fs'),
 const page = require('../tools/build.cjs').build(),
   src = page.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const names =
-  'lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst opened'.split(
+  'lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile RINGS exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst opened'.split(
     ' '
   );
 // chance is the same every time, or a release could fail by it and nobody could repeat the fault. SEED=7 tries another
@@ -174,8 +174,48 @@ eq(w.length, 44 + 2 * Math.round(((4 * 60) / 96) * 44100));
     one = wav(['0000', '0020']),
     q = both.length / 4,
     max = (a, b, c) => a.subarray(b, c).reduce((m, v) => Math.max(m, v), 0);
-  A(max(both, 0, q) <= 0.8901 * 32767);
+  A(max(both, 0, q) <= 0.8401 * 32767);
   A(Math.abs(max(both, 2 * q, 3 * q) / max(one, 2 * q, 3 * q) - 1) < 0.01);
+}
+// the loudness, measured in the finished file by ITU-R BS.1770-5 (its filters are for 48 kHz) and not by the page's own reckoning: no three seconds are over -16 LUFS, the peaks stay under -1 dB, and a common pattern is not made weaker
+{
+  const weigh = wave => {
+    let [x1, x2, y1, y2, z1, z2] = [0, 0, 0, 0, 0, 0];
+    return Float64Array.from(wave, v => {
+      const y = 1.53512485958697 * v - 2.69169618940638 * x1 + 1.19839281085285 * x2 + 1.69065929318241 * y1 - 0.73248077421585 * y2,
+        z = y - 2 * y1 + y2 + 1.99004745483398 * z1 - 0.99007225036621 * z2;
+      [x2, x1, y2, y1, z2, z1] = [x1, v, y1, y, z1, z];
+      return 2 * z * z; // one channel is heard from both sides
+    });
+  };
+  for (const n of x.SOUNDS) {
+    const energy = weigh([...x.synth(n, 48000), ...Array(4800).fill(0)]).reduce((a, v) => a + v, 0) / 48000;
+    A(Math.abs(energy / x.RINGS[n][0] - 1) < 0.05, `${n} adds ${energy}`);
+  }
+  const measured = g => {
+    const beats = Math.ceil((3 * g.bpm) / 60 / x.longest(g.shapes)) * x.longest(g.shapes),
+      wave = Float32Array.from(new Int16Array(x.wavFile(g.shapes, g.bpm, beats, 48000).buffer, 44), v => v / 32767),
+      energy = weigh(wave),
+      span = 3 * 48000;
+    let now = 0,
+      most = 0;
+    energy.forEach((v, i) => {
+      now += v - (i < span ? 0 : energy[i - span]);
+      if (i >= span - 1) most = Math.max(most, now);
+    });
+    return { peak: wave.reduce((m, v) => Math.max(m, Math.abs(v)), 0), loud: 10 * Math.log10(most / span) - 0.691 };
+  };
+  const board = (names, hits, bpm) => x.cleanGroove({ bpm, shapes: names.map(snd => ({ snd, hits, beats: 4, vol: 100, own: true })) });
+  for (const n of [...x.SOUNDS.map(n => Array(6).fill(n)), x.SOUNDS])
+    for (const [hits, bpm] of [['2'.repeat(8), 120], ['2'.repeat(16), 300]]) {
+      const { peak, loud } = measured(board(n, hits, bpm));
+      A(loud < -15 && loud > -20 && peak < 0.86, `${n} at ${bpm}: ${loud} LUFS, peak ${peak}`);
+    }
+  for (const g of x.PRESETS) {
+    const { peak, loud } = measured(g);
+    A(loud < -15.9 && peak < 0.86, `${g.en}: ${loud} LUFS, peak ${peak}`);
+    if (g.shapes.some(s => s.snd === 'thud')) A(loud > -22, `${g.en} is too weak: ${loud} LUFS`);
+  }
 }
 // hundreds of hits a second do not add up to a steady push on the loudspeaker
 {
@@ -789,9 +829,9 @@ const bare = all => J(all).map(({ from, ...s }) => s); // where the metre of a p
 }
 // what cannot be heard is not in the MIDI file either
 eq([...x.midiFile([s({ hits: '21' }), s({ hits: '11', vol: 0 })], 100, 4)], [...x.midiFile([s({ hits: '21' })], 100, 4)]);
-// the page stays light: at most 95,500 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, the even movement of 1.92 over 93,000, and long functions cut into short ones after 1.93 over 94,000, the cure of torn sound and the mix that cuts nothing off after 1.94 over 95,000)
+// the page stays light: at most 96,000 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, the even movement of 1.92 over 93,000, and long functions cut into short ones after 1.93 over 94,000, the cure of torn sound and the mix that cuts nothing off after 1.94 over 95,000, the loudness after 1.95 over 95,500)
 const sent = require('zlib').gzipSync(page).length;
-A(sent < 95500, 'the page has grown to ' + sent + ' bytes as sent');
+A(sent < 96000, 'the page has grown to ' + sent + ' bytes as sent');
 // the version in the menu is the one being released
 const read = f => fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 A.equal(

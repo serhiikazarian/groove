@@ -1283,6 +1283,7 @@ const parts = {
     // Safari's engine draws no frame at all until a page that comes slowly is nearly there, so only Chromium must have seen the ground first
     const seen = () => {
       window.__seen = [];
+      requestAnimationFrame(() => fetch('/framed').catch(() => {}));
       const look = () => {
           const now = ['h1', '#bOpen', '#bAdd', '.panel', '#nSteps', '#play', '#nBpm', '#tap', '.lane .step']
             .map(q => document.querySelector(q))
@@ -1646,6 +1647,7 @@ const parts = {
 };
 
 (async () => {
+  let framed;
   const server = http
       .createServer((q, r) => {
         const own = q.url.match(/^\/(?:live|kept)\/((sw\.js|app\/[\w.-]+)?)$/); // only under /live/ and /kept/ are the other files there, as on the real site
@@ -1661,11 +1663,19 @@ const parts = {
           let i = 0;
           const more = () => {
             r.write(page.slice(cut[i - 1] || 0, cut[i]));
-            if (++i < cut.length) setTimeout(more, 200);
+            if (++i === 1) {
+              const waits = setTimeout(more, 1500);
+              framed = () => {
+                clearTimeout(waits);
+                framed = null;
+                setTimeout(more, 200);
+              };
+            } else if (i < cut.length) setTimeout(more, 200);
             else r.end();
           };
           return more();
-        } // in eight pieces, over more than a second
+        } // in eight pieces, over more than a second. The second one waits until the browser has drawn a frame, for on a busy computer it may draw none before the page is whole
+        if (q.url === '/framed') framed?.();
         r.end(page);
       })
       .listen(0),

@@ -1,17 +1,18 @@
 import { hitsBetween } from '../music/time.js';
+import { trim } from './level.js';
 import { ACCENT_RATE, FORCE, GAIN, YIELD, synth } from './synth.js';
 
 /** The pattern as a seamless loop: tails that run past the end are folded back onto the start. */
 export function wavFile(shapes, bpm, beats, rate = 44100) {
-  const len = Math.round(beats * 60 / bpm * rate), [thud, knock, mix] = [0, 1, 2].map(() => new Float32Array(len));
+  const len = Math.round(beats * 60 / bpm * rate), [thud, knock, mix] = [0, 1, 2].map(() => new Float32Array(len)), level = trim(shapes, bpm);
   for (const s of shapes) if (!s.mute) {
     const voice = synth(s.snd, rate);
     for (const h of hitsBetween(s, 0, beats))
-      addVoice({ thud, knock }[s.snd] || mix, voice, Math.round(h.beat * 60 / bpm * rate), GAIN[s.snd] * FORCE[h.level] * s.vol / 80, h.level === 2 ? ACCENT_RATE : 1);
+      addVoice({ thud, knock }[s.snd] || mix, voice, Math.round(h.beat * 60 / bpm * rate), GAIN[s.snd] * FORCE[h.level] * s.vol / 80 * level, h.level === 2 ? ACCENT_RATE : 1);
   }
   const from = 10 ** (YIELD.from / 20), room = turnDown(knock, v => (from / v) ** (1 - 1 / YIELD.ratio), rate);
   for (let i = 0; i < len; i++) mix[i] += knock[i] - thud[i] * room[i];
-  const gain = turnDown(mix, v => .89 / v, rate), header = 44, d = new DataView(new ArrayBuffer(header + len * 2));
+  const gain = turnDown(mix, v => .84 / v, rate), header = 44, d = new DataView(new ArrayBuffer(header + len * 2));
   const write = (at, letters) => [...letters].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
   write(0, 'RIFF');
   d.setUint32(4, 36 + len * 2, true);
