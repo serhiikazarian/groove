@@ -1248,8 +1248,8 @@ function place() {
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(36 * tall) - 18; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
-  // a count whose every number stands already, at the same place, over one shape above it has strokes alone; one that differs in a single number has all of its own
-  lanes.forEach(({ scale }, row) => { if (scale && lanes.slice(0, row).some(a => scale.every(c => !c.shown || a.scale?.some(d => d.shown && d.n === c.n && Math.abs(d.x - c.x) < 1)))) for (const c of scale) c.shown = false; });
+  // a number that stands already, at the same place, over a shape above is not written again; its stroke stays
+  lanes.forEach(({ scale }, row) => scale?.forEach(c => { if (lanes.slice(0, row).some(a => a.scale?.some(d => d.shown && d.n === c.n && Math.abs(d.x - c.x) < 1))) c.shown = false; }));
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3);
   if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k, more } = lanes[sel]; lanes[sel].bar = [x0 + glide('bar', from) * k, x0 + (from + b[q].beats + (q === b.length - 1 ? more : 0)) * k]; }
   placeEnds();
@@ -1476,7 +1476,7 @@ function frame(now) {
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
   hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = flow.ms = 0;
-  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || last.some(h => h && now - h.at < 600)) wake();
+  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || humming(now) || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
 function refreshFloor(spots, now) {
@@ -1515,13 +1515,22 @@ function sag(row, x, now) {
 /** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour.
     The string is thicker upwards only, so its lower edge is that of the floor, and it is held between the bar lines (or the repeat sign) and never runs under them. */
 let plucked = {};
+/* While nothing plays and nobody touches the page, the string of the chosen shape stirs by itself, more softly than when it is plucked: soon after the page opens, and now and then in a long pause. A touch stills it. Between times nothing runs. */
+const HUM = 3200, PAUSE = 12e3; let hum = -1e9, stilled = 0, dozing;
+const humming = now => now - hum < HUM && !(stilled && now - stilled > 250);
+const doze = ms => { clearTimeout(dozing); dozing = setTimeout(() => {
+  if (!playing && !starting && !flow && !document.hidden && !calm.matches && !document.querySelector('[popover]:popover-open:not(#toast)')) { hum = performance.now(); stilled = 0; wake(); }
+  doze(PAUSE + Math.random() * 6e3);
+}, ms); };
+for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(t, e => { if (t === 'pointermove' && !e.buttons) return; stilled ||= performance.now(); doze(PAUSE); }, { capture: true, passive: true });
 function drawGround(row, now, smile) {
-  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
+  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 && plucked.was != null ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
   const [from, to] = lane.bar || [x0, x0 + end], a = from < x0 + 1 ? x0 : crisp(from + 1.5), edge = x0 + end - 3 * signSize(lane) * lane.again * clamp(1 - 4 * smile, 0, 1), b = to > x0 + end - 1 ? edge : crisp(to - 1.5), stop = part < .01 ? a : part > .99 ? b : a + (b - a) * part;
-  const xs = [x0, x0 + end]; if (swing || dents.some(d => d.row === row)) { for (let q = 3; q < end; q += 3) xs.push(x0 + q); xs.push(a, b); xs.sort((p, q) => p - q); }
+  const h = now - hum, air = row === sel && h > 0 && humming(now) ? 4.6 * (1 - Math.exp(-h / 180)) * Math.exp(-h / 800 - (stilled && Math.max(0, now - stilled) / 50)) : 0, one = swing + air * Math.sin(h / 24), two = .4 * air * Math.sin(h / 12);      // the string as a whole, and its two halves against each other
+  const xs = [x0, x0 + end]; if (swing || air || dents.some(d => d.row === row)) { for (let q = 3; q < end; q += 3) xs.push(x0 + q); xs.push(a, b); xs.sort((p, q) => p - q); }
   const line = (color, thick, up, clip) => {
     G.save(); G.beginPath(); clip(); G.clip('evenodd'); G.strokeStyle = soft(G, color, lane, lane.again); G.lineWidth = thick; G.beginPath();
-    for (const x of xs) G.lineTo(x, y - up + sag(row, x - x0, now) + (x > a && x < b ? swing * Math.sin(Math.PI * (x - a) / (b - a)) : 0)); G.stroke(); G.restore();
+    for (const x of xs) G.lineTo(x, y - up + sag(row, x - x0, now) + (x > a && x < b ? one * Math.sin(Math.PI * (x - a) / (b - a)) + two * Math.sin(2 * Math.PI * (x - a) / (b - a)) : 0)); G.stroke(); G.restore();
   };
   G.globalAlpha = strength(S.shapes[row]); line(colors.ink, 2, 0, () => { G.rect(0, 0, edge, 9999); if (stop > a) G.rect(a, 0, stop - a, 9999); });
   if (stop > a) line(colors[S.shapes[row].snd], 4, 1, () => G.rect(a, 0, stop - a, 9999));
@@ -2095,7 +2104,7 @@ addEventListener('hashchange', () => { const g = linked(); if (g === null) toast
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */
 function start() {
   if (!onPhone()) $('fine').hidden = !store.get('fine', false);
-  speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink);
+  speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink); doze(900);
 }
 readColors();
 Promise.resolve(document.fonts?.load('16px Jost', 'Aя')).catch(() => {}).then(start);
