@@ -6,8 +6,6 @@ export const GAIN = { thud: .75, knock: .73, tick: .35, clack: .5, ding: .28, hi
 export const FORCE = { 1: .62, 2: 1, 3: .26, 4: .42 };
 /** A knock louder than `from`, in dB, turns the thud down for a moment, or it is lost in it: by 4 dB at an accent, by 2.8 at a hit. */
 export const YIELD = { from: -18, ratio: 1.4 };
-/** Below so many Hz nothing goes to the loudspeaker. Hundreds of hits a second, 32 steps in 1/48, would add up to a steady push on it that nobody hears. */
-export const LOWEST = 20;
 /** An accent is a little higher too. */
 export const ACCENT_RATE = 1.09;
 
@@ -20,16 +18,17 @@ export function synth(name, rate) {
     last = n;
     return v;
   };
-  // the loudest place is 1, and both ends are soft
+  // the loudest place is 1, both ends are soft, and the mean is 0: or else hundreds of hits a second, 32 steps in 1/48, add up to a steady push on the loudspeaker
   const make = (sec, f) => {
     const wave = new Float32Array(Math.ceil(sec * rate));
-    let peak = 0;
+    let peak = 0, mean = 0;
     for (let i = 0; i < wave.length; i++) {
       const t = i / rate;
       wave[i] = f(t) * Math.min(1, t / .0006) * Math.min(1, (sec - t) / .004);
       peak = Math.max(peak, Math.abs(wave[i]));
+      mean += wave[i] / wave.length;
     }
-    return wave.map(v => v / peak);
+    return wave.map((v, i) => (v - mean * (1 - Math.cos(2 * Math.PI * i / wave.length))) / peak);
   };
   switch (name) {
     // it falls to 82 Hz and no lower: 54 only shook a small speaker, which rattled and could not be heard that low

@@ -74,7 +74,6 @@ export function rouse() {
   if (isAwake) return awake;
   const faint = ctx.createConstantSource();
   faint.offset.value = 1e-5;
-  faint.connect(ctx.destination);
   for (const name of ['thud', 'knock', 'tick']) faint.connect(into(name));      // all the ways of the mix: Firefox sets its compressors only at the first sound that comes, and the first hit was too quiet
   rousedAt = soundsUntil = ctx.currentTime;
   faint.start();

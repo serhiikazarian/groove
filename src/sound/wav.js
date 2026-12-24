@@ -1,5 +1,5 @@
 import { hitsBetween } from '../music/time.js';
-import { ACCENT_RATE, FORCE, GAIN, LOWEST, YIELD, synth } from './synth.js';
+import { ACCENT_RATE, FORCE, GAIN, YIELD, synth } from './synth.js';
 
 /** The pattern as a seamless loop: tails that run past the end are folded back onto the start. */
 export function wavFile(shapes, bpm, beats, rate = 44100) {
@@ -11,7 +11,6 @@ export function wavFile(shapes, bpm, beats, rate = 44100) {
   }
   const from = 10 ** (YIELD.from / 20), room = turnDown(knock, v => (from / v) ** (1 - 1 / YIELD.ratio), rate);
   for (let i = 0; i < len; i++) mix[i] += knock[i] - thud[i] * room[i];
-  withoutLows(mix, rate);
   const gain = turnDown(mix, v => .89 / v, rate), header = 44, d = new DataView(new ArrayBuffer(header + len * 2));
   const write = (at, letters) => [...letters].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
   write(0, 'RIFF');
@@ -33,16 +32,6 @@ function addVoice(mix, voice, at, loud, speed) {
   for (let i = 0; i * speed < voice.length - 1; i++) {
     const p = i * speed, j = p | 0;
     mix[(at + i) % mix.length] += loud * (voice[j] + (voice[j + 1] - voice[j]) * (p - j));
-  }
-}
-/** What the browser's filter does live (`mixer`), its formula with the same corner. Twice round the loop, so that the end goes on into the start. */
-function withoutLows(mix, rate) {
-  const w = 2 * Math.PI * LOWEST / rate, c = Math.cos(w), a = Math.sin(w) * .706, len = mix.length, dry = mix.slice();
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let n = 0; n < 2 * len; n++) {
-    const x = dry[n % len], y = ((1 + c) / 2 * (x - 2 * x1 + x2) + 2 * c * y1 - (1 - a) * y2) / (1 + a);
-    [x2, x1, y2, y1] = [x1, x, y1, y];
-    mix[n % len] = y;
   }
 }
 /** As it is heard live (`mixer`): `to` says how far a peak turns the sound down, from 3 ms before it until 100 ms after, round the loop too. */
