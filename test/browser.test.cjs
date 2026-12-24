@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Only what a metronome cannot do without: opens, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
+// Only what a metronome cannot do without: opens, whole, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
@@ -236,6 +236,7 @@ const parts = {
       }), [], `moved, ${width} wide`);
       // no button touches another, also when it has grown under the pointer: six shapes, four bars, Fine-tune open, a chain of its own, then the window of the metre from both of its places
       for (let i = 0; i < 3; i++) await p.click('#bAdd'); for (let i = 0; i < 3; i++) { await p.click('.main .sign'); await p.click('#bMore', { force: true }); await p.keyboard.press('Escape'); } await choose(2); await p.click('.lane:nth-child(2) .sign'); await p.click('#picks button:nth-child(1)'); await p.keyboard.press('Escape'); if (await p.isHidden('#fine')) await p.click('#bFine');
+      await p.click('#nWalk button:last-child'); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.pick')].filter(e => e.getBoundingClientRect().bottom + 3 > e.closest('.lane').getBoundingClientRect().bottom).map(e => e.textContent)), [], `a name on the line between tracks, ${width} wide`);
       for (const open of [null, '.main .sign', '.lane:nth-child(2) .sign']) {
         if (open) await p.click(open); await p.mouse.move(1, 1); await wait(600); assert.deepEqual(await p.evaluate(() => {
           const all = [...document.querySelectorAll(`.pill, .sign, .stepper, .mute, #play, .now, #bAdd${innerWidth > 760 ? ', .pick' : ''}`)].filter(e => e.offsetWidth && !e.matches('.now *')), layer = e => e.closest('[popover]') || !!e.closest('#panel, .transport');      // on a wide page the panel and Play share a row
@@ -249,6 +250,18 @@ const parts = {
   /** Where there is least room: a narrow window of a computer and the smallest phone. */
   async narrow(own) { await parts.fit({ ...own, sizes: [[768, 620]] }); },
   async small(own) { await parts.fit({ ...own, sizes: [[360, 740]] }); },
+  /** In every frame there is nothing but the ground or the whole page, however slowly it comes (twice a lone Play was seen first, 1.87 and 1.88). And it is never empty for good: without the typeface, without storage, and even if its script cannot be read. */
+  async whole({ b, url, errors }) {
+    const seen = () => { window.__seen = []; const look = () => {
+      const now = ['h1', '#bOpen', '#bAdd', '.panel', '#nSteps', '#play', '#nBpm', '#tap', '.lane .step'].map(q => document.querySelector(q)).map(e => { let there = !!e?.getClientRects().length && getComputedStyle(e).visibility === 'visible'; for (; there && e; e = e.parentElement) there = getComputedStyle(e).opacity > 0; return +there; }).join('');
+      if (window.__seen.at(-1) !== now) window.__seen.push(now); }, eye = new ResizeObserver(look), frame = () => { requestAnimationFrame(frame); eye.disconnect(); if (document.documentElement) eye.observe(document.documentElement); }; frame(); };      // it looks after everything else a frame does and right before the frame is painted
+    const open = async (how, to = 'slow/') => { const c = await b.newContext({ locale: 'en-US', colorScheme: 'dark' }), p = await c.newPage(); p.setDefaultTimeout(8000); if (how) await p.addInitScript(how); await p.addInitScript(seen); await p.goto(url + to, { waitUntil: 'commit' }); return p; };
+    const slow = async () => {
+      const p = await open(); p.on('pageerror', e => errors.push(e.message)); await p.waitForSelector(DRAWN); await p.waitForTimeout(100); const all = await p.evaluate(() => __seen); assert(all.length > 1, 'it came too fast to try anything'); assert.deepEqual(all.filter(v => /1/.test(v) && /0/.test(v)), [], 'a part of the page was seen alone: heading, Patterns, Add, panel, Steps, Play, tempo, Tap, steps');
+    };
+    const fails = async (how, to) => { const p = await open(how, to); await p.waitForSelector(DRAWN); assert.equal(await p.evaluate(() => __seen.filter(v => /1/.test(v) && /0/.test(v)).length), 0); await p.click('#play'); };
+    await Promise.all([slow(), fails(() => { document.fonts.load = () => new Promise(() => {}); }, ''), fails(() => { document.fonts.load = () => Promise.reject(Error()); }, ''), fails(() => Object.defineProperty(window, 'localStorage', { get() { throw Error(); } }), ''), open(null, 'dead/').then(p => p.waitForSelector('h1'))]);
+  },
   /** After one visit the page opens at once, without a network too, and a shared link as well. A newer version takes its place by itself only while nothing has been touched; later it waits in the menu, and nothing is lost. */
   async offline({ b, url, errors }) {
     const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(), site = url + 'kept/', version = v => p.waitForFunction(v => document.getElementById('version').textContent.endsWith(' ' + v) && document.querySelector('html.ready .step'), v); p.setDefaultTimeout(5000); p.on('pageerror', e => errors.push(e.message)); await p.goto(site); await p.waitForSelector(DRAWN);
@@ -294,7 +307,10 @@ const parts = {
 (async () => {
   const server = http.createServer((q, r) => { const own = q.url.match(/^\/(?:live|kept)\/((sw\.js|app\/[\w.-]+)?)$/);      // only under /live/ and /kept/ are the other files there, as on the real site
     if (own?.[1]) { r.setHeader('content-type', { js: 'text/javascript', png: 'image/png' }[own[1].split('.').pop()] || 'application/manifest+json'); return r.end(fs.readFileSync(path.join(__dirname, '..', own[1]))); }
-    r.setHeader('content-type', 'text/html'); if (q.url.startsWith('/kept/')) return kept.wait.then(() => r.end(page.replace(`</span> ${live}<`, `</span> ${kept.version}<`))); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
+    r.setHeader('content-type', 'text/html'); if (q.url.startsWith('/kept/')) return kept.wait.then(() => r.end(page.replace(`</span> ${live}<`, `</span> ${kept.version}<`))); 
+    if (q.url === '/dead/') return r.end(page.replace('<script id="core">', '$&}'));
+    if (q.url === '/slow/') { const cut = [.02, .15, .3, .32, .5, .7, .9, 1].map(k => Math.round(page.length * k)); let i = 0; const more = () => { r.write(page.slice(cut[i - 1] || 0, cut[i])); if (++i < cut.length) setTimeout(more, 200); else r.end(); }; return more(); }      // in eight pieces, over more than a second
+    r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
   // Chromium copes with all parts at once in one window. Other engines get two, each with one part at a time
   const windows = await Promise.all(Array.from({ length: chrome ? 1 : 2 }, () => browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}))), free = [...windows], queue = [], took = []; let bad = 0;
   // Without names all parts run but laws. A share, 1/3, 2/3 or 3/3, is every third of them: whatever parts there are, each is in one of the shares
