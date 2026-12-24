@@ -850,10 +850,12 @@ const parts = {
     await p.waitForSelector(DRAWN);
     await p.click('#bFine');
     await p.click('#play');
-    await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4);
-    await p.evaluate(() => {
+    // stopped in the very look that sees it: on a busy computer the way to the test and back took it to the border
+    await p.waitForFunction(() => {
+      if (!(document.querySelector('.step').dataset.i % 4)) return false;
       kolo.context.resume = async () => {};
-      return kolo.context.suspend();
+      kolo.context.suspend();
+      return true;
     });
     await wait(1000); // a click while it plays wakes the sound, and the clock with it. The picture comes to rest softly, in less than a second
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')),
