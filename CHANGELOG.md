@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.94
+
+- **No stray sound before the track begins.** The browser says the sound is ready while the loudspeaker is still waking, at the first Play and in Chrome also after half a minute of silence. A second press at that moment let the first beat out by itself, after Stop or right before the track. Now Play wakes the loudspeaker first and begins once it really runs
+- From the keyboard, the first Play after a long silence comes about 0.05 s later than before; otherwise the track starts as quickly as it did. With a loudspeaker that wakes slowly the shapes still wait for it
+- If a loudspeaker claims to be more than 0.6 s late, the picture no longer waits for it
+- In the code, what was written twice is written once, and the longest functions are cut into short ones. What is seen, heard and saved is the same, compared by random actions and over a million direct calls
+
 ## 1.93
 
 - **Add a shape always adds at the bottom,** a thud too, and so does a copy. The thud still leads the main metre, from where it stands, and stays there when the page is opened again, in a link and among the saved patterns
