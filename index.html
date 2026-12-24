@@ -94,15 +94,15 @@ button:not(.step, .count, .end):active { scale: .94; } button:disabled { scale: 
 @media (any-pointer: coarse) { :is(.pill, .sign, .stepper button, .mute)::after { content: ''; position: absolute; inset: -4px -3px; } .stepper button::after { inset: -3px -5px; } .mute::after { inset: -1px; } .now button::after { display: none; } }
 
 /* Top */
-header { display: flex; align-items: flex-start; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gut) 4px; }
+header { display: flex; align-items: flex-start; gap: 8px; padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gut) 0; }
 h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; letter-spacing: -.6px; }
 
 /* The board: one strip of floor per shape */
 .board { position: relative; }
 .board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-#lanes { position: absolute; inset: 18px 0 0; display: grid; grid-auto-rows: 1fr; }
+#lanes { position: absolute; inset: 16px 0 0; display: grid; grid-auto-rows: 1fr; }
 .lane { position: relative; }
-.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 6px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
+.head { position: absolute; z-index: 1; left: calc(var(--gut) - 8px); bottom: 9px; width: var(--head); display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px; }
 .pick { min-height: 44px; padding: 2px 6px 2px 8px; border-radius: 12px; text-align: left; flex: 1; position: relative; min-width: 88px; }
 /* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
 .metre { position: relative; flex: none; width: 42px; height: 30.4px; font-weight: 600; font-size: 15.2px; line-height: 15.2px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -117,15 +117,15 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 /* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
 .signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
-.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 70px); }
+.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 56px); }
 .signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; } .signs .on i { box-shadow: none; }
 .signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
 .signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; } .signs .metre i { height: 41px; }
 .signs b { height: 1lh; } .signs .metre b { width: 23px; margin-block: .4px -.4px; } .signs b span { position: absolute; inset: 0; transform-origin: 50% 50% -5px; }
 .signs .sign::before { content: ''; position: absolute; left: calc(50% - 11px); bottom: -6px; width: 22px; height: 3px; border-radius: 3px; background: var(--ink); opacity: 0; transition: opacity .15s; } .signs .plays::before { opacity: 1; }
-@media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } }
+@media (min-width: 761px) { :is(#lanes:not(.roomy), .many) > .sign, #lanes:not(.roomy) .sign { width: 55px; height: 28px; top: 3px; } :is(.many, #lanes:not(.roomy)) .sign:first-child { margin-left: 7px; } :is(.many, #lanes:not(.roomy)) .metre { scale: .7; } #lanes:not(.roomy) .mute { --grow: 1.03; } }
 /* 4/20 */
-.leaf { position: absolute; left: calc(100% - 15px); top: -9px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
+.leaf { position: absolute; left: calc(100% - 21px); top: -11px; width: 36px; height: 36px; overflow: visible; fill: var(--ding); stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 11.5s cubic-bezier(.3, 1.4, .5, 1) both; pointer-events: none; }
 @keyframes peek { 0% { transform: translate(-19px, 22px) scale(.5); } 6%, 32%, 58%, 87%, 100% { transform: none; } 12%, 64% { transform: rotate(7deg); } 19%, 71% { transform: rotate(-5deg); } 26%, 78% { transform: rotate(4deg); } 87% { opacity: 1; animation-timing-function: ease-in-out; } 100% { opacity: 0; } }
 .sel .pick > b { font-weight: 700; }
 .mute { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -216,13 +216,13 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 #tap { min-height: 50px; margin-bottom: 6.5px; padding-inline: 21px; font-size: 16.2px; }
 
 /* Panels that open from the top */
-[popover] { position: fixed; height: auto; inset: auto; top: calc(60px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
+[popover] { position: fixed; height: auto; inset: auto; top: calc(66px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0; border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
 /* Where a mouse shows a scroll bar, it stays clear of the round corners. */
 @media (hover: hover) { [popover]::-webkit-scrollbar { width: 16px; } [popover]::-webkit-scrollbar-track { margin-block: 24px; } [popover]::-webkit-scrollbar-thumb { border: 5px solid transparent; border-radius: 99px; background: var(--muted) padding-box; } }
 #menu { width: min(860px, calc(100vw - 32px)); }
 /* What can be set on the left, how it works on the right; on a phone one under the other. */
 #menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
-#menu > :first-child { grid-row: span 2; } #version { place-self: end; }
+#menu > :first-child { grid-row: span 2; } #version { place-self: end; line-height: 40px; }
 #metre { inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut))); padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px; align-items: center; }
 #metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
 .bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -266,7 +266,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   body { grid-template: auto auto 1fr auto / minmax(0, 1fr); } .under { align-self: start; } #lanes *, .under * { scroll-margin-bottom: var(--foot, 90px); }
   .panel, .transport { grid-area: 4 / 1; position: sticky; bottom: 0; z-index: 2; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .panel { grid-template: "fine fine" auto "nums acts" 63px / auto minmax(0, 1fr); } .fine { margin-bottom: 14px; }
-  .transport { place-self: end center; align-items: center; padding-inline: 0; padding-top: 0; background: none; } #tap { margin: 0; }
+  .transport { place-self: end center; align-items: center; padding-inline: 0; padding-top: 0; background: none; } #tap { margin: 0; } .fine .pill { min-height: 42px; } .pick > b { translate: 0 -1px; }
   .sounds { inset: var(--y, 0) auto auto var(--x, 0); width: max-content; padding: 8px; border-radius: 24px; overflow: visible; } .sounds:not(:popover-open) { display: none; } .sounds:popover-open { animation: out var(--spring); }
   /* with Drift the name has a second line; the button goes round both, and the name stays where it is */
   .drifts { margin: 8px 0 -4px; min-height: 40px; padding-block: 2.5px 14.5px; } .drifts .slip { bottom: 1px; }
@@ -292,17 +292,17 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .fine #bRemove { margin-left: auto; } .panel .acts { gap: 6px; } .panel .acts .pill { padding-inline: 10.5px; } .pill.move { gap: 4px; }
   #metre { grid-template: "all all" auto "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); gap: 12px; padding: 14px; } #metre.lone { grid-template: "now bars" 80px "picks picks" auto / 167px minmax(0, 1fr); } .bars .pill { flex: 1 1 auto; min-height: 36px; padding-inline: 8px; font-size: 13.3px; }
   .now { --digits: 45.6px; } .now::before { height: 95px; } .now .stepper button { width: 40px; } .now .stepper input { font-size: 34.2px; line-height: 36px; }
-  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :first-child { grid-row: auto; } #version { justify-self: start; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
+  #menu:popover-open { grid-template-columns: minmax(0, 1fr); } #menu > :first-child { grid-row: auto; } #version { justify-self: start; line-height: 20px; } .help { grid-template-columns: min-content minmax(0, 1fr); gap: 10px 14px; }
   .walk { grid-template-columns: 84px max-content minmax(0, 1fr); } .fine .line { min-height: 38px; } .fine .walk { gap: 6px 12px; }
-  .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 8px); align-items: start; }
+  .head { top: 0; bottom: auto; width: auto; right: calc(var(--gut) - 7px); align-items: start; }
   #meet { white-space: pre-line; }      /* always two lines: the words, then the numbers */
   .pick { min-width: 0; min-height: 40px; display: flex; align-items: center; gap: 10px; }
   .slip { position: static; margin-top: 1px; } .sign { width: 57px; height: 34px; } .metre { height: 26.6px; } .metre i { height: 34px; }
-  .signs { display: flex; gap: 5px; left: auto; top: 4px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; height: 31.2px; } .signs .metre b { margin-block: .9px -.9px; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
+  .signs { display: flex; gap: 5px; left: auto; top: 6px; right: calc(var(--gut) + 42px); } .signs .sign.sign { position: relative; top: 0; left: 0; width: 57px; height: 30px; } .signs .metre { scale: .82; height: 31.2px; } .signs .metre b { margin-block: .9px -.9px; } .many .sign.sign { width: clamp(38px, 12.4vw, 50px); } .many .metre { scale: .74; }
   .pick > b::after { content: attr(data-wide); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }      /* room for the bold name */ .pick > b { font-size: 16px; }
   #bAdd { flex-direction: row-reverse; width: auto; margin-left: calc(var(--x0) - var(--gut) - 20px); }
   .transport { gap: 12px; }
-  .tempo button { width: 42px; } #tap { padding-inline: 17px; }
+  .tempo { flex: 0 1 270px; } #tempoNote { margin-left: auto; } .tempo input { margin-right: auto; } .tempo button { width: 42px; } #tap { flex: none; padding-inline: 17px; }
   #toast { bottom: calc(var(--foot, 160px) + 12px); }
 }
 /* Held sideways, a phone has no room for it. */
@@ -1172,7 +1172,7 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 18, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
+const TOP = 16, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
 let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
@@ -1232,7 +1232,7 @@ function place() {
     lane.again = glide('again' + row, !S.shapes[row].walk && lane.T < L - 1e-6 ? 1 : 0);
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
-  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(25 * tall) - 11; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(36 * tall) - 18; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3);
   if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k, more } = lanes[sel]; lanes[sel].bar = [x0 + glide('bar', from) * k, x0 + (from + b[q].beats + (q === b.length - 1 ? more : 0)) * k]; }
   placeEnds();

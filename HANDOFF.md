@@ -65,6 +65,7 @@ No feature is half-built. The page is <https://serhiikazarian.github.io/groove/>
 - **Things to press have depth, music is flat.** Buttons are raised, fields are wells, no outlines, all from the `--shadow-*` and `--emboss` variables, after the owner's Recorder Design System. Shapes and arches stay flat, like Bauhaus. Warm light and dark grounds, Jost.
 - **Colours:** Play is light on the dark ground and dark on the light one (`--go`); in blue it ran together with the jumping square. «Цок» is sand and walnut (`--clack`), so as not to match it. Colour is never the only sign: each sound has its own outline, hits differ by size and fill.
 - **The icon is Ararat as seen from Armenia:** Little Ararat on the left, Great Ararat on the right, the sun going down between them. Do not mirror it.
+- **The page stands on common lines** (1.79, the owner's request, small moves from where things were). The side margin is 16 px, and so is the one above the top buttons. On a wide page the name and the speaker are centred on the floor line, the word *зсув* on the dots, the signature over the speaker, its top level with the longest stroke of the count (`lane.y`). On a phone the row of Play goes from margin to margin, and the speaker stands over the knob at the end of the floor. The plus and the first dot leave the margin on purpose: they stand on the first beat.
 - **Text may be larger than we set it.** The owner's browser seems to have a smallest font size of 18. To see it so: Chromium with `--blink-settings=minimumFontSize=18`.
 
 **Movement**

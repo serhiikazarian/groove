@@ -6,6 +6,9 @@ The text under the newest version becomes its release on GitHub.
 
 - **Drift is shown by its two angles alone.** The strokes that counted the loops are gone. The angles stand still and run to the left exactly when the pattern moves
 - The light behind the name of a shape with *Drift* goes round both lines and no longer cuts the lower one
+- **Everything stands on common lines.** The top buttons are as far from the upper edge as from the side. On a computer the name of a shape and its speaker stand level with its floor, the word *drift* with the dots, and the time signature right above the speaker, its upper edge level with the first stroke of the count
+- On a phone Play and *Tap* reach the same edges as the row above them, and the tempo takes the room between; the name, the signature and the speaker of a shape stand on one line
+- In Fine-tune the buttons are level with the sliders beside them, and in the menu the version with the button of the language
 
 ## 1.78
 
