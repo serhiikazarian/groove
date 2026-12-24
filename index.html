@@ -1094,7 +1094,7 @@ function sound(name, level, vol, at, beat) {
   n.connect(g).connect(out); n.start(at); n.beat = beat; live.add(n); n.onended = () => { live.delete(n); g.disconnect(); };
 }
 async function preview(name, level = 1) { await ready(); if (!playing && ctx.state === 'running') sound(name, level, cur().vol, ctx.currentTime + .01); }
-const timeOf = beat => { const a = anchors.findLast(a => a.beat <= beat) || anchors[0]; return a.time + (beat - a.beat) * 60 / a.bpm; };
+const timeOf = (beat, by = anchors) => { const a = by.findLast(a => a.beat <= beat) || by[0]; return a.time + (beat - a.beat) * 60 / a.bpm; };
 const beatAt = (time, by = anchors) => { const a = by.findLast(a => a.time <= time) || by[0]; return a.beat + (time - a.time) * a.bpm / 60; };
 const quiet = beat => gap[1] > 0 && mod(loopAt(mainLoop(ruler()), beat), gap[0] + gap[1]) >= gap[0];
 
@@ -1125,8 +1125,11 @@ function unbook() {
   before = [...anchors]; head = Math.max(origin, beatAt(ctx.currentTime + SURE));
   while (anchors.length > 1 && anchors.at(-1).beat > head) anchors.pop();
 }
-/** The change is made: what was booked for later than now is taken back. */
-function rebook() { head = Math.max(head, beatAt(ctx.currentTime + SURE, before)); before = null; cancel(head); seen = seen.filter(h => h.beat < head); }
+/** The change is made: what was booked for later than now is taken back. A new tempo begins there too, however late that is. */
+function rebook() {
+  const due = Math.max(head, beatAt(ctx.currentTime + SURE, before)), last = anchors.at(-1); if (last.beat === head && !before.includes(last)) anchors.splice(-1, 1, { ...last, beat: due, time: timeOf(due, before) });
+  head = due; before = null; cancel(head); seen = seen.filter(h => h.beat < head);
+}
 /** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
 const pace = () => { const { beat, shown } = tempoNote(ahead()); return beat / shown; };
 const shownAs = bpm => { const v = bpm * pace(); return +v.toFixed(v < 1000 ? 1 : 0); };
@@ -1171,14 +1174,14 @@ function ticker() {
 }
 let starting = false;
 async function toggle() {
-  if (starting) return;
+  if (starting) { starting = starting === 'on' ? 'off' : 'on'; return paintPlay(); }      // the sound may wake slowly, and a second press takes the first one back
   if (playing) {
     cancel(beatAt(ctx.currentTime + SURE)); live.clear();      // a hit due this very moment sounds whole: cut off, it would click
     const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat)); playing = false; stopTicker();
-    seen = []; if (!calm.matches) settling = { spots, beat };
+    seen = []; if (!calm.matches) settling = { spots, beat, lanes };
     lock?.release?.().catch(() => {}); lock = null; paintPlay();
   } else {
-    starting = true; paintPlay(); try { await ready(); } catch {} starting = false; if (ctx?.state !== 'running') { paintPlay(); return toast(W.noSound); }
+    starting = 'on'; paintPlay(); try { await ready(); } catch {} const off = starting === 'off'; starting = false; if (off) return; if (ctx?.state !== 'running') { paintPlay(); return toast(W.noSound); }
     settling = before = skew = null; seen = []; leading = lead; head = origin = -lead * barsIn(ruler())[0]; anchors = [{ time: ctx.currentTime + LEAD, beat: head, bpm: S.bpm }]; climbOn(S.bpm); playing = true;
     pump(2); stopTicker = ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
     paint();
@@ -1231,7 +1234,7 @@ function stirUp(old) {
 function layout() {
   const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeSigns();
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
-    slim = narrow; rising = moving = null; $('fine').style = ''; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
+    slim = narrow; rising = moving = null; $('fine').style = ''; ownFoot(); if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
     $('sounds').popover = slim ? null : 'auto';
     attr($('bFine'), 'aria-expanded', !$('fine').hidden);
   }
@@ -1263,7 +1266,7 @@ function moveFrom(old) {
   const end = floors.at(-1).top + floors.at(-1).high, was = [...floors]; if (d > 0) was.splice(r, 0, { top: was[r]?.top ?? end, high: 0 }); else was.splice(r, 1);
   moving = { p: 0, was, row: d > 0 ? r : -1, deep: end, tall, size, rise, wait }; if (plucked.row >= r) plucked.row = d < 0 && plucked.row === r ? -1 : plucked.row + d;
 }
-function moveOn(now) { const t = clamp((now - (moving.at ??= now)) / RISE, 0, 1), last = moving.row === S.shapes.length - 1; moving.p = smooth(t); if (t === 1) { moving = null; layout(); } else arrange(); if (last && (slim || laneAt <= LOW)) seeChosen(true); }
+function moveOn(now) { const t = clamp((now - (moving.at ??= now)) / RISE, 0, 1), last = moving.row === S.shapes.length - 1; moving.p = smooth(t); if (t === 1) moving = null; if (t === 1 || board.clientWidth !== w) layout(); else arrange(); if (last && (slim || laneAt <= LOW)) seeChosen(true); }
 /** How far the strip of a shape has opened, from almost nothing to 1: its arches and the shape itself grow with it. */
 const grownBy = row => moving?.row === row ? clamp((floors[row].high - PAD) / (laneH - PAD), .01, 1) : 1;
 /** Draws a shape; what is on a strip that is still opening is not seen beyond it. */
@@ -1509,7 +1512,7 @@ function frame(now) {
   const smile = fillRing(beat), silent = playing && quiet(beat), home = settling && (1 - Math.min(1, (now - settling.at) / SETTLE)) ** 3;      // `home`: how far the shapes still are from it after a stop
   S.shapes.forEach((s, row) => within(G, row, () => {
     const p = spots[row], was = settling?.spots[row], hush = s.mute || silent, age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
-    if (p.j && !counting && !calm.matches && !hush) drawJump(row, p); else if (was?.j && settling.beat && !s.walk && !hush && !quiet(settling.beat)) drawJump(row, was, home);
+    if (p.j && !counting && !calm.matches && !hush) drawJump(row, p); else if (was?.j && settling.lanes === lanes && settling.beat && !s.walk && !hush && !quiet(settling.beat)) drawJump(row, was, home);
     dips = dipsOf(row, now); drawGround(row, now, smile); drawBars(row); if (lanes[row].again > .01) drawRepeat(row, smile);
     if (s.walk) drawDrift(row, beat, glow, hush); else if (glow) drawLanding(row, glow, hush);
     drawShape(row, was || p, p, home, now, age, hush, beat);
@@ -1906,7 +1909,7 @@ $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
 /* Fine-tune comes up little by little, and the floors make room for it at the same pace. `rising` is this movement: `p` goes from 0, closed, to 1, open; `shut` and `open` are how high a floor is then, and `full` how high the settings are. */
-const RISE = 420, atRest = on => { rising = moving = null; $('fine').style = ''; $('fine').hidden = !on; for (const e of $('lanes').children) e.style.removeProperty('--foot'); layout(); };
+const RISE = 420, atRest = on => { rising = moving = null; $('fine').style = ''; $('fine').hidden = !on; ownFoot(); layout(); }, ownFoot = () => { for (const e of $('lanes').children) e.style.removeProperty('--foot'); };
 function showFine(on, now) {
   const e = $('fine'), p = rising ? rising.p : +!e.hidden; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); if (now || calm.matches || p === +on) { atRest(on); if (on) seeChosen(); return; }
   const is = { high: laneAt, foot }, [shut, open] = [0, 1].map(on => { if (p === on) return is; atRest(!!on); return { high: laneAt, foot }; }); e.hidden = false;      // how it is now need not be measured again
@@ -1914,9 +1917,9 @@ function showFine(on, now) {
 }
 /** One picture of it. */
 function riseOn(now) {
-  const r = rising, t = (r.at ??= now) == null ? 0 : clamp((now - r.at) / RISE, 0, 1); if (t === 1) { atRest(!!r.to); if (r.to) seeChosen(); return; }
+  const r = rising, t = (r.at ??= now) == null ? 0 : clamp((now - r.at) / RISE, 0, 1); if (t === 1) { atRest(!!r.to); if (r.to) seeChosen(); return; } const wide = board.clientWidth !== w;      // a scroll bar has come or gone
   r.p = mixed(r.from, r.to, smooth(t)); Object.assign($('fine').style, { overflow: 'hidden', height: r.full * r.p + 'px', marginBottom: r.under * r.p + 'px', opacity: r.p });
-  if (r.shut !== r.open) arrange(); else wake(); if (r.to && (slim || r.open <= LOW)) { $('lanes').children[sel].style.setProperty('--foot', mixed(...r.feet, r.p) + 'px'); seeChosen(true); }      // set for that track alone: for the whole page it is slow
+  if (wide) layout(); else if (r.shut !== r.open) arrange(); else wake(); if (r.to && (slim || r.open <= LOW)) { $('lanes').children[sel].style.setProperty('--foot', mixed(...r.feet, r.p) + 'px'); seeChosen(true); }      // set for that track alone: for the whole page it is slow
 }
 on('bFine', () => { const open = $('bFine').getAttribute('aria-expanded') !== 'true'; if (!slim) store.set('fine', open); showFine(open); });
 document.addEventListener('pointerover', e => { const b = e.target.closest?.('.pill, .sign, .pick, .card > :first-child, #play'); if (b) b.style.setProperty('--grow', 1 + (b.matches('.pick') ? 2 : 5) / b.offsetWidth); });
@@ -2053,7 +2056,7 @@ function wordFor(el, forms, n) {
 /** The number of the tempo. While it climbs, it is the one that is heard. */
 let told; function showTempo() { told = tempo(); steppers.nBpm.show(); $('nBpmIn').classList.toggle('long', /\d{4}|.{5}/.test($('nBpmIn').value)); }
 /** All that changes when it stops: the sign on the button, at once, and the tempo, which may have climbed. */
-function paintPlay() { const on = playing || starting; attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', on ? W.stop : W.play); showTempo(); }
+function paintPlay() { const on = playing || starting === 'on'; attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', on ? W.stop : W.play); showTempo(); }
 function paint() {
   const s = cur(); paintPlay();
   const box = $('lanes');
