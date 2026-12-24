@@ -51,9 +51,12 @@ function clock() {
     terminate() {}
   };
   const names = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
-  let made = 0;
+  let made = 0,
+    isRoused = false; // the page books nothing before the clock has gone on a little after this
+  ConstantSourceNode.prototype.start = () => (isRoused = true);
+  ConstantSourceNode.prototype.stop = () => {};
   for (const [key, get] of [
-    ['currentTime', () => __now],
+    ['currentTime', () => (isRoused ? __now : __now - 0.1)],
     ['state', () => 'running'],
   ])
     Object.defineProperty(BaseAudioContext.prototype, key, { get });
