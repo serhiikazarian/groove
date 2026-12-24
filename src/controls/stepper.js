@@ -1,5 +1,5 @@
 /* − number +. Held down, a button repeats; the number can be typed; the arrow keys go by one. */
-import { $, attr, listen, make, makeButton, nudgeAside } from '../page/dom.js';
+import { $, attr, listen, make, makeButton, nudgeAside, onHold } from '../page/dom.js';
 import { formatted, words } from '../page/words.js';
 
 const HOLD = 420, REPEAT = 75;      // milliseconds until a button that is held down begins to repeat, and between the repeats
@@ -30,21 +30,7 @@ export function stepper(id, { label, get, set, can }) {
   };
 
   for (const [b, way] of ways) {
-    let timer, wasHeld = false;
-    const repeat = () => {
-      wasHeld = true;
-      if (press(way)) timer = setTimeout(repeat, REPEAT);
-    };
-    listen(b, 'pointerdown', () => {
-      wasHeld = false;
-      timer = setTimeout(repeat, HOLD);
-    });
-    listen(b, 'pointerup pointerleave pointercancel', () => clearTimeout(timer));
-    listen(b, 'contextmenu', e => e.preventDefault());
-    listen(b, 'click', e => {
-      if (!wasHeld || !e.detail) press(way);      // the click that ends a hold does nothing; one from a key always does, for a hold may have ended beside the button
-      wasHeld = false;
-    });
+    onHold(b, { after: () => HOLD, whenHeld: () => press(way) && REPEAT, press: () => press(way) });
     listen(b, 'keydown', e => { if (e.repeat && !can(way)) e.preventDefault(); });
   }
   listen(input, 'focus', () => input.select());

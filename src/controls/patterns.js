@@ -1,7 +1,7 @@
 /* The window of patterns: those to start from, and one's own. */
 import { pieces } from '../music/shape.js';
 import { metreIn, signOf } from '../music/metre.js';
-import { mainOf } from '../music/main-metre.js';
+import { mainShape } from '../music/main-metre.js';
 import { cleanGroove, opened } from '../music/pattern.js';
 import { PRESETS } from '../music/ready.js';
 import { $, attr, listen, make, makeButton } from '../page/dom.js';
@@ -28,7 +28,7 @@ function use(g) {
 }
 /** The metre is said, not shown: no digits in this window. */
 function card(name, g, drop) {
-  const { shapes } = opened(cleanGroove(g)), metres = pieces(shapes[mainOf(shapes)[0]]).map(p => metreIn(shapes, p)).filter(m => m.bottom);
+  const { shapes } = opened(cleanGroove(g)), metres = pieces(mainShape(shapes)).map(p => metreIn(shapes, p)).filter(m => m.bottom);
   const b = makeButton({}, drawing(shapes), make('span', { textContent: name })), el = make('div', { className: 'card' }, b);
   attr(b, 'aria-label', [name, ...metres.map(signOf)].join(', '));
   listen(b, 'click', () => use(g));

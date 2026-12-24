@@ -47,6 +47,8 @@ export const barsOf = s => s.bars || [{ n: s.hits.length, beats: s.beats }];
 /** The nudges of `n` steps from step `from` on, counted from there. */
 export const nudgesIn = (nudge, from, n = Infinity) =>
   Object.fromEntries(Object.entries(nudge).filter(([i]) => i >= from && i < from + n).map(([i, v]) => [i - from, v]));
+/** The first `n` steps with their nudges. One more than there are is an empty one at the end. */
+export const firstSteps = ({ hits, nudge }, n) => ({ hits: hits.slice(0, n).padEnd(n, '0'), nudge: nudgesIn(nudge, 0, n) });
 /** One bar of a shape as a shape of its own. A shape in one metre is its only bar. */
 export function piece(s, q) {
   if (!s.bars) return s;

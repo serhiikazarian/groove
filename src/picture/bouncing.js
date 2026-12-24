@@ -5,7 +5,7 @@ import { loopAt } from '../music/main-metre.js';
 import { jumpAt, jumps } from '../music/time.js';
 import { calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
-import { bpmNow, landed, playing } from '../player/player.js';
+import { bpmNow, landed, playing, shownBeat } from '../player/player.js';
 import { front, wake } from './canvases.js';
 import { colors, fading } from './colors.js';
 import { SIZE, arch, figure } from './figures.js';
@@ -107,11 +107,28 @@ export function awayFromHome(now) {
 export function endSettling(now) { if (settling && now - settling.at >= SETTLE) settling = null; }
 /** How far a shape still is from its place after its loop has changed under it: { at, x, up } of each. */
 const slips = [], left = (slip, now) => slip ? Math.exp((slip.at - now) / 70) : 0;
-export function slipFrom(row, was, is) {
+function slipFrom(row, was, is) {
   const now = performance.now(), old = slips[row], e = left(old, now);
   slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) };
 }
 
+/** Does something that changes the loop of a shape. While it plays, the shape does not leap to its new place but slips there. */
+export function slipping(row, change) {
+  const spot = () => whereIs(row, shownBeat()), was = playing && !calm.matches && spot();
+  change();
+  if (was) slipFrom(row, was, spot());
+}
+
+/** A hop on the spot, while nothing plays: how high the shape is, how far it has turned and how flat it is as it comes down. */
+function hopOf(row, now, snd) {
+  const ms = now - hops[row], t = clamp(ms / HOP, 0, 1);
+  if (playing || ms > HOP + 200) hops[row] = 0;
+  else if (t < 1) return { up: view.rise * 2.2 * t * (1 - t) * grownBy(row), spin: (SPIN[snd] || 0) * t };
+  else {
+    if (!isDented(row)) dentAt(row, 0, 5, now);
+    return { squash: .3 * Math.exp((HOP - ms) / 45) };
+  }
+}
 /** The shape itself. It leaves at the end of the floor, and stands whole at the start on the first beat, never before. After a stop it is still `away` from home. `age` is how long ago it landed, `hush` that it is not heard. */
 export function drawShape(row, spot, { away, now, age, hush }) {
   const s = pattern.shapes[row], end = view.lanes[row].wide, d = view.size * SIZE[s.snd] * grownBy(row);
@@ -127,22 +144,12 @@ export function drawShape(row, spot, { away, now, age, hush }) {
     up = Math.max(0, up + slips[row].up * e);
     if (e < .01) slips[row] = 0;
   }
-  let spin = turns(s.snd, spot) ? SPIN[s.snd] * u : 0;
+  const spin = turns(s.snd, spot) ? SPIN[s.snd] * u : 0;
   // pressed flat where it lands, less in quick hits, and none is left once it is as high as it is large
-  let squash = calm.matches ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[landed[row]?.level ?? 1] * (landed[row]?.press ?? 1) * clamp(2 - 2 * up / d, 0, 1);
-  if (hops[row]) {
-    const ms = now - hops[row], t = clamp(ms / HOP, 0, 1);
-    if (playing || ms > HOP + 200) hops[row] = 0;
-    else if (t < 1) {
-      up = view.rise * 2.2 * t * (1 - t) * grownBy(row);
-      spin = (SPIN[s.snd] || 0) * t;
-    } else {
-      squash = .3 * Math.exp((HOP - ms) / 45);
-      if (!isDented(row)) dentAt(row, 0, 5, now);
-    }
-  }
+  const squash = calm.matches ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[landed[row]?.level ?? 1] * (landed[row]?.press ?? 1) * clamp(2 - 2 * up / d, 0, 1);
+  const pose = { up, spin, squash, ...hops[row] && hopOf(row, now, s.snd) };
   const edge = Math.min(24, end / 3), gone = clamp(1 + (x - end) / edge, 0, 1);
   if (gone === 1) return;
   front.globalAlpha = (1 - gone) * (count(s) ? 1 : .35);
-  figure(front, s.snd, view.x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush, lean: leanOf(row, now) });
+  figure(front, s.snd, view.x0 + x, floorY(row) - pose.up, d, { spin: pose.spin, squash: pose.squash, hollow: hush, lean: leanOf(row, now) });
 }

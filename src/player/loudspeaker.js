@@ -1,5 +1,6 @@
 /* The sound card: six sounds that are made once, and hits that are booked on its clock. */
 import { SOUNDS } from '../music/shape.js';
+import { pause } from '../page/dom.js';
 import { ACCENT_RATE, FORCE, GAIN, synth } from '../sound/synth.js';
 
 /** The clock and the sounds of the browser. It is there after `prepare`, or at the latest at the first press of Play. */
@@ -40,7 +41,7 @@ export function prepare() {
 /** A phone puts the sound to sleep during a call or in the background. Waking it may take forever, so nobody waits longer than a second. */
 export async function wakeSound() {
   if (ctx.state === 'running') return;
-  try { await Promise.race([early.sound(), new Promise(done => setTimeout(done, 1000))]); } catch {}
+  try { await Promise.race([early.sound(), pause(1000)]); } catch {}
 }
 
 /* The browser calls the sound awake before the loudspeaker is, and after some 30 s of silence Chrome lets that rest again and wakes it only at the first sound. Meanwhile the clock stands, for seconds if the loudspeaker is slow. A hit booked for then comes out torn, or by itself after Stop. So something that nobody hears wakes the loudspeaker first, and hits are booked once the clock has gone on for a moment. */
@@ -49,26 +50,25 @@ const PATIENT = 3000;      // milliseconds that a standing clock is waited for
 let soundsUntil = -Infinity, rousedAt = 0;
 /** Wakes the sound and the loudspeaker. It takes a press, or the browser does not allow it. */
 export function rouse() {
-  const isAwake = ctx.state === 'running' && ctx.currentTime - soundsUntil < RESTS;
-  wakeSound();
-  if (isAwake) return;
+  const isAwake = ctx.state === 'running' && ctx.currentTime - soundsUntil < RESTS, awake = wakeSound();
+  if (isAwake) return awake;
   const faint = ctx.createConstantSource();
   faint.offset.value = 1e-5;
   faint.connect(ctx.destination);
   rousedAt = soundsUntil = ctx.currentTime;
   faint.start();
   faint.stop(rousedAt + .1);
+  return awake;
 }
 /** The clock goes, and has gone on since the loudspeaker was roused. */
 async function clockGoes() {
   const giveUp = performance.now() + PATIENT, steady = rousedAt + .02 + 2 * (ctx.baseLatency || .01);
-  while (ctx.state === 'running' && ctx.currentTime < steady && performance.now() < giveUp) await new Promise(done => setTimeout(done, 5));
+  while (ctx.state === 'running' && ctx.currentTime < steady && performance.now() < giveUp) await pause(5);
 }
 /** The sound is awake and all voices are there, if the browser lets it. */
 export async function soundReady() {
   openSound();
-  rouse();
-  const awake = wakeSound();
+  const awake = rouse();
   while (makeVoice());
   await awake;
   await clockGoes();

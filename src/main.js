@@ -1,5 +1,5 @@
 /* Puts the parts together and starts the page. What is wired here is all that goes from a lower part to an upper one: a change of the pattern to whatever shows it. */
-import { listen, root } from './page/dom.js';
+import { listen, pause, root } from './page/dom.js';
 import { toast } from './page/toast.js';
 import { lang, words } from './page/words.js';
 import { busy, choose, pattern, repaint } from './state/state.js';
@@ -89,7 +89,7 @@ function start() {
   setTimeout(prepare, 100);
 }
 /* The typeface comes first, so that everything is measured and drawn once. Without it the page opens in another one after a second and a half. */
-listen(window, 'DOMContentLoaded', () => Promise.race([early.font, new Promise(done => setTimeout(done, 1500))]).catch(() => {}).then(start));
+listen(window, 'DOMContentLoaded', () => Promise.race([early.font, pause(1500)]).catch(() => {}).then(start));
 
 /* For the tests, and for the curious. */
 window.kolo = { get state() { return pattern; }, get context() { return ctx; } };

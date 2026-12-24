@@ -1,12 +1,12 @@
 /* The steps: a tap changes a hit, a drag moves it, and a drag from an empty step fills all on its way. */
 import { clamp, mod } from '../music/numbers.js';
 import { barAt, stepTime } from '../music/shape.js';
-import { $, calm, isMouse, laneOf, listen, rowOf, tracks } from '../page/dom.js';
+import { $, isMouse, laneOf, listen, rowOf, sideways, tracks } from '../page/dom.js';
 import { words } from '../page/words.js';
 import { choose, chooseBar, chosen, current, pattern } from '../state/state.js';
-import { playing, preview, shownBeat } from '../player/player.js';
+import { playing, preview } from '../player/player.js';
 import { changed, edit } from '../editing/editing.js';
-import { hop, slipFrom, whereIs } from '../picture/bouncing.js';
+import { hop, slipping } from '../picture/bouncing.js';
 import { wake } from '../picture/canvases.js';
 import { hand, shiftOf, stepAt, stepUnder } from '../picture/marks.js';
 import { view } from '../picture/view.js';
@@ -79,8 +79,13 @@ function moveTo(grab, e) {
   const by = e.clientX - (grab.last ?? grab.x);      // since the last move, for what is seen on the way (picture/tow.js)
   grab.last = e.clientX;
   if (to === grab.to && off === grab.off) return;
-  const spot = () => whereIs(grab.row, shownBeat()), was = playing && !calm.matches && spot();
-  Object.assign(grab, { to, off, by, isFree, at: mod(lane.at[j] + off * evenStep(j), lane.wide) });
+  slipping(grab.row, () => {
+    Object.assign(grab, { to, off, by, isFree, at: mod(lane.at[j] + off * evenStep(j), lane.wide) });
+    putHit(grab, to, off);
+  });
+}
+/** The hit that is held goes to step `to`, `off` it by a part of a step. */
+function putHit(grab, to, off) {
   choose(grab.row);
   edit(grab.key, () => {
     const s = current(), level = grab.hits[grab.i];
@@ -91,7 +96,6 @@ function moveTo(grab, e) {
     delete s.nudge[to];
     if (off) s.nudge[to] = off;
   });
-  if (was) slipFrom(grab.row, was, spot());
 }
 let hasDragged = false;      // the click that comes after a drag does nothing
 listen(tracks, 'pointerup pointercancel', () => {
@@ -126,7 +130,7 @@ function tapStep(b, e) {
 }
 /** The arrows go along the steps, and up and down to the step about above or below. */
 listen(tracks, 'keydown', e => {
-  const b = e.target.closest('.step'), across = { ArrowRight: 1, ArrowLeft: -1 }[e.key], down = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  const b = e.target.closest('.step'), across = sideways(e), down = { ArrowDown: 1, ArrowUp: -1 }[e.key];
   if (!b || !(across || down)) return;
   e.preventDefault();
   e.stopPropagation();

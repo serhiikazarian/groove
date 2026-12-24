@@ -5,7 +5,7 @@ import { settle } from '../music/metre.js';
 import { forget } from '../music/change-metre.js';
 import { blank, starter } from '../music/new-shape.js';
 import { dice } from '../music/ready.js';
-import { $, attr, isMouse, listen, onClick } from '../page/dom.js';
+import { $, attr, isMouse, onClick, onHold } from '../page/dom.js';
 import { toast } from '../page/toast.js';
 import { words } from '../page/words.js';
 import { choose, chooseBar, chosen, current, leader, pattern } from '../state/state.js';
@@ -69,20 +69,7 @@ const rearrange = (key, to, side = 1) => edit(key, () => {
 });
 for (const [id, by] of [['bEarlier', -1], ['bLater', 1]]) {      // a finger that rests on it is told what it does, as a mouse is
   const b = $(id);
-  let timer, wasTold;
-  listen(b, 'pointerdown', e => {
-    wasTold = false;
-    if (!isMouse(e)) timer = setTimeout(() => {
-      wasTold = true;
-      toast(b.title);
-    }, 450);
-  });
-  listen(b, 'pointerup pointerleave pointercancel', () => clearTimeout(timer));
-  listen(b, 'contextmenu', e => e.preventDefault());
-  listen(b, 'click', e => {
-    if (!wasTold || !e.detail) rearrange('rotate' + chosen, i => i + by);
-    wasTold = false;
-  });
+  onHold(b, { after: e => isMouse(e) ? 0 : 450, whenHeld: () => { toast(b.title); }, press: () => rearrange('rotate' + chosen, i => i + by) });
 }
 onClick('bEven', () => edit(once('even'), () => {
   const s = current();

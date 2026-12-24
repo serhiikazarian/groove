@@ -1,5 +1,5 @@
 /* While nothing plays and nobody touches the page, it stirs a little by itself (picture/rest.js). Between times nothing runs. */
-import { $, calm, isMouse, listen } from '../page/dom.js';
+import { $, calm, isMouse, listen, openWindow } from '../page/dom.js';
 import { playing } from '../player/player.js';
 import { wake } from '../picture/canvases.js';
 import { flow } from '../picture/flow.js';
@@ -7,7 +7,7 @@ import { humming, rest } from '../picture/rest.js';
 import { playPressed, starting } from './transport.js';
 
 const IDLE = 12e3, LONGING = 9e3, AGAIN = 5e3;      // milliseconds: before the string stirs, before the shapes wiggle, and until they do again
-const isResting = () => !playing && !starting && !flow && !document.hidden && !calm.matches && !document.querySelector('[popover]:popover-open:not(#toast)');
+const isResting = () => !playing && !starting && !flow && !document.hidden && !calm.matches && !openWindow();
 
 let dozing;
 /** The string of the chosen shape stirs after so long: soon after the page opens, and now and then in a long pause. A touch stills it. */

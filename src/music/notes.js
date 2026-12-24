@@ -1,8 +1,7 @@
 /* Which notes the numbers on the page are: the beat that the tempo counts, and what a step would be written as. */
 import { greatestDivisor, powerOfTwo, whole } from './numbers.js';
-import { piece } from './shape.js';
 import { eighths, metreOf, starts } from './metre.js';
-import { mainOf } from './main-metre.js';
+import { mainMetre } from './main-metre.js';
 
 /** The note that is the beat of a bar, in quarters: 2 is a half note, 1.5 a dotted quarter. The rules and their sources are in HANDOFF.md, "The tempo counts". */
 export function beatNote({ top, bottom, groups }) {
@@ -19,7 +18,7 @@ export const countsInBeat = m => beatNote(m) * m.bottom / 4;
 /** What the tempo counts, in quarters: `shown` is the beat of the main metre, and where that changes, of its first bar, as in a score.
     `beat` is a beat as it is kept here, by that metre too, so 12/8 at 100 is always equally fast. */
 export function tempoNote(shapes) {
-  const metre = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0));
+  const metre = mainMetre(shapes);
   const beat = metre.top ? 4 * metre.per / metre.bottom : eighths(shapes) / 2;
   return { beat, shown: metre.top ? beatNote(metre) : beat };
 }

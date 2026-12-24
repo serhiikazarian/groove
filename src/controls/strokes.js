@@ -1,6 +1,6 @@
 /* The strokes of the count: one that is pressed makes its beat strong. It answers only on purpose: to a mouse with Shift, to a finger that rests on it, to keys and screen readers. */
 import { mod } from '../music/numbers.js';
-import { isMouse, listen, rowOf, tracks } from '../page/dom.js';
+import { isMouse, listen, rowOf, sideways, tracks } from '../page/dom.js';
 import { hideToast, toast } from '../page/toast.js';
 import { words } from '../page/words.js';
 import { choose, chooseBar, chosen, current, isLed, mainRows } from '../state/state.js';
@@ -46,7 +46,7 @@ listen(window, 'keydown keyup pointermove blur', e => {
   told = b;
 });
 listen(tracks, 'keydown', e => {
-  const b = e.target.closest('.count'), way = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  const b = e.target.closest('.count'), way = sideways(e);
   if (!b || !way) return;
   e.preventDefault();
   e.stopPropagation();

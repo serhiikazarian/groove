@@ -56,8 +56,11 @@ export function thudFirst(shapes) {
 export const loopAt = (T, beat) => Math.floor(beat / T + 1e-9);
 /** How long the loop of the main metre is, in beats: of the shapes in it, that of the longest. */
 export const mainLoop = shapes => longest(mainOf(shapes).map(i => shapes[i]));
+/** The shape that leads in the main metre, and the metre of its first bar. */
+export const mainShape = shapes => shapes[mainOf(shapes)[0]];
+export const mainMetre = shapes => metreOf(shapes, piece(mainShape(shapes), 0));
 /** How long each bar of the main metre is, in beats, in the order in which they come round. */
-export const barsIn = shapes => pieces(shapes[mainOf(shapes)[0]]).flatMap(p => {
+export const barsIn = shapes => pieces(mainShape(shapes)).flatMap(p => {
   const metre = metreOf(shapes, p);
   return metre.top ? Array(metre.bars).fill(metre.top * metre.unit) : p.beats;
 });
@@ -74,7 +77,7 @@ export function barOf(bars, beat) {
 /* For practice: a bar counted before the start, and a tempo that climbs. */
 /** The count before the first beat: the first bar of the main metre so many times, with its strong beats, in beats below zero. */
 export function countIn(shapes, times) {
-  const metre = metreOf(shapes, piece(shapes[mainOf(shapes)[0]], 0)), [T] = barsIn(shapes), counts = countsOf({ ...metre, bars: 1 });
+  const metre = mainMetre(shapes), [T] = barsIn(shapes), counts = countsOf({ ...metre, bars: 1 });
   const levels = { 0: 3, .5: 4, 1: 1, 2: 2 };      // by how strong the count is: soft, a weak beat of 12/8, a hit, an accent
   return Array.from({ length: times }, (_, b) => counts.map(c => ({ beat: c.at + (b - times) * T, level: levels[c.force] }))).flat();
 }

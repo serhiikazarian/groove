@@ -1,7 +1,7 @@
 import { clamp, powerOfTwo } from '../music/numbers.js';
 import { pieces } from '../music/shape.js';
 import { metreOf } from '../music/metre.js';
-import { mainOf } from '../music/main-metre.js';
+import { mainShape } from '../music/main-metre.js';
 import { beatNote, tempoNote } from '../music/notes.js';
 import { hitsBetween } from '../music/time.js';
 import { FORCE } from './synth.js';
@@ -32,7 +32,7 @@ function track(events, end) {
 }
 /** The signatures of the main metre, where they change. A lower number like 20 cannot be written. */
 function signatures(shapes, beats, ticks) {
-  const metres = pieces(shapes[mainOf(shapes)[0]]).map(p => metreOf(shapes, p)), events = [];
+  const metres = pieces(mainShape(shapes)).map(p => metreOf(shapes, p)), events = [];
   if (!metres.every(m => powerOfTwo(m.bottom))) return events;
   for (let t = 0; t < (metres.length > 1 ? beats : 1e-6);) for (const m of metres) {
     if (t < beats) events.push([Math.round(t * ticks), 0, [255, 88, 4, m.top, Math.log2(m.bottom), 24 * beatNote(m), 8]]);

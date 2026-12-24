@@ -1,6 +1,6 @@
 /* How many steps the chosen bar has, and in the hint what note they are. */
 import { clamp, whole } from '../music/numbers.js';
-import { MAX_STEPS } from '../music/shape.js';
+import { MAX_STEPS, firstSteps } from '../music/shape.js';
 import { metreOf } from '../music/metre.js';
 import { stepNote } from '../music/notes.js';
 import { $ } from '../page/dom.js';
@@ -17,8 +17,7 @@ const stepsNow = () => currentPiece().hits.length;
 function setSteps(v) {
   edit('steps' + chosen + currentBar(), () => {
     const s = current(), p = { ...currentPiece() }, n = clamp(Math.round(v), 1, MAX_STEPS - s.hits.length + p.hits.length);
-    p.hits = p.hits.slice(0, n).padEnd(n, '0');
-    p.nudge = Object.fromEntries(Object.entries(p.nudge).filter(([i]) => i < n));
+    Object.assign(p, firstSteps(p, n));
     if (s.bars) pattern.shapes[chosen] = withBar(s, currentBar(), p);
     else s.hits = p.hits;
   });

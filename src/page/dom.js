@@ -39,6 +39,31 @@ export function listen(target, events, fn, options) {
   for (const name of events.split(' ')) target.addEventListener(name, fn, options);
 }
 export const isMouse = e => e.pointerType === 'mouse';
+/** Which way the left or the right arrow key goes, nothing for any other key. */
+export const sideways = e => ({ ArrowRight: 1, ArrowLeft: -1 })[e.key];
+/** A button that does something else when it is held down: `whenHeld`, when it has been pressed for `after(e)` milliseconds, never if that is 0, and once more after as many as `whenHeld` gives back.
+    The click that ends a hold does not `press`; one from a key always does, for a hold may have ended beside the button. */
+export function onHold(b, { after, whenHeld, press }) {
+  let timer, wasHeld = false;
+  const wait = ms => { if (ms) timer = setTimeout(ring, ms); };
+  const ring = () => {
+    wasHeld = true;
+    wait(whenHeld());
+  };
+  listen(b, 'pointerdown', e => {
+    wasHeld = false;
+    wait(after(e));
+  });
+  listen(b, 'pointerup pointerleave pointercancel', () => clearTimeout(timer));
+  listen(b, 'contextmenu', e => e.preventDefault());
+  listen(b, 'click', e => {
+    if (!wasHeld || !e.detail) press();
+    wasHeld = false;
+  });
+}
+/** The window that is open, if any. */
+export const openWindow = () => document.querySelector('[popover]:popover-open:not(#toast)');
+export const pause = ms => new Promise(done => setTimeout(done, ms));
 
 /** An element that can go no further gives one small push that way. */
 export const nudgeAside = (el, way, far) => el.animate(
