@@ -73,7 +73,7 @@ const parts = {
     await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForFunction(() => kolo.context.state === 'running');
   },
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
-  async edit({ p, state, hits, use, at, wait }) {
+  async edit({ p, state, hits, use, at, wait, choose }) {
     await use(1); for (const want of ['2121', '2131', '2101', '2111']) { await p.mouse.click(...await at(0, 2)); assert.equal(await hits(0), want); }
     // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not
     await wait(150); assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
