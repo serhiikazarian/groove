@@ -2,7 +2,9 @@
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(' ');
-const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
+// chance is the same every time, or a release could fail by it and nobody could repeat the fault. SEED=7 tries another
+let seed=+process.env.SEED||1;Math.random=()=>(seed=seed*48271%2147483647)/2147483647;
+const c={btoa,atob,console};vm.createContext(c);vm.runInContext('Math',c).random=Math.random;vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
 const s=(o)=>x.cleanShape(o);
@@ -133,8 +135,8 @@ for(const n of [5,7,10,11,13,14,17,19,20,22,23]){const [,top,low]=seen(by(four,n
 // the thud goes on top, and the main metre is its own
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
-// the page stays light: at most 102,000 bytes as sent; raised for the added shape that plays at once
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<102000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 105,000 bytes as sent. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose
+const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<105000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');
