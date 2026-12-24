@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.85
+
+- **The plus of *Add a shape* stands further left,** under the speakers and next to its words, as high as the names above it. On a phone nothing changes
+
 ## 1.84
 
 - **The string of the chosen track stirs softly by itself** soon after the page opens and now and then in a long pause. It keeps still while the pattern plays, while a window is open or if the system asks for less motion, and a touch stops it
