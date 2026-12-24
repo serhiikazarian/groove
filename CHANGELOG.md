@@ -9,7 +9,7 @@ The text under the newest version becomes its release on GitHub.
 - **The arches follow the hand evenly when a hit is dragged,** with Shift and without
 - **No more two arches over each other at the start,** where a rhythm begins without a hit
 - **Fine-tune covers the lower part of the tracks instead of flattening them.** On a computer the tracks keep their size and scroll behind it, and the top of the page and the panel stay where they are
-- The picture of a shared link is drawn anew: arches of three sizes, as in a real rhythm in 4/4, the thud three and five eighths long, the knock on 2 and 4, the tick on every eighth. Its text begins *Visual polyrhythmic sequencer*, without the *A*
+- In the picture of a shared link the yellow triangle flies down the slope of its arch instead of standing on top of it, and the text begins *Visual polyrhythmic sequencer*, without the *A*
 
 ## 1.91
 
