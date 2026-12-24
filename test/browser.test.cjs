@@ -290,6 +290,57 @@ const parts = {
     }
     await c.close();
   },
+  /** One press of Play is one press, however it is made: a mouse plays as it goes down, a finger as it is lifted, a key once however long it is held. The right button, and a finger that only scrolls, do nothing. */
+  async press({ b, url, errors }) {
+    const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 700 }, hasTouch: true, locale: 'en-US' });
+    await p.goto(url);
+    await p.waitForSelector(DRAWN);
+    const box = await (await p.$('#play')).boundingBox(),
+      [x, y] = [box.x + box.width / 2, box.y + box.height / 2],
+      { mouse, keyboard } = p,
+      is = async (want, how) => {
+        await p.waitForTimeout(120);
+        assert.equal(await p.getAttribute('#play', 'aria-label'), want, how);
+      };
+    await mouse.move(x, y);
+    await mouse.down();
+    await is('Stop', 'a mouse goes down');
+    await mouse.up();
+    await is('Stop', 'it comes up');
+    await mouse.down();
+    await mouse.move(x, y - 300);
+    await mouse.up();
+    await is('Play', 'it comes up elsewhere');
+    await p.focus('#play');
+    await keyboard.press('Enter');
+    await is('Stop', 'Enter after that');
+    await keyboard.press('Space');
+    await is('Play', 'Space on the button');
+    await p.evaluate(() => document.activeElement.blur());
+    for (let i = 0; i < 3; i++) await keyboard.down('Space');
+    await keyboard.up('Space');
+    await is('Stop', 'Space held');
+    await p.evaluate(() => document.getElementById('play').click());
+    await is('Play', 'the click of a screen reader');
+    await mouse.click(x, y, { button: 'right' });
+    await is('Play', 'the right button');
+    await mouse.dblclick(x, y);
+    await is('Play', 'a double click');
+    await p.touchscreen.tap(x, y);
+    await is('Stop', 'a finger');
+    await p.touchscreen.tap(x, y);
+    await is('Play', 'a finger again');
+    if (engine === 'chromium') {
+      const cdp = await c.newCDPSession(p),
+        finger = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await finger('touchStart', { x, y });
+      await is('Play', 'a finger comes down');
+      for (let i = 1; i < 8; i++) await finger('touchMove', { x, y: y - i * 15 });
+      await finger('touchEnd');
+      await is('Play', 'a finger scrolls');
+    }
+    await c.close();
+  },
   /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */
   async tracks({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 800 } });

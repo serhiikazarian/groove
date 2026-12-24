@@ -1,5 +1,5 @@
 /* Play and Stop, and what a phone needs so that it goes on playing. */
-import { $, attr, bell, calm, listen, onClick } from '../page/dom.js';
+import { $, attr, bell, calm, isMouse, listen } from '../page/dom.js';
 import { toast } from '../page/toast.js';
 import { words } from '../page/words.js';
 import { pattern, repaint } from '../state/state.js';
@@ -64,8 +64,13 @@ export function paintPlay() {
   attr($('play'), 'aria-label', on ? words.stop : words.play);
   showTempo();
 }
-onClick('play', toggle);
-listen($('play'), 'mousedown', () => { if (ctx) rouse(); });      // the loudspeaker wakes while the button goes down
+
+/* A mouse button takes some 80 ms to come up again, and the start would be late by that. So a mouse plays as it goes down, and the click that follows does nothing. A finger and the keys still click. A mouse on its way to Play wakes the sound beforehand, where the browser allows it before a press. */
+let isByMouse = false;
+listen($('play'), 'pointerdown', e => { isByMouse = isMouse(e) && !e.button && !e.ctrlKey; });
+listen($('play'), 'mousedown', () => { if (isByMouse) toggle(); });
+listen($('play'), 'click', e => { if (!e.detail || !isByMouse) toggle(); });
+listen($('play'), 'pointerenter', e => { if (ctx && isMouse(e)) rouse(); });
 
 let lock = null;
 /** While it plays the screen does not go dark. */
@@ -84,4 +89,4 @@ listen(document, 'visibilitychange', () => {
   stayAwake();
   wake();
 });
-listen(document, 'click', () => { if (playing) wakeSound(); });      // after a call a phone may let the sound go on only at a touch
+listen(document, 'click', () => { if (playing || starting) wakeSound(); });      // after a call a phone may let the sound go on only at a touch
