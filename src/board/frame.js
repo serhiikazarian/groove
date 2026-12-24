@@ -7,7 +7,6 @@ import { beatHeard, heardBy, landed, origin, playing, quiet } from '../player/pl
 import { front, wake } from '../picture/canvases.js';
 import { awayFromHome, drawJump, drawLight, drawShape, endSettling, hopsLeft, lightOff, settling, whereIs } from '../picture/bouncing.js';
 import { drawCountIn } from '../picture/counts.js';
-import { turnFirst } from '../picture/first-jump.js';
 import { drawFloor, isTurning } from '../picture/floor.js';
 import { flow } from '../picture/flow.js';
 import { dentAt, dentsLeft, dipsOf, drawBarLines, drawGround, drawRepeat, isPlucked, pluck, smoothOldDents } from '../picture/ground.js';
@@ -32,7 +31,7 @@ export function frame(now) {
   if (view.moving) moveOn(now);
   if (flow) flowOn(now);
   resizeCanvases();
-  const heard = beatHeard(now), isCountIn = heard < 0, beat = Math.max(0, heard), hasMoved = [turnFirst(now, heard), towOn(now)].includes(true), spots = pattern.shapes.map((_, row) => whereIs(row, beat));
+  const heard = beatHeard(now), isCountIn = heard < 0, beat = Math.max(0, heard), hasMoved = towOn(now), spots = pattern.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now, hasMoved);
   noteLandings(now);
   front.globalAlpha = 1;

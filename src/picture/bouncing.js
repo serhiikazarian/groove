@@ -2,7 +2,7 @@
 import { clamp } from '../music/numbers.js';
 import { count } from '../music/shape.js';
 import { loopAt } from '../music/main-metre.js';
-import { jumpAt } from '../music/time.js';
+import { jumpAt, jumps } from '../music/time.js';
 import { calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
 import { bpmNow, landed, playing } from '../player/player.js';
@@ -14,13 +14,19 @@ import { leanOf } from './rest.js';
 import { arcOf, lift } from './stir.js';
 import { floorY, grownBy, heightOf, view } from './view.js';
 
-/** Where a shape is at a beat: `k` the loop, `x` along its floor, `up` above it, the jump `j` it is making, `u` how much of that is over, and `h` how high it goes. */
+/** Where a shape is at a beat: `k` the loop, `x` along its floor, `up` above it, the jump `j` it is making, `u` how much of that is over, and `h` how high it goes. `first` is there in the very first jump of a loop that begins without a hit: the arch that stands on the floor for it. */
 export function whereIs(row, beat) {
   const lane = view.lanes[row], k = loopAt(lane.T, beat), at = beat - k * lane.T, j = playing && currentJump(row, lane, beat);
   if (!j) return { k, x: at * lane.k, up: 0, u: 0 };
   if (calm.matches) return { k, x: (j.from - k * lane.T) * lane.k, up: 0, u: 0, j };
   const u = clamp((beat - j.from) / (j.to - j.from), 0, 1), h = heightOf(j.to - j.from) * grownBy(row) * lift(row, j);
-  return { k, x: stretched(lane, at, j, k) * lane.k, up: 4 * h * u * (1 - u), u, j, h };
+  return { k, x: stretched(lane, at, j, k) * lane.k, up: 4 * h * u * (1 - u), u, j, h, first: firstArch(row, lane, k, j) };
+}
+/** The arch that comes in from the loop before. The first time the shape has none before it: it leaves the floor on the first beat and flies a lower way of its own to the same hit. The arch stays as it is, and that way is not drawn (the owner). */
+function firstArch(row, lane, k, j) {
+  if (k || j.from) return;
+  const coming = lane.first ??= jumps(pattern.shapes[row], 0).find(a => a.from < -1e-6 && a.to === j.to) || {};
+  return coming.to && { k, j: coming, h: heightOf(coming.to - coming.from) * grownBy(row) * lift(row, coming) };
 }
 /** The same jump lasts for many pictures, so it is kept with the lane, which is made anew after every change. */
 function currentJump(row, lane, beat) {
@@ -34,8 +40,9 @@ function stretched(lane, at, j, k) {
   return at > last ? last + (at - last) * (lane.T + lane.more - last) / (lane.T - last) : at;
 }
 
-/** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different. */
-export function drawJump(row, { j, k, h }, v = 1) {
+/** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different, or it is the first one, which has come from nowhere. */
+export function drawJump(row, spot, v = 1) {
+  const { j, k, h } = spot.first || spot;
   const s = pattern.shapes[row], lane = view.lanes[row], { x0 } = view, y = floorY(row), end = lane.wide, start = k * lane.T;
   const from = (j.from - start) * lane.k, to = (j.to - start + (j.to > (k + 1) * lane.T - 1e-6 ? lane.more : 0)) * lane.k;
   front.save();
@@ -44,7 +51,7 @@ export function drawJump(row, { j, k, h }, v = 1) {
   front.clip();
   front.fillStyle = fading(lane, colors[s.snd]);
   front.globalAlpha = .3 * v;
-  for (const off of s.walk ? [0] : [0, end, -end]) if (from + off < end && to + off > 0) {
+  for (const off of s.walk || spot.first ? [0] : [0, end, -end]) if (from + off < end && to + off > 0) {
     arch(front, x0 + from + off, x0 + to + off, y, h + view.size * SIZE[s.snd] / 2 * grownBy(row));
     front.fill();
   }
@@ -56,7 +63,7 @@ const LIT = .13;      // seconds
 const lit = [], fadingOut = [];
 export function drawLight(row, spot, now) {
   const lane = view.lanes[row], was = lit[row], old = was?.lane === lane && was.spot, { walk } = pattern.shapes[row];
-  if (old && old.j !== spot.j) fadingOut[row] = isFloorsOwn(lane, old) && arcOf(lane.T, old.j) !== arcOf(lane.T, spot.j) ? { ...was, at: now } : null;
+  if (old && old.j !== spot.j) fadingOut[row] = arcOf(lane.T, archOf(old)) !== arcOf(lane.T, archOf(spot)) ? { ...was, at: now } : null;
   lit[row] = { spot, lane };
   drawJump(row, spot);
   const out = fadingOut[row], lasts = Math.min(LIT, (spot.j.to - spot.j.from) * 60 / bpmNow()), left = out?.lane === lane ? 1 - (now - out.at) / 1e3 / lasts : 0;
@@ -64,8 +71,8 @@ export function drawLight(row, spot, now) {
   else fadingOut[row] = null;
 }
 export const lightOff = row => { lit[row] = fadingOut[row] = null; };
-/** Whether a jump goes along an arch of the floor. The very first one may not: it begins from rest, before the first hit. */
-const isFloorsOwn = (lane, { j, k }) => k > 0 || lane.arcs.includes(arcOf(lane.T, j));
+/** The arch of the floor that a shape is over. */
+const archOf = ({ first, j }) => (first || { j }).j;
 
 /** How far each turns in a jump. A circle and a ring that turn look still. */
 const SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 };

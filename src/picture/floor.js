@@ -7,7 +7,6 @@ import { back } from './canvases.js';
 import { colors, fading, veilOf } from './colors.js';
 import { drawCounts } from './counts.js';
 import { SIZE, arch, disc } from './figures.js';
-import { comesFrom } from './first-jump.js';
 import { flow, fold } from './flow.js';
 import { DOWN, drawMark } from './marks.js';
 import { isNewMark, lift, stirred } from './stir.js';
@@ -42,7 +41,7 @@ function drawArches(s, row, loop, now) {
 }
 /** The arches of one loop, `strong` from 0 to 1. */
 function drawLoop(s, row, loop, now, strong) {
-  const lane = view.lanes[row], { T, k, wide, more } = lane, { x0 } = view, y = floorY(row), start = loop * T, hits = towed(row), way = loop ? 1 : comesFrom(row);
+  const lane = view.lanes[row], { T, k, wide, more } = lane, { x0 } = view, y = floorY(row), start = loop * T, hits = towed(row);
   back.save();
   back.beginPath();
   back.rect(x0, 0, wide, 9999);
@@ -52,9 +51,9 @@ function drawLoop(s, row, loop, now, strong) {
     const from = j.from - start, to = j.to - start, comesIn = from < -1e-6, goesOn = to > T - 1e-6;
     return {
       id: comesIn ? 'in' + thousandths(to) : thousandths(from) + (goesOn ? 'on' : ':' + thousandths(to)),
-      from: comesIn ? (from - more) * way : from,
+      from: comesIn ? from - more : from,
       to: goesOn ? Math.max(from, to + more) : to,
-      up: (comesIn ? 1 - (1 - lift(row, j, now)) * way : lift(row, j, now)) * grownBy(row) * (j.part ?? 1),
+      up: lift(row, j, now) * grownBy(row) * (j.part ?? 1),
     };
   });
   for (const { from, to, up, v } of fold('arc' + row, arcs)) {
