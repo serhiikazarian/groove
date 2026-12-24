@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.83
+
+- **The coloured line of the chosen track meets the line between two bars exactly,** and the repeat sign too. It no longer runs under them or hangs below the rest of the floor, also while it sways
+
 ## 1.82
 
 - **Fewer numbers above the tracks.** Where every number of a track already stands at the same place above another track, as with 5/8 under 5/8, only its strokes are left. A track that counts differently keeps all of its numbers
