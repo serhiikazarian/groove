@@ -42,12 +42,36 @@ export async function wakeSound() {
   if (ctx.state === 'running') return;
   try { await Promise.race([early.sound(), new Promise(done => setTimeout(done, 1000))]); } catch {}
 }
+
+/* The browser calls the sound awake before the loudspeaker is, and after some 30 s of silence Chrome lets that rest again and wakes it only at the first sound. Meanwhile the clock stands, for seconds if the loudspeaker is slow. A hit booked for then comes out torn, or by itself after Stop. So something that nobody hears wakes the loudspeaker first, and hits are booked once the clock has gone on for a moment. */
+const RESTS = 20;      // seconds of silence after which it may be at rest
+const PATIENT = 3000;      // milliseconds that a standing clock is waited for
+let soundsUntil = -Infinity, rousedAt = 0;
+/** Wakes the sound and the loudspeaker. It takes a press, or the browser does not allow it. */
+export function rouse() {
+  const isAwake = ctx.state === 'running' && ctx.currentTime - soundsUntil < RESTS;
+  wakeSound();
+  if (isAwake) return;
+  const faint = ctx.createConstantSource();
+  faint.offset.value = 1e-5;
+  faint.connect(ctx.destination);
+  rousedAt = soundsUntil = ctx.currentTime;
+  faint.start();
+  faint.stop(rousedAt + .1);
+}
+/** The clock goes, and has gone on since the loudspeaker was roused. */
+async function clockGoes() {
+  const giveUp = performance.now() + PATIENT, steady = rousedAt + .02 + 2 * (ctx.baseLatency || .01);
+  while (ctx.state === 'running' && ctx.currentTime < steady && performance.now() < giveUp) await new Promise(done => setTimeout(done, 5));
+}
 /** The sound is awake and all voices are there, if the browser lets it. */
-export function soundReady() {
+export async function soundReady() {
   openSound();
+  rouse();
   const awake = wakeSound();
   while (makeVoice());
-  return awake;
+  await awake;
+  await clockGoes();
 }
 
 /** Books one hit at a time of the clock. `beat` is the one it stands for, so that it can be taken back. */
@@ -58,6 +82,7 @@ export function book(name, level, vol, time, beat) {
   loud.gain.value = GAIN[name] * FORCE[level] * vol / 80;
   hit.connect(loud).connect(out);
   hit.start(time);
+  soundsUntil = Math.max(soundsUntil, time);
   hit.beat = beat;
   booked.add(hit);
   hit.onended = () => {

@@ -4,7 +4,7 @@
 const engine = process.env.ENGINE || 'chromium',
   chrome = engine === 'chromium',
   CHROME_ONLY = ['files', 'touch', 'offline', 'old'],
-  NEEDS_SOUND = ['first', 'time', 'sleep', 'mirror', 'onward']; // GitHub's computers have no sound card. The other two engines play into nothing there, but in Firefox the clock of the sound then stands still
+  NEEDS_SOUND = ['first', 'time', 'sleep', 'mirror', 'onward', 'rouse']; // GitHub's computers have no sound card. The other two engines play into nothing there, but in Firefox the clock of the sound then stands still
 const browser = require('playwright')[engine],
   assert = require('assert'),
   fs = require('fs'),
@@ -95,12 +95,14 @@ const parts = {
     const e = await c.newPage();
     await e.addInitScript(() => {
       localStorage.setItem('kolo.now', '{"bpm":120,"shapes":[{"snd":"knock","hits":"1111","beats":4}]}');
-      window.__now = 1;
+      window.__now = 0.9;
       window.__on = new Set();
       window.Worker = class {
         terminate() {}
       };
       Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => __now });
+      ConstantSourceNode.prototype.start = () => (__now = Math.max(__now, 1)); // the page books nothing before the clock has gone on a little after this
+      ConstantSourceNode.prototype.stop = () => {};
       AudioBufferSourceNode.prototype.start = function (t) {
         this.t = t;
         __on.add(this);
@@ -237,6 +239,54 @@ const parts = {
     assert.equal(await p.evaluate(() => kolo.context.state), 'suspended');
     await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await p.waitForFunction(() => kolo.context.state === 'running');
+  },
+  /** The browser calls the sound awake while the loudspeaker still starts, the first time and after a long silence, and the clock stands meanwhile. Nothing is booked for then: it would come out by itself after Stop, or right before the start of the next Play. */
+  async rouse({ b, url, errors }) {
+    const c = await b.newContext({ locale: 'en-US' }),
+      p = await c.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(() => {
+      const { get } = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime');
+      window.__later = 0;
+      Object.defineProperty(BaseAudioContext.prototype, 'currentTime', {
+        get() {
+          return window.__stands ?? get.call(this) + __later;
+        },
+      });
+      const faint = ConstantSourceNode.prototype.start,
+        { start } = AudioBufferSourceNode.prototype;
+      ConstantSourceNode.prototype.start = function (...a) {
+        window.__stands = this.context.currentTime + 0.01;
+        return faint.apply(this, a);
+      };
+      window.__booked = 0;
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        __booked++;
+        return start.apply(this, a);
+      };
+    });
+    await p.goto(url);
+    await p.waitForSelector(DRAWN);
+    const booked = () => p.evaluate(() => __booked),
+      isPlaying = () => p.waitForFunction(() => __booked > 0);
+    for (const later of [0, 40]) {
+      await p.evaluate(s => {
+        __booked = 0;
+        __later += s;
+      }, later);
+      await p.click('#play');
+      await p.waitForFunction(() => window.__stands != null);
+      await p.waitForTimeout(200);
+      assert.equal(await booked(), 0, 'booked while the loudspeaker starts');
+      await p.click('#play');
+      await p.evaluate(() => (window.__stands = null));
+      await p.waitForTimeout(200);
+      assert.equal(await booked(), 0, 'sounds after Stop');
+      await p.click('#play');
+      await isPlaying();
+      await p.click('#play');
+    }
+    await c.close();
   },
   /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */
   async tracks({ b, url, errors }) {
@@ -1149,6 +1199,7 @@ const parts = {
           let ms = -200,
             at = [],
             leans = [],
+            isBooked = false,
             x;
           const lateBy = eval(latency),
             timeAt = eval(clock),
@@ -1157,7 +1208,10 @@ const parts = {
           performance.now = () => real + 200 + ms;
           window.requestAnimationFrame = f => frames.push(f);
           await new Promise(done => requestAnimationFrame(done)); // a picture that had been asked for is drawn first
-          Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => 1 + timeAt(ms) / 1000 });
+          let isRoused = false; // the page books nothing before the clock has gone on a little after this
+          ConstantSourceNode.prototype.start = () => (isRoused = true);
+          ConstantSourceNode.prototype.stop = () => {};
+          Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => (isRoused ? 1 + timeAt(ms) / 1000 : 0.9) });
           Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => lateBy(ms) });
           const brush = CanvasRenderingContext2D.prototype,
             { translate, transform } = brush;
@@ -1170,7 +1224,6 @@ const parts = {
             leans.push(a[2]);
             return transform.apply(this, a);
           };
-          let isBooked = false;
           const { start } = AudioBufferSourceNode.prototype;
           AudioBufferSourceNode.prototype.start = function (t) {
             isBooked = true;
@@ -1194,7 +1247,7 @@ const parts = {
     };
     // told anew all the time how late the loudspeaker is, by 8 to 60 ms
     const uneasy = t => 0.15 + (t > 250 && t < 1800 ? [0, 0.008, 0.03, 0.06, 0.016, 0.045][Math.floor(t / 70) % 6] : 0);
-    const [plain, learnt, still, long, restless] = await Promise.all([
+    const [plain, learnt, still, long, restless, absurd] = await Promise.all([
       start(
         () => 0.15,
         t => t
@@ -1212,7 +1265,12 @@ const parts = {
         t => t - Math.min(400, Math.max(0, t - 600))
       ),
       start(uneasy, t => t),
+      start(
+        () => 3,
+        t => t
+      ),
     ]);
+    assert(absurd.at(-1)[0] > absurd[0][0] + 50, 'a delay of three seconds is a mistake, and the picture waits for it');
     for (const [name, spots, late] of [
       ['plain', plain, 0],
       ['learnt late', learnt, 0],

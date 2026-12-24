@@ -3,7 +3,7 @@ import { $, attr, bell, calm, listen, onClick } from '../page/dom.js';
 import { toast } from '../page/toast.js';
 import { words } from '../page/words.js';
 import { pattern, repaint } from '../state/state.js';
-import { ctx, soundReady, wakeSound } from '../player/loudspeaker.js';
+import { ctx, rouse, soundReady, wakeSound } from '../player/loudspeaker.js';
 import { begin, halt, playing, pump, shownBeat } from '../player/player.js';
 import { settleFrom, whereIs } from '../picture/bouncing.js';
 import { wake } from '../picture/canvases.js';
@@ -65,7 +65,7 @@ export function paintPlay() {
   showTempo();
 }
 onClick('play', toggle);
-listen($('play'), 'mousedown', () => { if (ctx) wakeSound(); });      // the loudspeaker wakes while the button goes down
+listen($('play'), 'mousedown', () => { if (ctx) rouse(); });      // the loudspeaker wakes while the button goes down
 
 let lock = null;
 /** While it plays the screen does not go dark. */

@@ -16,9 +16,11 @@ export const beatAt = (time, by = anchors) => {
 let apart = null, tick = 0, tickAt = 0;
 /** Whether the loudspeaker has said how late it is. Some say it only after the start, and until then it is exactly 0. */
 const isDelayKnown = () => ctx.outputLatency !== 0;
+/** How late it says it is. Nobody would play through one later than LATEST, so more than that is a mistake, and the picture does not wait for it. */
+const LATEST = .6, delay = () => Math.min(LATEST, ctx.outputLatency || ctx.baseLatency || 0);
 /** What is heard now, in seconds of the sound clock. Sound is never booked by it. */
 export function audible(now = performance.now()) {
-  const time = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0), real = performance.now(), off = time - real / 1000;
+  const time = ctx.currentTime - delay(), real = performance.now(), off = time - real / 1000;
   if (time !== tick) {
     tick = time;
     tickAt = real;
