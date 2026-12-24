@@ -63,7 +63,7 @@ export function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false, 
   else c.fill();
   c.restore();
 }
-export function dot(c, x, y, r) {
+export function disc(c, x, y, r) {
   c.beginPath();
   c.arc(x, y, r, 0, 7);
 }

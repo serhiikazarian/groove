@@ -1,0 +1,79 @@
+/* Play and Stop, and what a phone needs so that it goes on playing. */
+import { $, attr, bell, calm, listen, onClick } from '../page/dom.js';
+import { toast } from '../page/toast.js';
+import { words } from '../page/words.js';
+import { pattern, repaint } from '../state/state.js';
+import { ctx, soundReady, wakeSound } from '../player/loudspeaker.js';
+import { begin, halt, playing, pump, shownBeat } from '../player/player.js';
+import { settleFrom, whereIs } from '../picture/bouncing.js';
+import { wake } from '../picture/canvases.js';
+import { view } from '../picture/view.js';
+import { showTempo } from './tempo.js';
+
+/** Rings at every press of Play and Stop. */
+export const playPressed = bell();
+/** After a press of Play, until the sound is awake: 'on', or 'off' if a second press has taken the first one back. */
+export let starting = '';
+
+export function toggle() {
+  playPressed();
+  if (starting) {
+    starting = starting === 'on' ? 'off' : 'on';
+    paintPlay();
+  } else if (playing) stopPlaying();
+  else startPlaying();
+}
+async function startPlaying() {
+  starting = 'on';
+  paintPlay();
+  try { await soundReady(); } catch {}
+  const isOff = starting === 'off';
+  starting = '';
+  if (isOff) return;
+  if (ctx?.state !== 'running') {
+    paintPlay();
+    return toast(words.noSound);
+  }
+  settleFrom(null);
+  begin();
+  stayAwake();
+  repaint();
+  wake();
+}
+function stopPlaying() {
+  const beat = shownBeat(), spots = pattern.shapes.map((_, row) => whereIs(row, beat));
+  halt();
+  if (!calm.matches) settleFrom({ spots, beat, lanes: view.lanes });
+  lock?.release?.().catch(() => {});
+  lock = null;
+  paintPlay();
+  wake();
+}
+/** All that changes when it stops: the sign on the button, at once, and the tempo, which may have climbed. */
+export function paintPlay() {
+  const on = playing || starting === 'on';
+  attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z');
+  attr($('play'), 'aria-label', on ? words.stop : words.play);
+  showTempo();
+}
+onClick('play', toggle);
+listen($('play'), 'mousedown', () => { if (ctx) wakeSound(); });      // the loudspeaker wakes while the button goes down
+
+let lock = null;
+/** While it plays the screen does not go dark. */
+async function stayAwake() {
+  try {
+    const got = await navigator.wakeLock?.request('screen');
+    lock?.release();
+    lock = got;
+    if (!playing) got?.release();
+  } catch {}
+}
+listen(document, 'visibilitychange', () => {
+  pump();
+  if (document.hidden || !playing) return;
+  wakeSound();
+  stayAwake();
+  wake();
+});
+listen(document, 'click', () => { if (playing) wakeSound(); });      // after a call a phone may let the sound go on only at a touch

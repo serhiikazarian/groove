@@ -1,11 +1,11 @@
 /* The line of the floor, how it gives under a landing, and the signs that stand on it: bar lines and the repeat sign. */
-import { clamp } from '../music/numbers.js';
+import { clamp, thousandths } from '../music/numbers.js';
 import { calm } from '../page/dom.js';
 import { chosen, pattern } from '../state/state.js';
 import { front } from './canvases.js';
 import { colors, fading } from './colors.js';
-import { dot } from './figures.js';
-import { flow, fold, near3 } from './flow.js';
+import { disc } from './figures.js';
+import { flow, fold } from './flow.js';
 import { hum, humming, rest } from './rest.js';
 import { floorY, strengthOf, view } from './view.js';
 
@@ -104,7 +104,7 @@ export function drawGround(row, now, smile, dips) {
 export function drawBarLines(row, dips) {
   const { lines, k, wide, y } = view.lanes[row], top = view.strips[row].top + (view.headHigh && y - 12), foot = floorY(row) + 2;
   front.fillStyle = colors.ink;
-  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) {
+  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: thousandths(c.at), at: c.at })))) {
     const x = view.x0 + at * k, left = crisp(x - 1.5);
     front.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1);
     front.fillRect(left, top, crisp(x + 1.5) - left, foot + sag(dips, at * k) - top);
@@ -125,7 +125,7 @@ export function drawRepeat(row, smile, dips) {
   front.quadraticCurveTo(line + bend, y - 13, line - bend, foot);
   front.stroke();
   for (const up of [9, 18]) {
-    dot(front, x - 10.5 * k, y - up, 1.9 * k);
+    disc(front, x - 10.5 * k, y - up, 1.9 * k);
     front.fill();
   }
   front.globalAlpha = alpha * clamp(1 - 2 * smile, 0, 1);

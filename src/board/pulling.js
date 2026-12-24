@@ -15,11 +15,11 @@ import { place } from './place.js';
 const AFTER = 850;      // milliseconds until all is at rest
 export const allAtRest = bell();
 
-/** `held` is what follows the hand, if a hand has the end. */
-export function startFlow(row, held) {
+/** `follow` is what follows the hand, if a hand has the end. */
+export function startFlow(row, follow) {
   const { T, more, k } = view.lanes[row], now = performance.now(), { sizes, seen } = flow || { sizes: { speed: {} }, seen: {} };
   const room = view.room || longest(pattern.shapes);
-  setFlow({ row, held, beats: T + more, push: 0, stretch: k / view.perBeat, room, q: 0, ms: 0, at: now, until: now + AFTER, sizes, seen, speed: {} });
+  setFlow({ row, held: follow, beats: T + more, push: 0, stretch: k / view.perBeat, room, q: 0, ms: 0, at: now, until: now + AFTER, sizes, seen, speed: {} });
   view.room = room;
   place();
   drawFloor(pattern.shapes.map((s, i) => s.walk ? loopAt(view.lanes[i].T, shownBeat()) : 0), now);

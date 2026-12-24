@@ -23,34 +23,32 @@ const levelOf = file => FOLDERS.indexOf(folderOf(file));
 /** One file: its code without `import` and `export`, what it takes, and the names it has. */
 function load(file) {
   const text = read(file), takes = [];
-  const code = text
-    .replace(/^import '([^']+)';\n/gm, (_, from) => {
-      takes.push({ from: path.join(folderOf(file), from), names: [] });
-      return '';
-    })
-    .replace(/^import \{([^}]*)\} from '([^']+)';\n/gm, (_, names, from) => {
-      takes.push({ from: path.join(folderOf(file), from), names: names.split(',').map(n => n.trim()).filter(Boolean) });
-      return '';
-    })
-    .replace(/^export (?=(?:async )?(?:const|let|function)\b)/gm, '');
-  if (/^(?:import|export)\b/m.test(code)) throw Error(`${file}: only \`import { … } from '…';\`, \`import '…';\` and \`export const, let, function\` can be used`);
-  const gives = namesIn(text.match(/^export .*$/gm)?.map(l => l.slice(7)).join('\n') || ''), own = namesIn(code);
-  return { file, code, takes, gives, own };
+  const code = text.replace(/^import (?:\{([^}]*)\} from )?'([^']+)';\n/gm, (_, names = '', from) => {
+    takes.push({ from: path.join(folderOf(file), from), names: names.split(',').map(n => n.trim()).filter(Boolean) });
+    return '';
+  });
+  if (/^import\b|^export (?!(?:async )?(?:const|let|function)\b)/m.test(code)) throw Error(`${file}: only \`import { … } from '…';\`, \`import '…';\` and \`export const, let, function\` can be used`);
+  return { file, takes, ...namesOf(code), code: code.replace(/^export /gm, '') };
 }
-/** The names that stand at the left edge of a file. `const a = 1, b = 2;` gives both, if they are on one line. */
-function namesIn(code) {
-  const names = [];
-  for (const [, kind, rest] of code.matchAll(/^(?:async )?(function\*?|const|let|class) (.*)$/gm)) {
-    if (!/const|let/.test(kind)) { names.push(rest.match(/^[\w$]+/)[0]); continue; }
-    let depth = 0, atName = true;
-    for (const { text } of piecesOf(rest.replace(/`[^`]*$|\/\*.*$/, ''))) {
-      if (/^[([{]$/.test(text)) depth++;
-      else if (/^[)\]}]$/.test(text)) depth--;
-      else if (!depth && atName && /^[\w$]+$/.test(text)) names.push(text);
-      atName = !depth && text === ',';
+/** The names that stand outside of everything in a file: its `own`, and which of them it `gives`. `const a = 1, b = 2;` are two. */
+function namesOf(code) {
+  const own = [], gives = [];
+  let depth = 0, isGiven = false, isList = false, before = '';
+  for (const { text } of piecesOf(code)) {
+    if (/^[([{]$/.test(text)) depth++;
+    else if (/^[)\]}]$/.test(text)) depth--;
+    else if (!depth) {
+      if (text === 'export') isGiven = true;
+      else if (/^(?:const|let)$/.test(text)) isList = true;
+      else if (/^(?:const|let|function|class)$/.test(before) || isList && before === ',') {
+        own.push(text);
+        if (isGiven) gives.push(text);
+      }
+      if (text === ';' || before === 'function') isGiven = isList = false;
+      before = text;
     }
   }
-  return names;
+  return { own, gives };
 }
 
 /** The files that `entries` need, each after those it takes something from. */
@@ -70,27 +68,30 @@ function inOrder(entries, files = new Map()) {
 }
 
 function check(parts) {
-  const faults = [], home = new Map();
-  for (const { file, own } of parts) for (const name of own) {
-    if (home.has(name)) faults.push(`${name} is in ${home.get(name)} and in ${file}`);
-    home.set(name, file);
+  const faults = [], home = new Map(), givenBy = new Map();
+  for (const { file, own, gives } of parts) {
+    for (const name of own) {
+      if (home.has(name)) faults.push(`${name} is in ${home.get(name)} and in ${file}`);
+      home.set(name, file);
+    }
+    for (const name of gives) givenBy.set(name, file);
   }
-  const given = new Map(parts.map(p => [p.file, p.gives]));
   for (const { file, code, takes, own } of parts) {
-    const taken = new Set(takes.flatMap(t => t.names)), used = new Set();
-    for (const { from, names } of takes) for (const n of names) if (!given.get(from).includes(n)) faults.push(`${file} takes ${n}, which ${from} does not give`);
-    const all = [...piecesOf(code)].map(p => p.text);
-    all.forEach((name, i) => {
-      if (all[i - 1] === '.' && all[i - 2] !== '.' || !home.has(name) || own.includes(name)) return;
-      if (all[i + 1] === ':' && /[{,]/.test(all[i - 1])) return;      // the name of a property
+    const taken = new Set(takes.flatMap(t => t.names)), used = new Set(), pieces = [...piecesOf(code)].map(p => p.text), fault = text => faults.push(`${file} ${text}`);
+    for (const { from, names } of takes) for (const name of names) if (givenBy.get(name) !== from) fault(`takes ${name}, which ${from} does not give`);
+    pieces.forEach((name, i) => {
+      const [before2, before, next, next2] = [i - 2, i - 1, i + 1, i + 2].map(j => pieces[j] || '');
+      if (!givenBy.has(name) || own.includes(name) || before === '.' && before2 !== '.' || next === ':' && /^[{,]$/.test(before)) return;      // the last two are names of properties
       used.add(name);
-      // a file of the core cannot see those above it, and may have the same names inside
-      if (!taken.has(name)) { if (levelOf(home.get(name)) <= Math.max(levelOf(file), CORE - 1) || levelOf(file) >= CORE) faults.push(`${file} uses ${name} of ${home.get(name)} without taking it`); }
-      else if (/^=$/.test(all[i + 1]) && !/[=>]/.test(all[i + 2]) || /^[-+*/|&?]$/.test(all[i + 1]) && (all[i + 2] === '=' || all[i + 2] === all[i + 1] && /[-+=]/.test(all[i + 3] === '=' ? '=' : all[i + 1]) && /[-+]/.test(all[i + 1]) && !/^[\w$(]/.test(all[i + 3] || ''))) faults.push(`${file} changes ${name} of ${home.get(name)}`);
+      const from = givenBy.get(name);
+      if (!taken.has(name)) {
+        // a file of the core cannot see those above it, and may use the same names for things of its own
+        if (levelOf(file) >= CORE || levelOf(from) < CORE) fault(`uses ${name} of ${from} without taking it`);
+      } else if (next === '=' && !/^[=>]$/.test(next2) || /^[-+*/|&?]$/.test(next) && next2 === '=' || /^[-+]$/.test(next) && next2 === next) fault(`changes ${name} of ${from}`);
     });
     // a text in backticks is one piece, so what is in it is looked through as well
-    const inTexts = all.filter(t => t[0] === '`').join(' ');
-    for (const name of taken) if (!used.has(name) && !new RegExp(`(?<![\\w$.])${name.replace('$', '\\$')}(?![\\w$])`).test(inTexts)) faults.push(`${file} takes ${name} and does not use it`);
+    const inTexts = new Set(pieces.filter(t => t[0] === '`').join(' ').match(/[\w$]+/g));
+    for (const name of taken) if (!used.has(name) && !inTexts.has(name)) fault(`takes ${name} and does not use it`);
   }
   if (faults.length) throw Error([...new Set(faults)].join('\n'));
 }

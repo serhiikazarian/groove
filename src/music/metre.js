@@ -1,6 +1,6 @@
 /* Metre. The loop of a shape is its bar, or a few bars, so every shape has a time signature of its own; shapes that share a loop share it.
    The arithmetic alone does not say whether ten eighths are 5/4 or 3+2+2+3, so the hits are asked: groups begin where they fall. */
-import { fraction, powerOfTwo, total, whole } from './numbers.js';
+import { fraction, total, whole } from './numbers.js';
 import { MAX_STEPS, allBars, piece, pieces } from './shape.js';
 
 /** Which note a count is, by how many of them make a beat. The beat is a quarter; where it falls into three eighths it is a dotted quarter. */

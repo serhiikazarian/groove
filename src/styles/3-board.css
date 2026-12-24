@@ -1,0 +1,152 @@
+/* The board: one strip of floor per shape */
+.board { position: relative; }
+.board > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#lanes { position: absolute; inset: 16px 0 0; display: grid; grid-auto-rows: 1fr; }
+.lane { position: relative; }
+.late:first-child .head, .late:not(:first-child) { opacity: var(--in); }
+.late:not(:first-child) { clip-path: inset(0); }
+.lane::after { content: ''; position: absolute; inset: auto var(--gut) 0; height: 1px; background: var(--halo); pointer-events: none; }
+.head {
+  position: absolute; z-index: 2; left: calc(var(--gut) - 8px); bottom: 9px; width: var(--head); display: flex;
+  flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 4px;
+}
+.pick { min-height: 40px; padding: 2px 6px 2px 8px; border-radius: 12px; position: relative; display: flex; align-items: center; }
+/* The time signature: a long stroke, one number above it on the left, the other below it on the right. It lies in a button that opens the window of the metre, and has room for two digits, so that nothing moves. */
+.metre {
+  position: relative; flex: none; width: 42px; height: 30.4px; font-weight: 600; font-size: 15.2px; line-height: 15.2px;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.metre b { position: absolute; width: 19px; left: 0; top: 0; }
+.metre b:last-child { left: auto; top: auto; right: 0; bottom: 0; }
+.metre i, .now::before {
+  content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: 41deg; font-size: 0; width: 1.5px;
+  height: 38px; background: currentColor; box-shadow: 1px 0 light-dark(#ffffffcc, #00000099);
+}
+.sign {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 63px; height: 42px;
+  flex: none; border-radius: 99px; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised);
+}
+.sign[aria-expanded=true], .sign[aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
+/* Drift: its word under the name. */
+.slip {
+  position: absolute; left: 8px; bottom: -5px; height: 18px; display: flex; align-items: center; font-size: 13px;
+  line-height: 16px; color: var(--muted);
+}
+.slip i { font-style: normal; }
+.pick > b { font-weight: 600; font-size: 17px; line-height: 22px; }
+/* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
+.signs { position: absolute; z-index: 2; left: 0; top: 0; }
+.signs .sign {
+  --grow: 1 !important; position: absolute; top: var(--air); left: var(--x); width: 55px; height: 28px;
+  box-shadow: inset 0 1px 0 light-dark(#ffffffe6, #ffffff1a), 0 1px 2px light-dark(#2822182e, #00000099);
+}
+.signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 48.5px); }
+.signs .on { background: linear-gradient(color-mix(in srgb, var(--ink), #fff 14%), var(--ink)); color: var(--ground); text-shadow: none; }
+.signs .on i { box-shadow: none; }
+.signs .on:is(:active, [aria-expanded=true]) { background: color-mix(in srgb, var(--ink) 94%, var(--ground)); box-shadow: var(--shadow-pressed); }
+.signs .metre { width: 49.4px; height: 33.2px; font-size: 18px; line-height: 16px; font-weight: 700; }
+.signs .metre i { height: 41px; }
+.signs b { height: 1lh; }
+.signs .metre b { width: 23px; margin-block: .4px -.4px; }
+.signs b span { position: absolute; inset: 0; transform-origin: 50% 50% -5px; }
+@media (min-width: 761px) {
+  .signs .metre { scale: .69; }
+  #lanes:not(.roomy) .mute { --grow: 1.03; }
+}
+/* 4/20 */
+.leaf {
+  position: absolute; left: calc(100% - 21px); top: -11px; width: 36px; height: 36px; overflow: visible; fill: var(--ding);
+  stroke: none; transform-origin: 20% 90%; rotate: 38deg; animation: peek 8s cubic-bezier(.3, 1.4, .5, 1) both;
+  pointer-events: none;
+}
+@keyframes peek {
+  0% { transform: translate(-19px, 22px) scale(.5); }
+  8.625%, 46%, 50.4%, 92%, 100% { transform: none; }
+  17.25%, 59% { transform: rotate(7deg); }
+  27.3125%, 69% { transform: rotate(-5deg); }
+  37.375%, 79% { transform: rotate(4deg); }
+  81% { opacity: 1; animation-timing-function: ease-in-out; }
+  100% { opacity: 0; }
+}
+.mute { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.mute svg { width: 21px; height: 21px; }
+.mute[aria-pressed=true] { color: var(--ink); background: var(--sunk); box-shadow: var(--shadow-well); }
+.mute .off, .mute[aria-pressed=true] .on { display: none; }
+.mute[aria-pressed=true] .off { display: inline; }
+.off .pick > b { color: var(--muted); text-decoration: line-through; }
+.steps { position: absolute; bottom: 0; display: flex; }
+.step { position: relative; flex: none; touch-action: pan-y; }
+.step::after {
+  content: ''; position: absolute; left: var(--mark); bottom: 16px; width: var(--ring); height: var(--ring); translate: -50% 50%;
+  border-radius: 99px;
+}
+.step:focus-visible { outline: none; }
+.step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
+@media (hover: hover) {
+  .sounds button:hover i { scale: 1.16; }
+  .shift .count:not([aria-disabled=true]):hover::after { opacity: 1; }
+  .mute:hover { background: var(--sunk); }
+}
+/* The count over the arches. A stroke is a button that makes its beat strong and so gives it a number: with Shift, or a long press of a finger. The light spot goes as far round both on every side. */
+.counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
+.count { position: absolute; height: 28px; }
+#lanes:not(.shift) .count { cursor: default; }
+.count::after {
+  content: attr(data-n); position: absolute; top: 2px; height: var(--h); left: calc(50% - 7px);
+  padding: 0 6px 0 calc(7px + var(--gap)); border-radius: 9px; font-weight: 700; line-height: 26px; background: var(--halo);
+  opacity: 0; transition: opacity .13s;
+}
+.count:focus-visible { outline: none; }
+.count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
+.drag, .drag .step { cursor: grabbing; }
+/* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps. It is seen only while a pointer is near, or it is held or has the focus; without a pointer the chosen shape shows its own. */
+.end {
+  position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; opacity: 0;
+  transition: opacity .45s ease .12s;
+}
+.end.near, .end.held, .end:focus-visible { opacity: 1; transition: opacity .24s ease; }
+.off .end:is(.near, .held) { opacity: .5; }
+@media (hover: none) {
+  .sel .end { opacity: .8; }
+}
+.end svg {
+  position: absolute; left: 6px; bottom: 5px; width: 24px; height: 24px; border-radius: 50%; color: var(--muted);
+  background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); stroke-width: 1.8; scale: .7;
+  transition: scale .4s cubic-bezier(.3, 1.1, .5, 1), color .2s, background .2s;
+}
+.end.near svg, .end:focus-visible svg { scale: 1; }
+@media (hover: none) {
+  .end svg { scale: 1; }
+}
+.end path { transition: translate .3s cubic-bezier(.3, 1.5, .5, 1); }
+.sel .end svg, .end:focus-visible svg { color: var(--ink); }
+.end:focus-visible { outline: none; }
+.end:focus-visible svg { outline: 2px solid var(--knock); }
+.end.held { cursor: grabbing; }
+.end.held svg { scale: 1.12; color: var(--ground); background: var(--ink); }
+.end.held path { translate: -1.5px; }
+.end.held path + path { translate: 1.5px; }
+@media (hover: hover) {
+  .end:hover path { translate: -1.5px; }
+  .end:hover path + path { translate: 1.5px; }
+}
+
+/* Add a shape: the words among the names and a plus under the speakers, as high as a name; on a phone, where the names have no speaker beside them, it stands on the first beat. Only the plus is raised and answers; as a pill it looked like one more signature. */
+#bAdd {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: calc(var(--x0) - var(--gut) - 40px); height: 40px; scale: none; white-space: nowrap;
+}
+#bAdd svg {
+  flex: none; width: 34px; height: 34px; padding: 5px; border-radius: 50%;
+  background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); transition: scale var(--spring);
+}
+@media (hover: hover) {
+  #bAdd:not([aria-disabled=true]):hover svg { scale: 1.12; }
+}
+#bAdd:active svg { scale: .94; background: var(--sunk); box-shadow: var(--shadow-pressed); }
+@media (any-pointer: coarse) {
+  #bAdd::after { content: ''; position: absolute; inset: -4px -3px; }
+}
+.under { display: flex; align-items: center; gap: 8px 16px; padding: 4px var(--gut) 10px; }
+/* It begins beside the button, so that its start stays put when the numbers in it change. */
+#meet { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }

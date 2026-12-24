@@ -7,7 +7,7 @@ import { thudFirst } from './main-metre.js';
 /** A loop so many beats long. */
 export const turn = (snd, hits, beats, more) => ({ snd, hits, beats, ...more });
 /** A loop of steps that go so many to a beat. */
-export const step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
+const step = (snd, hits, div, more) => ({ snd, hits, beats: hits.length / div, ...more });
 
 export const PRESETS = [
   { uk: 'Метроном', en: 'Metronome', bpm: 100, shapes: [turn('tick', '2111', 4)] },

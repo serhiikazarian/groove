@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kolorytm</title>
+<meta name="description" content="A visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
+<meta name="theme-color" content="#e8e4da" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<!-- What a messenger shows for a link. No og:url: it could drop the pattern a link carries. -->
+<meta property="og:title" content="Kolorytm">
+<meta property="og:description" content="A visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
+<meta property="og:image" content="https://serhiikazarian.github.io/groove/app/link.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" id="app">
+<link rel="apple-touch-icon" href="app/touch.png">
+<meta name="apple-mobile-web-app-title" id="appName">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='15.5' r='7.5' fill='%23d1352a'/%3E%3Cpath fill='%231d4ea6' d='M0 28 6.5 16 14 28z'/%3E%3Cpath fill='%23f2b600' d='M8 28 21 4 32 28z'/%3E%3C/svg%3E">
+<style>{{styles}}</style>
+<!-- The typeface comes before the scripts, so that it is unpacked while they are read. -->
+<style>{{typeface}}</style>
+<!-- Colours, springs and windows for browsers older than the spring of 2024 -->
+<script>CSS.supports('color', 'light-dark(red, red)') && 'popover' in document.head || document.write('<script src="app/old.js"><\/script>')</script>
+<noscript><style>html:not(.ready) body { display: grid; }</style></noscript>
+<script>{{early}}</script>
+</head>
+<body>
+
+<header>
+  <h1 data-t="title">Kolorytm</h1>
+  <button class="pill" id="bClear" data-l="clear"><svg viewBox="0 0 24 24"><path d="M9 19.500 4 14.500a2 2 0 0 1 0-2.800l7.700-7.700a2 2 0 0 1 2.800 0l5.500 5.500a2 2 0 0 1 0 2.800L12.800 19.500H9zM8 7.800l8.300 8.300M12.800 19.500H20"/></svg><span data-t="clear">Clear</span></button>
+  <button class="pill" id="bOpen" popovertarget="patterns" data-t="patterns">Patterns</button>
+  <button class="pill icon" id="bUndo" data-l="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button class="pill icon" id="bRedo" data-l="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+  <button class="pill icon" id="bMenu" popovertarget="menu" data-l="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
+</header>
+
+<main>
+<div class="board" id="board">
+  <canvas id="floor" aria-hidden="true"></canvas>
+  <div id="lanes"></div>
+  <canvas id="air" aria-hidden="true"></canvas>
+</div>
+<div class="under">
+  <button id="bAdd"><span data-t="add">Add a shape</span><svg viewBox="-2 -2 28 28"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+  <p id="meet"></p>
+</div>
+
+<section class="panel" id="panel" data-l="shape">
+  <div class="num"><div class="stepper" id="nSteps"></div><p data-t="stepsWord">Steps</p><div id="hint" role="tooltip"><i class="notation"></i><span></span></div></div>
+  <div class="sounds" id="sounds" role="radiogroup" data-l="sound"></div>
+  <button class="pill" id="bSound" aria-expanded="false" aria-controls="sounds"><i></i><span></span></button>
+  <div class="acts" id="acts">
+    <button class="pill" id="bFine" aria-expanded="false" aria-controls="fine" data-t="fine">Fine-tune</button>
+    <button class="pill" id="bRemove" data-t="remove">Remove</button>
+  </div>
+  <div class="fine" id="fine" hidden>
+    <div class="levels">
+      <label class="line"><span data-t="volume">Volume</span><input type="range" id="rVol" min="0" max="100"><output id="oVol"></output></label>
+      <label class="line"><span data-t="swing">Swing</span><input type="range" id="rSwing" min="50" max="75"><output id="oSwing"></output></label>
+    </div>
+    <div class="walk"><span data-t="walk">Drift</span><div><p><span class="stepper small" id="nWalk"></span> <span class="forms" id="wSteps"></span></p><p><span class="forms" id="wPer"></span> <span class="stepper small" id="nEvery"></span> <span class="forms" id="wTurns"></span></p></div></div>
+    <div class="acts"><button class="pill move" id="bEarlier" data-l="allEarlier"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-t="earlier">Earlier</span></button><button class="pill move" id="bLater" data-l="allLater"><span data-t="later">Later</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="pill" id="bEven" data-t="evenly">Even out</button><button class="pill" id="bMirror" data-t="mirror">Mirror</button><button class="pill" id="bCopy" data-t="copy">Copy</button></div>
+  </div>
+</section>
+<template id="leaf"><svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><path transform="rotate(0 50 78)" d="M50 78C41 45.6 43.7 27.6 50 6C56.3 27.6 59 45.6 50 78z"/><path transform="rotate(-32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(32 50 78)" d="M50 78C42 50.1 44.4 34.6 50 16C55.6 34.6 58 50.1 50 78z"/><path transform="rotate(-64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(64 50 78)" d="M50 78C43.5 57.3 45.5 45.8 50 32C54.5 45.8 56.5 57.3 50 78z"/><path transform="rotate(-98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path transform="rotate(98 50 78)" d="M50 78C45.5 66.3 46.9 59.8 50 52C53.1 59.8 54.5 66.3 50 78z"/><path d="M50 78q1 10-3 20l3 0q3-10 1-20z"/></svg></template>
+</main>
+
+<footer class="transport">
+  <button id="play" aria-label="Play"><svg viewBox="0 0 32 32"><path id="glyph" d="M9 4v24l20-12z"/></svg></button>
+  <div class="stepper tempo" id="nBpm"></div>
+  <button class="pill" id="tap" data-t="tap">Tap</button>
+</footer>
+
+<div popover="manual" id="metre" role="dialog" data-l="metre">
+  <p class="all"><i></i><span></span></p>
+  <div class="now"><div class="stepper" id="nTop"></div><div class="stepper" id="nBottom"></div></div>
+  <div class="picks" id="picks" role="radiogroup" data-l="metre"></div>
+  <div class="bars"><button class="pill" id="bMore" data-t="moreBar"></button><button class="pill" id="bLess" data-t="lessBar"></button></div>
+</div>
+
+<div popover id="patterns" role="dialog" data-l="patterns">
+  <form class="save" id="saveForm"><input id="saveName" maxlength="40" autocomplete="off" data-l="saveName"><button class="pill" data-t="save">Save this one</button></form>
+  <div id="yours"><h2 data-t="mine">Yours</h2>
+  <div class="grid" id="mine"></div></div>
+  <h2 data-t="ready">To start from</h2>
+  <div class="grid" id="presets"></div>
+</div>
+
+<div popover id="menu" role="dialog" data-l="more">
+  <div><h2 data-t="practice">Practice</h2>
+  <div class="col"><select id="lead" data-l="leadName"></select><select id="gap" data-l="silence"></select><select id="climb" data-l="climbName"></select>
+  <p class="goal"><span data-t="goalWord">up to</span><span class="notation" id="goalNote"></span><span class="stepper small" id="nGoal"></span></p></div>
+  <h2 data-t="take">Take it with you</h2>
+  <div class="acts"><button class="pill" id="xMidi">MIDI</button><button class="pill" id="xWav">WAV</button><button class="pill" id="xLink" data-t="link">Copy link</button></div>
+  <input id="xUrl" readonly hidden data-l="link">
+  <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
+  <div><h2 data-t="how">How it works</h2>
+  <dl class="help" id="help"></dl></div>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.90</p><button class="pill" id="bNew" hidden><span data-t="renew">Update to</span> </button><button class="pill" id="bLang"></button></div>
+</div>
+
+<div id="toast" popover="manual"></div>
+<div id="live" class="vh" aria-live="polite"></div>
+
+<script id="core">{{core}}</script>
+
+<script>{{app}}</script>
+</body>
+</html>

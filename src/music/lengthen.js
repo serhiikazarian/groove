@@ -1,6 +1,6 @@
 /* The end of a track is pulled: whole steps are added or taken, and the metre follows. The rules and their sources are in HANDOFF.md, "Metre: pulling the end of a floor". */
-import { powerOfTwo, total, whole } from './numbers.js';
-import { MAX_BARS, MAX_BEATS, MAX_STEPS, allBars, pieces } from './shape.js';
+import { powerOfTwo, thousandths, total, whole } from './numbers.js';
+import { MAX_BARS, MAX_BEATS, MAX_STEPS, allBars, piece, pieces } from './shape.js';
 import { bareMetre, byBeats, eighths, givenMetre, metreOf, plainly, signsOf, usual } from './metre.js';
 import { beatNote, countsInBeat } from './notes.js';
 import { cleanBeats, cleanShape } from './clean-shape.js';
@@ -136,4 +136,22 @@ export function lengthen(shapes, i, n, k = 1) {
   const now = shapes.map((o, j) => j === i ? next : o);
   if ((like || shapes[1]) && signsOf(next, now) !== signsOf(like || s, like ? now : shapes)) next.own = true;
   return cleanShape(next);
+}
+
+/** Shape `i` in all the lengths that its end can be pulled to, from the shortest. A triplet cannot lose a step, for no note measures two thirds of it. So below the last whole one it keeps its steps and the bar gets shorter, beat by beat: three in 4/4, in 3/4, in 2/4. That is what choosing the metre does too.
+    `from.tight` tells that the steps have been made shorter so; the next pull starts from the triplet again. */
+export function reaches(shapes, i) {
+  const now = shapes[i], { from, ...rest } = now, n = now.hits.length, isTight = from?.tight === n && from.of === metresOf(now);
+  const s = isTight ? { ...rest, hits: now.hits + from.hits.slice(n), beats: from.beats, metre: from.metre, bars: from.bars } : now;
+  const begun = shapes.map(o => o === now ? s : o), all = [];
+  for (let steps = 1; steps <= MAX_STEPS; steps++) {
+    const o = steps === n && !isTight ? s : lengthen(begun, i, steps);
+    if (o) all.push(o);
+  }
+  const [shortest] = all, least = shortest.hits.length, m = metreOf(begun, piece(s, 0)), beat = m.unit * (m.top > 3 && m.groups.every(g => g === 3) ? 3 : 1);
+  if (m.top && least > 1) for (let T = shortest.beats - beat; T > 1e-6; T -= beat) {
+    const o = lengthen(begun, i, least, T / shortest.beats);
+    if (o) all.unshift(o);
+  }
+  return isTight ? all.map(o => thousandths(o.beats) === thousandths(now.beats) ? now : o) : all;
 }

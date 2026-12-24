@@ -8,6 +8,8 @@ export const smooth = t => t * t * (3 - 2 * t);
 export const total = list => list.reduce((a, b) => a + b, 0);
 /** Whether a number is whole, but for a rounding error. */
 export const whole = v => Number.isInteger(+v.toFixed(6));
+/** In thousandths, so that places and lengths can be told apart whatever the rounding errors. */
+export const thousandths = v => Math.round(v * 1e3);
 /** Whether a number is a power of two: an ordinary note, and no part of a tuplet. */
 export const powerOfTwo = v => Number.isInteger(Math.log2(v));
 export const greatestDivisor = (a, b) => {

@@ -1,12 +1,12 @@
 /* What stands still: counts, arches, empty steps and marks. Drawn again only when something changes or a drifting pattern takes its step. */
-import { clamp, mod } from '../music/numbers.js';
+import { clamp, mod, thousandths } from '../music/numbers.js';
 import { hitsOf, jumps } from '../music/time.js';
 import { pattern } from '../state/state.js';
 import { back } from './canvases.js';
 import { colors, fading, veilOf } from './colors.js';
 import { drawCounts } from './counts.js';
-import { SIZE, arch, dot } from './figures.js';
-import { fold, near3 } from './flow.js';
+import { SIZE, arch, disc } from './figures.js';
+import { fold } from './flow.js';
 import { DOWN, drawMark } from './marks.js';
 import { isNewMark, lift, stirred } from './stir.js';
 import { floorY, grownBy, heightOf, strengthOf, view, within } from './view.js';
@@ -19,7 +19,7 @@ export function drawFloor(loops, now) {
     drawArches(s, row, loops[row], now);
     back.fillStyle = colors.ink;
     drawSteps(row);
-    if (!s.walk) drawMarks(s, row, loops[row], now);      // the marks of a drifting shape move, so they are drawn in every picture
+    drawMarks(s, row, loops[row], now);
   }));
   back.globalAlpha = 1;
 }
@@ -36,7 +36,7 @@ function drawArches(s, row, loop, now) {
   const arcs = jumps(s, loop).map(j => {
     const from = j.from - start, to = j.to - start, comesIn = from < -1e-6, goesOn = to > T - 1e-6;
     return {
-      id: comesIn ? 'in' + near3(to) : near3(from) + (goesOn ? 'on' : ':' + near3(to)),
+      id: comesIn ? 'in' + thousandths(to) : thousandths(from) + (goesOn ? 'on' : ':' + thousandths(to)),
       from: comesIn ? from - more : from,
       to: goesOn ? Math.max(from, to + more) : to,
       up: lift(row, j, now) * grownBy(row),
@@ -55,17 +55,18 @@ function drawSteps(row) {
   const lane = view.lanes[row], { k } = lane, y = floorY(row);
   const dots = lane.weigh.map((weight, j) => {
     const { most, part, o } = DOTS[weight], at = lane.at[j] / k;
-    return { id: near3(at), at, r: Math.min(most, lane.len * part), o };
+    return { id: thousandths(at), at, r: Math.min(most, lane.len * part), o };
   });
   for (const { at, r, o, v } of fold('dot' + row, dots, ['r', 'o'])) {
     back.globalAlpha = o * v * inside(lane, at * k);
-    dot(back, view.x0 + at * k, y + DOWN, r);
+    disc(back, view.x0 + at * k, y + DOWN, r);
     back.fill();
   }
 }
+/** The marks of a drifting shape move, so they are drawn in every picture (picture/landing.js) and leave the floor. */
 function drawMarks(s, row, loop, now) {
   const lane = view.lanes[row], { T, k } = lane, y = floorY(row);
-  const marks = hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, T) }));
+  const marks = s.walk ? [] : hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, T) }));
   for (const { id, level, at, v } of fold('mark' + row, marks)) {
     const seen = v * inside(lane, at * k), grown = isNewMark(row, id) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1;
     if (seen) drawMark(back, lane, level, view.x0 + at * k, y, { scale: grown * seen, alpha: strengthOf(row) });

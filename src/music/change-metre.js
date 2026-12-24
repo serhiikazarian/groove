@@ -1,5 +1,5 @@
 /* A shape goes into another metre. Speed stays as it is, an eighth is as long as before. */
-import { mod, powerOfTwo, total, whole } from './numbers.js';
+import { mod, total, whole } from './numbers.js';
 import { MAX_BEATS, MAX_DIV, MAX_STEPS, barsOf, count, swings } from './shape.js';
 import { NOTE, asks, bareMetre, bottomOf, byBeats, countsOf, givenMetre, onCounts, plainly, split, starts, strongs, usual } from './metre.js';
 import { beatNote, countsInBeat } from './notes.js';
@@ -75,8 +75,8 @@ function byBeat(s, m, to) {
   if (takesPulse || m.bottom < 5 && to.bottom < 5 && [.5, 2].includes(beatNote(to) / beatNote(m))) return;
   const beats = beatsIn(m), strong = strongs(m), bars = [...Array(m.bars).keys()], rest = all && n > beats.length * m.bars ? '3' : '0';
   const seat = (a, b) => +((b * m.top + a) * n / counts).toFixed(6);
-  const seats = new Set(bars.flatMap(b => beats.map(a => seat(a, b))));
-  if ([...s.hits].some((c, i) => !seats.has(i) && c !== rest)) return;
+  const places = new Set(bars.flatMap(b => beats.map(a => seat(a, b))));
+  if ([...s.hits].some((c, i) => !places.has(i) && c !== rest)) return;
   const taken = bars.flatMap(b => beats.filter(a => +s.hits[seat(a, b)]));
   const onStrong = strong.length > 1 && strong.length < beats.length && taken.join() === bars.flatMap(() => strong).join();
   const by = onStrong ? strongs : beatsIn, way = { from: by(m), to: by(to), seat, rest };

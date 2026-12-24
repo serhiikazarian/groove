@@ -56,7 +56,7 @@ export function placeCounts() {
       attr(b, 'aria-pressed', isStrong);
       attr(b, 'aria-label', words.beatAt(c.n, isStrong));
     });
-    const free = [...box.children].filter(b => !isFixed(b)), stop = free.find(b => b.tabIndex === 0) || free[0];
+    const able = [...box.children].filter(b => !isFixed(b)), stop = able.find(b => b.tabIndex === 0) || able[0];
     for (const b of box.children) b.tabIndex = b === stop ? 0 : -1;
   });
 }

@@ -33,7 +33,7 @@ export function nudgeWord(row, quick = 1) {
 }
 /** Tells when a drifting shape has just gone on to its next place. */
 export function noteDrift(row, beat) {
-  const s = pattern.shapes[row], lane = view.lanes[row], stays = s.every * s.beats, turn = loopAt(stays, beat), was = lane.turn;
-  lane.turn = turn;
-  if (was != null && turn === was + 1) nudgeWord(row, Math.min(1, stays * 60 / bpmNow() / 1.4));
+  const s = pattern.shapes[row], lane = view.lanes[row], stays = s.every * s.beats, loop = loopAt(stays, beat), was = lane.turn;
+  lane.turn = loop;
+  if (was != null && loop === was + 1) nudgeWord(row, Math.min(1, stays * 60 / bpmNow() / 1.4));
 }

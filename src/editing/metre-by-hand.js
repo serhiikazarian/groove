@@ -3,7 +3,7 @@ import { powerOfTwo, whole } from '../music/numbers.js';
 import { MAX_BARS, MAX_DIV, barsOf, allBars, piece, pieces } from '../music/shape.js';
 import { eighths, metreOf } from '../music/metre.js';
 import { cleanBeats } from '../music/clean-shape.js';
-import { addBar, full, join } from '../music/bars.js';
+import { addBar, limitMet, join } from '../music/bars.js';
 import { prop, remetre } from '../music/change-metre.js';
 import { toast } from '../page/toast.js';
 import { plural, words } from '../page/words.js';
@@ -21,7 +21,7 @@ export function shareCount(i, j, q) {
   const groupsOf = row => String(metreFor(piece(pattern.shapes[row], q)).groups);
   return q < barsOf(pattern.shapes[i]).length && groupsOf(i) === groupsOf(j);
 }
-const withBar = (s, q, p) => s.bars ? join(s, pieces(s).map((bar, i) => i === q ? p : bar)) : p;
+export const withBar = (s, q, p) => s.bars ? join(s, pieces(s).map((bar, i) => i === q ? p : bar)) : p;
 
 /** The shapes with another metre in the chosen bar, or nothing if it cannot be done. */
 function shapesIn(rows, top, bottom, groups) {
@@ -60,8 +60,8 @@ function changeBars(key, fn) {
   metred(once(key), () => {
     const rows = whose(), next = fn(rows.map(i => pattern.shapes[i]));
     if (!next) {
-      const [most, unit] = full || [];
-      return toast(words.noRoom + (full ? `: ${words.most} ${most} ${words[unit][plural(most)]}` : ''));
+      const [most, unit] = limitMet || [];
+      return toast(words.noRoom + (limitMet ? `: ${words.most} ${most} ${words[unit][plural(most)]}` : ''));
     }
     rows.forEach((row, i) => { pattern.shapes[row] = alone ? { ...next[i], own: true } : next[i]; });
     if (key === 'bar+') chooseBar(MAX_BARS);

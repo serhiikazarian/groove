@@ -1,0 +1,27 @@
+/* Transport */
+.transport {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px;
+  padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface);
+}
+#play {
+  position: relative; width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep));
+  box-shadow: 0 2px 5px light-dark(#28221859, #000000a6);
+}
+/* The ring round Play fills until all shapes are together on their first beat again, and flares there. */
+#play::before, #play::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(color-mix(in srgb, var(--go) min(100%, var(--gone) * 1000000%), var(--sunk)) calc(var(--gone) * 1turn), var(--sunk) 0);
+  mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px));
+}
+/* an outline, for a box that grew would make the page scroll */
+#play::after {
+  inset: -3px; background: none; mask: none; outline: 3px solid var(--go); outline-offset: calc(3.75px * (1 - var(--flare)));
+  opacity: var(--flare);
+}
+#play:not(.long)::before, #play:not(.long)::after { display: none; }
+#play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
+.tempo input { width: 3.1ch; font-size: 35.2px; }
+.tempo { height: 63px; }
+.tempo .long { font-size: 26.6px; width: 4.1ch; }
+#tap { min-height: 50px; margin-bottom: 6.5px; padding-inline: 21px; font-size: 16.2px; }

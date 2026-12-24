@@ -1,0 +1,56 @@
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+/* The page is shown once, whole: words, shapes and font together. Until then there is only the ground, on a slow network too: anything that comes before the rest looks like a fault (HANDOFF.md, rule 7). */
+html { background: var(--ground); }
+html:not(.ready) body { display: none; }
+main { display: contents; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/22px var(--font); overflow-x: clip; display: grid;
+  grid-template-rows: auto auto auto 1fr auto; min-height: 100dvh; -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+}
+button:disabled, [aria-disabled=true] { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--knock); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.pill {
+  position: relative; min-height: 40px; padding: 0 14px; font-size: 14.25px; border-radius: 99px;
+  background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); white-space: nowrap;
+}
+.pill:active:not(:disabled), .sign:active { box-shadow: var(--shadow-pressed); background: var(--sunk); }
+.pill, .sign, .stepper, .sounds { text-shadow: var(--emboss); }
+/* To the eye a sunk button stands lower. Its words go down with it, or they seem to jump up. */
+.pill:active:not(:disabled), .pill[aria-expanded=true], .sign:active, .sign:is([aria-expanded=true], [aria-checked=true]) { padding-top: 2px; }
+/* What can be pressed answers the hand like a spring, under a pointer too: every button but the steps and strokes of the board, which light up. In .sounds it is the shape that grows. What has edges grows by the same few pixels whatever its width (`pointerover`). */
+button:not(.step, .count, .end), .sounds i { transition: scale var(--spring); }
+@media (hover: hover) {
+  button:not(.step, .count, .end, .sounds *):hover { scale: var(--grow, 1.06); }
+}
+button:not(.step, .count, .end):active { scale: .94; }
+button:disabled { scale: none !important; }
+button[aria-disabled=true] { --grow: 1 !important; }
+.stepper button { --grow: 1.22; }
+.drop.drop { --grow: 1.2; }
+.mute { --grow: 1.12; }
+.pick { transform-origin: 0 50%; }
+.pill.icon { width: 40px; padding: 0; display: inline-grid; place-items: center; }
+#bClear svg { display: none; }
+.pill.move { display: inline-flex; align-items: center; gap: 6px; }
+.pill svg { width: 19px; height: 19px; }
+.pill.move svg { width: 15px; height: 15px; }
+/* For a finger about 44px answer, though less is seen. */
+@media (any-pointer: coarse) {
+  :is(.pill, .sign, .stepper button, .mute)::after { content: ''; position: absolute; inset: -4px -3px; }
+  .stepper button::after { inset: -3px -5px; }
+  .mute::after { inset: -1px; }
+  .now button::after { display: none; }
+}
+
+/* Top */
+header { display: flex; align-items: flex-start; gap: 8px; padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gut) 0; }
+h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; letter-spacing: -.6px; }

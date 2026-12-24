@@ -1,11 +1,11 @@
 /* The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. No line runs through the arches on a beat. */
-import { clamp, mod } from '../music/numbers.js';
+import { clamp, mod, thousandths } from '../music/numbers.js';
 import { countsOf } from '../music/metre.js';
 import { barsIn } from '../music/main-metre.js';
 import { ruler } from '../state/state.js';
 import { back, front } from './canvases.js';
 import { colors } from './colors.js';
-import { fold, near3 } from './flow.js';
+import { fold } from './flow.js';
 import { oldForce, stirred } from './stir.js';
 import { view } from './view.js';
 
@@ -33,7 +33,7 @@ export function drawCounts({ scale, y, k }, row, now) {
   const at = view.strips[row].top + y, old = oldForce(row), e = stirred(row, now);
   const all = (scale || []).map((c, i) => {
     const from = strokeOf(old ? old[i] : c.force);
-    return { ...c, id: near3(c.at), long: from + (strokeOf(c.force) - from) * e };
+    return { ...c, id: thousandths(c.at), long: from + (strokeOf(c.force) - from) * e };
   });
   for (const c of fold('stroke' + row, all, ['long'], 1.6)) drawStroke(view.x0 + c.at * k, at, c);
   const numbers = all.filter(c => c.shown).map(c => ({ ...c, id: c.id + ':' + c.n }));

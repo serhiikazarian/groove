@@ -13,8 +13,6 @@ import { calm } from '../page/dom.js';
 export let flow = null;
 export const setFlow = f => { flow = f; };
 
-/** Thousandths, so that places can be told apart by them. */
-export const near3 = v => Math.round(v * 1e3);
 export const ease = ms => 1 - Math.exp(-ms / 75);
 /** Goes to `to` as a spring that never swings past it does, `stiff` tells how fast. It takes along the speed it has, so nothing starts or stops with a jerk. */
 export function spring(o, key, to, stiff, ms) {

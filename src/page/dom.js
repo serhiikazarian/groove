@@ -3,10 +3,11 @@
 export const $ = id => document.getElementById(id);
 export const root = document.documentElement;
 export const board = $('board');
-/** The row of buttons and names of every shape, one element to a shape. */
-export const laneOf = row => $('lanes').children[row];
+/** The row of buttons and names of every shape is a lane, and all of them stand in this element. */
+export const tracks = $('lanes');
+export const laneOf = row => tracks.children[row];
 /** Which shape an element on the board belongs to. */
-export const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));
+export const rowOf = el => [...tracks.children].indexOf(el.closest('.lane'));
 
 /** Less motion is asked for by the system. */
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');

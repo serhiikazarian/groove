@@ -6,14 +6,14 @@ import { cleanBeats } from './clean-shape.js';
 import { pulse } from './change-metre.js';
 
 /** The limit that `join` met last: a number and the word that goes with it. */
-export let full = null;
+export let limitMet = null;
 function limitOf(all, steps, beats) {
   if (steps > MAX_STEPS) return [MAX_STEPS, 'steps1'];
   const { per, bottom } = metreOf(all, all[0]);
   if (beats > MAX_BEATS) return [MAX_BEATS, 4 * per / bottom === 1.5 ? 'dotted1' : 'quarters1'];
   return all.length > MAX_BARS ? [MAX_BARS, 'bars1'] : null;
 }
-/** The bars put together again. Nothing comes back if that is more than a loop can hold, and `full` is then the limit that was met. */
+/** The bars put together again. Nothing comes back if that is more than a loop can hold, and `limitMet` is then the limit that was met. */
 export function join(s, all) {
   const { bars, metre, ...rest } = s, nudge = {};
   const hits = all.map(p => p.hits).join(''), beats = +total(all.map(p => p.beats)).toFixed(9);
@@ -22,8 +22,8 @@ export function join(s, all) {
     for (const i in p.nudge) nudge[+i + from] = p.nudge[i];
     from += p.hits.length;
   }
-  full = limitOf(all, hits.length, beats);
-  if (full || Math.abs(cleanBeats(beats) - beats) > 1e-6) return null;
+  limitMet = limitOf(all, hits.length, beats);
+  if (limitMet || Math.abs(cleanBeats(beats) - beats) > 1e-6) return null;
   const parts = all.length > 1 ? { bars: all.map(p => ({ n: p.hits.length, beats: p.beats, metre: p.metre })) } : { metre: all[0].metre };
   return { ...rest, hits, nudge, beats, ...parts };
 }

@@ -102,11 +102,11 @@ export function rockSigns(beat, isCountIn) {
   if (calm.matches) return;
   view.lanes.forEach((lane, row) => {
     if (isCountIn && !view.leads.includes(row)) return;
-    const { scale } = view.lanes[lane.owner], at = mod(beat, isCountIn ? barsIn(ruler())[0] : lane.T) + 1e-6, i = scale.findLastIndex(c => c.at <= at), count = scale[i];
-    if (!count || i === lane.now) return;
+    const { scale } = view.lanes[lane.owner], at = mod(beat, isCountIn ? barsIn(ruler())[0] : lane.T) + 1e-6, i = scale.findLastIndex(c => c.at <= at), c = scale[i];
+    if (!c || i === lane.now) return;
     lane.now = i;
-    if (count.n > 1 || (at - count.at) * 60 / bpmNow() >= .14) return;      // seconds: later it is no longer the first beat that is heard
-    const b = signsAt(row).children[count.q];
+    if (c.n > 1 || (at - c.at) * 60 / bpmNow() >= .14) return;      // seconds: later it is no longer the first beat that is heard
+    const b = signsAt(row).children[c.q];
     if (b) waver(b, true);
   });
 }

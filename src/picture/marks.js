@@ -7,7 +7,7 @@ import { pattern } from '../state/state.js';
 import { playing, shownBeat } from '../player/player.js';
 import { front } from './canvases.js';
 import { colors } from './colors.js';
-import { dot } from './figures.js';
+import { disc } from './figures.js';
 import { floorY, view } from './view.js';
 
 export const DOWN = 16;      // from the floor to its marks
@@ -18,16 +18,16 @@ export function drawMark(c, lane, level, x, y, { scale = 1, alpha = 1, color = c
   const r = markSize(lane, level) * scale;
   c.globalAlpha = 1;
   c.fillStyle = paper;
-  dot(c, x, y + DOWN, r);
+  disc(c, x, y + DOWN, r);
   c.fill();
   c.globalAlpha = alpha;
   c.fillStyle = c.strokeStyle = color;
   if (level === 3) {
     c.lineWidth = Math.min(2, r * .6);
-    dot(c, x, y + DOWN, r - c.lineWidth / 2);
+    disc(c, x, y + DOWN, r - c.lineWidth / 2);
     c.stroke();
   } else {
-    dot(c, x, y + DOWN, r);
+    disc(c, x, y + DOWN, r);
     c.fill();
   }
 }
@@ -39,8 +39,8 @@ export const shiftOf = row => {
 };
 /** The step at a place on the floor, with a fraction: steps are not equally wide where the metre changes or with swing. Past either end the loop goes on. */
 export function stepAt({ at, n, wide }, x) {
-  const loop = Math.floor(x / wide), rest = x - loop * wide, j = clamp(at.findLastIndex(a => a <= rest), 0, n - 1);
-  return loop * n + j + (rest - at[j]) / (at[j + 1] - at[j]);
+  const loop = Math.floor(x / wide), along = x - loop * wide, j = clamp(at.findLastIndex(a => a <= along), 0, n - 1);
+  return loop * n + j + (along - at[j]) / (at[j + 1] - at[j]);
 }
 /** The written step under a pointer, `i`, and where it is seen, `x`. A hit moved off its step is found where it is seen, not where it was written. */
 export function stepUnder(row, clientX) {
@@ -79,7 +79,7 @@ export function drawHalos(now) {
   front.fillStyle = colors.halo;
   for (const { row, x, v } of halos) {
     front.globalAlpha = v;
-    dot(front, view.x0 + x, floorY(row) + DOWN, haloSize(view.lanes[row]) * (.7 + .3 * v * (2 - v)));
+    disc(front, view.x0 + x, floorY(row) + DOWN, haloSize(view.lanes[row]) * (.7 + .3 * v * (2 - v)));
     front.fill();
   }
 }

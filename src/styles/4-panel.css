@@ -1,0 +1,89 @@
+/* The chosen shape */
+.panel { display: grid; align-items: center; padding: 12px var(--gut); background: var(--surface); border-top: 1px solid var(--sunk); }
+.sounds { grid-area: sounds; display: grid; grid-template-columns: repeat(6, 62px); gap: 4px; }
+.sounds button {
+  height: 66px; border-radius: 16px; font-size: 14px; line-height: 18px; display: grid; justify-items: center;
+  align-content: center; gap: 4px;
+}
+.sounds [aria-checked=true] { background: var(--sunk); box-shadow: var(--shadow-well); font-weight: 600; }
+.num { grid-area: nums; position: relative; display: flex; align-items: center; gap: 9px; }
+.num > p {
+  margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); touch-action: manipulation; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+}
+/* What the steps are, a triplet or sixteenths: springs up in the colour of the shape when the pointer has rested on them for a second, or a finger on the word. */
+#hint {
+  position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px;
+  width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px;
+  color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none;
+  opacity: 0; transform-origin: 24px 100%; transition: opacity .16s;
+}
+/* drawn while the pointer rests, so that it only has to spring up */
+.num:hover #hint { will-change: opacity; }
+#hint.on { opacity: 1; transition: opacity .1s; animation: pop var(--spring); }
+@keyframes pop {
+  from { scale: .3; rotate: -9deg; }
+}
+#hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; }
+#hint .notation { color: inherit; }
+#hint i:empty { display: none; }
+.stepper {
+  display: flex; align-items: center; height: 55px; padding: 0 5px; border-radius: 99px; background: var(--sunk);
+  box-shadow: var(--shadow-well);
+}
+.stepper button { position: relative; width: 40px; height: 46px; border-radius: 99px; font-size: 24.7px; line-height: 1; flex: none; }
+.notation { flex: none; display: inline-flex; align-items: flex-start; color: var(--ink); font-size: 14px; font-weight: 600; }
+.notation svg { height: 22px; overflow: visible; stroke-width: 1.8; }
+.notation svg .full { fill: currentColor; }
+.notation sup { margin-left: -1px; font-size: 13px; line-height: 13px; }
+#tempoNote { width: 21px; margin: 0 5px 2px 0; }
+/* room for the widest note, so that nothing beside it moves */
+#tempoNote svg { height: 28.5px; }
+.stepper button:active { background: light-dark(#28221814, #00000059); box-shadow: var(--shadow-pressed); }
+.stepper input {
+  width: 2ch; padding: 0; border: 0; background: none; text-align: center; font-size: 31.4px; line-height: 40px; font-weight: 600;
+  letter-spacing: -1px; font-variant-numeric: tabular-nums; border-radius: 8px;
+}
+.stepper.small { height: 42px; }
+.stepper.small button { width: 38px; height: 38px; font-size: 19px; }
+.stepper.small input { font-size: 17px; line-height: 23px; letter-spacing: 0; width: 2.6ch; }
+.fine { grid-area: fine; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 40px; align-items: start; }
+.line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; align-items: center; gap: 12px; min-height: 42px; font-size: 14px; }
+.line output { text-align: right; font-variant-numeric: tabular-nums; }
+.walk { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; font-size: 14px; }
+.walk > span { line-height: 42px; }
+.walk > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.forms { display: inline-grid; justify-items: center; }
+.forms > * { grid-area: 1 / 1; }
+.forms > :not(.on) { visibility: hidden; }
+.walk p { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+#acts { grid-area: acts; align-content: start; justify-content: end; }
+/* With a mouse there is Shift for this, so the switch is only for fingers. */
+@media not all and (any-pointer: coarse) {
+  .check.touch { display: none; }
+}
+.pill[aria-expanded=true] { background: var(--sunk); box-shadow: var(--shadow-well); }
+#bSound { display: none; }
+.check { margin-top: 16px; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.check input {
+  appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 99px;
+  background: var(--sunk); box-shadow: var(--shadow-well); cursor: pointer;
+}
+.check input::before {
+  content: ''; display: block; width: 22px; height: 22px; margin: 3px; border-radius: 50%; background: var(--knob);
+  box-shadow: var(--shadow-knob); transition: translate .15s;
+}
+.check input:checked { background: var(--knock); }
+.check input:checked::before { translate: 20px 0; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--knob);
+  box-shadow: var(--shadow-knob);
+}
+input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--knob); box-shadow: var(--shadow-knob);
+}

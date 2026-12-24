@@ -1,6 +1,6 @@
 /* Measures the page and shares it out among the tracks. Measuring is slow, so it is done once after a change (`layout`). While a track or Fine-tune opens, only `arrange` is done for every picture. */
 import { clamp } from '../music/numbers.js';
-import { $, attr, bell, board, gutter, laneOf, onPhone, root } from '../page/dom.js';
+import { $, bell, board, gutter, laneOf, onPhone, root, tracks } from '../page/dom.js';
 import { pattern } from '../state/state.js';
 import { back, fit, front, wake } from '../picture/canvases.js';
 import { LOW, PAD, ROOM, TOP, between, grownBy, onTheWay, view } from '../picture/view.js';
@@ -15,7 +15,7 @@ export const sharpnessChanged = bell();
 
 const highOf = name => document.querySelector(name).offsetHeight;
 export function layout() {
-  const phone = onPhone(), margin = gutter(), box = $('lanes');
+  const phone = onPhone(), margin = gutter();
   view.width = board.clientWidth;
   placeSigns();
   if (phone !== view.phone) {
@@ -32,9 +32,9 @@ export function layout() {
   view.atRest = Math.floor(phone ? clamp(each, 130, 170) : clamp(each, LOW, 260));
   view.headHigh = phone ? 32 : 0;
 
-  box.style.setProperty('--head', 'max-content');
-  const names = Math.max(...[...box.children].map(lane => lane.firstChild.offsetWidth));
-  box.style.setProperty('--head', names + 'px');
+  tracks.style.setProperty('--head', 'max-content');
+  const names = Math.max(...[...tracks.children].map(lane => lane.firstChild.offsetWidth));
+  tracks.style.setProperty('--head', names + 'px');
   view.x0 = margin + (phone ? 16 : names + 28);
   root.style.setProperty('--x0', view.x0 + 'px');
   view.x1 = view.width - ROOM - (phone ? 0 : margin);
@@ -57,10 +57,9 @@ export function arrange() {
   view.tall = onTheWay(moving?.tall, phone ? 1 : clamp((high - 12) / 100, .72, 1));
   view.size = onTheWay(moving?.size, size);
   view.air = Math.round(onTheWay(moving?.air, phone ? 0 : clamp((high - 80) / 4, 1, 6)));
-  const box = $('lanes');
-  box.style.setProperty('--air', view.air + Math.round(clamp((high - 76) / 4, 3, 6)) + 'px');
+  tracks.style.setProperty('--air', view.air + Math.round(clamp((high - 76) / 4, 3, 6)) + 'px');
   place();
-  box.classList.toggle('roomy', high >= 100);
+  tracks.classList.toggle('roomy', high >= 100);
   placeCounts();
   const all = TOP + n * high;
   board.style.height = onTheWay(moving?.deep, all) + 'px';
@@ -72,7 +71,7 @@ export function arrange() {
 /** The lanes lie on their strips. The one that is new is only seen as far as its strip has opened. */
 function placeLanes() {
   const { strips, moving } = view, ends = strips.map(s => s.top + s.high), endBefore = i => i ? ends[i - 1] : TOP;
-  $('lanes').style.gridTemplateRows = moving ? ends.map((end, i) => end - endBefore(i) + 'px').join(' ') : '';
+  tracks.style.gridTemplateRows = moving ? ends.map((end, i) => end - endBefore(i) + 'px').join(' ') : '';
   strips.forEach(({ top }, i) => {
     const lane = laneOf(i), isNew = moving?.row === i;
     lane.style.marginTop = moving ? top - endBefore(i) + 'px' : '';

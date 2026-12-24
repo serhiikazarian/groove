@@ -1,0 +1,100 @@
+/* Panels that open from the top */
+[popover] {
+  position: fixed; height: auto; inset: auto; top: calc(66px + env(safe-area-inset-top, 0px)); right: var(--gut); margin: 0;
+  border: 0; padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 90px); overflow: auto;
+  overscroll-behavior: contain; border-radius: 28px; background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+/* Where a mouse shows a scroll bar, it stays clear of the round corners. */
+@media (hover: hover) {
+  [popover]::-webkit-scrollbar { width: 16px; }
+  [popover]::-webkit-scrollbar-track { margin-block: 24px; }
+  [popover]::-webkit-scrollbar-thumb { border: 5px solid transparent; border-radius: 99px; background: var(--muted) padding-box; }
+}
+#menu { width: min(860px, calc(100vw - 32px)); }
+/* What can be set on the left, how it works on the right; on a phone one under the other. */
+#menu:popover-open { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px 36px; align-items: start; }
+.foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+#metre {
+  inset: var(--y, 0) auto auto var(--x, var(--gut)); width: min(700px, calc(100vw - var(--x, var(--gut)) - var(--gut)));
+  padding: 16px; grid-template: "all all" auto "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); gap: 14px 20px;
+  align-items: center;
+}
+#metre.lone { grid-template: "now picks" 92px "bars bars" auto / 200px minmax(0, 1fr); }
+.bars { grid-area: bars; display: flex; flex-wrap: wrap; gap: 8px; }
+#metre:popover-open { display: grid; animation: out var(--spring); }
+@keyframes out {
+  from { scale: .93; opacity: 0; }
+}
+/* The metre as it is now, large, in a stepper like all others. */
+.now {
+  --digits: 55px; grid-area: now; align-self: stretch; position: relative; border-radius: 27px; background: var(--sunk);
+  box-shadow: var(--shadow-well);
+}
+.now::before { width: 2.4px; height: 110px; }
+.now .stepper { display: contents; }
+.now .stepper button { position: absolute; top: 0; left: 0; width: 44px; height: 100%; border-radius: 27px; }
+.now .stepper button:last-child { left: auto; right: 0; }
+#nBottom button { display: none; }
+.now .stepper input {
+  position: absolute; top: 5px; right: 50%; width: var(--digits); font-size: 40px; line-height: 42px; font-weight: 700;
+  letter-spacing: -1.4px;
+}
+.now #nBottom input { top: auto; right: auto; bottom: 5px; left: 50%; }
+.picks { grid-area: picks; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.picks .sign { width: 100%; }
+.all { grid-area: all; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; line-height: 20px; }
+.all i { flex: none; }
+.lone .all, #metre:not(.solo) .all i { display: none; }
+h2 { margin: 0 0 12px; font-size: 18px; line-height: 24px; font-weight: 600; }
+* + h2 { margin-top: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+.card { position: relative; }
+.card > button:first-child {
+  width: 100%; padding: 10px 6px 10px; border-radius: 16px; display: grid; justify-items: center; gap: 8px; font-size: 14px;
+  line-height: 1.25; align-content: start; height: 100%;
+}
+.card > button:first-child:hover { background: var(--sunk); }
+.card > .back:first-child { align-content: center; color: var(--muted); }
+#mine { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.card .drop { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; color: var(--muted); }
+.card .drop:hover { background: var(--sunk); }
+.any { width: 96px; height: 68px; border-radius: 12px; background: var(--sunk); font-size: 34px; line-height: 68px; font-weight: 600; }
+.save { display: flex; gap: 8px; }
+#yours { margin-top: 24px; }
+#xUrl { margin-top: 8px; }
+.save input, #xUrl, select {
+  height: 42px; border: 0; border-radius: 16px; padding: 0 14px; background: var(--raised); box-shadow: var(--shadow-well);
+  flex: 1; width: 100%; font-size: 16px;
+}
+/* An arrow of our own, as far from its edge as the words are from theirs: the browser's stands at the very edge. */
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 36px; text-overflow: ellipsis; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238a857b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center / 12px var(--raised);
+}
+.col { display: grid; gap: 10px; justify-items: stretch; }
+.goal { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; }
+.goal .stepper input { width: 3.4ch; }
+.goal.idle > * { opacity: .45; }
+#bMenu.new::before { content: ''; position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--thud); }
+.note { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.help { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font-size: 16px; line-height: 1.4; }
+.help div { display: contents; }
+.help dt { font-weight: 600; }
+.help dd { margin: 0; text-wrap: pretty; }
+#toast {
+  inset: auto auto calc(112px + env(safe-area-inset-bottom, 0px)) 50%; width: max-content; translate: -50% 0; overflow: visible;
+  box-shadow: none; padding: 10px 20px; border-radius: 99px; background: var(--ink); color: var(--ground); opacity: 0;
+  pointer-events: none; transition: opacity .2s; max-width: calc(100vw - 32px); text-align: center;
+}
+#toast.on { opacity: 1; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 1460px) {
+  .fine { grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto; gap: 0 24px; }
+  .levels { display: contents; }
+  .line { grid-template-columns: max-content minmax(0, 1fr) 36px; }
+}
+@media (min-width: 1180px) and (max-width: 1459px) {
+  .fine { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
