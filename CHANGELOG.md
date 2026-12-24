@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.82
+
+- **Fewer numbers above the tracks.** Where every number of a track already stands at the same place above another track, as with 5/8 under 5/8, only its strokes are left. A track that counts differently keeps all of its numbers
+- **The line between two bars is whole and a little thicker,** and nothing shows through it. It ends on the floor, like the repeat sign, so the step under it is clear
+- The ring round a name under a mouse comes and goes softly, and does not light up when the mouse only passes by
+
 ## 1.81
 
 - **A new shape plays at once,** a few hits that fit its sound and the main metre: the thud on the strong beats, the knock on the weak ones, the tick on every beat, the clack between them, the ding at the start of the bar, the hiss softly on every step. If a shape plays exactly that already, the new one takes another figure. *Clear* still leaves an empty shape
