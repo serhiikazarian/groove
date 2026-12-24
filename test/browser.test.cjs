@@ -89,7 +89,7 @@ const parts = {
     for (const want of ['21000000', '22000000']) { await p.mouse.click(...late); assert.equal(await hits(0), want); }
     // the metre is chosen in its window: hits set by hand stay, for all shapes or for one, and Undo brings everything back
     await use(12); const board = async () => JSON.stringify((await state()).shapes.map(s => [s.hits, s.beats, s.metre?.groups])), first = await board();
-    await p.click('.count:nth-child(4)'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
+    await p.click('.count:nth-child(4)'); assert.equal(await board(), first); await p.click('.count:nth-child(4)', { modifiers: ['Shift'] }); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["131313113",4.5,[3,2,2,2]]]');
     const nine = await board(); await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign'); await p.click('#nTop button:last-child'); assert.equal(await board(), '[["201010220",4.5,[3,2,2,2]],["1313131131",5,[2,2,3,3]]]');
     // the shape is in the main metre again when it equals it, once the window is closed
     await p.click('#nTop button:first-child'); assert.equal((await state()).shapes[1].own, true); await p.keyboard.press('Escape'); assert.equal(await board(), nine); assert(!(await state()).shapes[1].own);

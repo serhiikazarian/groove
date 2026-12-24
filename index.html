@@ -117,7 +117,7 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .slip u { width: var(--gap); height: 7px; } .slip u:last-child { height: 14px; }
 .slip u::before { content: ''; display: block; width: 2px; height: 100%; background: currentColor; opacity: .32; transition: opacity .15s; } .slip u.on::before { opacity: 1; }
 .pick > b { font-weight: 500; font-size: 17px; line-height: 22px; }
-/* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one that is about to be changed, of the chosen shape and bar, is light on dark and dark on light, like Play; the others have bright digits, or they look switched off. Where the metre changes there is one for each bar, the others right after the line their bar begins with, as in written music, and a short line is under the one that is playing. */
+/* The signatures of a shape: beside the thud the main one, beside another shape its own. Only the one about to be changed is light. */
 .signs { position: absolute; z-index: 2; left: 0; top: 0; }
 .signs .sign { --grow: 1 !important; position: absolute; top: 6px; left: var(--x); width: 70px; height: 38px; }
 .signs .sign:first-child { left: calc(var(--gut) - 8px + var(--head) - 70px); }
@@ -141,10 +141,10 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .step::after { content: ''; position: absolute; left: var(--mark); bottom: 16px; width: var(--ring); height: var(--ring); translate: -50% 50%; border-radius: 99px; }
 .step:focus-visible { outline: none; } .step:focus-visible::after { outline: 2px solid var(--knock); outline-offset: -1px; }
 @media (hover: hover) { .sounds button:hover i { scale: 1.16; }
-  .count:hover::after { opacity: 1; } .pick:hover, .mute:hover { background: var(--sunk); } }
-/* The count over the arches. A stroke is a button that makes its beat strong; under a pointer it shows its number, unless that is written there anyway. */
+  .shift .count:hover::after { opacity: 1; } .pick:hover, .mute:hover { background: var(--sunk); } }
+/* The count over the arches. A stroke is a button that makes its beat strong and so gives it a number: with Shift, or a long press of a finger. The light spot goes as far round both on every side. */
 .counts { position: absolute; z-index: 1; left: 0; top: calc(var(--y) - 14px); }
-.count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } .count::after { content: attr(data-n); position: absolute; top: 1px; height: 26px; left: calc(50% - 6px); padding: 0 7px 0 11px; border-radius: 9px; text-align: left; font-weight: 600; font-size: 17px; line-height: 28px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
+.count { position: absolute; height: 28px; } .count:disabled { pointer-events: none; } #lanes:not(.shift) .count { cursor: default; } .count::after { content: attr(data-n); position: absolute; top: 2px; height: var(--h); left: calc(50% - 7px); padding: 0 6px 0 calc(7px + var(--gap)); border-radius: 9px; font-weight: 700; line-height: 26px; background: var(--halo); opacity: 0; transition: opacity .13s; } .count:focus-visible { outline: none; } .count:focus-visible::after { opacity: 1; outline: 2px solid var(--knock); }
 .drag, .drag .step { cursor: grabbing; }
 /* The end of a floor, to be pulled: a knob of its own beside it, in the row of the steps, where nothing else ever stands. It is seen only while a pointer is near the end, or it is held or has the focus; where there is no pointer, the chosen shape shows its own. */
 .end { position: absolute; z-index: 1; bottom: 0; width: 44px; height: 50px; touch-action: none; cursor: ew-resize; opacity: 0; transition: opacity .45s ease .12s; }
@@ -209,7 +209,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bord
 /* Transport */
 .transport { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: end; justify-content: center; gap: 18px; padding: 6px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); }
 #play { position: relative; width: 63px; height: 63px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-go); background: linear-gradient(var(--go-light), var(--go) 55%, var(--go-deep)); box-shadow: 0 2px 5px light-dark(#28221859, #000000a6); }
-/* The ring round Play fills until all shapes are together on their first beat again, and flares there. Empty, it has nothing of the colour of Play: a graphics card would let a speck of it through at the top. */
+/* The ring round Play fills until all shapes are together on their first beat again, and flares there. */
 #play::before, #play::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(color-mix(in srgb, var(--go) min(100%, var(--gone) * 1000000%), var(--sunk)) calc(var(--gone) * 1turn), var(--sunk) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px)); }
 #play::after { inset: -3px; background: none; mask: none; outline: 3px solid var(--go); outline-offset: calc(3.75px * (1 - var(--flare))); opacity: var(--flare); }      /* an outline, for a box that grew would make the page scroll */
 #play:not(.long)::before, #play:not(.long)::after { display: none; }
@@ -394,7 +394,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <button class="pill" id="bLang"></button></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <p class="note" id="version"><span data-t="version">Version</span> 1.77</p>
+  <p class="note" id="version"><span data-t="version">Version</span> 1.78</p>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -975,7 +975,7 @@ const WORDS = {
     part: 'The full cycle is too long, so this is a part of it', how: 'How it works', mute: 'Mute', unmute: 'Unmute', drop: 'Delete', full: 'Six shapes is the limit', moreBar: 'Add a bar', lessBar: 'Remove the bar', noRoom: 'No room for another bar',
     empty: 'Tap a dot\nto put a hit there', levels: ['empty', 'hit', 'accent', 'soft'], stepAt: (i, n, l) => `Step ${i} of ${n}: ${l}`,
     thud: 'thud', knock: 'knock', tick: 'tick', clack: 'clack', ding: 'ding', hiss: 'hiss',
-    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along the steps to fill them all.'], ['Drag a hit', 'Hold Shift and the dot lands between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape. Tap a stroke to make that beat strong.'], ['Steps', 'Places for hits. Pull the end of a track.'], ['Drift', 'The hits slip ahead with every loop.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute. D: surprise me.', ''], ['No network', '', 'Add the page to your home screen.']],
+    help: [['Tap a step', 'Nothing, hit, accent, soft. Slide along the steps to fill them all.'], ['Drag a hit', 'Hold Shift and the dot lands between steps.', 'Moves it to another step.'], ['Height', 'The longer the gap, the higher the jump.'], ['Metre', 'Tap the signature beside a shape. Shift and a click on a stroke make that beat strong.', 'Tap the signature beside a shape. Hold a stroke to make that beat strong.'], ['Steps', 'Places for hits. Pull the end of a track.'], ['Drift', 'The hits slip ahead with every loop.'], ['Keys', 'Space: play. T: tap. ↑ ↓: tempo. 1–⁠6: mute. D: surprise me.', ''], ['No network', '', 'Add the page to your home screen.']],
   },
   uk: {
     title: 'Колоритм', version: 'Версія', clear: 'Очистити', patterns: 'Ритми', dice: 'Навмання', undo: 'Скасувати', redo: 'Повернути', more: 'Більше', add: 'Додати фігуру', shape: 'Вибрана фігура', sound: 'Звук',
@@ -990,7 +990,7 @@ const WORDS = {
     part: 'Повний цикл задовгий, тож це лише його частина', how: 'Як воно робе', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', drop: 'Видалити', full: 'Більше шести фігур не можна', moreBar: 'Додати такт', lessBar: 'Прибрати такт', noRoom: 'Ще один такт не влізе',
     empty: 'Тапни крапку —\nбуде удар', levels: ['ніц', 'удар', 'сильний удар', 'химерний удар'], stepAt: (i, n, l) => `Крок ${i} з ${n}: ${l}`,
     thud: 'гуп', knock: 'стук', tick: 'тік', clack: 'цок', ding: 'дзінь', hiss: 'шурх',
-    help: [['Тапни кроки', 'Ніц, удар, сильний, химерний. Проведи по кроках — заповниш усе.'], ['Потягни удар', 'Затисни Shift — крапка стане між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури. Тапни штришок — буде сильна доля.'], ['Кроки', 'Місця для ударів. Потягни кінець доріжки.'], ['Зсув', 'Удари щокола забігають наперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання.', ''], ['Без мережі', '', 'Додай сторінку на головний екран.']],
+    help: [['Тапни кроки', 'Ніц, удар, сильний, химерний. Проведи по кроках — заповниш усе.'], ['Потягни удар', 'Затисни Shift — крапка стане між кроками.', 'Стане на інший крок.'], ['Висота', 'Що довша пауза, то вищий стрибок.'], ['Розмір', 'Тапни дріб біля фігури. Тапни штришок із Shift — буде сильна доля.', 'Тапни дріб біля фігури. Притримай штришок — буде сильна доля.'], ['Кроки', 'Місця для ударів. Потягни кінець доріжки.'], ['Зсув', 'Удари щокола забігають наперед.'], ['Клавіші', 'Пробіл — грати, T — тап, ↑ ↓ — темп, 1–⁠6 — вимкнути фігуру, D — навмання.', ''], ['Без мережі', '', 'Додай сторінку на головний екран.']],
   },
 };
 let lang = [store.get('lang'), navigator.languages?.some(l => /^uk/i.test(l)) ? 'uk' : 'en'].find(l => ['uk', 'en'].includes(l));
@@ -1343,14 +1343,14 @@ function drawFloor(turns, now) {
   });
   R.globalAlpha = 1;
 }
-/** The repeat sign of written music, two dots, a thin line and a thick one, at the end of a floor shorter than the longest. When all shapes meet at the end of the full cycle, :| smiles for a moment. */
+/** The repeat sign of written music, at the end of a floor shorter than the longest. */
 function drawRepeat(row, smile) {
   const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = Math.min(1, lane.wide / lane.n / 15), faint = .85 * strength(S.shapes[row]) * lane.again, bar = x - 1.5 * k, bend = 6 * k * smile;
   G.fillStyle = G.strokeStyle = colors.ink; G.globalAlpha = faint; G.lineWidth = 3 * k; G.beginPath(); G.moveTo(bar - bend, y - 27); G.quadraticCurveTo(bar + bend, y - 13, bar - bend, y + 1); G.stroke();
   for (const up of [9, 18]) { dot(G, x - 10.5 * k, y - up, 1.9 * k); G.fill(); }
   G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, 28);
 }
-/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. Where it is tight the numbers get smaller, then all but the first go, then the first; the strokes stay. */
+/** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. */
 function drawCounts({ scale, y, k }, row, now) {
   const at = TOP + row * laneH + y, old = stir[row]?.force, e = stirred(row, now), all = (scale || []).map((c, i) => { const from = long(old ? old[i] : c.force); return { ...c, id: near3(c.at), long: from + (long(c.force) - from) * e }; });
   for (const c of fold('stroke' + row, all, ['long'], 1.6)) stroke(R, { ...c, x: x0 + c.at * k }, at, c.long, c.v);
@@ -1565,9 +1565,9 @@ function placeSteps(turns) {
 /** The strokes of the count as buttons. The first beat is always strong, and no two strong ones stand side by side. */
 function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
-    const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.setProperty('--y', y + middle() - 1 + 'px');
+    const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.cssText = `--y:${y + middle() - 1}px;--h:${32 - middle()}px`;
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
-    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    all.forEach((c, j) => { const b = box.children[j]; b.disabled = c.n < 3 || c.n > c.top - 1; b.style.cssText = `left:${c.x - c.step / 2}px;width:${c.step}px;--gap:${c.gap}px;font-size:${19 * c.large}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
     const free = [...box.children].filter(b => !b.disabled), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of free) b.tabIndex = b === at ? 0 : -1;
   });
 }
@@ -1670,11 +1670,15 @@ function stepUnder(row, clientX) {
 /** The step at a place on the floor, with a fraction: steps are not equally wide where the metre changes or with swing. Past either end the loop goes on. */
 function stepAt({ at, n, wide }, x) { const turn = Math.floor(x / wide); x -= turn * wide; const j = clamp(at.findLastIndex(a => a <= x), 0, n - 1); return turn * n + j + (x - at[j]) / (at[j + 1] - at[j]); }
 const fingers = matchMedia('(any-pointer: coarse)'), keyless = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))');
-$('lanes').addEventListener('click', e => {
-  const b = e.target.closest('.count'); if (!b) return; showMetre(false);
-  const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !isLed() || !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
+/* A stroke answers only on purpose: to a mouse with Shift, to a finger that rests on it, to keys and screen readers. */
+for (const t of ['keydown', 'keyup', 'pointermove', 'blur']) addEventListener(t, e => $('lanes').classList.toggle('shift', !!e.shiftKey));
+{ let rest; const at = (t, f) => $('lanes').addEventListener(t, e => { clearTimeout(rest); const b = e.target.closest('.count'); if (b) f?.(b, e); });
+  at('click', (b, e) => { if (e.shiftKey || !e.detail) strengthen(b); }); at('contextmenu', (b, e) => e.preventDefault()); at('pointerup'); at('pointercancel');
+  at('pointerdown', (b, e) => { if (e.pointerType !== 'mouse' && !e.shiftKey) rest = setTimeout(strengthen, 450, b); }); }
+function strengthen(b) {
+  showMetre(false); const row = rowOf(b), c = lanes[row].scale[[...b.parentNode.children].indexOf(b)], main = mainOnes(); solo = !isLed() || !main.includes(row); const other = solo ? sel !== row : !main.includes(sel) || !alike(sel, row, c.q); if (other) sel = row; if (cur().bars) chosenBar = c.q; else if (other) chosenBar = 0;
   const m = metreNow(); setMetre('pier' + c.n, m.top, m.bottom, prop(m.groups, c.n - 1));
-});
+}
 $('lanes').addEventListener('keydown', e => {
   const b = e.target.closest('.count'), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !d) return; e.preventDefault(); e.stopPropagation();
   const all = [...b.parentNode.children].filter(b => !b.disabled), next = all[mod(all.indexOf(b) + d, all.length)]; for (const o of all) o.tabIndex = o === next ? 0 : -1; next.focus();
@@ -1998,7 +2002,7 @@ function paint() {
   const on = [gap[1] && `${W.silence}:\n${W.gap(...gap)}`, rate[0] && `${W.climb(...rate)},\n${W.goalWord} ${shownAs(goalBpm())}`].filter(Boolean);
   $('meet').textContent = on[1] ? on.map(t => t.replace('\n', ' ')).join('.\n') : on[0] || (count(s) ? '' : W.empty);
 }
-/** The digits of a signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. There is only ever one in the window: it goes round the edge and out of sight, and then the one that is right by now comes in, so no halves of two are seen. If the number is the old one again, it turns back. */
+/** The digits of a signature roll like those of a counter (the owner's wish): up to a larger number, down to a smaller one. There is only ever one in the window. */
 function roll(b, v) {
   const e = b.firstElementChild; if (!e || calm.matches || !b.offsetHeight) return b.replaceChildren(make('span', { textContent: v }));
   const way = v > +b.dataset.v ? 90 : -90, at = parseFloat(getComputedStyle(e).rotate.slice(2)) || 0, same = e.textContent === String(v); if (e.leaves && !same) return;

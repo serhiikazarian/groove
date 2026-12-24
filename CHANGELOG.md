@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.78
+
+- **The strokes above the arches answer only with Shift.** Hold it and click a stroke: the beat becomes strong and gets its number, or loses both. On a phone, press the stroke for half a second. A plain click or tap changes nothing any more
+- The light spot under the pointer lies evenly round the stroke and its number. The stroke used to stick out of it at the bottom
+
 ## 1.77
 
 - The hint of *Steps* is one word where the steps have a name: *Triplet*, *Quintuplet*, *Sextuplet*, *Septuplet*. The note beside it stays
