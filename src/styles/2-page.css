@@ -3,7 +3,7 @@ html, body { height: 100%; }
 /* The page is shown once, whole: words, shapes and font together. Until then there is only the ground, on a slow network too: anything that comes before the rest looks like a fault (HANDOFF.md, rule 7). */
 html { background: var(--ground); }
 html:not(.ready) body { display: none; }
-main { display: contents; }
+main, #stage { display: contents; }
 body {
   margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/22px var(--font); overflow-x: clip; display: grid;
   grid-template-rows: auto auto auto 1fr auto; min-height: 100dvh; -webkit-tap-highlight-color: transparent;

@@ -24,7 +24,8 @@ export function layout() {
     pageTurned();
   }
   const play = phone ? highOf('.transport') : 0;      // on a wide page Play stands in the panel
-  const taken = highOf('header') + highOf('.under') + play + (phone ? 28 + panelAtRest() : $('panel').offsetHeight);
+  view.covers = highOf('#stage') > 0;
+  const taken = highOf('header') + highOf('.under') + play + (phone ? 28 + panelAtRest() : $('panel').offsetHeight - (view.covers && fineHigh()));
   root.style.setProperty('--play', play + 'px');
   view.foot = play + $('panel').offsetHeight;
   root.style.setProperty('--foot', view.foot + 'px');
@@ -39,6 +40,11 @@ export function layout() {
   root.style.setProperty('--x0', view.x0 + 'px');
   view.x1 = view.width - ROOM - (phone ? 0 : margin);
   arrange();
+}
+/** How much of the panel is Fine-tune. */
+function fineHigh() {
+  const fine = $('fine'), high = fine.offsetHeight;
+  return high && high + parseFloat(getComputedStyle(fine).marginBottom);
 }
 /** How high the panel of a phone is without what opens in it, for that does not squeeze the floors. */
 function panelAtRest() {

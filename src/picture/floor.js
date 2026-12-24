@@ -1,14 +1,17 @@
 /* What stands still: counts, arches, empty steps and marks. Drawn again only when something changes or a drifting pattern takes its step. */
 import { clamp, mod, thousandths } from '../music/numbers.js';
 import { hitsOf, jumps } from '../music/time.js';
+import { calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
 import { back } from './canvases.js';
 import { colors, fading, veilOf } from './colors.js';
 import { drawCounts } from './counts.js';
 import { SIZE, arch, disc } from './figures.js';
-import { fold } from './flow.js';
+import { comesFrom } from './first-jump.js';
+import { flow, fold } from './flow.js';
 import { DOWN, drawMark } from './marks.js';
 import { isNewMark, lift, stirred } from './stir.js';
+import { towed, towedJumps } from './tow.js';
 import { floorY, grownBy, heightOf, strengthOf, view, within } from './view.js';
 
 /** `loops`: which loop of every shape is shown. */
@@ -26,24 +29,36 @@ export function drawFloor(loops, now) {
 /** What is near the end of a floor is gone exactly where it ends. */
 const inside = (lane, x) => clamp((lane.wide - x) / 6, 0, 1);
 
+const CHANGE = 160;      // milliseconds
+/** The loop of each shape that is seen, `was` the one before it, `at` since when. In a drifting shape all arches change places with every loop: the old ones go and the new ones come softly. */
+const turned = [];
+export const isTurning = now => turned.some(t => t.was != null && now - t.at < CHANGE);
 function drawArches(s, row, loop, now) {
-  const lane = view.lanes[row], { T, k, wide, more } = lane, { x0 } = view, y = floorY(row), start = loop * T;
+  const old = turned[row], isNext = s.walk && !calm.matches && !flow && old?.loop === loop - 1;
+  if (old?.loop !== loop) turned[row] = { loop, was: isNext ? loop - 1 : null, at: now };
+  const { was, at } = turned[row], p = was == null ? 1 : clamp((now - at) / CHANGE, 0, 1);
+  if (p < 1) drawLoop(s, row, was, now, 1 - p);
+  drawLoop(s, row, loop, now, p);
+}
+/** The arches of one loop, `strong` from 0 to 1. */
+function drawLoop(s, row, loop, now, strong) {
+  const lane = view.lanes[row], { T, k, wide, more } = lane, { x0 } = view, y = floorY(row), start = loop * T, hits = towed(row), way = loop ? 1 : comesFrom(row);
   back.save();
   back.beginPath();
   back.rect(x0, 0, wide, 9999);
   back.clip();
   back.fillStyle = fading(lane, colors[s.snd]);
-  const arcs = jumps(s, loop).map(j => {
+  const arcs = (hits ? towedJumps(hits, T) : jumps(s, loop)).map(j => {
     const from = j.from - start, to = j.to - start, comesIn = from < -1e-6, goesOn = to > T - 1e-6;
     return {
       id: comesIn ? 'in' + thousandths(to) : thousandths(from) + (goesOn ? 'on' : ':' + thousandths(to)),
-      from: comesIn ? from - more : from,
+      from: comesIn ? (from - more) * way : from,
       to: goesOn ? Math.max(from, to + more) : to,
-      up: lift(row, j, now) * grownBy(row),
+      up: (comesIn ? 1 - (1 - lift(row, j, now)) * way : lift(row, j, now)) * grownBy(row) * (j.part ?? 1),
     };
   });
   for (const { from, to, up, v } of fold('arc' + row, arcs)) {
-    back.globalAlpha = veilOf(s.snd) * strengthOf(row) * v;
+    back.globalAlpha = veilOf(s.snd) * strengthOf(row) * v * strong;
     arch(back, x0 + from * k, x0 + to * k, y, (heightOf(to - from) + view.size * SIZE[s.snd] / 2) * up);
     back.fill();
   }
@@ -66,7 +81,7 @@ function drawSteps(row) {
 /** The marks of a drifting shape move, so they are drawn in every picture (picture/landing.js) and leave the floor. */
 function drawMarks(s, row, loop, now) {
   const lane = view.lanes[row], { T, k } = lane, y = floorY(row);
-  const marks = s.walk ? [] : hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, T) }));
+  const marks = s.walk ? [] : towed(row) || hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, T) }));
   for (const { id, level, at, v } of fold('mark' + row, marks)) {
     const seen = v * inside(lane, at * k), grown = isNewMark(row, id) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1;
     if (seen) drawMark(back, lane, level, view.x0 + at * k, y, { scale: grown * seen, alpha: strengthOf(row) });

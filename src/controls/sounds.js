@@ -35,6 +35,7 @@ function shutSounds(byKeys) {
   focusOn.focus({ preventScroll: true });
   if (!byKeys) focusOn.blur();
 }
+listen($('stage'), 'scroll', () => { if (soundsOpen()) placeSounds(); });
 listen(sounds, 'toggle', () => {
   for (const lane of tracks.children) attr(lane.querySelector('.pick'), 'aria-expanded', soundsOpen() && lane.matches('.sel'));
 });

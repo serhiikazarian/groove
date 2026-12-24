@@ -2,6 +2,15 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.92
+
+- **The shapes no longer hang in the air and shiver.** When the loudspeaker changes its delay while playing, the picture goes a little faster or slower instead of stopping or leaping. They wait only on the floor, before the first beat
+- **At a fast tempo the picture flows.** Lit arches and dots go out softly instead of vanishing at the next hit, quick hits shake the shapes and the floor less, and with *Drift* the arches change places softly
+- **The arches follow the hand evenly when a hit is dragged,** with Shift and without
+- **No more two arches over each other at the start,** where a rhythm begins without a hit
+- **Fine-tune covers the lower part of the tracks instead of flattening them.** On a computer the tracks keep their size and scroll behind it, and the top of the page and the panel stay where they are
+- In the picture of a shared link the yellow triangle stands with both corners on its arch, and the text begins *Visual polyrhythmic sequencer*, without the *A*
+
 ## 1.91
 
 - **The shapes no longer jump back at the start.** On a computer that says late how far its loudspeaker is behind, they began a jump and dropped back. Now they wait for the sound and never go back while it plays

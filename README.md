@@ -1,6 +1,6 @@
 # Kolorytm
 
-A visual polyrhythmic sequencer that also works as a metronome.
+Visual polyrhythmic sequencer that also works as a metronome.
 
 Each rhythm is a shape that bounces along its own strip of floor. Every landing is a hit, and the longer the wait for the next one, the higher the jump. You can see how a pattern is built and where several rhythms part and meet, with no notation to read.
 

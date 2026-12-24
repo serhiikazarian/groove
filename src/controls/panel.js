@@ -1,7 +1,7 @@
 /* What opens in the panel: Fine-tune, and on a phone the row of sounds. Never both at once.
-   Fine-tune comes up little by little, and the floors make room for it at the same pace. */
+   Fine-tune comes up little by little. On a wide page it covers the tracks, elsewhere the floors make room for it at the same pace. */
 import { clamp, smooth } from '../music/numbers.js';
-import { $, attr, board, calm, laneOf, onClick, onPhone, tracks } from '../page/dom.js';
+import { $, attr, board, calm, laneOf, listen, onClick, onPhone, tracks } from '../page/dom.js';
 import { store } from '../page/storage.js';
 import { chosen } from '../state/state.js';
 import { wake } from '../picture/canvases.js';
@@ -59,7 +59,7 @@ function openOn(now) {
   if (isOtherWidth) layout();
   else if (shut !== open) arrange();
   else wake();
-  if (to && (view.phone || open <= LOW)) {
+  if (to && (view.phone || view.covers || open <= LOW)) {
     laneOf(chosen).style.setProperty('--foot', between(...feet, p) + 'px');      // for that track alone: for the whole page it is slow
     seeChosen(true);
   }
@@ -84,6 +84,13 @@ onClick('bSound', () => {
   layout();
   if (open) seeChosen();
 });
+
+/** The wheel over the top or the panel scrolls the tracks too, for nothing else on the page scrolls. */
+listen(window, 'wheel', e => {
+  if (!view.covers || e.ctrlKey || e.target.closest('#stage, [popover]')) return;
+  const by = e.deltaY * (e.deltaMode ? 30 : 1);
+  $('stage').scrollBy({ top: by, behavior: Math.abs(by) < 50 || calm.matches ? 'instant' : 'smooth' });
+}, { passive: true });
 
 pageTurned.tells(() => {
   fine.style = '';

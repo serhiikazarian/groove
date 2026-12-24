@@ -43,14 +43,14 @@ function roll(digit, v) {
     turnDigit(-away, 0);
   };
 }
-/** Under a pointer, and quicker and further on the first `beat` of its bar, a signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, so nothing is cut and no other number is seen. */
-export function waver(button, beat) {
+/** Under a pointer, and quicker and further on the first beat of its `bar`, so many seconds long, a signature does not grow: its digits rock up and down, the lower one a moment later. Each goes whole, so nothing is cut and no other number is seen. */
+export function waver(button, bar) {
   if (calm.matches) return;
   digitsOf(button).forEach((digit, i) => {
     if (digit.getAnimations().length) return;
-    const high = digit.offsetHeight * (beat ? 1.3 : 1);
+    const high = digit.offsetHeight * (bar ? 1.3 : 1), quick = Math.min(1, bar / .55);      // over before the next bar, or only every second one would be shown
     digit.animate({ translate: [0, -.18, .16, -.06, 0].map(y => `0 ${y * high}px`), offset: [0, .26, .56, .8, 1], easing: 'ease-in-out' },
-      { duration: beat ? 420 : 680, delay: i * (beat ? 40 : 80) });
+      bar ? { duration: 420 * quick, delay: i * 40 * quick } : { duration: 680, delay: i * 80 });
   });
 }
 
@@ -107,6 +107,6 @@ export function rockSigns(beat, isCountIn) {
     lane.now = i;
     if (c.n > 1 || (at - c.at) * 60 / bpmNow() >= .14) return;      // seconds: later it is no longer the first beat that is heard
     const b = signsAt(row).children[c.q];
-    if (b) waver(b, true);
+    if (b) waver(b, ((scale.slice(i + 1).find(next => next.n === 1)?.at ?? lane.T) - c.at) * 60 / bpmNow());
   });
 }

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kolorytm</title>
-<meta name="description" content="A visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
+<meta name="description" content="Visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
 <meta name="theme-color" content="#e8e4da" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <!-- What a messenger shows for a link. No og:url: it could drop the pattern a link carries. -->
 <meta property="og:title" content="Kolorytm">
-<meta property="og:description" content="A visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
+<meta property="og:description" content="Visual polyrhythmic sequencer that also works as a metronome. Rhythms are shapes that bounce, and every landing is a hit.">
 <meta property="og:image" content="https://serhiikazarian.github.io/groove/app/link.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -38,6 +38,7 @@
 </header>
 
 <main>
+<div id="stage">
 <div class="board" id="board">
   <canvas id="floor" aria-hidden="true"></canvas>
   <div id="lanes"></div>
@@ -46,6 +47,7 @@
 <div class="under">
   <button id="bAdd"><span data-t="add">Add a shape</span><svg viewBox="-2 -2 28 28"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
   <p id="meet"></p>
+</div>
 </div>
 
 <section class="panel" id="panel" data-l="shape">
@@ -99,7 +101,7 @@
   <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.91</p><button class="pill" id="bNew" hidden><span data-t="renew">Update to</span> </button><button class="pill" id="bLang"></button></div>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.92</p><button class="pill" id="bNew" hidden><span data-t="renew">Update to</span> </button><button class="pill" id="bLang"></button></div>
 </div>
 
 <div id="toast" popover="manual"></div>

@@ -1,7 +1,7 @@
 {
   "name": "Kolorytm",
   "short_name": "Kolorytm",
-  "description": "A visual polyrhythmic sequencer that also works as a metronome.",
+  "description": "Visual polyrhythmic sequencer that also works as a metronome.",
   "lang": "en",
   "start_url": "../",
   "scope": "../",

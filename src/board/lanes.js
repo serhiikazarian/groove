@@ -25,5 +25,8 @@ export const signsAt = row => laneOf(row).querySelector('.signs');
 /** The name of the chosen shape. On a wide page the window of the sounds opens there. */
 export const chosenName = () => laneOf(chosen).querySelector('.pick');
 export const soundsOpen = () => !view.phone && $('sounds').matches(':popover-open');
-/** Scrolls to the chosen shape, above what covers the foot of the page. */
-export const seeChosen = now => laneOf(chosen).scrollIntoView({ block: 'nearest', behavior: now || calm.matches ? 'instant' : 'smooth' });
+/** Scrolls to the chosen shape, above what covers the foot of the page. If there is no room for all of it, its floor is what has to be seen. */
+export function seeChosen(now) {
+  const lane = laneOf(chosen), isTall = view.covers && lane.offsetHeight + 10 > $('stage').clientHeight;
+  lane.scrollIntoView({ block: isTall ? 'end' : 'nearest', behavior: now || calm.matches ? 'instant' : 'smooth' });
+}

@@ -8,7 +8,9 @@ import { edit, once, patternChanged, setBpm } from './editing/editing.js';
 import { fromAddress, recall, remember, welcome } from './editing/memory.js';
 import { drawWith } from './picture/canvases.js';
 import { readColors } from './picture/colors.js';
+import { hand } from './picture/marks.js';
 import { stirUp } from './picture/stir.js';
+import { dropTow, scaleNow, towBy } from './picture/tow.js';
 import { view } from './picture/view.js';
 import { frame } from './board/frame.js';
 import { layout } from './board/layout.js';
@@ -39,12 +41,14 @@ import './controls/version.js';
 
 repaint.tells(paintPlay, paintHeads, paintSounds, paintSteppers, paintSettings, paintHint, paintTempoNotes, paintPractice, paintMetre, paintGroups, paintActions);
 patternChanged.tells(() => {
-  const were = view.lanes;
+  const were = view.lanes, scale = scaleNow(), dragged = hand.grab?.to != null && hand.grab.off != null ? hand.grab.row : -1;
   remember();
   repaint();
   moveFrom(were);
   layout();
-  stirUp(were);
+  stirUp(were, dragged);
+  if (dragged < 0) dropTow();
+  else towBy(scale);
 });
 drawWith(frame);
 

@@ -38,5 +38,5 @@ export function moveOn(now) {
   if (t === 1) view.moving = null;
   if (t === 1 || board.clientWidth !== view.width) layout();
   else arrange();
-  if (isLast && (view.phone || view.atRest <= LOW)) seeChosen(true);
+  if (isLast && (view.phone || view.covers || view.atRest <= LOW)) seeChosen(true);
 }

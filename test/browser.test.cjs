@@ -155,7 +155,7 @@ const parts = {
   /** Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between. */
   async mirror({ p, wait }) {
     await p.evaluate(() => localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')); await p.reload(); await p.waitForSelector(DRAWN);
-    await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => { kolo.context.resume = async () => {}; return kolo.context.suspend(); }); await wait(50);      // a click while it plays wakes the sound, and the clock with it
+    await p.click('#bFine'); await p.click('#play'); await p.waitForFunction(() => document.querySelector('.step').dataset.i % 4); await p.evaluate(() => { kolo.context.resume = async () => {}; return kolo.context.suspend(); }); await wait(1000);      // a click while it plays wakes the sound, and the clock with it. The picture comes to rest softly, in less than a second
     const seen = () => p.evaluate(() => [...document.querySelectorAll('.step')].map(b => kolo.state.shapes[0].hits[b.dataset.i]).join('')), was = await seen(); await p.click('#bMirror'); await wait(50);
     assert.equal(await seen(), was[0] + [...was.slice(1)].reverse().join(''), was);
   },
@@ -234,7 +234,8 @@ const parts = {
     await p.click('#bMenu'); await p.click('#bLang'); await p.keyboard.press('Escape');
     for (const [width, height] of sizes) {
       await p.setViewportSize({ width, height }); await use('Tresillo'); await wait(300);
-      const [over, down] = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]); assert.equal(over, 0, `${width} wide`); if (width > 1000) assert(down <= 0, `${down} px too tall`);
+      const [over, down] = await p.evaluate(() => { const page = document.documentElement, stage = document.getElementById('stage'); return [page.scrollWidth - innerWidth, Math.max(page.scrollHeight - innerHeight, stage.scrollHeight - stage.clientHeight)]; });      // on a wide page only the tracks scroll
+      assert.equal(over, 0, `${width} wide`); if (width > 1000) assert(down <= 0, `${down} px too tall`);
       assert.deepEqual(await p.evaluate(() => {
         const where = () => [...document.querySelectorAll('#panel button, #panel input, .transport button, .transport input')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(' '), moved = [];
         for (const id of ['nSteps', 'nBpm']) for (let i = 0; i < 9; i++) { const was = where(); document.querySelector(`#${id} button:last-child`).click(); if (where() !== was) moved.push(id); }
@@ -303,14 +304,18 @@ const parts = {
         const brush = CanvasRenderingContext2D.prototype, { translate, transform } = brush; brush.translate = function (...a) { x = a[0]; return translate.apply(this, a); }; brush.transform = function (...a) { at.push(x); leans.push(a[2]); return transform.apply(this, a); };
         let isBooked = false; const { start } = AudioBufferSourceNode.prototype; AudioBufferSourceNode.prototype.start = function (t) { isBooked = true; return start.call(this, t); };
         ms = 0; document.getElementById('play').click(); while (!isBooked) await new Promise(done => setTimeout(done, 5));
-        for (ms = 0; ms < 1500; ms += 10) { at = []; leans = []; for (const f of frames.splice(0)) f(performance.now()); spots.push([...at.slice(-2), ...leans.slice(-2)]); } return spots;
+        for (ms = 0; ms < 2500; ms += 10) { at = []; leans = []; for (const f of frames.splice(0)) f(performance.now()); spots.push([...at.slice(-2), ...leans.slice(-2)]); } return spots;
       }, [String(latency), String(clock)]); await c.close(); return seen;
     };
-    const [plain, learnt, still, long] = await Promise.all([start(() => .15, t => t), start(t => t < 120 ? 0 : .15, t => t), start(() => .15, t => t > 260 && t < 350 ? 260 : t), start(() => .15, t => t - Math.min(400, Math.max(0, t - 600)))]);
-    for (const [name, spots, late] of [['plain', plain, 0], ['learnt late', learnt, 0], ['stands', still, 0], ['stands long', long, 400]]) {
+    // told anew all the time how late the loudspeaker is, by 8 to 60 ms
+    const uneasy = t => .15 + (t > 250 && t < 1800 ? [0, .008, .03, .06, .016, .045][Math.floor(t / 70) % 6] : 0);
+    const [plain, learnt, still, long, restless] = await Promise.all([start(() => .15, t => t), start(t => t < 120 ? 0 : .15, t => t), start(() => .15, t => t > 260 && t < 350 ? 260 : t), start(() => .15, t => t - Math.min(400, Math.max(0, t - 600))), start(uneasy, t => t)]);
+    for (const [name, spots, late] of [['plain', plain, 0], ['learnt late', learnt, 0], ['stands', still, 0], ['stands long', long, 400], ['restless', restless, 0]]) {
       for (const row of [0, 1]) { spots.slice(1).forEach((x, i) => assert(x[row] >= spots[i][row] - 1e-6, `${name}: back from ${spots[i][row]} to ${x[row]} at ${i * 10 + 10} ms`)); const want = plain.at(-1 - late / 10)[row]; assert(Math.abs(spots.at(-1)[row] - want) < 3, `${name}: at ${spots.at(-1)[row]}, and the sound is at ${want}`); }
       assert(spots.at(-1)[0] > spots[0][0] + 50, name); assert(spots.every(([, , a, b]) => a === b), `${name}: not together`);
-      const lean = Math.max(...spots.slice(0, 20).map(s => Math.abs(s[2]))); assert(lean > .08 && lean < .25, `${name}: shivers by ${lean}`); if (name === 'plain') assert(spots.slice(20).every(s => Math.abs(s[2]) < 1e-9) && Math.abs(spots[19][2]) < .04, 'the first jump does not start calm');
+      const lean = Math.max(...spots.slice(0, 20).map(s => Math.abs(s[2]))); assert(lean > .08 && lean < .25, `${name}: shivers by ${lean}`); const go = spots.findIndex(s => s[0] > spots[0][0] + .01); assert(go >= 20, `${name}: leaves ${go * 10} ms after Play, before the sound`); assert(spots.slice(go).every(s => !s[2]), `${name}: shivers in the air`);
+      if (!late) spots.slice(go + 1).forEach((s, i) => assert(s[0] - spots[go + i][0] > .4 * (plain.at(-1)[0] - plain.at(-2)[0]), `${name}: hangs in the air at ${(go + i) * 10} ms`));
+      if (name === 'plain') assert(spots.slice(20).every(s => Math.abs(s[2]) < 1e-9) && Math.abs(spots[19][2]) < .04, 'the first jump does not start calm');
     }
   },
   async touch({ b, url, errors }) {

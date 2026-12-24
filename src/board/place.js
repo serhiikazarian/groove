@@ -29,7 +29,7 @@ import { placeTags } from './signs.js';
    bar           from where to where the chosen bar goes, if there are several
    arcs, look, hits, id, all     by which it is told whether it has changed
    now           which count is heard
-   jump, dyes    kept from picture to picture */
+   jump, first, dyes     kept from picture to picture */
 export function place() {
   const { shapes } = pattern, cycle = longest(shapes);
   view.perBeat = (view.x1 - view.x0) / (view.room || cycle);

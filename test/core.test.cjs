@@ -136,8 +136,8 @@ for(const n of [5,7,10,11,13,14,17,19,20]){const [,top,low]=seen(by(four,n)).mat
 // the thud goes on top, and the main metre is its own
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
-// the page stays light: at most 91,500 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, and the tuplets of dotted beats in 1.89 over 91,000)
-const sent=require('zlib').gzipSync(page).length;A(sent<91500,'the page has grown to '+sent+' bytes as sent');
+// the page stays light: at most 94,000 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, and the even movement of 1.92 over 93,000)
+const sent=require('zlib').gzipSync(page).length;A(sent<94000,'the page has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(page.match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

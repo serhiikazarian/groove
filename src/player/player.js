@@ -5,7 +5,7 @@ import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/mai
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
 import { book, cancel, ctx, letRing, soundReady } from './loudspeaker.js';
-import { anchors, audible, audibleOnward, beatAt, resetPictureClock, soundBehind, timeOf } from './clock.js';
+import { anchors, audible, audibleOnward, beatAt, resetPictureClock, timeOf, untilFirst } from './clock.js';
 import { goalBpm, pace } from './pace.js';
 
 const LEAD = .05;      // seconds from Play to the first beat
@@ -15,7 +15,6 @@ const LATE = .25;      // seconds after which a hit that has sounded is no longe
 export let playing = false;
 /** The first beat. Below zero with a count-in: the pattern begins on beat 0 as always, and the shapes wait. */
 export let origin = 0;
-let begins = 0;        // when the first beat sounds, in seconds of the sound clock
 let head = 0;          // up to this beat all is booked
 let counted = 0;       // bars in the count-in
 let before = null;     // the anchors before a change, while it is being made
@@ -118,10 +117,10 @@ function riseUntil(time) {
 export function begin() {
   before = null;
   seen = [];
-  resetPictureClock();
   counted = practice.countIn;
   head = origin = -counted * barsIn(ruler())[0];
-  begins = ctx.currentTime + LEAD;
+  const begins = ctx.currentTime + LEAD;
+  resetPictureClock(begins);
   anchors.splice(0, anchors.length, { time: begins, beat: head, bpm: pattern.bpm });
   climbOn(pattern.bpm);
   playing = true;
@@ -162,8 +161,8 @@ function ticker() {
 
 /** Which beat is heard now. Below zero is the count-in, while the shapes wait. */
 export const beatHeard = now => playing ? beatAt(audibleOnward(now)) : 0;
-/** How many seconds the picture still has to wait for the sound: for the first beat, or where the sound turned out to come later than it said. */
-export const waitsFor = now => playing ? soundBehind(now, begins) : 0;
+/** How many seconds the shapes still wait on the floor for the first beat to be heard. */
+export const waitsFor = now => playing ? untilFirst(now) : 0;
 export const shownBeat = () => Math.max(0, beatHeard());
 
 /** One hit by itself, while nothing plays: what is chosen or set is heard at once. */

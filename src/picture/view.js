@@ -11,6 +11,7 @@ export const LOW = 84;       // the lowest strip on a wide page: any higher, and
 
 export const view = {
   phone: undefined,           // whether it is laid out for a phone
+  covers: false,              // Fine-tune covers the tracks, which scroll behind it, instead of squeezing them (`#stage` in styles/7-wide.css)
   foot: 0,                    // how much of the window the panel covers, with Play on a phone
   width: 0, x0: 0, x1: 0,     // of the board; where the floors begin; where the longest ends
   perBeat: 1,                 // how long a beat is

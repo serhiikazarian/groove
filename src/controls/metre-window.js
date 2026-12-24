@@ -63,6 +63,7 @@ export function placeMetre() {
   const above = floor => ways.find(y => y >= 8 && y + high <= floor + .5), low = (panel < high + 8 ? tempo : panel) - high;
   metreWindow.style.setProperty('--y', Math.max(8, (isBeside ? above(panel) : null) ?? above(tempo) ?? low) + 'px');
 }
+listen($('stage'), 'scroll', () => { if (busy.metre) placeMetre(); });
 let opener;
 /** `by` is the button that opened it. With keys the focus goes in, and comes back to that button. */
 function showMetre(by, byKeys) {

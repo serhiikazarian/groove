@@ -11,7 +11,7 @@ import { colors, fading } from './colors.js';
 import { SIZE, arch, figure } from './figures.js';
 import { dentAt, isDented } from './ground.js';
 import { leanOf } from './rest.js';
-import { lift } from './stir.js';
+import { arcOf, lift } from './stir.js';
 import { floorY, grownBy, heightOf, view } from './view.js';
 
 /** Where a shape is at a beat: `k` the loop, `x` along its floor, `up` above it, the jump `j` it is making, `u` how much of that is over, and `h` how high it goes. */
@@ -51,12 +51,29 @@ export function drawJump(row, { j, k, h }, v = 1) {
   front.restore();
 }
 
+const LIT = .13;      // seconds
+/** The arch of each shape that is lit, { spot, lane }, and the one before it, which goes out little by little: { spot, lane, at }. In one picture it looked torn where jumps are quick. */
+const lit = [], fadingOut = [];
+export function drawLight(row, spot, now) {
+  const lane = view.lanes[row], was = lit[row], old = was?.lane === lane && was.spot, { walk } = pattern.shapes[row];
+  if (old && old.j !== spot.j) fadingOut[row] = isFloorsOwn(lane, old) && arcOf(lane.T, old.j) !== arcOf(lane.T, spot.j) ? { ...was, at: now } : null;
+  lit[row] = { spot, lane };
+  drawJump(row, spot);
+  const out = fadingOut[row], lasts = Math.min(LIT, (spot.j.to - spot.j.from) * 60 / bpmNow()), left = out?.lane === lane ? 1 - (now - out.at) / 1e3 / lasts : 0;
+  if (left > 0 && !(walk && out.spot.k !== spot.k)) drawJump(row, out.spot, left);
+  else fadingOut[row] = null;
+}
+export const lightOff = row => { lit[row] = fadingOut[row] = null; };
+/** Whether a jump goes along an arch of the floor. The very first one may not: it begins from rest, before the first hit. */
+const isFloorsOwn = (lane, { j, k }) => k > 0 || lane.arcs.includes(arcOf(lane.T, j));
+
 /** How far each turns in a jump. A circle and a ring that turn look still. */
 const SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 };
-/** Shapes turn in a jump that is high enough. The hiss, nearly always on low arches, turns in low ones too (the owner's wish), unless they are so quick that it would only flicker. */
+/** Shapes turn in a jump that is high enough. The hiss, nearly always on low arches, turns in low ones too (the owner's wish), unless they are so quick that it would only flicker. So would the clack, which goes all the way round. */
 function turns(snd, { h, j }) {
   if (!SPIN[snd]) return false;
-  return h > 20 || snd === 'hiss' && j && h && (j.to - j.from) * 60 / bpmNow() >= .09;
+  const seconds = j && h ? (j.to - j.from) * 60 / bpmNow() : 0;
+  return h > 20 && !(snd === 'clack' && seconds < .2) || snd === 'hiss' && seconds >= .09;
 }
 
 const HOP = 300, SETTLE = 380;      // milliseconds
@@ -104,7 +121,8 @@ export function drawShape(row, spot, { away, now, age, hush }) {
     if (e < .01) slips[row] = 0;
   }
   let spin = turns(s.snd, spot) ? SPIN[s.snd] * u : 0;
-  let squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[landed[row]?.level ?? 1];
+  // pressed flat where it lands, less in quick hits, and none is left once it is as high as it is large
+  let squash = calm.matches ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[landed[row]?.level ?? 1] * (landed[row]?.press ?? 1) * clamp(2 - 2 * up / d, 0, 1);
   if (hops[row]) {
     const ms = now - hops[row], t = clamp(ms / HOP, 0, 1);
     if (playing || ms > HOP + 200) hops[row] = 0;

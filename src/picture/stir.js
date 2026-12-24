@@ -20,14 +20,15 @@ export const arcOf = (T, j) => Math.round(mod(j.from, T) * 1e3) % Math.round(T *
 /** How far an arch has risen, 1 at rest. */
 export const lift = (row, j, now = performance.now()) => stir[row]?.arcs.has(arcOf(view.lanes[row].T, j)) ? .4 + .6 * stirred(row, now) : 1;
 
-/** Compares the lanes with what they were. */
-export function stirUp(old) {
+/** Compares the lanes with what they were. In the row that is `still`, where a hit is being dragged, nothing springs: there all goes with the hand (picture/tow.js). */
+export function stirUp(old, still) {
   if (calm.matches || flow) {
     stir = [];
     return;
   }
   const at = performance.now(), looks = new Set(old.map(l => l.look));
   stir = view.lanes.map((lane, row) => {
+    if (row === still) return null;
     const was = old[row], going = stirred(row, at) < 1 ? stir[row] : null, isKnown = looks.has(lane.look);
     const force = lane.scale && was?.scale?.length === lane.scale.length ? was.scale.map(c => c.force) : null;
     const hasMoved = force?.some((f, i) => f !== lane.scale[i].force);
