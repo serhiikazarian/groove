@@ -2,6 +2,16 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.87
+
+- **The first press of Play is heard at once.** The sound is prepared while the page opens, and the button changes as it is pressed. In a fresh browser the first hit comes about 0.05 s after the press, up to now it was 0.14 s, and on a slow computer 0.2 s
+- **Stop never cuts a hit in two,** which was a quiet click now and then. After Stop the shapes finish their turn on the way home and the lit arch fades; up to now both stopped dead
+- **Shapes move evenly.** They went by the clock of the sound card, which ticks in steps; the unevenness is thirteen times smaller now
+- **Fine-tune and a new track open with much less work for the browser,** and so does the hint of *Steps*
+- **The hiss turns in flight on low arches too,** and still lands with its usual lean
+- A change made while the browser is busy no longer loses or doubles a hit. With *Speeding up*, a change of the metre no longer makes the pattern stumble, and a two-bar count-in keeps its tempo
+- The page is 15% lighter to load. How it works and what it can do has not changed
+
 ## 1.86
 
 - **A new shape comes out smoothly.** Its track opens little by little, and the others make room for it at the same pace. Up to now they all became lower at once, and their arches could suddenly be half as high. The same goes for a copy, for *Remove* and for Undo of these. Hits, time signatures and tempo were never changed by it

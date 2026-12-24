@@ -110,7 +110,7 @@ const of=n=>x.PRESETS.find(p=>p.en===n).shapes;eq(add(of('Metronome'),'tick'),['
 eq(pre('Jurjuna',1).map(h=>h[1]),[2,3,3,1,3,1,3,1,3,3]);eq(pre('Jurjuna',1)[0][0],-5);eq(pre('Seven sixteenths',1).map(h=>h[0]),[-1.75,-1.5,-1.25,-1,-.75,-.5,-.25]);
 const bars=x.barsIn([s({hits:'21112010100',bars:[{n:4,beats:4,metre:{groups:[2,2],per:1}},{n:7,beats:3.5,metre:{groups:[2,2,3],per:2}}]})]);eq(bars,[4,3.5]);
 for(let n=0;n<200;n++)for(const b of [bars,[1.75],[.65],[4/3]]){const at=x.barStart(b,n);A.equal(x.barOf(b,at),n);A.equal(x.barOf(b,at+b[n%b.length]-1e-6),n)}
-const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}])}
+const climb={bars,from:0,bpm:100,by:5,every:3,goal:112},ups=[];for(let b=0,next;ups.length<3;b=next.beat)ups.push(next=x.nextRise(climb,b));eq(ups,[{beat:11.5,bpm:105},{beat:22.5,bpm:110},{beat:34,bpm:112}]);eq(x.nextRise({bars:[2],from:15,bpm:100,by:5,every:8,goal:200},14),{beat:30,bpm:100},'what has been played before a change of metre keeps its tempo')}
 const bare=all=>J(all).map(({from,...s})=>s);      // where the metre of a pulled shape came from is not in a link
 // a floor pulled by its end: steps and hits stay in place, the metre follows, a triplet is only cut whole, a loop back in the main metre has none of its own
 {const sh=x.settle([s(x.turn('thud','2000100010001000',4)),s(x.turn('tick','2111',4)),s(x.turn('knock','211',4))]),sign=(n,i=0)=>{const o=x.lengthen(sh,i,n);if(!o)return null;A.equal(o.hits,sh[i].hits.slice(0,n).padEnd(n,'0'));const g=x.cleanGroove({shapes:sh.map((e,j)=>j===i?o:e)});eq(x.unpack(x.pack(g)).shapes,bare(g.shapes));
@@ -135,8 +135,10 @@ for(const n of [5,7,10,11,13,14,17,19,20,22,23]){const [,top,low]=seen(by(four,n
 // the thud goes on top, and the main metre is its own
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
-// the page stays light: at most 105,000 bytes as sent. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose
-const sent=require('zlib').gzipSync(fs.readFileSync(require('path').join(__dirname,'../index.html'))).length;A(sent<105000,'index.html has grown to '+sent+' bytes as sent');
+// the page stays light: at most 90,000 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose
+const sent=require('zlib').gzipSync(require('../tools/slim.cjs').slim(fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8'))).length;A(sent<90000,'index.html has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
 const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
+// the second script sees the names of the first, so one used again there would quietly take its place: `spread` did so once, and Even out wiped the hits
+{const [a,b]=['core">','>\n(() =>'].map(m=>[...read('index.html').split('<script').find(t=>t.includes(m)).matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)].map(m=>m[1]));A(a.length>90&&b.length>90);eq(b.filter(n=>a.includes(n)),[],'names used twice')}
 console.log('ok');

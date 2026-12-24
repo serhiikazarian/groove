@@ -3,7 +3,7 @@
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
-const page = fs.readFileSync(path.join(__dirname, '../index.html'));
+const page = require('../tools/slim.cjs').slim(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'));      // as it is sent
 const preset = n => `#presets .card:nth-child(${n + 2}) button`;      // the first card is "Surprise me", the second the metronome
 
 const DRAWN = 'html.ready .step';      // the steps come with the first picture, a moment after the page is ready: a press before that finds nothing
@@ -39,18 +39,24 @@ const parts = {
     const e = await c.newPage(); await e.addInitScript(() => {
       localStorage.setItem('kolo.now', '{"bpm":120,"shapes":[{"snd":"knock","hits":"1111","beats":4}]}'); window.__now = 1; window.__on = new Set(); window.Worker = class { terminate() {} };
       Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => __now });
-      AudioBufferSourceNode.prototype.start = function (t) { this.t = t; __on.add(this); }; AudioBufferSourceNode.prototype.stop = function () { if (this.t > __now) __on.delete(this); };
+      AudioBufferSourceNode.prototype.start = function (t) { this.t = t; __on.add(this); }; AudioBufferSourceNode.prototype.stop = function () { if (this.t > __now) __on.delete(this); else window.__cut = true; };
     });
     await e.goto(url); await e.waitForSelector(DRAWN); await e.click('#play'); await e.waitForFunction(() => __on.size);
     assert.deepEqual(await e.evaluate(() => {
-      const vol = document.getElementById('rVol'); for (let i = 0; i < 40; i++) { __now = 1.09 + i / 2 - .03; vol.value = 60 + i; vol.dispatchEvent(new Event('input')); }
-      const beats = [...__on].map(n => Math.round((n.t - 1.09) * 2)); return Array.from({ length: 40 }, (_, i) => beats.filter(b => b === i).length).join('');
+      const vol = document.getElementById('rVol'); for (let i = 0; i < 40; i++) { __now = 1.05 + i / 2 - .03; vol.value = 60 + i; vol.dispatchEvent(new Event('input')); }
+      const beats = [...__on].map(n => Math.round((n.t - 1.05) * 2)); return Array.from({ length: 40 }, (_, i) => beats.filter(b => b === i).length).join('');
     }), '1'.repeat(40));
+    // a change that takes 60 ms, with a hit in the middle of them: that hit plays on by itself, once and in time. A hit that is due as Stop is pressed sounds whole, the next one does not, and what still rings is never cut by what comes after
+    assert.deepEqual(await e.evaluate(async () => {
+      const $ = id => document.getElementById(id), play = async () => { __on.clear(); $('play').click(); while (!__on.size) await new Promise(done => setTimeout(done, 5)); return __now + .05; }, beats = from => [...__on].map(n => +((n.t - from) * 2).toFixed(3)).sort((a, b) => a - b).join();
+      $('play').click(); __now += 9; let from = await play(); __now = from + .935; const write = JSON.stringify; JSON.stringify = (...a) => { __now += .03; return write(...a); }; $('rVol').value = 33; $('rVol').dispatchEvent(new Event('input')); JSON.stringify = write; const slow = beats(from).slice(0, 7);
+      __now = from + 1.49; $('play').click(); const stopped = beats(from); __now += .02; from = await play(); $('rVol').value = 44; $('rVol').dispatchEvent(new Event('input')); $('play').click(); return [slow, stopped, !!window.__cut];
+    }), ['0,1,2,3', '0,1,2,3', false]);
     // one bar is counted, then the tempo climbs by one with every bar, up to the goal. The pattern's own stays, and an edit on the way neither doubles nor loses a sound
     await e.reload(); await e.waitForSelector(DRAWN);
     const [times, shown, own] = await e.evaluate(async () => {
       const $ = id => document.getElementById(id), pick = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change')); }; pick('lead', 1); pick('climb', 1); pick('nGoalIn', 122); __now = 1; $('play').click(); while (!__on.size) await new Promise(done => setTimeout(done, 5));
-      const vol = $('rVol'); for (let i = 0; i < 110; i++) { __now += .1; vol.value = 60 + i % 9; vol.dispatchEvent(new Event('input')); } const shown = $('nBpmIn').value; __now += .01; $('play').click(); return [[...__on].map(n => n.t - 1.09).sort((a, b) => a - b), shown, [kolo.state.bpm, $('nBpmIn').value]];
+      const vol = $('rVol'); for (let i = 0; i < 110; i++) { __now += .1; vol.value = 60 + i % 9; vol.dispatchEvent(new Event('input')); } const shown = $('nBpmIn').value; __now += .01; $('play').click(); return [[...__on].map(n => n.t - 1.05).sort((a, b) => a - b), shown, [kolo.state.bpm, $('nBpmIn').value]];
     }), want = [0]; for (const bpm of [120, 120, 121, 122, 122]) for (let i = 0; i < 4; i++) want.push(want.at(-1) + 60 / bpm);
     assert(times.length > 19); times.slice(0, 20).forEach((t, i) => assert(Math.abs(t - want[i]) < 1e-3, `${i}: ${t}, not ${want[i]}`)); assert.equal(shown, '122'); assert.deepEqual(own, [120, '120']);
   },

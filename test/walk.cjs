@@ -42,7 +42,7 @@ async function walk({ first, acts, live }) {
 }
 /** What should have been heard, by the pattern after each action. A change is heard 30 ms after it is made, and the beat goes on under it. */
 function sounded({ seen, sounds, end }, live) {
-  const bad = [], first = seen[0], levels = {}; let t0 = first.now + .09, b0 = 0, bpm = JSON.parse(first.state).bpm, from = 0;
+  const bad = [], first = seen[0], levels = {}; let t0 = first.now + .05, b0 = 0, bpm = JSON.parse(first.state).bpm, from = 0;
   for (let i = 0; i < live + 1; i++) {
     const { shapes, bpm: now, } = JSON.parse(seen[i].state); if (i) { const cut = Math.max(t0, seen[i].now + .03); b0 += (cut - t0) * bpm / 60; t0 = cut; } bpm = now; from = t0; const to = i < live ? Math.max(from, seen[i + 1].now + .03) : end, inside = (t, by) => t > from + by && t < to - by;      // at the very edge of a change a hit may belong to either side
     const want = shapes.filter(s => !s.mute).flatMap(s => T.heard(s, b0 - 1e-3, b0 + (to - t0) * bpm / 60 + .01).map(h => ({ t: t0 + (h.at - b0) * 60 / bpm, snd: s.snd, high: h.level === 2 }))), like = a => b => near(a.t, b.t, 2e-5) && a.snd === b.snd && a.high === b.high, some = (a, all) => all.filter(like(a)).length;
@@ -76,7 +76,7 @@ async function rehearse({ n, lead, gap, climb, long }) {
 function rehearsed({ from, end, state, signs, gap, climb, goal, note, sounds }, lead) {
   const { shapes } = state, lead0 = T.mainly(shapes, signs), sign = signs[lead0], main = shapes[lead0], top = T.barsOf(main)[0], bar = T.sum(top.groups) / top.per, pace = T.barLength(sign) / bar * note.note / 4 / (note.dot ? 1.5 : 1), loop = Math.max(...shapes.filter(s => !s.own).map(s => s.beats)), want = [];
   if (climb && climb.length < 2) climb.push(1);      // "every bar"
-  let bpm = state.bpm, t = from + .09; for (let b = 0; b < lead; b++) { for (let c = 0; c < T.sum(top.groups); c++) want.push({ t: t + c / top.per * 60 / bpm, snd: 'clack', high: c === 0 }); t += bar * 60 / bpm; }
+  let bpm = state.bpm, t = from + .05; for (let b = 0; b < lead; b++) { for (let c = 0; c < T.sum(top.groups); c++) want.push({ t: t + c / top.per * 60 / bpm, snd: 'clack', high: c === 0 }); t += bar * 60 / bpm; }
   for (let b = 0; t < end; b++) { if (climb && b && b % climb[1] === 0) bpm = Math.min(goal, bpm * pace + climb[0]) / pace; for (const s of shapes) for (const h of T.heard(s, b * bar, (b + 1) * bar)) if (!s.mute && !(gap && Math.floor(h.at / loop + 1e-9) % (gap[0] + gap[1]) >= gap[0])) want.push({ t: t + (h.at - b * bar) * 60 / bpm, snd: s.snd, high: h.level === 2 }); t += bar * 60 / bpm; }
   const like = a => b => near(a.t, b.t, 1e-4) && a.snd === b.snd && a.high === b.high, some = (a, all) => all.filter(like(a)).length;
   for (const [here, there, word] of [[want, sounds, 'is not heard'], [sounds, want, 'is heard and not due']]) { const h = here.find(h => h.t < end && some(h, here) !== some(h, there)); if (h) return `${h.snd} at ${(h.t - from).toFixed(3)} ${word}, ${sign}, ${JSON.stringify({ lead, gap, climb, goal })}`; }

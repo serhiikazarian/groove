@@ -11,7 +11,7 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## Tests
 
 - `node test/core.test.cjs` needs only Node. `node test/browser.test.cjs` needs Playwright with Chromium; if it is missing, `npm install --no-save --no-package-lock playwright`.
-- `node test/theory.test.cjs` holds the page to the laws of music (`test/theory.cjs`), and `node test/browser.test.cjs laws` does so after random actions; the latter runs only when named and takes some ten seconds. If one fails, the page is wrong until theory, with a source, says otherwise. Never loosen a law to get a release out.
+- `node test/theory.test.cjs` holds the page to the laws of music (`test/theory.cjs`), and `node test/browser.test.cjs laws` does so after random actions; the latter runs only when named and takes some ten seconds. If one fails, the page is wrong until theory, with a source, says otherwise. Never loosen a law to get a release out. After any larger change of `index.html` run `WALKS=1000-1150` too: in 1.87 it alone noticed that *Even out* was broken.
 - `WALKS=1000-1300 node test/browser.test.cjs laws` looks further. Do it once after changing metres, pulling, the thud, swing, drift or timing.
 - While working, run only the parts you have touched, `node test/browser.test.cjs edit metre`; a wrong name lists them all. When the work is done, push: GitHub runs everything at once in the engines of Chrome and Safari, in a minute or so, and nothing goes live without it. So the whole set need not be run here as well. If something fails there, run that part here.
 - The last line but one says how long each part took. All go at once, so the longest is what one waits for: when a part takes over ten seconds here, cut it in two. `ENGINE=webkit` goes in shares, `1/3`, `2/3` and `3/3`; new parts fall into them by themselves.
@@ -22,6 +22,7 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 
 - Work on a branch, and touch `main` only when the owner says to ship. A push to `main` goes live by itself once GitHub's tests pass; if they fail, the site stays as it was.
 - To ship: put the version and its notes at the top of `CHANGELOG.md` and the same number in the menu (`#version` in `index.html`; a test compares the two), push the branch, wait until all tests on GitHub pass, run `node tools/guard.cjs ship`, then push the same commit to `main`, never with force. Not earlier, or everything is tested again. GitHub makes the tag and the release. Check that the live page is the new one.
+- The live page is `index.html` without its comments (`tools/slim.cjs`); the tests try that same page. So write a comment only on lines of its own or after six spaces at the end of a line, or it is sent along. To compare the live page with the branch, slim the branch first.
 - Notes alone (`*.md`) need no new version: the same page is published again and no release is made.
 
 ## Several sessions at once

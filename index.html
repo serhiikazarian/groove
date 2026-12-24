@@ -167,8 +167,9 @@ h1 { flex: 1; margin: 0; font-size: 26px; line-height: 40px; font-weight: 700; l
 .num { grid-area: nums; position: relative; display: flex; align-items: center; gap: 9px; }
 .num > p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* What the steps are, a triplet or sixteenths: springs up in the colour of the shape when the pointer has rested on them for a second, or a finger on the word. */
-#hint { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px; color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; scale: .3; rotate: -9deg; transform-origin: 24px 100%; transition: opacity .16s, scale 0s .16s, rotate 0s .16s; }
-#hint.on { opacity: 1; scale: 1; rotate: 0deg; transition: opacity .1s, scale var(--spring), rotate var(--spring); } #hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } #hint .notation { color: inherit; } #hint i:empty { display: none; }
+#hint { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 9px); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 9px 16px 9px 13px; border-radius: 22px 22px 22px 6px; color: light-dark(#fff, #121212); font-weight: 600; line-height: 20px; box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; transform-origin: 24px 100%; transition: opacity .16s; }
+.num:hover #hint { will-change: opacity; }      /* drawn while the pointer rests, so that it only has to spring up */
+#hint.on { opacity: 1; transition: opacity .1s; animation: pop var(--spring); } @keyframes pop { from { scale: .3; rotate: -9deg; } } #hint:is([data-snd=tick], [data-snd=ding], [data-snd=hiss]) { color: #121212; } #hint .notation { color: inherit; } #hint i:empty { display: none; }
 .stepper { display: flex; align-items: center; height: 55px; padding: 0 5px; border-radius: 99px; background: var(--sunk); box-shadow: var(--shadow-well); }
 .stepper button { position: relative; width: 40px; height: 46px; border-radius: 99px; font-size: 24.7px; line-height: 1; flex: none; }
 .notation { flex: none; display: inline-flex; align-items: flex-start; color: var(--ink); font-size: 14px; font-weight: 600; } .notation svg { height: 22px; overflow: visible; stroke-width: 1.8; } .notation svg .full { fill: currentColor; } .notation sup { margin-left: -1px; font-size: 13px; line-height: 13px; }
@@ -317,7 +318,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
 @media (max-width: 420px) { header { gap: 6px; } #bOpen { padding-inline: 11px; } h1 { font-size: min(26px, 22.7vw - 65px); } }
 @media (max-width: 400px) { #tap { padding-inline: 13px; } .tempo input { font-size: 32.3px; } }
 @media (max-width: 360px) { #bSound span { display: none; } .panel { gap: 0 8px; } .num .stepper button { width: 30px; } .tempo input { font-size: 26.6px; } .tempo .long { font-size: 20px; width: 4.1ch; } .tempo button { width: 32px; } #tempoNote { width: 19px; margin-right: 2px; } .transport { gap: 8px; } #metre { grid-template-columns: 139px minmax(0, 1fr); gap: 10px; padding: 10px; } .now .stepper button { width: 30px; } header { gap: 4px; } h1 { font-size: clamp(16px, 23.2vw - 58.5px, 24px); } #bOpen { padding-inline: 8px; } header .pill.icon, #bClear { width: 34px; } }      /* the whole name beside the buttons */
-@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre, .sounds { animation: none !important; } button, .sounds i, #bAdd svg { scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::after { transition: none !important; } #metre, .sounds, #hint { animation: none !important; } button, .sounds i, #bAdd svg { scale: none !important; } }
 /* Where Swing cannot work, the reason stands in place of the slider. */
 .line:has(:disabled) { color: var(--muted); } .line :disabled { display: none; } .line :disabled + output { grid-column: span 2; text-align: left; }
 </style>
@@ -397,7 +398,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   <label class="check touch"><input type="checkbox" role="switch" id="free"><span data-t="free">Dragged hits may land between steps</span></label></div>
   <div><h2 data-t="how">How it works</h2>
   <dl class="help" id="help"></dl></div>
-  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.86</p><button class="pill" id="bLang"></button></div>
+  <div class="foot"><p class="note" id="version"><span data-t="version">Version</span> 1.87</p><button class="pill" id="bLang"></button></div>
 </div>
 
 <div id="toast" popover="manual"></div>
@@ -411,6 +412,7 @@ const SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
 const MAX_SHAPES = 6, MAX_STEPS = 32, MAX_BEATS = 32, MAX_DIV = 12, MAX_EVERY = 16;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mod = (a, n) => ((a % n) + n) % n;
+const smooth = t => t * t * (3 - 2 * t);      // from 0 to 1, slowly at both ends
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const count = s => [...s.hits].filter(c => c !== '0').length;
 
@@ -750,14 +752,14 @@ function barAt(s, j) { let q = 0, from = 0, start = 0; for (const { n, beats } o
 /** Swing makes the second of two steps late, so it is only for steps that cut a count in two, in four and so on. Counts themselves never move, and triplets have none. */
 const swings = (s, b) => { const v = b.n / b.beats / ((b.metre || s.metre)?.per || 1) / 2; return whole(v) && whole(Math.log2(v)); };
 /** When step j sounds, with its swing, in beats from the start of the loop; `off` is how far beside it, in steps. */
-const stepTime = (s, j, off = 0) => { const [q, from, start] = barAt(s, j), b = barsOf(s)[q]; return start + (j - from + off + ((j - from) % 2 && swings(s, b) ? s.swing : 0)) * b.beats / b.n; };
+const stepTime = (s, j, off = 0) => { const [q, from, start] = barAt(s, j), b = barsOf(s)[q]; return start + (j - from + off + (s.swing && (j - from) % 2 && swings(s, b) ? s.swing : 0)) * b.beats / b.n; };
 /** When that hit sounds, in beats from the start of its turn. */
 const hitAt = (s, i, k) => stepTime(s, placed(s, i, k), s.nudge[i]);
 
 /** The mark of hit i on its way from its place in loop k to its place in loop k + 1. `p` is how far it has got, from 0 to 1.
     Drift only moves it to the left. One that falls off the start fades where it stands and comes in at the end, `came` from 0 to 1. */
 function slide(s, i, k, p, came = p) {
-  const from = hitAt(s, i, k), to = hitAt(s, i, k + 1), e = p * p * (3 - 2 * p);
+  const from = hitAt(s, i, k), to = hitAt(s, i, k + 1), e = smooth(p);
   if (placed(s, i, k + 1) <= placed(s, i, k)) return [{ at: from + (to - from) * e, a: 1 }];
   return [{ at: from, a: 1 - e }, { at: to, a: came }].filter(m => m.a > 0);
 }
@@ -792,7 +794,7 @@ function countIn(shapes, times) {
 }
 /** The next rise of the tempo after a beat: `by` more every so many bars, counted from bar `from`, where it was `bpm`, and never past the goal. */
 function nextRise({ bars, from, bpm, by, every, goal }, beat) {
-  const k = Math.floor((barOf(bars, beat) - from) / every) + 1; return { beat: barStart(bars, from + k * every), bpm: Math.min(goal, bpm + k * by) };
+  const k = Math.max(0, Math.floor((barOf(bars, beat) - from) / every) + 1); return { beat: barStart(bars, from + k * every), bpm: Math.min(goal, bpm + k * by) };      // never before the bar it is counted from, or what has been played already would get another tempo
 }
 
 /** The jumps from hit to hit that are seen during loop k, including those that come in from the loop before or go on into the next. */
@@ -1012,7 +1014,7 @@ let W = WORDS[lang];
 // These two are slow to build, so each is built once.
 const numbers = {}, plurals = {};
 const fmt = (n, d = 3) => (numbers[lang + d] ??= new Intl.NumberFormat(lang, { maximumFractionDigits: d })).format(n);
-const plural = n => (plurals[lang] ??= new Intl.PluralRules(lang)).select(n);
+const say = (n, words) => `${n} ${words[plural(n)]}`, plural = n => (plurals[lang] ??= new Intl.PluralRules(lang)).select(n);
 
 /* ---------- State, undo, memory ---------- */
 const GAPS = [[1, 0], [3, 1], [2, 2], [1, 1], [1, 3]];      // loops loud, loops silent
@@ -1059,7 +1061,7 @@ function edit(key, fn) {
 }
 /** Undo and Redo. Where the sounds stand otherwise than now, the shape that was chosen then is chosen again. */
 function travel(from, to) { if (!from.length) return; free(); to.push([JSON.stringify(S), sel]); unbook(); const { bpm } = S, order = () => S.shapes.map(s => s.snd).join(), was = order(), [then, at] = from.pop(); S = JSON.parse(then); if (order() !== was) sel = at; lastKey = ''; if (S.bpm !== bpm) setBpm(S.bpm); changed(); }
-function changed() { const old = lanes.map(l => l.id), were = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); remember(); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); paint(); moveFrom(old); layout(); stirUp(were); }
+function changed() { const old = lanes.map(l => l.id), were = lanes; if (!isOpen && !held) tie(); sel = clamp(sel, 0, S.shapes.length - 1); if (playing && climb.key !== climbKey()) climbOn(anchors.at(-1).bpm); pump(); remember(); paint(); moveFrom(old); layout(); stirUp(were); }
 /* The thud, or without one any shape, may only be passing through other metres: its end is pulled. Until that is over, Silence, the count-in and the climb go by the pattern in `held`, and all of it is one step for Undo. The signatures and the tempo go along, by what letting go would give (`ahead`). Then `free` lets the new main metre be chosen, once. */
 let held = null; const ruler = () => held ? held.shapes : S.shapes, ahead = () => held ? tied(S.shapes) : S.shapes, topOne = () => { const all = ahead(); return all[mainOf(all)[0]]; };
 function hold(row, shapes) { if (!held && shapes.length > 1 && [row, -1].includes(leadOf(shapes))) held = { shapes }; }
@@ -1070,29 +1072,37 @@ let chosenBar = 0; const barNow = () => Math.min(chosenBar, barsOf(cur()).length
 const setHit = (s, i, v) => { s.hits = s.hits.slice(0, i) + v + s.hits.slice(i + 1); if (v == 0) delete s.nudge[i]; };
 
 /* ---------- Sound and time ---------- */
-let ctx, out, buffers, playing = false, anchors = [], head = 0, origin = 0, leading = 0, live = new Set(), seen = [], stopTicker, lock;
+const buffers = {}, LEAD = .05, SURE = .03;      // seconds: from Play to the first beat; what is due sooner than SURE may have begun already, so it is left alone
+let ctx, out, playing = false, anchors = [], before = null, head = 0, origin = 0, leading = 0, live = new Set(), seen = [], stopTicker, lock;
 function audio() {
   if (ctx) return;
-  try { navigator.audioSession.type = 'playback'; } catch {}
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   out = ctx.createDynamicsCompressor(); out.threshold.value = -8; out.ratio.value = 12; out.attack.value = .002; out.release.value = .08; out.connect(ctx.destination);
-  buffers = Object.fromEntries(SOUNDS.map(n => { const d = synth(n, ctx.sampleRate), b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.copyToChannel(d, 0); return [n, b]; }));
 }
+/** Computes the next sound that is not there yet. */
+function voice() {
+  const n = SOUNDS.find(n => !buffers[n]); if (!n) return false;
+  const d = synth(n, ctx.sampleRate), b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.copyToChannel(d, 0); return buffers[n] = b;
+}
+/** The sound is awake and all voices are there, if the browser lets it. */
+const ready = () => { audio(); const awake = wakeSound(); while (voice()); return awake; };
+/** Everything the first press of Play needs is made beforehand, bit by bit, so that it is heard at once. The sound itself stays asleep until then. */
+function prepare() { try { if (!ctx) { audio(); ctx.suspend().catch(() => {}); } if (voice()) setTimeout(prepare, 30); } catch {} }
 function sound(name, level, vol, at, beat) {
   const n = ctx.createBufferSource(), g = ctx.createGain();
   n.buffer = buffers[name]; n.playbackRate.value = level === 2 ? ACCENT_RATE : 1; g.gain.value = GAIN[name] * FORCE[level] * vol / 80;
   n.connect(g).connect(out); n.start(at); n.beat = beat; live.add(n); n.onended = () => { live.delete(n); g.disconnect(); };
 }
-async function preview(name, level = 1) { audio(); await wakeSound(); if (!playing) sound(name, level, cur().vol, ctx.currentTime + .01); }
+async function preview(name, level = 1) { await ready(); if (!playing && ctx.state === 'running') sound(name, level, cur().vol, ctx.currentTime + .01); }
 const timeOf = beat => { const a = anchors.findLast(a => a.beat <= beat) || anchors[0]; return a.time + (beat - a.beat) * 60 / a.bpm; };
-const beatAt = time => { const a = anchors.findLast(a => a.time <= time) || anchors[0]; return a.beat + (time - a.time) * a.bpm / 60; };
+const beatAt = (time, by = anchors) => { const a = by.findLast(a => a.time <= time) || by[0]; return a.beat + (time - a.time) * a.bpm / 60; };
 const quiet = beat => gap[1] > 0 && mod(loopAt(mainLoop(ruler()), beat), gap[0] + gap[1]) >= gap[0];
 
 const LATE = .25;      // seconds after which a hit that has sounded is no longer worth showing
 /** Books the next slice of hits on the audio clock. The timer only has to arrive roughly on time; the hits are exact.
     A page can be busy for a while, and a hit that is not booked by then is never heard, so they are booked well ahead. `unbook` takes them back when something changes. */
 function pump(ahead = document.hidden ? 2.5 : 1) {
-  if (!playing) return;
+  if (!playing) return; if (before) rebook();
   while (seen.length && audible() - seen[0].at > LATE) seen.shift();      // a hidden page draws nothing, and these would pile up
   const now = ctx.currentTime; while (anchors[1]?.time < now - 3) anchors.shift(); riseUntil(now + ahead); const a = anchors.at(-1), to = a.beat + (now + ahead - a.time) * a.bpm / 60, here = beatAt(now);
   if (here - head > 1) head = here;
@@ -1109,12 +1119,14 @@ function pump(ahead = document.hidden ? 2.5 : 1) {
 }
 /** Silences what is booked from a beat on. It goes by beats, as pump does: turned into seconds and back, a hit right on the edge could be booked twice. */
 const cancel = beat => { for (const n of live) if (n.beat >= beat) { n.stop(); live.delete(n); } };
-/** Takes back what is booked but not yet heard, so that a change is heard at once. The next pump books it anew. */
+/** A change begins: from `head` on everything will be booked anew. What is booked plays on by the clock of `before` until the next pump, so however long the change takes, no hit is lost, late or heard twice. */
 function unbook() {
-  if (!playing) return;
-  head = Math.max(origin, beatAt(ctx.currentTime + .03)); cancel(head); seen = seen.filter(h => h.beat < head);
+  if (!playing || before) return;
+  before = [...anchors]; head = Math.max(origin, beatAt(ctx.currentTime + SURE));
   while (anchors.length > 1 && anchors.at(-1).beat > head) anchors.pop();
 }
+/** The change is made: what was booked for later than now is taken back. */
+function rebook() { head = Math.max(head, beatAt(ctx.currentTime + SURE, before)); before = null; cancel(head); seen = seen.filter(h => h.beat < head); }
 /** The tempo as it is shown, in the note a musician counts. A tap of + or − goes to the next whole number. */
 const pace = () => { const { beat, shown } = tempoNote(ahead()); return beat / shown; };
 const shownAs = bpm => { const v = bpm * pace(); return +v.toFixed(v < 1000 ? 1 : 0); };
@@ -1150,9 +1162,9 @@ let tickerUrl;
 /** Calls pump until it is stopped with the function it returns. A timer in a worker keeps going when the tab is in the background; an ordinary one is slowed down there. */
 function ticker() {
   let on = true, end;
-  const ordinary = () => { const id = setInterval(pump, 25); end = () => clearInterval(id); };
+  const ordinary = () => { const id = setInterval(pump, 100); end = () => clearInterval(id); };
   try {
-    const w = new Worker(tickerUrl ??= URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)'], { type: 'text/javascript' })));
+    const w = new Worker(tickerUrl ??= URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
     end = () => w.terminate(); w.onmessage = () => pump(); w.onerror = () => { w.terminate(); if (on) ordinary(); };
   } catch { ordinary(); }
   return () => { on = false; end(); };
@@ -1161,18 +1173,20 @@ let starting = false;
 async function toggle() {
   if (starting) return;
   if (playing) {
-    const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat)); playing = false; stopTicker(); cancel(beatAt(ctx.currentTime));
-    seen = []; if (!calm.matches) settling = { spots, beat, at: performance.now() };
-    lock?.release?.().catch(() => {}); lock = null;
+    cancel(beatAt(ctx.currentTime + SURE)); live.clear();      // a hit due this very moment sounds whole: cut off, it would click
+    const beat = shownBeat(), spots = S.shapes.map((_, row) => whereIs(row, beat)); playing = false; stopTicker();
+    seen = []; if (!calm.matches) settling = { spots, beat };
+    lock?.release?.().catch(() => {}); lock = null; paintPlay();
   } else {
-    starting = true; try { audio(); await wakeSound(); } catch {} starting = false; if (ctx?.state !== 'running') return toast(W.noSound);
-    settling = null; seen = []; leading = lead; head = origin = -lead * barsIn(ruler())[0]; anchors = [{ time: ctx.currentTime + .09, beat: head, bpm: S.bpm }]; climbOn(S.bpm); playing = true;
+    starting = true; paintPlay(); try { await ready(); } catch {} starting = false; if (ctx?.state !== 'running') { paintPlay(); return toast(W.noSound); }
+    settling = before = skew = null; seen = []; leading = lead; head = origin = -lead * barsIn(ruler())[0]; anchors = [{ time: ctx.currentTime + LEAD, beat: head, bpm: S.bpm }]; climbOn(S.bpm); playing = true;
     pump(2); stopTicker = ticker(); stayAwake();      // enough is booked at once to cover the drawing and the start of the timer, both slow on a phone
+    paint();
   }
-  paint(); wake();
+  wake();
 }
 /** A phone puts the sound to sleep during a call or in the background. Waking it may take forever, so nobody waits longer than a second. */
-async function wakeSound() { if (ctx.state !== 'running') try { await Promise.race([ctx.resume(), new Promise(done => setTimeout(done, 1000))]); } catch {} }
+async function wakeSound() { if (ctx.state !== 'running') try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; await Promise.race([ctx.resume(), new Promise(done => setTimeout(done, 1000))]); } catch {} }
 async function stayAwake() { try { const got = await navigator.wakeLock?.request('screen'); lock?.release(); lock = got; if (!playing) got?.release(); } catch {} }
 document.addEventListener('visibilitychange', () => { pump(); if (!document.hidden && playing) { wakeSound(); stayAwake(); wake(); } });
 
@@ -1187,9 +1201,9 @@ function tap(at) {
 /* Every shape has a strip of floor that is one loop long. Left to right is time, so shapes with equal loops stay above one another.
    A shape is on the floor exactly when its hit sounds, and the longer the wait for the next hit, the higher it jumps. */
 const board = $('board'), under = $('floor'), over = $('air'), R = under.getContext('2d'), G = over.getContext('2d');
-const TOP = 16, PAD = 32, ROOM = 50, KNOB = 20;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is
+const TOP = 16, PAD = 32, ROOM = 50, KNOB = 20, LOW = 84;      // room under the signature; room under a floor for its marks; room after the longest floor for the knob at its end, and how far from the end the knob is; the lowest track on a wide page: any higher, and all is in the window without scrolling
 const SIZE = { thud: 1.1, knock: .92, tick: 1.04, clack: 1.16, ding: 1.06, hiss: .96 }, SPIN = { knock: Math.PI / 2, tick: Math.PI * 2 / 3, clack: Math.PI * 2, hiss: Math.PI / 2 }, TILT = { hiss: Math.PI / 15 };      // the cross leans 12° to the right, always
-let w, x0, x1, ppb, laneH, headH, size, crest, rise, wait, tall, lanes = [], floors = [], moving = null, colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
+let w, x0, x1, ppb, foot, laneAt, deep = 0, laneH, headH, size, crest, rise, wait, tall, lanes = [], floors = [], moving = null, colors = {}, slim, settling, raf = 0, drawn = '', sharp = 0, lead0 = 0, leads = [0], stirring = false, rising = null, room = 0;      // room: for how many beats there is place while the end of a floor is pulled
 const dents = [], last = [];
 function readColors() {
   const names = [...SOUNDS, 'ink', 'muted', 'ground', 'halo'], box = document.createElement('div');
@@ -1213,37 +1227,43 @@ function stirUp(old) {
     return { at, force: moved ? force : null, arcs: new Set(looks.has(lane.look) ? [] : lane.arcs.filter(a => !before.has(a))), marks: new Set(looks.has(lane.look) ? [] : [...S.shapes[row].hits].flatMap((c, i) => same && was.hits[i] === c ? [] : [i])) };
   });
 }
+/** Measures the page, after a change. What it finds stays true while a track or Fine-tune opens, so then only `arrange` is done for every picture. */
 function layout() {
   const narrow = onPhone(), n = S.shapes.length, gut = gutter(); w = board.clientWidth; placeSigns();
   if (narrow !== slim) {      // on a phone Remove stands beside Copy
-    slim = narrow; rising = moving = null; $('fine').style = $('panel').style = ''; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
+    slim = narrow; rising = moving = null; $('fine').style = ''; if (slim) { $('bCopy').after($('bRemove')); $('fine').hidden = true; } else { $('acts').append($('bRemove')); $('fine').hidden = !store.get('fine', false); pickSound(false); }
     $('sounds').popover = slim ? null : 'auto';
     attr($('bFine'), 'aria-expanded', !$('fine').hidden);
   }
   const play = narrow ? document.querySelector('.transport').offsetHeight : 0, other = document.querySelector('header').offsetHeight + document.querySelector('.under').offsetHeight + play + (!narrow ? $('panel').offsetHeight : 28
     + Math.max(...[...$('panel').children].filter(e => e.offsetHeight && e.id !== 'fine' && e.id !== 'sounds').map(e => e.getBoundingClientRect().bottom)) - $('bFine').getBoundingClientRect().top);      // what opens on a phone does not squeeze the floors; on a wide page Play stands in the panel
-  root.style.setProperty('--play', play + 'px'); root.style.setProperty('--foot', play + $('panel').offsetHeight + 'px');
+  root.style.setProperty('--play', play + 'px'); root.style.setProperty('--foot', (foot = play + $('panel').offsetHeight) + 'px');
   headH = narrow ? 32 : 0;
-  laneH = rising ? rising.shut + (rising.open - rising.shut) * rising.p : Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : 84, narrow ? 170 : 260)); tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
+  laneAt = Math.floor(clamp((Math.min(innerHeight, root.clientHeight) - other - TOP) / n, narrow ? 130 : LOW, narrow ? 170 : 260));
+  const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
+  x0 = gut + (narrow ? 16 : wide + 28); root.style.setProperty('--x0', x0 + 'px'); x1 = w - ROOM - (narrow ? 0 : gut); arrange();
+}
+/** Gives every track its place and height. */
+function arrange() {
+  const narrow = slim, n = S.shapes.length, box = $('lanes'); laneH = rising ? mixed(rising.shut, rising.open, rising.p) : laneAt; tall = narrow ? 1 : clamp((laneH - 12) / 100, .72, 1);
   size = clamp((laneH - headH) * .26, 22, 48); crest = laneH - headH - PAD - size * 1.16 - (narrow ? 2 : 6);
   floors = S.shapes.map((_, i) => ({ top: mix(moving?.was[i].top, TOP + i * laneH), high: mix(moving?.was[i].high, laneH) })); tall = mix(moving?.tall, tall); size = mix(moving?.size, size);
-  const box = $('lanes'); box.style.setProperty('--head', 'max-content'); const wide = Math.max(...[...box.children].map(e => e.firstChild.offsetWidth)); box.style.setProperty('--head', wide + 'px');
-  x0 = gut + (narrow ? 16 : wide + 28); root.style.setProperty('--x0', x0 + 'px'); x1 = w - ROOM - (narrow ? 0 : gut);
   place(); box.classList.toggle('roomy', laneH >= 100); placeCounts();
   const h = TOP + n * laneH; board.style.height = mix(moving?.deep, h) + 'px'; let end = TOP; box.style.gridTemplateRows = moving ? floors.map(f => -end + (end = f.top + f.high) + 'px').join(' ') : ''; end = TOP;
-  floors.forEach((f, i) => { const e = box.children[i], late = moving?.row === i; e.style.marginTop = moving ? f.top - end + 'px' : ''; end = f.top + f.high; e.style.setProperty('--in', grownBy(i)); e.classList.toggle('late', late); });
-  const high = rising ? TOP + n * rising.shut : Math.max(h, moving?.deep || 0); under.style.height = over.style.height = high + 'px'; fit(under, R, w, high); const dpr = fit(over, G, w, high); if (dpr !== sharp) { sharp = dpr; drawIcons(); }      // a new size in every picture of Fine-tune opening would be slow
-  wake();
+  floors.forEach((f, i) => { const e = box.children[i], late = moving?.row === i; e.style.marginTop = moving ? f.top - end + 'px' : ''; end = f.top + f.high; if (late) e.style.setProperty('--in', grownBy(i)); e.classList.toggle('late', late); });
+  deep = rising ? TOP + n * rising.shut : Math.max(h, moving?.deep || 0); under.style.height = over.style.height = deep + 'px'; wake();
 }
+/** The canvases get their new size right before they are drawn on, and only once for a movement: throwing them away is slow. */
+function resize() { fit(under, R, w, deep); const dpr = fit(over, G, w, deep); deep = 0; if (dpr !== sharp) { sharp = dpr; drawIcons(); } }
 /* When a shape comes or goes, the others get another height, and their arches too. `moving` is the way there: `was` is where every strip was, `row` the new one, which opens from nothing. Any other change of the number of shapes, as with a ready pattern, is there at once. */
-const mix = (from, to) => moving ? from + (to - from) * moving.p : to, idOf = s => s.snd + s.hits + s.beats;
+const mixed = (from, to, p) => from + (to - from) * p, mix = (from, to) => moving ? mixed(from, to, moving.p) : to, idOf = s => s.snd + s.hits + s.beats;
 function moveFrom(old) {
   const now = S.shapes.map(idOf), d = now.length - old.length; if (!d) return; moving = null; if (Math.abs(d) > 1 || !/^(add|remove|$)/.test(lastKey) || calm.matches || rising || isOpen || soundsOpen()) return;
   const [more, less] = d > 0 ? [now, old] : [old, now], r = more.findIndex((id, i) => id !== less[i]); if (less.some((id, i) => i >= r && id !== more[i + 1])) return;
   const end = floors.at(-1).top + floors.at(-1).high, was = [...floors]; if (d > 0) was.splice(r, 0, { top: was[r]?.top ?? end, high: 0 }); else was.splice(r, 1);
-  moving = { at: performance.now(), p: 0, was, row: d > 0 ? r : -1, deep: end, tall, size, rise, wait }; if (plucked.row >= r) plucked.row = d < 0 && plucked.row === r ? -1 : plucked.row + d;
+  moving = { p: 0, was, row: d > 0 ? r : -1, deep: end, tall, size, rise, wait }; if (plucked.row >= r) plucked.row = d < 0 && plucked.row === r ? -1 : plucked.row + d;
 }
-function moveOn(now) { const t = clamp((now - moving.at) / RISE, 0, 1), last = moving.row === S.shapes.length - 1; moving.p = t * t * (3 - 2 * t); if (t === 1) moving = null; layout(); if (last) seeChosen(true); }
+function moveOn(now) { const t = clamp((now - (moving.at ??= now)) / RISE, 0, 1), last = moving.row === S.shapes.length - 1; moving.p = smooth(t); if (t === 1) { moving = null; layout(); } else arrange(); if (last && (slim || laneAt <= LOW)) seeChosen(true); }
 /** How far the strip of a shape has opened, from almost nothing to 1: its arches and the shape itself grow with it. */
 const grownBy = row => moving?.row === row ? clamp((floors[row].high - PAD) / (laneH - PAD), .01, 1) : 1;
 /** Draws a shape; what is on a strip that is still opening is not seen beyond it. */
@@ -1253,7 +1273,7 @@ function place() {
   const narrow = slim, L = longest(S.shapes); ppb = (x1 - x0) / (room || L); rise = crest;
   // Floors share one scale of time, so a sixteenth stands under a sixteenth and a shorter bar is a shorter floor. Only one too tiny to be touched is stretched.
   lanes = S.shapes.map((s, row) => { const T = s.beats, n = s.hits.length, mine = flow?.row === row, own = Math.min(x1 - x0, Math.max(T * ppb, n * 7, 22)) / T / ppb, wide = T * ppb * (mine ? flow.held ? flow.stretch : flow.stretch += (own - flow.stretch) * flow.q : own), k = wide / T, more = mine ? flow.beats - T : 0, at = [...s.hits].map((_, j) => stepTime(s, j) * k); at.push(wide);      // a step stands where it sounds, late ones too
-    return { T, n, k, at, more, wide: wide + more * k, now: flow && lanes[row]?.now, len: glide('len' + row, (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2), fade: glide('fade' + row, Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6)), true: Math.abs(wide - T * ppb) < 1 }; });
+    return { T, n, k, at, more, wide: wide + more * k, now: flow && lanes[row]?.now, len: glide('len' + row, (Math.min(...at.slice(1).map((x, j) => x - at[j])) + Math.min(...barsOf(s).map(b => b.beats / b.n)) * k) / 2), fade: glide('fade' + row, Math.min(narrow ? 44 : 72, (wide - at[n - 1]) * .6)), dyes: {} }; });
   // The count stands over the first of the shapes that share it, and is not repeated under it. Without a thud every shape has its own, for a stroke that is tapped changes that shape alone.
   const told = new Map; lanes.forEach((lane, row) => {
     const signs = pieces(S.shapes[row]).map(p => metreOf(S.shapes, p)), key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
@@ -1297,14 +1317,14 @@ const mainOnes = () => mainOf(ahead()), isLed = () => leadOf(S.shapes) >= 0;
 /** How much of the full cycle has gone by, on the ring round Play. Gives back how far the repeat signs smile: for a second and a half after a meeting, unless meetings are too frequent for a joke. */
 function fillRing(beat) {
   const e = $('play'), C = cycleOf(S.shapes), long = C < Infinity && C > longest(S.shapes) + 1e-6, k = loopAt(C, beat), gone = Math.max(0, beat - k * C), sec = 60 / bpmNow(), t = long && playing && k > 0 && !calm.matches ? gone * sec : 9;
-  e.classList.toggle('long', long); e.style.setProperty('--gone', long && playing ? (gone / C).toFixed(4) : 0); e.style.setProperty('--flare', t < 3 ? Math.exp(-t / .35).toFixed(3) : 0);
-  const ease = v => (v = clamp(v, 0, 1)) * v * (3 - 2 * v); return C * sec < 8 ? 0 : ease(t / .2) * (1 - ease((t - 1.2) / .3));
+  e.classList.toggle('long', long); for (const [k, v] of [['--gone', long && playing ? (gone / C).toFixed(3) : 0], ['--flare', t < 3 ? Math.exp(-t / .35).toFixed(3) : 0]]) if (e[k] !== v) e.style.setProperty(k, e[k] = v);
+  const ease = v => smooth(clamp(v, 0, 1)); return C * sec < 8 ? 0 : ease(t / .2) * (1 - ease((t - 1.2) / .3));
 }
 /** It starts cleanly on the first beat, with nothing before it, and is gone exactly where the loop ends: anything drawn further looks like more track. The fade is shorter than a step, so that a hit on the last one keeps its arch. */
-const soft = (c, color, { wide, fade }, keep = 0) => {
-  const g = c.createLinearGradient(x0, 0, x0 + wide, 0);
+const soft = ({ wide, fade, dyes }, color, keep = 0) => dyes[color + keep] ??= (() => {      // kept with the lane, for it is the same in every picture
+  const g = G.createLinearGradient(x0, 0, x0 + wide, 0);
   g.addColorStop(0, color); g.addColorStop(1 - fade / wide, color); g.addColorStop(1, sheer(color, keep)); return g;
-};
+})();
 const sheer = (color, a) => color.replace(/rgba?\(([^,]+),([^,]+),([^,)]+).*/, `rgba($1,$2,$3,${a})`);
 /** Makes a canvas so large, in points, and as sharp as the screen. */
 function fit(c, g, wide, high) {
@@ -1313,9 +1333,9 @@ function fit(c, g, wide, high) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); return dpr;
 }
 /** The number of a count. All are easy to read, and the stronger the beat (2, 1, 0), the larger and bolder. */
-function numeral(c, n, force, x, y, large = 1, align = 'center', v = 1) {
+function numeral(c, n, force, x, y, large, v) {
   c.font = `${force ? 700 : 600} ${[18, 19, 21][force] * large}px Jost, Futura, sans-serif`; c.fillStyle = colors.ink; c.globalAlpha = (force ? 1 : .8) * v;
-  c.textAlign = align; c.textBaseline = 'middle'; c.fillText(n, x, y); c.globalAlpha = 1;
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n, x, y); c.globalAlpha = 1;
 }
 const veil = snd => snd === 'tick' ? .5 : .34;      // how strongly an arch is coloured; yellow is the palest
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); };
@@ -1354,7 +1374,7 @@ function drawFloor(turns, now) {
   lanes.forEach((lane, row) => within(R, row || null, () => drawCounts(lane, row, now)));      // over the first shape the count was there already
   S.shapes.forEach((s, row) => within(R, row, () => {
     const lane = lanes[row], { T, k, wide, more, weigh } = lane, y = floorY(row), turn = turns[row], from = turn * T, faint = strength(s), inside = x => clamp((wide - x) / 6, 0, 1);
-    R.save(); R.beginPath(); R.rect(x0, 0, wide, 9999); R.clip(); R.fillStyle = soft(R, colors[s.snd], lane);
+    R.save(); R.beginPath(); R.rect(x0, 0, wide, 9999); R.clip(); R.fillStyle = soft(lane, colors[s.snd]);
     const arcs = jumps(s, turn).map(j => { const a = j.from - from, b = j.to - from, on = b > T - 1e-6; return { id: a < -1e-6 ? 'in' + near3(b) : near3(a) + (on ? 'on' : ':' + near3(b)), a: a < -1e-6 ? a - more : a, b: on ? Math.max(a, b + more) : b, up: lift(row, j, now) * grownBy(row) }; });
     for (const { a, b, up, v } of fold('arc' + row, arcs)) { R.globalAlpha = veil(s.snd) * faint * v; arch(R, x0 + a * k, x0 + b * k, y, (height(b - a) + size * SIZE[s.snd] / 2) * up); R.fill(); }
     R.restore(); R.fillStyle = colors.ink;
@@ -1368,8 +1388,8 @@ function drawFloor(turns, now) {
 }
 /** The repeat sign of written music, at the end of a floor shorter than the longest. */
 const signSize = lane => Math.min(1, lane.wide / lane.n / 15);
-function drawRepeat(row, smile, now) {
-  const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = signSize(lane), foot = y + 2 + sag(row, lane.wide, now), faint = .85 * strength(S.shapes[row]) * lane.again, bar = x - 1.5 * k, bend = 6 * k * smile;
+function drawRepeat(row, smile) {
+  const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = signSize(lane), foot = y + 2 + sag(lane.wide), faint = .85 * strength(S.shapes[row]) * lane.again, bar = x - 1.5 * k, bend = 6 * k * smile;
   G.fillStyle = G.strokeStyle = colors.ink; G.globalAlpha = faint; G.lineWidth = 3 * k; G.beginPath(); G.moveTo(bar - bend, y - 27); G.quadraticCurveTo(bar + bend, y - 13, bar - bend, foot); G.stroke();
   for (const up of [9, 18]) { dot(G, x - 10.5 * k, y - up, 1.9 * k); G.fill(); }
   G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, foot - y + 27 - (row === sel ? 4 : 0));
@@ -1378,17 +1398,17 @@ function drawRepeat(row, smile, now) {
 function drawCounts({ scale, y, k }, row, now) {
   const at = floors[row].top + y, old = stir[row]?.force, e = stirred(row, now), all = (scale || []).map((c, i) => { const from = long(old ? old[i] : c.force); return { ...c, id: near3(c.at), long: from + (long(c.force) - from) * e }; });
   for (const c of fold('stroke' + row, all, ['long'], 1.6)) stroke(R, { ...c, x: x0 + c.at * k }, at, c.long, c.v);
-  for (const c of fold('number' + row, all.filter(c => c.shown).map(c => ({ ...c, id: c.id + ':' + c.n })), ['large', 'gap'], 1.6)) numeral(R, c.n, c.force, x0 + c.at * k + c.gap, at + middle(), c.large, 'left', c.v);
+  for (const c of fold('number' + row, all.filter(c => c.shown).map(c => ({ ...c, id: c.id + ':' + c.n })), ['large', 'gap'], 1.6)) numeral(R, c.n, c.force, x0 + c.at * k + c.gap, at + middle(), c.large, c.v);
 }
 const middle = () => 13.5 - 12.5 * tall, long = force => [9, 15, 25][force] * tall;      // in a low strip they are shorter
-function stroke(c, { x, force }, y, long, v = 1) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = (force ? 1 : .6) * v; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
+function stroke(c, { x, force }, y, long, v) { const thick = force > 1 ? 2 : 1.2; c.fillStyle = colors.ink; c.globalAlpha = (force ? 1 : .6) * v; c.fillRect(x - thick / 2, y + 13 - long, thick, long); c.globalAlpha = 1; }
 /** Every count above a floor: where it stands, which bar it is in, and whether its number is written: the first, the strong ones and the last of every bar have one, if there is room for all of them. */
 function scaleOf({ signs, k, tags }) {
   let from = 0; const clear = (a, b) => !tags.some(([l, r]) => b > l - 2 && a < r + 3), all = signs.flatMap((m, q) => {
     const step = m.unit * k, large = clamp(step / (m.top > 9 ? 32 : 24), .75, 1) * .95, gap = step < 24 ? 3 : 5, start = from, room = n => (n > 9 ? 20 : 10) * large + gap; from += m.top * m.unit * m.bars || lanes[0].T;
     return countsOf(m).map(({ n, at, force }) => ({ n, force, q, step, gap, large, top: m.top, at: start + at, x: x0 + (start + at) * k, shown: (n === 1 ? step * m.top >= room(1) : (force > 0 || n === m.top) && step >= room(m.top)) && clear(x0 + (start + at) * k, x0 + (start + at) * k + room(n)) }));
   });
-  all.end = from; return all;
+  return all;
 }
 /** In the count-in the count that is heard stands light on dark, as the signature does. */
 function chip({ n, x, gap, large }, y) {
@@ -1454,8 +1474,14 @@ function drawDrift(row, beat, glow, hush) {
   drawAngles(row, s, beat, performance.now());
 }
 
-const audible = () => ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
-const beatHeard = () => playing ? beatAt(audible()) : 0, shownBeat = () => Math.max(0, beatHeard());      // below zero is the count-in, while the shapes wait
+/** What is heard now, in seconds of the sound clock. That clock goes in steps of 10 ms and more, and a shape drawn by it would move by fits and starts. So the picture goes by the even clock of the page, `skew` apart from it and corrected little by little; where the two part, or the sound stands still, the sound is right. */
+let skew = null, tock = 0, tockAt = 0;
+function audible(now = performance.now()) {
+  const t = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0), real = performance.now(), off = t - real / 1000;
+  if (t !== tock) { tock = t; tockAt = real; skew = skew == null || Math.abs(off - skew) > .05 ? off : skew + (off - skew) * .1; }
+  return real - tockAt > 100 || skew == null ? t : now / 1000 + skew;
+}
+const beatHeard = now => playing ? beatAt(audible(now)) : 0, shownBeat = () => Math.max(0, beatHeard());      // below zero is the count-in, while the shapes wait
 /* An arch is drawn half a shape higher than the jump, so that it is the path of the shape's middle at the top and meets the floor at the landing. */
 /** Where a shape is: x along its floor, up above it, and the jump it is making. */
 function whereIs(row, beat) {
@@ -1473,20 +1499,20 @@ function along(row, beat, j, k) {
 const wake = () => { raf ||= requestAnimationFrame(frame); };
 /** One picture. What stands still is redrawn only when needed; the rest is drawn shape by shape, from the back to the front. */
 function frame(now) {
-  raf = 0; if (rising) riseOn(now); if (moving) moveOn(now); if (flow) flowOn(now);
-  const heard = beatHeard(), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
+  raf = 0; if (rising) riseOn(now); if (moving) moveOn(now); if (flow) flowOn(now); if (deep) resize(); if (settling) settling.at ??= now;
+  const heard = beatHeard(now), counting = heard < 0, beat = Math.max(0, heard), spots = S.shapes.map((_, row) => whereIs(row, beat));
   refreshFloor(spots, now); noteLandings(now);
   G.globalAlpha = 1; G.clearRect(0, 0, w, 9999);
   if (counting && heard >= origin) drawBeat(heard); if (playing && (!counting || heard >= origin)) hopSigns(counting ? heard : beat, counting);
   drawHalos(now); if (sel !== plucked.row) plucked = { row: sel, was: plucked.row, at: now };
   if (rate[0] && playing && tempo() !== told && document.activeElement !== $('nBpmIn')) showTempo();
-  const smile = fillRing(beat);
+  const smile = fillRing(beat), silent = playing && quiet(beat), home = settling && (1 - Math.min(1, (now - settling.at) / SETTLE)) ** 3;      // `home`: how far the shapes still are from it after a stop
   S.shapes.forEach((s, row) => within(G, row, () => {
-    const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
-    if (p.j && !counting && !calm.matches && !hush) drawJump(row, p);
-    drawGround(row, now, smile); drawBars(row, now); if (lanes[row].again > .01) drawRepeat(row, smile, now);
+    const p = spots[row], was = settling?.spots[row], hush = s.mute || silent, age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
+    if (p.j && !counting && !calm.matches && !hush) drawJump(row, p); else if (was?.j && settling.beat && !s.walk && !hush && !quiet(settling.beat)) drawJump(row, was, home);
+    dips = dipsOf(row, now); drawGround(row, now, smile); drawBars(row); if (lanes[row].again > .01) drawRepeat(row, smile);
     if (s.walk) drawDrift(row, beat, glow, hush); else if (glow) drawLanding(row, glow, hush);
-    drawShape(row, p, now, age, hush, beat);
+    drawShape(row, was || p, p, home, now, age, hush, beat);
   }));
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
@@ -1500,7 +1526,7 @@ function refreshFloor(spots, now) {
 }
 /** Takes the hits that have just been heard off the queue, to be shown. */
 function noteLandings(now) {
-  if (playing) for (const t = audible(); seen.length && seen[0].at <= t;) {
+  if (playing) for (const t = audible(now); seen.length && seen[0].at <= t;) {
     const h = seen.shift(); if (!S.shapes[h.row] || t - h.at > LATE) continue;
     last[h.row] = { ...h, at: now };
     if (!h.hush) dents.push({ row: h.row, x: mod(h.beat, lanes[h.row].T) * lanes[h.row].k, amp: { 1: 5, 2: 9, 3: 2.5 }[h.level], at: now });
@@ -1508,25 +1534,24 @@ function noteLandings(now) {
   while (dents.length && now - dents[0].at > 600) dents.shift();
 }
 /** The line between two bars, as in written music: whole and over everything behind it, the arch that is lit too. It is as thick as that of the repeat sign and ends with the lower edge of the floor, also where that gives, so the step below stands free. */
-function drawBars(row, now) {
+function drawBars(row) {
   const { lines, k, wide, y } = lanes[row], top = floors[row].top + (headH && y - 12), foot = floorY(row) + 2; G.fillStyle = colors.ink;
-  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) { G.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1); const x = crisp(x0 + at * k - 1.5); G.fillRect(x, top, crisp(x0 + at * k + 1.5) - x, foot + sag(row, at * k, now) - top); }
+  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) { G.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1); const x = crisp(x0 + at * k - 1.5); G.fillRect(x, top, crisp(x0 + at * k + 1.5) - x, foot + sag(at * k) - top); }
   G.globalAlpha = 1;
 }
 /** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different. */
-function drawJump(row, p) {
+function drawJump(row, p, v = 1) {
   const s = S.shapes[row], lane = lanes[row], y = floorY(row), end = lane.wide, a = (p.j.from - p.k * lane.T) * lane.k, b = (p.j.to - p.k * lane.T + (p.j.to > (p.k + 1) * lane.T - 1e-6 ? lane.more : 0)) * lane.k;
-  G.save(); G.beginPath(); G.rect(x0, 0, end, 9999); G.clip(); G.fillStyle = soft(G, colors[s.snd], lane); G.globalAlpha = .3;
+  G.save(); G.beginPath(); G.rect(x0, 0, end, 9999); G.clip(); G.fillStyle = soft(lane, colors[s.snd]); G.globalAlpha = .3 * v;
   for (const o of s.walk ? [0] : [0, end, -end]) if (a + o < end && b + o > 0) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2 * grownBy(row)); G.fill(); }
   G.restore();
 }
 /** On a whole pixel of the screen, unless it is moving. */
 const crisp = v => flow ? v : Math.round(v * sharp) / sharp;
 /** How far the floor gives at a place, under the hits that have just landed. */
-function sag(row, x, now) {
-  let v = 0; const end = lanes[row].wide; if (!calm.matches) for (const d of dents) if (d.row === row) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); }
-  return v;
-}
+const DIP = 102; let dips = [];      // where the floor of the shape that is being drawn gives in this picture, how much, and how far from there it is still felt
+const dipsOf = (row, now) => { const { wide } = lanes[row]; return calm.matches ? [] : dents.filter(d => d.row === row).flatMap(d => { const t = now - d.at, v = d.amp * Math.exp(-t / 110) * Math.cos(t / 14); return [d.x, d.x + wide, d.x - wide].filter(at => at > -DIP && at < wide + DIP).map(at => ({ at, v })); }); };
+function sag(x) { let v = 0; for (const d of dips) { const q = (x - d.at) / 34; if (Math.abs(q) < 3) v += d.v * Math.exp(-q * q); } return v; }
 /** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour.
     The string is thicker upwards only, so its lower edge is that of the floor, and it is held between the bar lines (or the repeat sign) and never runs under them. */
 let plucked = {};
@@ -1542,10 +1567,11 @@ function drawGround(row, now, smile) {
   const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 && plucked.was != null ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
   const [from, to] = lane.bar || [x0, x0 + end], a = from < x0 + 1 ? x0 : crisp(from + 1.5), edge = x0 + end - 3 * signSize(lane) * lane.again * clamp(1 - 4 * smile, 0, 1), b = to > x0 + end - 1 ? edge : crisp(to - 1.5), stop = part < .01 ? a : part > .99 ? b : a + (b - a) * part;
   const h = now - hum, air = row === sel && h > 0 && humming(now) ? 4.6 * (1 - Math.exp(-h / 180)) * Math.exp(-h / 800 - (stilled && Math.max(0, now - stilled) / 50)) : 0, one = swing + air * Math.sin(h / 24), two = .4 * air * Math.sin(h / 12);      // the string as a whole, and its two halves against each other
-  const xs = [x0, x0 + end]; if (swing || air || dents.some(d => d.row === row)) { for (let q = 3; q < end; q += 3) xs.push(x0 + q); xs.push(a, b); xs.sort((p, q) => p - q); }
+  const xs = [x0, x0 + end], whole = swing || air; if (whole || dips.length) { for (let q = 3; q < end; q += 3) if (whole || dips.some(d => Math.abs(q - d.at) < DIP + 3)) xs.push(x0 + q); xs.push(a, b); xs.sort((p, q) => p - q); }      // elsewhere it is straight
+  const ys = xs.map(x => y + sag(x - x0) + (whole && x > a && x < b ? one * Math.sin(Math.PI * (x - a) / (b - a)) + two * Math.sin(2 * Math.PI * (x - a) / (b - a)) : 0));
   const line = (color, thick, up, clip) => {
-    G.save(); G.beginPath(); clip(); G.clip('evenodd'); G.strokeStyle = soft(G, color, lane, lane.again); G.lineWidth = thick; G.beginPath();
-    for (const x of xs) G.lineTo(x, y - up + sag(row, x - x0, now) + (x > a && x < b ? one * Math.sin(Math.PI * (x - a) / (b - a)) + two * Math.sin(2 * Math.PI * (x - a) / (b - a)) : 0)); G.stroke(); G.restore();
+    G.save(); G.beginPath(); clip(); G.clip('evenodd'); G.strokeStyle = soft(lane, color, lane.again); G.lineWidth = thick; G.beginPath();
+    xs.forEach((x, i) => G.lineTo(x, ys[i] - up)); G.stroke(); G.restore();
   };
   G.globalAlpha = strength(S.shapes[row]); line(colors.ink, 2, 0, () => { G.rect(0, 0, edge, 9999); if (stop > a) G.rect(a, 0, stop - a, 9999); });
   if (stop > a) line(colors[S.shapes[row].snd], 4, 1, () => G.rect(a, 0, stop - a, 9999));
@@ -1572,17 +1598,19 @@ function drawTrail(row, beat, d, alpha, dx = 0, dy = 0) {
   }
   G.fill(); G.restore();
 }
+/** Shapes turn in a jump that is high enough. The hiss, nearly always on low arches, turns in low ones too (the owner's wish), unless they are so quick that it would only flicker. */
+const turns = (snd, { h, j }) => SPIN[snd] && (h > 20 || snd === 'hiss' && j && h && (j.to - j.from) * 60 / bpmNow() >= .09);
 /** The shape itself. It leaves at the end of the floor, and stands whole at the start on the first beat, never before. After a stop it glides home. */
-function drawShape(row, p, now, age, hush, beat) {
-  const s = S.shapes[row], end = lanes[row].wide, d = size * SIZE[s.snd] * grownBy(row), was = settling?.spots[row]; let { x, up } = p;
-  if (was) { const e = (1 - Math.min(1, (now - settling.at) / SETTLE)) ** 3; x = was.x * e; up = was.up * e; }
+function drawShape(row, from, p, home, now, age, hush, beat) {
+  const s = S.shapes[row], end = lanes[row].wide, d = size * SIZE[s.snd] * grownBy(row), was = from !== p; let { x, up, u } = from;
+  if (was) { x *= home; up *= home; u = u > .5 ? 1 - (1 - u) * home : u * home; }      // it ends its turn the shorter way, for turned so far it looks as at rest
   const slip = slips[row]; if (slip) { const e = playing ? Math.exp((slip.at - now) / 70) : 0; if (e < .01) slips[row] = 0; x = clamp(x + slip.x * e, 0, end); up = Math.max(0, up + slip.up * e); }
-  let spin = p.h > 20 && SPIN[s.snd] ? SPIN[s.snd] * p.u : 0, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[last[row]?.level ?? 1];
+  let spin = turns(s.snd, from) ? SPIN[s.snd] * u : 0, squash = calm.matches || up > d ? 0 : Math.exp(-age / 45) * { 1: .3, 2: .42, 3: .14 }[last[row]?.level ?? 1];
   if (hops[row]) {
     const t = now - hops[row], u = clamp(t / HOP, 0, 1); if (playing || t > HOP + 200) hops[row] = 0;
     else if (u < 1) { up = rise * 2.2 * u * (1 - u) * grownBy(row); spin = (SPIN[s.snd] || 0) * u; } else { squash = .3 * Math.exp((HOP - t) / 45); if (!dents.some(d => d.row === row)) dents.push({ row, x: 0, amp: 5, at: now }); }
   }
-  const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = playing ? clamp(1 + (x - end) / edge, 0, 1) : 0;
+  const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = clamp(1 + (x - end) / edge, 0, 1);
   if (s.walk && !hush && !calm.matches) if (playing) drawTrail(row, beat, d, .75, x - p.x, up - p.up + reach(s.snd, d, spin + (TILT[s.snd] || 0)) - reach(s.snd, d, TILT[s.snd] || 0)); else if (was) drawTrail(row, settling.beat, d, .75 * clamp(1 - (now - settling.at) / 200, 0, 1));
   if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush }); }
 }
@@ -1597,9 +1625,10 @@ function placeSteps(turns) {
     while (box.children.length > lane.n) box.lastChild.remove();
     while (box.children.length < lane.n) box.append(make('button', { type: 'button', className: 'step', tabIndex: -1 }));
     if (![...box.children].some(b => b.tabIndex === 0)) box.firstChild.tabIndex = 0;
+    const top = slim ? headH : floors[row].high - PAD - 30, key = JSON.stringify([lang, shift, s.hits, s.nudge, at, lane.k, lane.len, x0]); if (box.key === key) { box.style.top = top + 'px'; return; } box.key = key;      // while a track opens only its height is another
     // A step reaches half a step either way, but the first one never past the start of the floor, where the names are.
     const lead = Math.min(14, at[1] / 2);
-    box.style.cssText = `left:${x0 - lead}px;top:${slim ? headH : floors[row].high - PAD - 30}px;--ring:${2 * haloSize(lane)}px`;
+    box.style.cssText = `left:${x0 - lead}px;top:${top}px;--ring:${2 * haloSize(lane)}px`;
     [...box.children].forEach((b, j) => { const left = j ? (at[j] + at[j - 1]) / 2 : -lead; b.style.width = (at[j] + at[j + 1]) / 2 - left + 'px'; const i = mod(j + shift, lane.n); b.style.setProperty('--mark', mod(stepTime(s, j, s.nudge[i]), lane.T) * lane.k - left + 'px'); b.dataset.i = i; b.setAttribute('aria-label', W.stepAt(j + 1, lane.n, W.levels[s.hits[i]])); });
   });
 }
@@ -1608,7 +1637,7 @@ function placeCounts() {
   lanes.forEach(({ scale, y }, row) => {
     const box = $('lanes').children[row].querySelector('.counts'), all = scale?.[0].top ? scale : []; box.style.cssText = `--y:${y + middle() - 1}px;--h:${32 - middle()}px`;
     while (box.children.length > all.length) box.lastChild.remove(); while (box.children.length < all.length) box.append(make('button', { type: 'button', className: 'count' }));
-    all.forEach((c, j) => { const b = box.children[j], left = j ? c.step / 2 : 14; attr(b, 'aria-disabled', c.n < 3 || c.n > c.top - 1); b.style.cssText = `left:${c.x - left}px;width:${left + c.step / 2}px;--gap:${c.gap}px;font-size:${19 * c.large}px;color:${c.shown ? '#0000' : ''}`; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
+    all.forEach((c, j) => { const b = box.children[j], left = j ? c.step / 2 : 14; attr(b, 'aria-disabled', c.n < 3 || c.n > c.top - 1); const css = `left:${c.x - left}px;width:${left + c.step / 2}px;--gap:${c.gap}px;font-size:${19 * c.large}px;color:${c.shown ? '#0000' : ''}`; if (b.css !== css) b.style.cssText = b.css = css; b.dataset.n = c.n; attr(b, 'aria-pressed', c.force > 0); attr(b, 'aria-label', W.beatAt(c.n, c.force > 0)); });
     const free = [...box.children].filter(b => !fixed(b)), at = free.find(b => b.tabIndex === 0) || free[0]; for (const b of box.children) b.tabIndex = b === at ? 0 : -1;
   });
 }
@@ -1656,7 +1685,7 @@ function pullTo({ row, key, base }, to) {
   sel = row; chosenBar = barsOf(to).length - 1; hold(row, base); metred(key, () => { S.shapes = base.map((o, i) => i === row ? to : o); });
   if (was) { const is = spot(), now = performance.now(), old = slips[row], e = old ? Math.exp((old.at - now) / 70) : 0; slips[row] = { at: now, x: was.x - is.x + (old ? old.x * e : 0), up: was.up - is.up + (old ? old.up * e : 0) }; }
 }
-const wall = (b, d) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * 5 + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
+const wall = (b, d, far = 5) => b.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', d * far + 'px', d * -2 + 'px', '0'] }, { duration: 280, easing: 'ease-out' });
 /** The end goes where the hand is, in `ms` since the last picture. Past its limits it gives a little and no more. */
 function follow(ms = 0) {
   const { all, row } = pull, lo = all[0].beats, hi = all.at(-1).beats, k = ppb * flow.stretch, x = pull.now - pull.off - board.getBoundingClientRect().left - x0, over = x - (x1 - x0), give = px => 12 * (1 - Math.exp(-px / 40)), { beats: T, hits } = S.shapes[row];
@@ -1698,8 +1727,8 @@ function endOf(row) {
   return b;
 }
 function placeEnds() {
-  lanes.forEach((lane, row) => { const s = S.shapes[row], b = $('lanes').children[row].querySelector('.end'); b.style.left = x0 + lane.wide + KNOB - 18 + glide('push', pull?.row === row && pull.push || 0) + 'px'; if (flow?.q) return;
-    attr(b, 'aria-label', W.end); attr(b, 'aria-valuenow', lane.n); attr(b, 'aria-valuetext', lane.n + ' ' + W.steps1[plural(lane.n)] + ', ' + pieces(s).map(p => { const m = metreFor(p); return m.top + '/' + (m.bottom ?? '–'); }).join(' + ')); });
+  lanes.forEach((lane, row) => { const s = S.shapes[row], b = $('lanes').children[row].querySelector('.end'); b.style.left = x0 + lane.wide + KNOB - 18 + glide('push', pull?.row === row && pull.push || 0) + 'px'; if (flow?.q || rising || moving?.p) return;
+    attr(b, 'aria-label', W.end); attr(b, 'aria-valuenow', lane.n); attr(b, 'aria-valuetext', say(lane.n, W.steps1) + ', ' + pieces(s).map(p => { const m = metreFor(p); return m.top + '/' + (m.bottom ?? '–'); }).join(' + ')); });
 }
 const rowOf = el => [...$('lanes').children].indexOf(el.closest('.lane'));
 /** The written step under a pointer, `i`, and where it is seen, `x`. A hit moved off its step is found where it is seen, not where it was written. */
@@ -1786,10 +1815,10 @@ const pickSound = on => { $('panel').classList.toggle('picking', on); attr($('bS
 function shutSounds(keys) {
   const b = slim ? $('bSound') : $('lanes').children[sel].querySelector('.pick'); if (slim) { pickSound(false); layout(); } else $('sounds').hidePopover(); b.focus({ preventScroll: true }); if (!keys) b.blur();
 }
-/** Scrolls to the chosen shape, above what covers the foot of the page. */
 /* Every nine seconds or so «цок» tips over one edge and rocks to rest on its flat side. Between times nothing runs. */
 const LEFT = '9% 97%', RIGHT = '91% 97%', ROCK = { rotate: [0, -10, 0, 0, 5, 0, 0, -2.5, 0, 0, 1, 0].map(a => a + 'deg'), offset: [0, .2, .4, .4, .54, .68, .68, .78, .88, .88, .94, 1], transformOrigin: [LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT, LEFT, LEFT, LEFT, RIGHT, RIGHT, RIGHT], easing: ['ease-out', 'ease-in', 'linear'] };
 const rock = () => { setTimeout(rock, 8e3 + Math.random() * 2e3); const c = $('sounds').querySelector('[data-snd=clack] canvas'); if (c?.offsetWidth && !document.hidden && !calm.matches) c.animate(ROCK, 1300); }; setTimeout(rock, 8e3);
+/** Scrolls to the chosen shape, above what covers the foot of the page. */
 const seeChosen = now => { $('lanes').children[sel].scrollIntoView({ block: 'nearest', behavior: now || calm.matches ? 'instant' : 'smooth' }); };
 /** A pattern as a small drawing: its arches, one floor above another. */
 function drawing(shapes) {
@@ -1809,7 +1838,7 @@ const steppers = {};
 function stepper(id, label, get, set, can) {
   const box = $(id), minus = make('button', { type: 'button', textContent: '−' }), plus = make('button', { type: 'button', textContent: '+' }), input = make('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off', id: id + 'In' });
   box.append(minus, input, plus);
-  const push = d => { input.animate(calm.matches ? { opacity: [1, .4, 1] } : { translate: ['0', `${d * 7}px`, `${d * -2}px`, '0'] }, { duration: 280, easing: 'ease-out' }); $('live').textContent = `${label()}: ${input.value}`; };
+  const push = d => { wall(input, d, 7); $('live').textContent = `${label()}: ${input.value}`; };
   const press = (d, again) => { if (can(d)) { set(get() + d); return true; } if (!again) push(d); };
   for (const [b, d] of [[minus, -1], [plus, 1]]) {
     let hold, held = false; const stop = () => clearTimeout(hold);
@@ -1829,7 +1858,7 @@ const setSteps = v => edit('steps' + sel + barNow(), () => { const s = cur(), p 
 stepper('nSteps', () => W.stepsWord, () => curBar().hits.length, setSteps, d => d > 0 ? cur().hits.length < MAX_STEPS : curBar().hits.length > 1);
 /** What the steps are, in words. */
 function stepsAre() {
-  const bar = curBar(), n = stepNote(S.shapes, bar), m = metreOf(S.shapes, bar), say = (k, words) => `${k} ${words[plural(k)]}`, to = (k, what) => say(k, W.steps1) + W.to + what;
+  const bar = curBar(), n = stepNote(S.shapes, bar), m = metreOf(S.shapes, bar), to = (k, what) => say(k, W.steps1) + W.to + what;
   const inCounts = k => { const i = Math.log2(m.bottom); return W.lengths[i] ? W.someNotes(k, i) : say(k, W.counts1); };      // the lower number by its name, as in the signature and the tempo: in 9/8 a count could mean an eighth or a beat
   if (!n) return to(bar.hits.length, W.aLoop); if (n.ratio) return to(bar.hits.length, inCounts(m.top * m.bars));
   if (!n.tuplet) return W.areNotes(bar.hits.length, Math.log2(n.note), n.dot);      // the number and the word go together, as they are read: 5 eighth notes
@@ -1856,7 +1885,7 @@ const rearrange = (key, to, side = 1) => edit(key, () => {
 const freeSound = () => SOUNDS.find(n => !S.shapes.some(s => s.snd === n)) || 'tick';
 const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); metred('add' + performance.now(), () => { S.shapes.push(settle([...S.shapes, s]).at(-1)); sel = S.shapes.length - 1; }); hop(sel, moving ? 160 : 0); if (moving?.row !== sel || !sel) seeChosen(); };
 const on = (id, fn) => $(id).addEventListener('click', fn);
-on('play', toggle);
+on('play', toggle); $('play').addEventListener('mousedown', () => { if (ctx) wakeSound(); });      // the loudspeaker wakes while the button goes down
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
 on('bAdd', () => addShape(starter(S.shapes, topOne(), freeSound())));
 on('bCopy', () => addShape({ ...structuredClone(cur()), snd: freeSound() }));
@@ -1877,17 +1906,17 @@ $('rVol').addEventListener('input', e => edit('vol' + sel, () => { cur().vol = +
 $('rSwing').addEventListener('input', e => edit('swing' + sel, () => { const v = +e.target.value; cur().swing = v === 67 ? 1 / 3 : (v - 50) / 50; }));
 $('free').addEventListener('change', e => { snap = !e.target.checked; store.set('snap', snap); });
 /* Fine-tune comes up little by little, and the floors make room for it at the same pace. `rising` is this movement: `p` goes from 0, closed, to 1, open; `shut` and `open` are how high a floor is then, and `full` how high the settings are. */
-const RISE = 420, atRest = on => { rising = moving = null; $('fine').style = $('panel').style = ''; $('fine').hidden = !on; layout(); };
+const RISE = 420, atRest = on => { rising = moving = null; $('fine').style = ''; $('fine').hidden = !on; for (const e of $('lanes').children) e.style.removeProperty('--foot'); layout(); };
 function showFine(on, now) {
   const e = $('fine'), p = rising ? rising.p : +!e.hidden; attr($('bFine'), 'aria-expanded', on); if (on) pickSound(false); if (now || calm.matches || p === +on) { atRest(on); if (on) seeChosen(); return; }
-  atRest(false); const shut = laneH; atRest(true);
-  rising = { p, from: p, to: +on, at: performance.now(), shut, open: laneH, full: e.offsetHeight, gap: parseFloat(getComputedStyle($('panel')).rowGap) || 0, foot: parseFloat(getComputedStyle(e).marginBottom) }; riseOn(rising.at);
+  const is = { high: laneAt, foot }, [shut, open] = [0, 1].map(on => { if (p === on) return is; atRest(!!on); return { high: laneAt, foot }; }); e.hidden = false;      // how it is now need not be measured again
+  rising = { p, from: p, to: +on, shut: shut.high, open: open.high, feet: [shut.foot, open.foot], full: e.offsetHeight, under: parseFloat(getComputedStyle(e).marginBottom) }; riseOn();
 }
 /** One picture of it. */
 function riseOn(now) {
-  const r = rising, t = clamp((now - r.at) / RISE, 0, 1), e = $('fine'); if (t === 1) { atRest(!!r.to); if (r.to) seeChosen(); return; }
-  r.p = r.from + (r.to - r.from) * t * t * (3 - 2 * t); const high = (r.full + r.gap) * r.p - r.gap;
-  Object.assign(e.style, { overflow: 'hidden', height: Math.max(0, high) + 'px', marginBottom: r.foot * r.p + 'px', opacity: r.p }); $('panel').style.marginBottom = Math.min(0, high) + 'px'; layout(); if (r.to) seeChosen(true);
+  const r = rising, t = (r.at ??= now) == null ? 0 : clamp((now - r.at) / RISE, 0, 1); if (t === 1) { atRest(!!r.to); if (r.to) seeChosen(); return; }
+  r.p = mixed(r.from, r.to, smooth(t)); Object.assign($('fine').style, { overflow: 'hidden', height: r.full * r.p + 'px', marginBottom: r.under * r.p + 'px', opacity: r.p });
+  if (r.shut !== r.open) arrange(); else wake(); if (r.to && (slim || r.open <= LOW)) { $('lanes').children[sel].style.setProperty('--foot', mixed(...r.feet, r.p) + 'px'); seeChosen(true); }      // set for that track alone: for the whole page it is slow
 }
 on('bFine', () => { const open = $('bFine').getAttribute('aria-expanded') !== 'true'; if (!slim) store.set('fine', open); showFine(open); });
 document.addEventListener('pointerover', e => { const b = e.target.closest?.('.pill, .sign, .pick, .card > :first-child, #play'); if (b) b.style.setProperty('--grow', 1 + (b.matches('.pick') ? 2 : 5) / b.offsetWidth); });
@@ -1992,8 +2021,8 @@ on('xMidi', () => { const e = exportSpan(S.shapes, S.bpm, 600); if (!e.whole) to
 const wav = (...of) => new Promise(done => {
   const here = () => { pump(10); done(wavFile(...of)); };
   try {
-    const w = new Worker(URL.createObjectURL(new Blob([$('core').textContent, 'onmessage = e => postMessage(wavFile(...e.data))'], { type: 'text/javascript' })));
-    w.onmessage = e => { w.terminate(); done(e.data); }; w.onerror = () => { w.terminate(); here(); }; w.postMessage(of);
+    const url = URL.createObjectURL(new Blob([$('core').textContent, 'onmessage = e => postMessage(wavFile(...e.data))'], { type: 'text/javascript' })), w = new Worker(url);
+    w.onmessage = e => { w.terminate(); URL.revokeObjectURL(url); done(e.data); }; w.onerror = () => { w.terminate(); here(); }; w.postMessage(of);
   } catch { here(); }
 });
 on('xWav', async () => { const e = exportSpan(S.shapes, S.bpm, 120); if (!e.whole) toast(W.part); $('xWav').disabled = true; await give('wav', 'audio/wav', wav(S.shapes, S.bpm, e.beats)); $('xWav').disabled = false; });
@@ -2015,7 +2044,7 @@ function drawNote(el, n) {
   const flags = Math.max(0, Math.log2(n.note) - 2), high = 5 + Math.max(0, flags - 2) * -2;
   el.innerHTML = `<svg viewBox="0 0 20 26" aria-hidden="true"><ellipse cx="6.5" cy="21" rx="${n.note > 2 ? 5 : 4.3}" ry="${n.note > 2 ? 3.6 : 2.9}" transform="rotate(-22 6.5 21)"${n.note > 2 ? ' class="full"' : ''}/>${n.note > 1 ? `<path d="M10.9 19.500V${high - 2}"/>` : ''}${Array.from({ length: flags }, (_, i) => `<path d="M10.9 ${high - 1.5 + i * 4}c1 3.2 5 3.6 4.4 7.6"/>`).join('')}${n.dot ? '<circle class="full" cx="16" cy="21" r="1.7"/>' : ''}</svg>${n.tuplet ? `<sup>${n.tuplet}</sup>` : ''}`;
 }
-const attr = (el, k, v) => el.setAttribute(k, v);
+const attr = (el, k, v) => { if (el.getAttribute(k) !== String(v)) el.setAttribute(k, v); };
 /** The form of a word that goes with a number. All forms lie on top of one another and one is seen, so the width never changes and nothing beside it moves. */
 function wordFor(el, forms, n) {
   if (el.lang !== lang) { el.lang = lang; el.replaceChildren(...Object.entries(forms).map(([form, textContent]) => { const e = make('span', { textContent }); e.dataset.form = form; return e; })); }
@@ -2023,10 +2052,11 @@ function wordFor(el, forms, n) {
 }
 /** The number of the tempo. While it climbs, it is the one that is heard. */
 let told; function showTempo() { told = tempo(); steppers.nBpm.show(); $('nBpmIn').classList.toggle('long', /\d{4}|.{5}/.test($('nBpmIn').value)); }
+/** All that changes when it stops: the sign on the button, at once, and the tempo, which may have climbed. */
+function paintPlay() { const on = playing || starting; attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', on ? W.stop : W.play); showTempo(); }
 function paint() {
-  const s = cur();
-  $('glyph').setAttribute('d', playing ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z'); attr($('play'), 'aria-label', playing ? W.stop : W.play);
-  const box = $('lanes'), say = (n, words) => `${n} ${words[plural(n)]}`;
+  const s = cur(); paintPlay();
+  const box = $('lanes');
   while (box.children.length > S.shapes.length) box.lastChild.remove();
   while (box.children.length < S.shapes.length) {
     const i = box.children.length, p = make('button', { type: 'button', className: 'pick', onclick: e => { sel = i; changed(); hop(i); if (e.target.closest('.slip')) showFine(true); else if (!slim) openSounds(!e.detail); }, onpointerenter: e => { if (e.pointerType === 'mouse') hop(i); } }, make('b'), make('div', { className: 'slip', innerHTML: '<span></span><svg viewBox="0 0 28 18"><path/></svg>' })), m = make('button', { type: 'button', className: 'mute', onclick: () => mute(i) });
@@ -2043,7 +2073,7 @@ function paint() {
   for (const b of $('sounds').children) { attr(b, 'aria-checked', b.dataset.snd === s.snd); b.lastChild.textContent = W[b.dataset.snd]; }
   showSound(); for (const k in steppers) steppers[k].show(); steppers.nEvery.able(s.walk > 0); steppers.nWalk.able(s.hits.length > 1);
   wordFor($('wSteps'), W.steps1, s.walk); wordFor($('wTurns'), W.turns1, s.every); wordFor($('wPer'), W.walkPer, s.every);
-  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; showTempo(); const { shown } = tempoNote(ahead()), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
+  const n = stepNote(S.shapes, curBar()), hint = $('hint'); drawNote(hint.firstChild, n?.ratio ? null : n); hint.lastChild.textContent = stepsAre(); hint.dataset.snd = s.snd; hint.style.background = `var(--${s.snd})`; const { shown } = tempoNote(ahead()), dot = Number.isInteger(Math.log2(shown / 3)); for (const id of ['tempoNote', 'goalNote']) drawNote($(id), { note: (dot ? 6 : 4) / shown, dot }); steppers.nGoal.able(rate[0]); $('goalNote').parentNode.classList.toggle('idle', !rate[0]);
   paintMetre();
   for (const g of document.querySelectorAll('[role=radiogroup]')) { const all = [...g.children], at = all.find(b => b.getAttribute('aria-checked') === 'true') || all[0]; for (const b of all) b.tabIndex = b === at ? 0 : -1; }
   $('rVol').value = s.vol; $('oVol').textContent = s.vol; const able = barsOf(s).some(b => swings(s, b)), sw = able ? Math.round(50 + s.swing * 50) : 50; $('rSwing').disabled = !able; $('rSwing').value = sw; $('oSwing').textContent = able ? sw + '%' : W.noSwing;
@@ -2119,7 +2149,7 @@ addEventListener('hashchange', () => { const g = linked(); if (g === null) toast
 /* The font comes first, so that everything is measured and drawn once. One Latin and one Cyrillic letter fetch both its parts. */
 function start() {
   if (!onPhone()) $('fine').hidden = !store.get('fine', false);
-  speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink); doze(900);
+  speak(lang); root.classList.add('ready'); if (link === null) toast(W.badLink); doze(900); setTimeout(prepare, 100);
 }
 readColors();
 Promise.resolve(document.fonts?.load('16px Jost', 'Aя')).catch(() => {}).then(start);
