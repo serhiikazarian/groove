@@ -1,5 +1,5 @@
 // Run: node test/browser.test.cjs [part …]. Uses the page as a person would, in a real browser. Needs Playwright with Chromium.
-// Only what a metronome cannot do without: opens, whole, first, time, sleep, edit, lead, thud, outside, back, words, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
+// Only what a metronome cannot do without: opens, whole, first, time, sleep, edit, lead, thud, outside, back, words, onward, files, fit, touch; and by itself, only when named, laws, for it keeps the computer busy. Prints one line, or the faults.
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
@@ -283,6 +283,28 @@ const parts = {
     const open = () => p.evaluate(() => [...document.querySelectorAll('.popover-open')].filter(e => e.offsetWidth && e.id !== 'toast').map(e => e.id).join()), has = async want => assert.equal(await open(), want);
     await has(''); await p.click('#bMenu'); await has('menu'); await p.keyboard.press('Escape'); await has(''); await p.click('#bOpen'); await has('patterns'); await p.click(preset('Tamzara')); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
     await p.click('.main .sign'); await has('metre'); await p.click('#picks button:nth-child(1)'); await p.keyboard.press('Escape'); await has(''); await p.click('.lane:nth-child(2) .pick'); await has('sounds'); await p.click('#sounds [data-snd=ding]'); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[1].snd), 'ding');
+  },
+  /** The shapes wait for the sound and never jump back, though the loudspeaker says only after the start how late it is, or its clock stands still; then they are where the sound is. All clocks are set by hand, 10 ms at a time. */
+  async onward({ b, url, errors }) {
+    const start = async (latency, clock) => {
+      const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(() => localStorage.setItem('kolo.now', '{"bpm":60,"shapes":[{"snd":"knock","hits":"2000","beats":8},{"snd":"tick","hits":"2000","beats":8}]}'));
+      await p.goto(url); await p.waitForSelector(DRAWN); await p.waitForTimeout(300);
+      const seen = await p.evaluate(async ([latency, clock]) => {
+        const real = performance.now(), frames = []; let ms = -200, at = [], x; const lateBy = eval(latency), timeAt = eval(clock), spots = [];
+        const { requestAnimationFrame } = window; performance.now = () => real + 200 + ms; window.requestAnimationFrame = f => frames.push(f); await new Promise(done => requestAnimationFrame(done));      // a picture that had been asked for is drawn first
+        Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => 1 + timeAt(ms) / 1000 }); Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => lateBy(ms) });
+        const brush = CanvasRenderingContext2D.prototype, { translate, transform } = brush; brush.translate = function (...a) { x = a[0]; return translate.apply(this, a); }; brush.transform = function (...a) { at.push(x); return transform.apply(this, a); };
+        let isBooked = false; const { start } = AudioBufferSourceNode.prototype; AudioBufferSourceNode.prototype.start = function (t) { isBooked = true; return start.call(this, t); };
+        document.getElementById('play').click(); while (!isBooked) await new Promise(done => setTimeout(done, 5));
+        for (ms = 0; ms < 1500; ms += 10) { at = []; for (const f of frames.splice(0)) f(performance.now()); spots.push(at.slice(-2)); } return spots;
+      }, [String(latency), String(clock)]); await c.close(); return seen;
+    };
+    const [plain, learnt, still, long] = await Promise.all([start(() => .15, t => t), start(t => t < 120 ? 0 : .15, t => t), start(() => .15, t => t > 260 && t < 350 ? 260 : t), start(() => .15, t => t - Math.min(400, Math.max(0, t - 600)))]);
+    for (const [name, spots, late] of [['plain', plain, 0], ['learnt late', learnt, 0], ['stands', still, 0], ['stands long', long, 400]]) {
+      for (const row of [0, 1]) { spots.slice(1).forEach((x, i) => assert(x[row] >= spots[i][row] - 1e-6, `${name}: back from ${spots[i][row]} to ${x[row]} at ${i * 10 + 10} ms`)); const want = plain.at(-1 - late / 10)[row]; assert(Math.abs(spots.at(-1)[row] - want) < 3, `${name}: at ${spots.at(-1)[row]}, and the sound is at ${want}`); }
+      assert(spots.at(-1)[0] > spots[0][0] + 50, name);
+    }
   },
   async touch({ b, url, errors }) {
     const c = await b.newContext({ viewport: { width: 390, height: 580 }, hasTouch: true, isMobile: true, locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForSelector(DRAWN); await p.waitForTimeout(200);

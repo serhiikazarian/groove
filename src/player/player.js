@@ -5,7 +5,7 @@ import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/mai
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
 import { book, cancel, ctx, letRing, soundReady } from './loudspeaker.js';
-import { anchors, audible, beatAt, resetPictureClock, timeOf } from './clock.js';
+import { anchors, audible, audibleOnward, beatAt, resetPictureClock, timeOf } from './clock.js';
 import { goalBpm, pace } from './pace.js';
 
 const LEAD = .05;      // seconds from Play to the first beat
@@ -159,7 +159,7 @@ function ticker() {
 }
 
 /** Which beat is heard now. Below zero is the count-in, while the shapes wait. */
-export const beatHeard = now => playing ? beatAt(audible(now)) : 0;
+export const beatHeard = now => playing ? beatAt(audibleOnward(now)) : 0;
 export const shownBeat = () => Math.max(0, beatHeard());
 
 /** One hit by itself, while nothing plays: what is chosen or set is heard at once. */

@@ -2,7 +2,7 @@
 import { mod } from '../music/numbers.js';
 import { bell, calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
-import { audible } from '../player/clock.js';
+import { audibleOnward } from '../player/clock.js';
 import { beatHeard, heardBy, landed, origin, playing, quiet } from '../player/player.js';
 import { front, wake } from '../picture/canvases.js';
 import { awayFromHome, drawJump, drawShape, endSettling, hopsLeft, settling, whereIs } from '../picture/bouncing.js';
@@ -77,7 +77,7 @@ function refreshFloor(spots, now) {
 }
 /** The floor gives under what has just been heard. */
 function noteLandings(now) {
-  if (playing) for (const h of heardBy(audible(now))) {
+  if (playing) for (const h of heardBy(audibleOnward(now))) {
     const lane = view.lanes[h.row];
     if (!lane) continue;
     landed[h.row] = { ...h, at: now };
