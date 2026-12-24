@@ -52,6 +52,23 @@ const hitsOn = s => [...s.hits].flatMap((c, i) => c === '0' ? [] : [i * s.beats 
 const onStrong = s => simple(s) && (want => { const have = hitsOn(s); return have.length === want.length && have.every((v, i) => near(v, want[i])); })(placesOf(s, strong));
 const onBeats = s => simple(s) && (all => { const have = hitsOn(s); return have[0] === 0 && have.every(v => all.some(b => near(v, b))); })([...placesOf(s, strong), ...s.metre.per < 2 ? placesOf(s, g => Array.from({ length: sum(g) }, (_, i) => i)) : []]);
 
+/** A track pulled by its end keeps its own metre: whole bars of it stay, and only the last one is longer or shorter, more than a half and at most one and a half of a bar. Where the new length is no whole number of its bars, two things may take their place: a shape other than the thud may be whole bars of the main metre, if a step stands on every bar line; and a loop just as long as the one bar of another shape may share that bar. A signature stands once, where the metre changes, and a bar line never falls inside a step.
+    OURS is that a pull works so. That a signature holds until another one comes is notation. `root` is the shape before it was first pulled, `to` as it is now, `others` the rest, `main` the shape that leads, if that is another one. Gives back what is broken, in words. */
+function pulledWrong(root, to, others, main) {
+  const one = s => barsOf(s).length === 1 && s.metre, bar = s => sum(s.metre.groups) / s.metre.per, name = b => b.groups.join('+') + ' by ' + b.per + (b.note ? ' of ' + b.note : ''), as = s => barsOf(s).map(b => ({ ...b, note: b.metre?.note })); if (!one(root)) return '';
+  const B = bar(root), own = name(as(root)[0]), all = as(to), T = to.beats, starts = all.map((_, i) => sum(all.slice(0, i).map(b => b.n))), said = all.map(b => `${name(b)}, ${+(b.beats / B).toFixed(3)} bars`).join(' | ');
+  if (all.some(b => !b.groups)) return ''; for (let i = 1; i < all.length; i++) if (!near(timeOf({ ...to, swing: 0 }, starts[i]), sum(all.slice(0, i).map(b => b.beats)))) return `a bar line inside a step: ${said}`;
+  if (whole(T / B)) return all.length === 1 && name(all[0]) === own ? '' : `${T / B} whole bars of ${own} have become ${said}`;
+  if (all.length === 1) {
+    const other = others.find(o => one(o) && name(as(o)[0]) === name(all[0]) && near(bar(o), T) && near(o.beats, T)); if (other) return '';
+    if (main && all[0].groups && (one(main) ? name(as(main)[0]) === name(all[0]) : false) && whole(T / bar(main))) return Array.from({ length: Math.round(T / bar(main)) }, (_, k) => k * bar(main) * to.hits.length / T).every(v => whole(v)) ? '' : `a bar line of the main metre inside a step: ${said}`;
+    return T <= 1.5 * B + 1e-6 ? '' : `one bar out of ${+(T / B).toFixed(3)}: ${said}`;
+  }
+  if (main && !one(main)) return '';      // whole rounds of a main metre that itself changes
+  const last = all.at(-1); if (all.length !== 2 || name(all[0]) !== own || !whole(all[0].beats / B)) return `its own bars of ${own} are not kept: ${said}`;
+  return last.beats > .5 * B + 1e-6 && last.beats <= 1.5 * B + 1e-6 && near(last.beats, sum(last.groups) / last.per) ? '' : `the last bar is ${said}`;
+}
+
 /** The shape whose metre the tempo, the count-in, Silence, the climb and a file go by: the thud, or else the lowest sound among those in the metre that most play. */
 const LOW = ['thud', 'knock', 'clack', 'ding', 'tick', 'hiss'];
 function mainly(shapes, own) {
@@ -122,4 +139,4 @@ function readMidi(bytes) {
   for (let k = 0; k < tracks; k++) { u(4); const end = u(4) + at; let t = 0; while (at < end) { t += vlq(); const kind = u(1); if (kind === 255) { const type = u(1), n = vlq(), p = bytes.slice(at, at += n); if (type === 88) out.signs.push([t / ppq, p[0] + '/' + 2 ** p[1]]); if (type === 81) out.quarters = 6e7 / (p[0] * 65536 + p[1] * 256 + p[2]); } else { const n = u(1), v = u(1); (kind >> 4 === 9 && v ? out.notes : out.ends).push([t / ppq, n, v]); } } }
   return out;
 }
-module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, mainly, broken, noteWrong, readMidi };
+module.exports = { sum, near, whole, mod, SOUNDS, open, barLength, beatOf, strong, grouped, barsOf, timeOf, heard, fullCycle, onStrong, onBeats, pulledWrong, mainly, broken, noteWrong, readMidi };

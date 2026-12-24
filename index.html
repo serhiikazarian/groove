@@ -728,8 +728,8 @@ function grown(shapes, m, beats) {
 const metresOf = s => JSON.stringify([+s.beats.toFixed(6), ...pieces(s).map(p => p.metre && [p.metre.groups, p.metre.per, p.metre.note])]);
 /** Only the length and the metre of a shape. */
 const bareOf = ({ hits, beats, bars, metre }) => { const m = ({ groups, per, note }) => ({ groups, per, note }); return { hits, beats, ...bars ? { bars: bars.map(b => ({ ...b, metre: m(b.metre) })) } : { metre: m(metre) } }; };
-/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. First come as many bars of it as go in, the last bar takes the rest, between a half and one and a half of a bar. A loop as long as another shape's has its metre, and one that is back in the main metre has none of its own. `tied` has the last word on that.
-    Nothing comes back for a length that no note measures: a triplet can only be cut whole. With `k` below 1 the steps get shorter instead: so many of them in a shorter bar (`reaches`). */
+/** Shape `i` with `n` steps, taken from its end or added there; every step stays as long as it is, so the loop gets longer or shorter, and hits stay where they are. The metre follows from the one the shape had before it was first pulled, `from`, so the same length always has the same metre, in one pull or in ten; a metre or strong beats chosen since then (`metresOf`) begin anew. The rule: a track keeps its own metre. Its whole bars stay as they are, and only the last one is longer or shorter, between a half and one and a half of a bar. It takes another metre in two cases only, where its own does not go in evenly: a shape other than the thud that is whole bars of the main metre joins it, and a loop that is exactly the one bar of another shape shares that bar. `tied` has the last word on what is a metre of its own.
+    Nothing comes back for a length that no note measures, a triplet can only be cut whole, nor where a bar line would fall inside a step. With `k` below 1 the steps get shorter instead: so many of them in a shorter bar (`reaches`). */
 function lengthen(shapes, i, n, k = 1) {
   const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o);
   const main = mainOf(shapes), like = shapes[main.includes(i) ? main.find(j => j !== i) : main[0]], mine = metreOf(begun, had[0]);
@@ -741,27 +741,27 @@ function lengthen(shapes, i, n, k = 1) {
   for (const v of lens) ends.push(ends.at(-1) + v * k);
   const T = ends[n];
   if (n > MAX_STEPS || T > MAX_BEATS) return null;
-  /** Bars like those of shape `r`, over and over, the last as long as what is left. */
+  const as = ({ groups, per, note }) => ({ groups, per, ...note && { note } }), long = m => m.top * m.unit, onStep = v => ends.some(e => same(e, v));
+  /** Whole bars like those of shape `r`, the last as long as what is left. Bars of one metre are written as one part, for a signature stands only where the metre changes; a chain of bars goes on bar by bar. */
   const cut = r => {
     const ref = pieces(r).flatMap(p => { const m = metreOf(begun, p); return Array(m.bars).fill(m); }), all = [];
     if (!ref.every(m => m.top)) return null;
-    const as = ({ groups, per, note }) => ({ groups, per, ...note && { note } });
-    if (!r.bars && whole(T / (ref[0].top * ref[0].unit))) return { metre: as(ref[0]), beats: T };
-    for (let q = 0, from = 0, at = 0; at < T - 1e-6; q++) {
-      const m = ref[q % ref.length], bar = m.top * m.unit, left = T - at, beats = left <= 1.5 * bar + 1e-6 ? left : bar;
-      const to = ends.findIndex(e => same(e, at + beats)), next = same(beats, bar) ? as(m) : grown(begun, m, beats);
-      if (to < 0 || !next || q === MAX_BARS) return null;
-      all.push({ n: to - from, beats, metre: next });
+    if (!r.bars && whole(T / long(ref[0]))) return { metre: as(ref[0]), beats: T };
+    for (let from = 0, at = 0; at < T - 1e-6;) {
+      const m = ref[all.length % ref.length], bar = long(m), left = T - at, last = left <= 1.5 * bar + 1e-6;
+      const beats = last ? left : r.bars ? bar : Math.ceil(left / bar - 1.5 - 1e-6) * bar, next = last && !same(left, bar) ? grown(begun, m, left) : as(m);
+      if (!onStep(at + beats) || !next || all.length === MAX_BARS) return null;
+      const to = ends.findIndex(e => same(e, at + beats)); all.push({ n: to - from, beats, metre: next });
       from = to; at += beats;
     }
     return all.length > 1 ? { bars: all, beats: T } : { metre: all[0].metre, beats: T };
   };
-  // whose bars it takes. The thud has nobody to follow, so it joins whoever has bars that fit; without a thud every shape goes by its own
-  const lead = leadOf(shapes), others = i === lead ? shapes : [], fits = o => { const m = metreOf(shapes, piece(o, 0)); return whole(T / (o.bars ? o.beats : m.top * m.unit)); };
-  const twin = same(T, root.beats) || others[0] && fits(root) ? root
-    : [lead < 0 ? null : like, ...others].find(o => o && o !== s && fits(o)) || shapes.find(o => o !== s && same(o.beats, T));
+  // whose bars it takes: its own, if they go in evenly; or else those of the main metre, if a step stands on every bar line, or a single bar that is just as long; or else its own again, with another last one
+  const lead = leadOf(shapes), fits = o => whole(T / (o.bars ? o.beats : long(metreOf(shapes, o))));
+  const joins = o => fits(o) && barsIn([o]).every((_, q, bars) => Array.from({ length: Math.round(T / total(bars)) }, (_, k) => barStart(bars, q + k * bars.length)).every(onStep));
+  const twin = same(T, root.beats) || mine.top && fits(root) ? root : lead >= 0 && i !== lead && like !== s && joins(like) ? like : shapes.find(o => o !== s && !o.bars && same(o.beats, T) && metreOf(shapes, o).bars === 1);
   /** One bar of a metre of its own, for want of anything better. */
-  const alone = () => { const m = T <= 2 * had[0].beats && grown(begun, mine.top ? mine : metreOf(shapes, like || s), T); return m && { metre: m, beats: T }; };
+  const alone = () => { const near = mine.top ? mine : metreOf(shapes, like || s), m = T <= 1.5 * (near.top ? long(near) : had[0].beats) + 1e-6 && grown(begun, near, T); return m && { metre: m, beats: T }; };
   const made = !mine.top && !like ? { beats: T } : twin && cut(twin) || cut(mine.top || !like ? root : like) || alone();
   if (!made || !same(cleanBeats(T), T)) return null;
 

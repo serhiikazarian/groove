@@ -33,6 +33,14 @@ for (const p of x.PRESETS) {
 eq(left, LEAVES, 'ready patterns whose thud leaves a strong beat');
 // Steps in the same bar are even: a triplet is three in the time of the bar, and of two rows only the first hits fall together unless their numbers have a common divisor
 for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) { const [p, q] = [a, b].map(n => x.hitsBetween(row('1'.repeat(n), 4, common), 0, 4).map(h => h.beat)), gcd = (a, b) => b ? gcd(b, a % b) : a; p.forEach((v, i) => A(near(v, 4 * i / a))); A.equal(p.filter(v => q.some(w => near(v, w))).length, gcd(a, b), `${a} against ${b}`); }
+// A track pulled by its end, from every ordinary metre, in several kinds of steps, to every length, beside tracks in any other metre: it keeps its own. In 1.87 a thud in 2/2 beside a 5/8 went 2/2, 5/8, 2/2, 3/2 on the way, as soon as its length was whole bars of the neighbour
+{ const signs = ['2/4', '3/4', '4/4', '5/4', '2/2', '3/2', '5/8', '6/8', '7/8', '9/8', '10/8', '7/16'], bar = (snd, sign, r, k = 1) => { const o = to(row('2111', 4, common, { snd }), sign), top = T.open(sign)[0], n = top * k / r; return Number.isInteger(n) ? clean({ snd, hits: '2'.padEnd(n, '0'), beats: o.beats / x.metreOf([o], o).bars * k, metre: { groups: o.metre.groups, per: o.metre.per } }) : null; }; let many = 0;
+  for (const mine of signs) for (const [r, k] of [[1, 1], [.5, 1], [2, 1], [1, 2], [4, 4]]) for (const other of signs) for (const snd of ['thud', 'tick']) {
+    const s = bar(snd, mine, r, k), o = bar(snd === 'thud' ? 'tick' : 'thud', other, 1); if (!s) continue; const all = x.tied([s, o]);
+    for (let n = 1; n <= 32; n++) { const p = x.lengthen(all, 0, n); if (!p) continue; many++; A.equal(T.pulledWrong(s, p, [o], snd === 'thud' ? null : o), '', `${snd} in ${mine}, ${s.hits.length} steps, pulled to ${n} beside ${other}`); }
+  } A(many > 10000, many);
+  const all = x.tied([bar('thud', '2/2', 1), bar('knock', '5/8', 1), bar('tick', '2/2', .25)]), see = n => { const p = x.lengthen(all, 0, n), m = x.pieces(p).map(b => x.metreOf([b], b)); return m.map(m => m.top + '/' + m.bottom + '*' + m.bars).join(' '); };      // the owner's own board, 24 December 2026
+  eq([3, 4, 5, 6, 7, 8, 9, 10].map(see), ['3/2*1', '2/2*2', '2/2*1 3/2*1', '2/2*3', '2/2*2 3/2*1', '2/2*4', '2/2*3 3/2*1', '2/2*5']); }
 // The dice, a few hundred throws: real signatures, a main metre that is the thud's, and always a thud (the owner's choice), on the first beat
 let seed = 1; const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, throws = Array.from({ length: 400 }, () => x.dice(rnd));
 for (const g of throws) { const lead = g.findIndex(s => s.snd === 'thud'); A(!lead); g.forEach(s => { const m = x.metreOf(g, s); A(T.grouped(signOf(s), m.groups), signOf(s)); A.equal(!s.own, x.signsOf(s, g) === x.signsOf(g[x.mainOf(g)[0]], g)); }); A.notEqual(g[0].hits[0], '0', `the dice: a thud without the first beat, ${g[0].hits} in ${signOf(g[0])}`); }
