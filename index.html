@@ -1225,6 +1225,7 @@ function ticker() {
 }
 let starting = false;
 async function toggle() {
+  if (longing) itch(LONGING);
   if (starting) { starting = starting === 'on' ? 'off' : 'on'; return paintPlay(); }      // the sound may wake slowly, and a second press takes the first one back
   if (playing) {
     cancel(beatAt(ctx.currentTime + SURE)); live.clear();      // a hit due this very moment sounds whole: cut off, it would click
@@ -1413,9 +1414,9 @@ function reach(snd, d, a) {
   return r;
 }
 /** One of the six shapes, standing on y. Each has its own outline, so colour is never the only difference. */
-function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false } = {}) {
+function figure(c, snd, x, y, d, { spin = 0, squash = 0, hollow = false, lean = 0 } = {}) {
   spin += TILT[snd] || 0;
-  const r = d / 2; c.save(); c.translate(x, y); c.scale(1 + squash * .7, 1 - squash);
+  const r = d / 2; c.save(); c.translate(x, y); c.transform(1 + squash * .7, 0, -lean, 1 - squash, 0, 0);
   c.translate(0, -reach(snd, d, spin)); c.rotate(spin); c.beginPath();
   if (snd === 'knock') c.rect(-r, -r, d, d);
   else if (snd === 'tick') { const q = d * .6; for (let i = 0; i < 3; i++) c.lineTo(q * Math.sin(i * 2 * Math.PI / 3), -q * Math.cos(i * 2 * Math.PI / 3)); c.closePath(); }
@@ -1578,7 +1579,7 @@ function frame(now) {
   G.globalAlpha = 1;
   if (settling && now - settling.at >= SETTLE) settling = null;
   hops.length = Math.min(hops.length, S.shapes.length); if (flow) flow.q = flow.ms = 0;
-  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || humming(now) || last.some(h => h && now - h.at < 600)) wake();
+  if (playing || flow || halos.some(h => !h.on || h.v < 1) || kicks.some(q => q && now - q.at < RUN + 60) || stirring || hops.some(Boolean) || settling || dents.length || now - plucked.at < 900 || humming(now) || now - wiggled < WIGGLE + NEXT * MAX_SHAPES || last.some(h => h && now - h.at < 600)) wake();
 }
 /** The floor and the steps on it change only after an edit, or when a drifting pattern begins a loop: its last arch leads to where the next one starts. */
 function refreshFloor(spots, now) {
@@ -1619,11 +1620,19 @@ let plucked = {};
 /* While nothing plays and nobody touches the page, the string of the chosen shape stirs by itself, more softly than when it is plucked: soon after the page opens, and now and then in a long pause. A touch stills it. Between times nothing runs. */
 const HUM = 3200, PAUSE = 12e3; let hum = -1e9, stilled = 0, dozing;
 const humming = now => now - hum < HUM && !(stilled && now - stilled > 250);
+const resting = () => !playing && !starting && !flow && !document.hidden && !calm.matches && !document.querySelector('[popover]:popover-open:not(#toast)');
 const doze = ms => { clearTimeout(dozing); dozing = setTimeout(() => {
-  if (!playing && !starting && !flow && !document.hidden && !calm.matches && !document.querySelector('[popover]:popover-open:not(#toast)')) { hum = performance.now(); stilled = 0; wake(); }
+  if (resting()) { hum = performance.now(); stilled = 0; wake(); }
   doze(PAUSE + Math.random() * 6e3);
 }, ms); };
 for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(t, e => { if (t === 'pointermove' && !e.buttons) return; stilled ||= performance.now(); doze(PAUSE); }, { capture: true, passive: true });
+/* Where a mouse has stood on Play for nine seconds and nothing plays, the shapes cannot wait: one after another they wiggle on their feet, and again every five seconds. The string waits meanwhile. A press stills them at once, so the first jump starts clean. */
+const WIGGLE = 750, NEXT = 120, LONGING = 9e3; let wiggled = -1e9, longing = 0;
+const itch = ms => { clearTimeout(longing); longing = setTimeout(() => {
+  const now = performance.now(), wait = humming(now); if (resting() && !wait) { wiggled = now; stilled = 0; doze(PAUSE); wake(); }
+  itch(wait ? 500 : 5e3);
+}, ms); };
+const leanOf = (row, now) => { const t = (now - wiggled - row * NEXT) / WIGGLE; return t > 0 && t < 1 ? .3 * Math.sin(Math.PI * t) * Math.sin(6 * Math.PI * t) * Math.exp(stilled && Math.min(0, stilled - now) / 30) : 0; };
 function drawGround(row, now, smile) {
   const lane = lanes[row], chosen = row === sel, y = floorY(row) + 1, end = x0 + lane.wide;
   // just chosen: the colour runs along the string, and it swings until it is at rest
@@ -1690,7 +1699,7 @@ function drawShape(row, from, p, home, now, age, hush, beat) {
   }
   const edge = Math.min(24, end / 3), faint = count(s) ? 1 : .35, gone = clamp(1 + (x - end) / edge, 0, 1);
   if (s.walk && !hush && !calm.matches) if (playing) drawTrail(row, beat, d, .75, x - p.x, up - p.up + reach(s.snd, d, spin + (TILT[s.snd] || 0)) - reach(s.snd, d, TILT[s.snd] || 0)); else if (was) drawTrail(row, settling.beat, d, .75 * clamp(1 - (now - settling.at) / 200, 0, 1));
-  if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush }); }
+  if (gone < 1) { G.globalAlpha = (1 - gone) * faint; figure(G, s.snd, x0 + x, floorY(row) - up, d, { spin, squash, hollow: hush, lean: leanOf(row, now) }); }
 }
 
 /* ---------- Touching the board ---------- */
@@ -1964,6 +1973,7 @@ const freeSound = () => SOUNDS.find(n => !S.shapes.some(s => s.snd === n)) || 't
 const addShape = s => { if (S.shapes.length >= MAX_SHAPES) return toast(W.full); metred('add' + performance.now(), () => { S.shapes.push(settle([...S.shapes, s]).at(-1)); sel = S.shapes.length - 1; }); hop(sel, moving ? 160 : 0); if (moving?.row !== sel || !sel) seeChosen(); };
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('play', toggle); $('play').addEventListener('mousedown', () => { if (ctx) wakeSound(); });      // the loudspeaker wakes while the button goes down
+$('play').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') itch(LONGING); }); $('play').addEventListener('pointerleave', () => { clearTimeout(longing); longing = 0; });
 $('tap').addEventListener('pointerdown', e => tap(e.timeStamp)); $('tap').addEventListener('click', e => { if (!e.detail) tap(e.timeStamp); });
 on('bAdd', () => addShape(starter(S.shapes, topOne(), freeSound())));
 on('bCopy', () => addShape({ ...structuredClone(cur()), snd: freeSound() }));
