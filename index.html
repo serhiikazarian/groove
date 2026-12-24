@@ -268,11 +268,12 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-o
   .sounds { inset: var(--y, 0) auto auto var(--x, 0); width: max-content; padding: 8px; border-radius: 24px; overflow: visible; } .sounds:not(:popover-open) { display: none; } .sounds:popover-open { animation: out var(--spring); }
   /* Every name is a button that opens the sounds, words in one column, angles in another. That of the chosen shape has its colour, like its string. */
   .head { min-width: 156px; } .pick { flex: none; width: 96px; min-height: 34px; margin-left: 8px; padding: 0 14px; border-radius: 17px; justify-content: space-between; background: linear-gradient(var(--raised), var(--surface)); box-shadow: var(--shadow-raised); }
+  .pick::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--c); opacity: 0; transition: opacity .35s; pointer-events: none; }      /* the ring under a mouse: a moment late, so that a pointer in passing lights nothing up */
   .pick::after { content: ''; width: 6px; height: 6px; margin: -3px 1px 0; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s, translate .2s; } .pick[aria-expanded=true]::after { rotate: -135deg; translate: 0 3px; }
   .sel .pick { background: var(--c); color: light-dark(#fff, #121212); } .sel .pick:is([data-snd=tick], [data-snd=ding]) { color: #121212; } .sel .pick[data-snd=hiss] { background: light-dark(#69635a, #d2ccbf); } .lane.sel .pick * { color: inherit; }
   .pick:is([aria-expanded=true], :active) { box-shadow: var(--shadow-well); }
   /* What a press would choose shows its colour round the name. */
-  @media (hover: hover) { .lane:not(.sel):hover { cursor: pointer; } .lane:not(.sel):hover:not(:has(.mute:hover)) .pick { box-shadow: var(--shadow-raised), 0 0 0 2px var(--c); } }
+  @media (hover: hover) { .lane:not(.sel):hover { cursor: pointer; } .lane:not(.sel):hover:not(:has(.mute:hover)) .pick::before { opacity: 1; transition: opacity .2s .05s; } }
   /* with Drift it grows downwards, so the name keeps its line */
   .drifts { min-height: 48px; padding-bottom: 14px; margin-bottom: -14px; } .slip { left: 14px; bottom: 7px; }
 }
@@ -1247,6 +1248,8 @@ function place() {
     const first = lanes[lane.owner]; if (!(first.span >= lane.T)) { first.span = lane.T; first.signs = signs; }
   });
   lanes.forEach((lane, row) => { const s = S.shapes[row]; lane.tags = placeTags(lane, row); lane.scale = lane.counted ? scaleOf(lane) : null; lane.y = headH ? headH + 18 : Math.round(36 * tall) - 18; lane.hits = s.hits; lane.arcs = jumps(s, 0).map(j => arcOf(lane.T, j)); lane.look = lane.T + ' ' + s.hits + lane.arcs; });
+  // a count whose every number stands already, at the same place, over one shape above it has strokes alone; one that differs in a single number has all of its own
+  lanes.forEach(({ scale }, row) => { if (scale && lanes.slice(0, row).some(a => scale.every(c => !c.shown || a.scale?.some(d => d.shown && d.n === c.n && Math.abs(d.x - c.x) < 1)))) for (const c of scale) c.shown = false; });
   for (const lane of lanes) lane.lines = lanes[lane.owner].scale.filter(c => c.n === 1 && c.at && c.at < lane.T - 1e-3);
   if (cur().bars) { const q = barNow(), b = barsOf(cur()), from = total(b.slice(0, q).map(o => o.beats)), { k, more } = lanes[sel]; lanes[sel].bar = [x0 + glide('bar', from) * k, x0 + (from + b[q].beats + (q === b.length - 1 ? more : 0)) * k]; }
   placeEnds();
@@ -1340,7 +1343,6 @@ function drawFloor(turns, now) {
     const arcs = jumps(s, turn).map(j => { const a = j.from - from, b = j.to - from, on = b > T - 1e-6; return { id: a < -1e-6 ? 'in' + near3(b) : near3(a) + (on ? 'on' : ':' + near3(b)), a: a < -1e-6 ? a - more : a, b: on ? Math.max(a, b + more) : b, up: lift(row, j, now) }; });
     for (const { a, b, up, v } of fold('arc' + row, arcs)) { R.globalAlpha = veil(s.snd) * faint * v; arch(R, x0 + a * k, x0 + b * k, y, (height(b - a) + size * SIZE[s.snd] / 2) * up); R.fill(); }
     R.restore(); R.fillStyle = colors.ink;
-    for (const { at, v } of fold('line' + row, lane.lines.map(c => ({ id: near3(c.at), at: c.at })))) { const top = headH && lane.y - 12; R.globalAlpha = .8 * v * inside(at * k); R.fillRect(x0 + at * k - 1, TOP + row * laneH + top, 2, laneH - top); }      // the bar line, as in written music
     const dots = weigh.map((w, j) => ({ id: near3(lane.at[j] / k), at: lane.at[j] / k, r: Math.min([2.8, 2.2, 3.7][w], lane.len * [.12, .12, .16][w]), o: [.55, .45, .8][w] }));
     for (const { at, r, o, v } of fold('dot' + row, dots, ['r', 'o'])) { R.globalAlpha = o * v * inside(at * k); dot(R, x0 + at * k, y + 16, r); R.fill(); }
     // the marks of a drifting shape move, so they are drawn in every frame
@@ -1466,7 +1468,7 @@ function frame(now) {
   S.shapes.forEach((s, row) => {
     const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
     if (p.j && !counting && !calm.matches && !hush) drawJump(row, p);
-    drawGround(row, now); if (lanes[row].again > .01) drawRepeat(row, smile);
+    drawBars(row); drawGround(row, now); if (lanes[row].again > .01) drawRepeat(row, smile);
     if (s.walk) drawDrift(row, beat, glow, hush); else if (glow) drawLanding(row, glow, hush);
     drawShape(row, p, now, age, hush, beat);
   });
@@ -1488,6 +1490,12 @@ function noteLandings(now) {
     if (!h.hush) dents.push({ row: h.row, x: mod(h.beat, lanes[h.row].T) * lanes[h.row].k, amp: { 1: 5, 2: 9, 3: 2.5 }[h.level], at: now });
   }
   while (dents.length && now - dents[0].at > 600) dents.shift();
+}
+/** The line between two bars, as in written music: whole and over everything behind it, the arch that is lit too. It is as thick as that of the repeat sign and ends on the floor as well, so the step below stands free. */
+function drawBars(row) {
+  const { lines, k, wide, y } = lanes[row], top = TOP + row * laneH + (headH && y - 12), snap = v => flow ? v : Math.round(v * sharp) / sharp; G.fillStyle = colors.ink;
+  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) { G.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1); G.fillRect(snap(x0 + at * k - 1.5), top, 3, floorY(row) + 1 - top); }
+  G.globalAlpha = 1;
 }
 /** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different. */
 function drawJump(row, p) {
