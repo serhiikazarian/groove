@@ -151,6 +151,7 @@ for (const [n, beats, groups, per, note] of [
   A.equal(signOf(to), '3/4');
   x.hitsBetween(s, 0, 9).forEach((h, i) => A(near(h.beat, x.hitsBetween(to, 0, 9)[i].beat, 1e-3), `${n} steps with swing`));
 }
+
 // The note of a step, for every number of steps in every signature. By name: seven in 3/4 were once dotted eighths
 for (const top of Array.from({ length: 32 }, (_, i) => i + 1))
   for (const low of [2, 4, 8, 16, 32, 12, 20, 28])

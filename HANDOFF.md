@@ -160,7 +160,7 @@ Since 1.91 the page is written in parts, in `src/`. The folders stand one above 
 - **Names are long because they cost nothing:** in the page that is sent those of the second script get two letters. To look for a fault in a browser, build the page as it is written: `node tools/build.cjs index.html full`.
 - `view` is all that is known of where things stand on the board; `board/place.js` says what is known of a lane.
 - `tools/guard.cjs` compares lines file by file, so it does not see across the move into `src` (1.91). That nothing changed in it was proved by the same random actions in both pages.
-- Everything in `test/`, `tools/`, `sw.js` and `app/old.js` is laid out by Prettier: `npx prettier --single-quote --print-width 150 --arrow-parens avoid --quote-props preserve --object-wrap collapse --trailing-comma es5` (`none` for `app/old.js`, which old browsers read).
+- Everything in `test/`, `tools/` and `app/old.js` is laid out by Prettier: `npx prettier --single-quote --print-width 150 --arrow-parens avoid --quote-props preserve --object-wrap collapse --trailing-comma es5` (`none` for `app/old.js`, which old browsers read).
 
 A shape is:
 
