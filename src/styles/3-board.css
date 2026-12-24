@@ -73,7 +73,7 @@
 .mute[aria-pressed=true] { color: var(--ink); background: var(--sunk); box-shadow: var(--shadow-well); }
 .mute .off, .mute[aria-pressed=true] .on { display: none; }
 .mute[aria-pressed=true] .off { display: inline; }
-.off .pick > b { color: var(--muted); text-decoration: line-through; }
+.off .pick { color: var(--muted); }
 .steps { position: absolute; bottom: 0; display: flex; }
 .step { position: relative; flex: none; touch-action: pan-y; }
 .step::after {

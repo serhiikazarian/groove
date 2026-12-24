@@ -34,6 +34,9 @@
   .sel .pick:is([data-snd=tick], [data-snd=ding]) { color: #121212; }
   .sel .pick[data-snd=hiss] { background: light-dark(#69635a, #d2ccbf); }
   .lane.sel .pick * { color: inherit; }
+  /* a muted one is hollow, like its shape on the board */
+  .lane.off .pick.pick { color: var(--muted); background: none; box-shadow: inset 0 0 0 1px var(--halo); }
+  .lane.sel.off .pick { color: var(--ink); box-shadow: inset 0 0 0 2px var(--c); }
   /* What a press would choose shows its colour round the name. */
   @media (hover: hover) {
     .lane:not(.sel):hover { cursor: pointer; }
