@@ -3,7 +3,8 @@
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium',
   chrome = engine === 'chromium',
-  CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
+  CHROME_ONLY = ['files', 'touch', 'offline', 'old'],
+  NEEDS_SOUND = ['first', 'time', 'sleep', 'mirror', 'onward']; // GitHub's computers have no sound card. The other two engines play into nothing there, but in Firefox the clock of the sound then stands still
 const browser = require('playwright')[engine],
   assert = require('assert'),
   fs = require('fs'),
@@ -309,7 +310,8 @@ const parts = {
     }
     // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not
     await wait(150);
-    assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
+    if (engine !== 'firefox')
+      assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
     await p.mouse.click(...(await at(1, 1)));
     assert.equal(await hits(1), '221');
     await p.keyboard.press('Control+z');
@@ -517,10 +519,10 @@ const parts = {
       assert.equal(await sign(), 'metre ' + metre);
     }
   },
-  /** Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between. */
+  /** Mirror turns round what is seen, also when drift has moved it. The clock is stopped, so that nothing moves in between: right after a loop has begun, and the picture comes to rest a quarter of a second further on, which is the middle of this one. At its border the test would go by chance. */
   async mirror({ p, wait }) {
     await p.evaluate(() =>
-      localStorage.setItem('kolo.now', '{"bpm":240,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')
+      localStorage.setItem('kolo.now', '{"bpm":100,"shapes":[{"snd":"tick","hits":"20013010","by":"turn","beats":1,"walk":1,"every":1}]}')
     );
     await p.reload();
     await p.waitForSelector(DRAWN);
@@ -1361,7 +1363,7 @@ const parts = {
     known = Object.keys(parts),
     unknown = only.filter(n => !known.includes(n));
   assert(!unknown.length, `no such part: ${unknown}. There are ${known.join(', ')}`);
-  const usual = known.filter(n => n !== 'laws' && (chrome || !CHROME_ONLY.includes(n))),
+  const usual = known.filter(n => n !== 'laws' && (chrome || !CHROME_ONLY.includes(n)) && !(engine === 'firefox' && NEEDS_SOUND.includes(n))),
     chosen = only.length ? only : share ? usual.filter((_, i) => i % shares === share - 1) : usual;
   const take = () => (free.length ? free.shift() : new Promise(ok => queue.push(ok))),
     give = b => (queue.length ? queue.shift()(b) : free.push(b));

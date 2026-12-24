@@ -12,7 +12,7 @@ No feature is half-built. The page is <https://serhiikazarian.github.io/groove/>
 | `tools/build.cjs` | Puts them together into one page, `index.html`, which git does not keep, and stops if the parts reach into each other where they should not |
 | `sw.js`, `app/` | A copy for when there is no network; icons and names for the home screen; `link.png`, the picture of a link in messengers; `old.js`, only for browsers from before the spring of 2024 |
 | `test/core.test.cjs` | Timing maths, presets, links, WAV, weight of the page. Needs only Node |
-| `test/browser.test.cjs` | Uses the page like a person. Needs Playwright with Chromium; `ENGINE=webkit` or `firefox` tries another engine, and GitHub tries all three |
+| `test/browser.test.cjs` | Uses the page like a person. Needs Playwright with Chromium; `ENGINE=webkit` or `firefox` tries another engine, and GitHub tries all three. In Firefox the parts that need a running sound (`NEEDS_SOUND`) are left out, for GitHub's computers have no sound card |
 | `test/theory.cjs` | The laws of music that the page must keep, written apart from it, with their sources. What theory leaves open is marked `OURS` |
 | `test/theory.test.cjs` | Holds the arithmetic, the ready patterns, the dice, links and MIDI files to these laws. Needs only Node |
 | `test/walk.cjs` | Random walks through the page for `browser.test.cjs laws`: after every action what is seen and heard is held to the same laws |
