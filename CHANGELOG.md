@@ -5,6 +5,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 ## 1.95
 
 - **Play answers at once.** The mouse starts and stops the track as the button goes down; up to now the page waited until it came up again, some 0.08 s. The first beat stands 0.03 s ahead instead of 0.05, on a slow computer still 0.05, and a mouse coming near Play wakes the sound beforehand where the browser allows it. From the press to the first movement it takes about 0.07 s here, up to now 0.18. What the loudspeaker needs by itself, more over Bluetooth, comes on top as before
+- **The thud stands a little higher and spares small speakers.** It falls to 82 Hz instead of 54, which a laptop can hardly play, and sounds as loud as before
 - **The knock is heard beside the thud,** which makes room for it for a moment. The tick and the ding are a little quieter
 - **Loud beats are no longer cut off,** not even with six of the loudest shapes at once, live and in the WAV file
 - **A typed number counts without Enter.** A metre, tempo or number of steps stays when one presses elsewhere or leaves with Tab. Escape drops it
