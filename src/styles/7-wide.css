@@ -28,12 +28,12 @@
     content: ''; width: 6px; height: 6px; margin: -3px 1px 0; border: solid; border-width: 0 2px 2px 0; rotate: 45deg;
     transition: rotate .2s, translate .2s;
   }
+  /* only the angle tells that they are open: a sunk edge looked like a fault beside the raised one (the owner's wish) */
   .pick[aria-expanded=true]::after { rotate: -135deg; translate: 0 3px; }
   .sel .pick { background: var(--c); color: light-dark(#fff, #121212); }
   .sel .pick:is([data-snd=tick], [data-snd=ding]) { color: #121212; }
   .sel .pick[data-snd=hiss] { background: light-dark(#69635a, #d2ccbf); }
   .lane.sel .pick * { color: inherit; }
-  .pick:is([aria-expanded=true], :active) { box-shadow: var(--shadow-well); }
   /* What a press would choose shows its colour round the name. */
   @media (hover: hover) {
     .lane:not(.sel):hover { cursor: pointer; }
