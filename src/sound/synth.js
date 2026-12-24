@@ -1,0 +1,38 @@
+/* Six short sounds, computed rather than sampled. */
+
+/** How loud each is beside the others. */
+export const GAIN = { thud: .95, knock: .7, tick: .42, clack: .5, ding: .34, hiss: .34 };
+/** How loud a hit is by its level: 1 hit, 2 accent, 3 soft. 4 is only in the count-in: beats 2 and 4 of 12/8. */
+export const FORCE = { 1: .62, 2: 1, 3: .26, 4: .42 };
+/** An accent is a little higher too. */
+export const ACCENT_RATE = 1.09;
+
+const sin = (f, t) => Math.sin(2 * Math.PI * f * t), fall = (t, d) => Math.exp(-t / d);
+export function synth(name, rate) {
+  let seed = 7, last = 0;
+  const noise = () => ((seed = seed * 16807 % 2147483647) / 1073741824) - 1;
+  const high = () => {
+    const n = noise(), v = n - last;
+    last = n;
+    return v;
+  };
+  // the loudest place is 1, and both ends are soft
+  const make = (sec, f) => {
+    const wave = new Float32Array(Math.ceil(sec * rate));
+    let peak = 0;
+    for (let i = 0; i < wave.length; i++) {
+      const t = i / rate;
+      wave[i] = f(t) * Math.min(1, t / .0006) * Math.min(1, (sec - t) / .004);
+      peak = Math.max(peak, Math.abs(wave[i]));
+    }
+    return wave.map(v => v / peak);
+  };
+  switch (name) {
+    case 'thud': return make(.42, t => Math.sin(2 * Math.PI * (54 * t + 110 * .028 * (1 - fall(t, .028)))) * fall(t, .1) + .12 * high() * fall(t, .003));
+    case 'knock': return make(.2, t => sin(392, t) * fall(t, .034) + .55 * sin(618, t) * fall(t, .02) + .3 * noise() * fall(t, .004));
+    case 'tick': return make(.09, t => sin(2350, t) * fall(t, .009) + .35 * sin(4100, t) * fall(t, .005) + .3 * high() * fall(t, .003));
+    case 'clack': return make(.16, t => sin(1040, t) * fall(t, .024) + .6 * sin(1675, t) * fall(t, .013));
+    case 'ding': return make(1.3, t => sin(1318.5, t) * fall(t, .26) + .35 * sin(1318.5 * 2.756, t) * fall(t, .09) + .15 * sin(1318.5 * 5.404, t) * fall(t, .03));
+    default: return make(.16, t => high() * Math.min(1, t / .006) * fall(t, .032));
+  }
+}
