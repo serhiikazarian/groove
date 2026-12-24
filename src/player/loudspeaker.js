@@ -1,6 +1,7 @@
 /* The sound card: six sounds that are made once, and hits that are booked on its clock. */
 import { SOUNDS } from '../music/shape.js';
 import { pause } from '../page/dom.js';
+import { store } from '../page/storage.js';
 import { ACCENT_RATE, FORCE, GAIN, synth } from '../sound/synth.js';
 
 /** The clock and the sounds of the browser. It is there after `prepare`, or at the latest at the first press of Play. */
@@ -10,9 +11,26 @@ const voices = {};
 /** The hits that are booked and may still sound. */
 const booked = new Set();
 
+/* The browser keeps a small reserve of sound, so that Play is heard at once. On a busy computer that runs dry between two bites, and every hit comes out torn, a loud rattle. Where the browser tells of it (Chrome and Edge from 146) and it has happened, the sound is made anew after Stop with a larger reserve. Only that computer pays for it, with a slightly later Play, and it remembers the size. */
+const RESERVES = ['interactive', 'playback', .05], TORN = 10;      // the last in seconds; so many tears while it plays are too many
+let reserve = store.get('reserve', 0), tornBefore = 0, renewing;
+const tears = () => ctx.playbackStats?.underrunEvents || 0;
+export const countTears = () => { tornBefore = tears(); };
+/** After Stop, once the last hit has died away. A new press of Play comes first. */
+export function mendSoon() {
+  renewing = setTimeout(() => {
+    if (tears() - tornBefore < TORN || !RESERVES[reserve + 1]) return;
+    store.set('reserve', ++reserve);
+    ctx.close();
+    ctx = early.ctx = null;
+    openSound();
+    rouse();
+  }, 1500);
+}
+
 function openSound() {
   if (ctx) return;
-  ctx = early.make();
+  ctx = early.make(RESERVES[reserve]);
   out = ctx.createDynamicsCompressor();
   out.threshold.value = -8;
   out.ratio.value = 12;
@@ -71,6 +89,7 @@ async function clockGoes() {
 }
 /** The sound is awake and all voices are there, if the browser lets it. */
 export async function soundReady() {
+  clearTimeout(renewing);
   openSound();
   const awake = rouse();
   while (makeVoice());

@@ -348,6 +348,62 @@ const parts = {
       'steps, of the shape they were typed for'
     );
   },
+  /** Where the sound tears while it plays, it is made anew after Stop with a larger reserve, once and then once more, and the browser remembers it. A few tears, or those outside of playing, change nothing. The picture starts with the new sound as with the old. */
+  async torn({ b, url, errors }) {
+    const { c, p } = await freshPage(b, errors);
+    await p.addInitScript(() => {
+      window.__torn = 0;
+      window.__made = [];
+      const wait = setTimeout;
+      window.setTimeout = (f, ms, ...a) => wait(f, ms === 1500 ? 150 : ms, ...a); // the last hit need not die away here
+      window.AudioContext = class extends AudioContext {
+        constructor(o) {
+          super(o);
+          __made.push(o.latencyHint);
+        }
+        get playbackStats() {
+          return { underrunEvents: __torn };
+        }
+      };
+      clockByHand(() => performance.now() / 1000);
+      Object.defineProperty(BaseAudioContext.prototype, 'state', { get: () => 'running' });
+    });
+    const open = async () => {
+        await p.goto(url);
+        await p.waitForSelector(DRAWN);
+        await p.waitForFunction(() => kolo.context);
+      },
+      play = async tears => {
+        await p.click('#play');
+        await p.waitForTimeout(60);
+        await p.evaluate(n => (__torn += n), tears);
+        await p.click('#play');
+      },
+      made = () => p.evaluate(() => __made.join()),
+      after = async want => {
+        await p.waitForTimeout(400);
+        assert.equal(await made(), want);
+      };
+    await open();
+    await play(5);
+    await p.evaluate(() => (__torn += 50));
+    await play(5);
+    await after('interactive');
+    await play(50);
+    await play(0); // pressed again at once, it plays on with the old one
+    await after('interactive');
+    await play(50);
+    await after('interactive,playback');
+    await play(50);
+    await after('interactive,playback,0.05');
+    await play(50);
+    await after('interactive,playback,0.05');
+    await p.click('#play');
+    await p.waitForFunction(() => kolo.context.currentTime > 0 && document.getElementById('play').getAttribute('aria-label') === 'Stop');
+    await open();
+    assert.equal(await made(), '0.05', 'remembered');
+    await c.close();
+  },
   /** One press of Play is one press, however it is made: a mouse plays as it goes down, a finger as it is lifted, a key once however long it is held. The right button, and a finger that only scrolls, do nothing. */
   async press({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 700 }, hasTouch: true, locale: 'en-US' });

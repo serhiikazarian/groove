@@ -4,7 +4,7 @@ import { hitsBetween } from '../music/time.js';
 import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/main-metre.js';
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
-import { book, cancel, ctx, letRing, slowest, soundReady } from './loudspeaker.js';
+import { book, cancel, countTears, ctx, letRing, mendSoon, slowest, soundReady } from './loudspeaker.js';
 import { anchors, audible, audibleOnward, beatAt, resetPictureClock, timeOf, untilFirst } from './clock.js';
 import { goalBpm, pace } from './pace.js';
 
@@ -124,6 +124,7 @@ export function begin() {
   head = origin = -counted * barsIn(ruler())[0];
   const begins = ctx.currentTime + lead();
   resetPictureClock(begins);
+  countTears();
   anchors.splice(0, anchors.length, { time: begins, beat: head, bpm: pattern.bpm });
   climbOn(pattern.bpm);
   playing = true;
@@ -138,6 +139,7 @@ export function halt() {
   playing = false;
   stopTicker();
   seen = [];
+  mendSoon();
 }
 
 let tickerUrl;
