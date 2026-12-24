@@ -1352,11 +1352,12 @@ function drawFloor(turns, now) {
   R.globalAlpha = 1;
 }
 /** The repeat sign of written music, at the end of a floor shorter than the longest. */
-function drawRepeat(row, smile) {
-  const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = Math.min(1, lane.wide / lane.n / 15), faint = .85 * strength(S.shapes[row]) * lane.again, bar = x - 1.5 * k, bend = 6 * k * smile;
-  G.fillStyle = G.strokeStyle = colors.ink; G.globalAlpha = faint; G.lineWidth = 3 * k; G.beginPath(); G.moveTo(bar - bend, y - 27); G.quadraticCurveTo(bar + bend, y - 13, bar - bend, y + 1); G.stroke();
+const signSize = lane => Math.min(1, lane.wide / lane.n / 15);
+function drawRepeat(row, smile, now) {
+  const lane = lanes[row], x = x0 + lane.wide, y = floorY(row), k = signSize(lane), foot = y + 2 + sag(row, lane.wide, now), faint = .85 * strength(S.shapes[row]) * lane.again, bar = x - 1.5 * k, bend = 6 * k * smile;
+  G.fillStyle = G.strokeStyle = colors.ink; G.globalAlpha = faint; G.lineWidth = 3 * k; G.beginPath(); G.moveTo(bar - bend, y - 27); G.quadraticCurveTo(bar + bend, y - 13, bar - bend, foot); G.stroke();
   for (const up of [9, 18]) { dot(G, x - 10.5 * k, y - up, 1.9 * k); G.fill(); }
-  G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, 28);
+  G.globalAlpha = faint * clamp(1 - 2 * smile, 0, 1); G.fillRect(x - 6.5 * k, y - 27, 1.4 * k, foot - y + 27 - (row === sel ? 4 : 0));
 }
 /** The count above a floor: a short stroke exactly on the beat and its number beside it, as on the scale of an old Braun. */
 function drawCounts({ scale, y, k }, row, now) {
@@ -1468,7 +1469,7 @@ function frame(now) {
   S.shapes.forEach((s, row) => {
     const p = spots[row], hush = s.mute || (playing && quiet(beat)), age = last[row] ? now - last[row].at : 1e9, fading = Math.exp(-age / 120), glow = fading > .03 ? fading : 0;
     if (p.j && !counting && !calm.matches && !hush) drawJump(row, p);
-    drawBars(row); drawGround(row, now); if (lanes[row].again > .01) drawRepeat(row, smile);
+    drawGround(row, now, smile); drawBars(row, now); if (lanes[row].again > .01) drawRepeat(row, smile, now);
     if (s.walk) drawDrift(row, beat, glow, hush); else if (glow) drawLanding(row, glow, hush);
     drawShape(row, p, now, age, hush, beat);
   });
@@ -1491,10 +1492,10 @@ function noteLandings(now) {
   }
   while (dents.length && now - dents[0].at > 600) dents.shift();
 }
-/** The line between two bars, as in written music: whole and over everything behind it, the arch that is lit too. It is as thick as that of the repeat sign and ends on the floor as well, so the step below stands free. */
-function drawBars(row) {
-  const { lines, k, wide, y } = lanes[row], top = TOP + row * laneH + (headH && y - 12), snap = v => flow ? v : Math.round(v * sharp) / sharp; G.fillStyle = colors.ink;
-  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) { G.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1); G.fillRect(snap(x0 + at * k - 1.5), top, 3, floorY(row) + 1 - top); }
+/** The line between two bars, as in written music: whole and over everything behind it, the arch that is lit too. It is as thick as that of the repeat sign and ends with the lower edge of the floor, also where that gives, so the step below stands free. */
+function drawBars(row, now) {
+  const { lines, k, wide, y } = lanes[row], top = TOP + row * laneH + (headH && y - 12), foot = floorY(row) + 2; G.fillStyle = colors.ink;
+  for (const { at, v } of fold('line' + row, lines.map(c => ({ id: near3(c.at), at: c.at })))) { G.globalAlpha = v * clamp((wide - at * k) / 6, 0, 1); const x = crisp(x0 + at * k - 1.5); G.fillRect(x, top, crisp(x0 + at * k + 1.5) - x, foot + sag(row, at * k, now) - top); }
   G.globalAlpha = 1;
 }
 /** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different. */
@@ -1504,20 +1505,26 @@ function drawJump(row, p) {
   for (const o of s.walk ? [0] : [0, end, -end]) if (a + o < end && b + o > 0) { arch(G, x0 + a + o, x0 + b + o, y, p.h + size * SIZE[s.snd] / 2); G.fill(); }
   G.restore();
 }
-/** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour. */
+/** On a whole pixel of the screen, unless it is moving. */
+const crisp = v => flow ? v : Math.round(v * sharp) / sharp;
+/** How far the floor gives at a place, under the hits that have just landed. */
+function sag(row, x, now) {
+  let v = 0; const end = lanes[row].wide; if (!calm.matches) for (const d of dents) if (d.row === row) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); }
+  return v;
+}
+/** The line of the floor. It gives a little under each landing. That of the chosen shape is a string in its colour, plucked as it is chosen; where the metre changes, only the chosen bar has the colour.
+    The string is thicker upwards only, so its lower edge is that of the floor, and it is held between the bar lines (or the repeat sign) and never runs under them. */
 let plucked = {};
-function drawGround(row, now) {
-  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, mine = calm.matches ? [] : dents.filter(d => d.row === row), path = new Path2D, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
-  G.strokeStyle = soft(G, colors.ink, lane, lane.again); G.lineWidth = 2; G.globalAlpha = strength(S.shapes[row]);
-  if (!mine.length && !swing) { path.moveTo(x0, y); path.lineTo(x0 + end, y); }
-  else for (let q = 0; q < end + 3; q += 3) {
-    const x = Math.min(q, end);
-    let v = y + swing * Math.sin(Math.PI * x / end);
-    for (const d of mine) for (const at of [d.x, d.x + end, d.x - end]) { const q = (x - at) / 34, t = now - d.at; if (Math.abs(q) < 3) v += d.amp * Math.exp(-q * q - t / 110) * Math.cos(t / 14); }
-    path.lineTo(x0 + x, v);
-  }
-  G.stroke(path); if (part < .01) return;
-  const [a, b] = lane.bar || [x0, x0 + end]; G.save(); G.beginPath(); G.rect(a, 0, (b - a) * part, 9999); G.clip(); G.strokeStyle = soft(G, colors[S.shapes[row].snd], lane, lane.again); G.lineWidth = 4; G.stroke(path); G.restore();
+function drawGround(row, now, smile) {
+  const lane = lanes[row], y = floorY(row) + 1, end = lane.wide, ms = calm.matches ? 1e9 : now - plucked.at, gone = Math.exp(-ms / 110), part = row === sel ? 1 - gone : row === plucked.was ? gone : 0, swing = row === sel && ms < 900 ? 7 * Math.exp(-ms / 190) * Math.sin(ms / 17) : 0;
+  const [from, to] = lane.bar || [x0, x0 + end], a = from < x0 + 1 ? x0 : crisp(from + 1.5), edge = x0 + end - 3 * signSize(lane) * lane.again * clamp(1 - 4 * smile, 0, 1), b = to > x0 + end - 1 ? edge : crisp(to - 1.5), stop = part < .01 ? a : part > .99 ? b : a + (b - a) * part;
+  const xs = [x0, x0 + end]; if (swing || dents.some(d => d.row === row)) { for (let q = 3; q < end; q += 3) xs.push(x0 + q); xs.push(a, b); xs.sort((p, q) => p - q); }
+  const line = (color, thick, up, clip) => {
+    G.save(); G.beginPath(); clip(); G.clip('evenodd'); G.strokeStyle = soft(G, color, lane, lane.again); G.lineWidth = thick; G.beginPath();
+    for (const x of xs) G.lineTo(x, y - up + sag(row, x - x0, now) + (x > a && x < b ? swing * Math.sin(Math.PI * (x - a) / (b - a)) : 0)); G.stroke(); G.restore();
+  };
+  G.globalAlpha = strength(S.shapes[row]); line(colors.ink, 2, 0, () => { G.rect(0, 0, edge, 9999); if (stop > a) G.rect(a, 0, stop - a, 9999); });
+  if (stop > a) line(colors[S.shapes[row].snd], 4, 1, () => G.rect(a, 0, stop - a, 9999));
 }
 /** The mark that has just sounded, in a shape without drift. */
 function drawLanding(row, glow, hush) {
