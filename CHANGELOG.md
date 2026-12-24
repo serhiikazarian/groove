@@ -2,6 +2,17 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.89
+
+- **The page opens whole, in one frame.** Until everything is there only the ground is seen, on a slow network too. In 1.88 the lower panel with Play could still come first, and a browser that kept 1.87 showed its lone Play once more before the new version took its place
+- **A new version takes the place of the old one without a flash:** the old picture stays until the new one is whole
+- **It opens a little sooner,** by about a sixth, for nothing is laid out before it can be seen. And it opens in any case: without its typeface, without storage, and even if its script fails
+- **Drift: the word itself moves.** When the pattern shifts, the letters of *drift* start to the left one after another and settle. The two angles beside it are gone
+- **Drift: the dots have the trail now,** not the flying shape. It streams behind a dot on its way and closes up as the dot arrives. A dot about to leave no longer lights up in the colour of the track
+- **Drift: the name no longer lies on the line between two tracks.** It stands higher, as a whole
+- The string of the chosen track stirs for two seconds instead of three
+- The leaf at 4/20 no longer freezes halfway: it stays eight seconds instead of eleven and a half
+
 ## 1.88
 
 - **A track pulled by its end keeps its own metre.** Its whole bars stay as they are, and only the last one gets longer or shorter: from 2/2 it goes to 3/2, two bars of 2/2, then 2/2 and 3/2. Up to now the thud could take the metre of any other track whose bars happened to fit: beside a 5/8 it went 2/2, 5/8, 2/2, 3/2, and the note and number of the tempo jumped with it
