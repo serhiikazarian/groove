@@ -60,6 +60,7 @@ export function cleanShape(s) {
     vol: int(s.vol ?? 80, 0, 100, 80),
     mute: !!s.mute,
     ...s.own && { own: true },
+    ...s.below && s.snd === 'thud' && { below: true },
     ...cleanFrom(s.from),
     ...bars ? { bars } : metre && { metre },
   };

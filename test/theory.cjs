@@ -183,7 +183,7 @@ function broken(seen) {
     chain = own.map((sign, i) => [sign, ...(shapes[i].bars || []).map(b => b.beats.toFixed(3))].join()),
     main = mainly(shapes, chain),
     up = own[main]; // 3/4 five times and 1/4 reads like 3/4 twice and 1/4, but is another metre
-  law(thud < 1, 'the thud is not on top');
+  law(thud < 1 || shapes[thud].below, 'the thud is not on top');
   law(first0 === thud, thud < 0 ? 'a shape leads without a thud' : 'the main metre does not stand beside the thud');
   if (thud >= 0) law(up === top.join('+') && !shapes[thud].own, `the main metre is ${top.join('+')}, the thud's ${up}`);
   // 2. The main metre is shown beside the shape that leads, every other one beside its own, all bars of it; one in the main metre shows it when the shape just above is in another one, or else one would read that one's for its own (OURS, the owner's choice), and when chosen. Without a thud every shape shows its own, and its own count

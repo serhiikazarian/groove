@@ -750,6 +750,24 @@ const bare = all => J(all).map(({ from, ...s }) => s); // where the metre of a p
   );
   eq(top(up), top(sh));
   A.equal(x.thudFirst(up), up);
+  // one that was added stays below, in a link too, and as another sound it is like any shape
+  const low = x.cleanGroove({ shapes: [sh[0], { ...sh[1], below: true }] });
+  eq(
+    x.thudFirst(low.shapes).map(o => o.snd),
+    ['knock', 'thud']
+  );
+  eq(x.opened(x.unpack(x.pack(low))).shapes, low.shapes);
+  eq(top(low.shapes), top([sh[1]]));
+  A(!s({ ...sh[1], below: true, snd: 'tick' }).below);
+  // and every way to write a row of a link reads back as it was
+  const two = o => [1, o.hits.length - 1].map((n, i) => ({ n, beats: [1, 3][i], metre: { groups: [[1, 3][i]], per: 1 } }));
+  for (const o of sh)
+    for (const more of [{}, { own: true }, { below: true }, { own: true, below: true }])
+      for (const isLong of [false, true]) {
+        const v = s({ ...o, ...more, ...(isLong && { bars: two(o), metre: 0 }) }),
+          [back] = x.unpack(x.pack({ bpm: 90, shapes: [v, s({ hits: '21' })] })).shapes;
+        eq([back.hits, back.below, back.metre, back.bars], [v.hits, v.below, v.metre, v.bars]);
+      }
 }
 // a pattern opens as it will open the next time, though its metre has only now been worked out: 8/8 in twos are 4/4 at once
 {

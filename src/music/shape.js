@@ -9,7 +9,8 @@
      vol, mute,
      metre: { groups, per, note },     if it was chosen by hand
      bars: [{ n, beats, metre }],      only if the metre changes from bar to bar, and then in place of `metre`
-     own: true }          if it is not in the main metre */
+     own: true,           if it is not in the main metre
+     below: true }        a thud that was added on the board and so stays at the bottom, see `thudFirst` */
 import { total, whole } from './numbers.js';
 
 export const SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];

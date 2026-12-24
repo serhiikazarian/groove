@@ -18,10 +18,11 @@ import { seeChosen } from '../board/lanes.js';
 
 /* ---------- Shapes ---------- */
 const freeSound = () => SOUNDS.find(name => !pattern.shapes.some(s => s.snd === name)) || 'tick';
+/** What is added always comes at the bottom, a thud too (the owner's wish). */
 function addShape(s) {
   if (pattern.shapes.length >= MAX_SHAPES) return toast(words.full);
   metred(once('add'), () => {
-    pattern.shapes.push(settle([...pattern.shapes, s]).at(-1));
+    pattern.shapes.push({ ...settle([...pattern.shapes, s]).at(-1), below: true });
     choose(pattern.shapes.length - 1);
   });
   hop(chosen, view.moving ? 160 : 0);

@@ -12,7 +12,7 @@ export function blank(shapes, s) {
     const m = metreOf(shapes, p), counts = m.top * m.bars, perCount = inEighths && m.bottom < 8 ? 8 / m.bottom : 1;
     return { ...p, nudge: {}, hits: '0'.repeat(m.top && counts <= MAX_STEPS ? counts * perCount : p.hits.length), metre: m.top && bareMetre(m) };
   });
-  return cleanShape({ ...join(s, row(true)) || join(s, row(false)), swing: 0, walk: 0, every: 1, vol: 80, mute: false, own: false });
+  return cleanShape({ ...join(s, row(true)) || join(s, row(false)), swing: 0, walk: 0, every: 1, vol: 80, mute: false, own: false, below: false });
 }
 
 const FIRST = 0, STRONG = 1, ALL = 2, WEAK = 3, BETWEEN = 4, EVERY_STEP = 5;

@@ -290,15 +290,15 @@ const parts = {
       );
       assert(!bad, `${id} ${was}: ${bad}`);
     };
-    // the first free sound is the thud, so what is copied or added goes on top
+    // the first free sound is the thud, and what is copied or added goes to the bottom, that too
     await go('bRemove', 0, [1, 2, 3]);
     await go('bUndo', null, [-1, 0, 1, 2]);
     await go('bRemove', 1, [0, 2, 3]);
     await go('bUndo', null, [0, -1, 1, 2]);
-    await go('bCopy', 2, [-1, 0, 1, 2, 3]);
-    await go('bUndo', null, [1, 2, 3, 4]);
+    await go('bCopy', 2, [0, 1, 2, 3, -1]);
+    await go('bUndo', null, [0, 1, 2, 3]);
     await go('bRemove', 3, [0, 1, 2]);
-    await go('bAdd', null, [-1, 0, 1, 2]);
+    await go('bAdd', null, [0, 1, 2, -1]);
   },
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
   async edit({ p, state, hits, use, at, wait, choose }) {
@@ -621,8 +621,25 @@ const parts = {
     assert.equal(await rows(), '*thud,ding,knock');
     await p.click('#bUndo');
     await p.click('#bAdd');
-    assert.equal(await rows(), '*thud,ding,knock,tick');
+    assert.equal(await rows(), 'ding,knock,tick,*thud');
     assert.equal((await state()).bpm, 112);
+    // what is added stays at the bottom, a thud too, and leads from there: after Undo and Redo, saved, and when the page is opened again
+    const leads = () => p.$$eval('.lane', all => all.findIndex(e => e.querySelector('.main')));
+    assert.equal(await leads(), 3);
+    await p.click('#bUndo');
+    await p.click('#bRedo');
+    assert.equal(await rows(), 'ding,knock,tick,*thud');
+    await p.reload();
+    await p.waitForSelector(DRAWN);
+    assert.equal(await rows(), '*ding,knock,tick,thud');
+    assert.equal(await leads(), 3);
+    await p.click('#bOpen');
+    await p.fill('#saveName', 'low');
+    await p.click('#saveForm button');
+    await p.click(preset('Triplet'));
+    await p.click('#bOpen');
+    await p.click('#mine .card button');
+    assert.equal(await rows(), '*ding,knock,tick,thud');
   },
   /** A press outside an open window closes it and does nothing else, by mouse and by finger. */
   async outside({ b, url, errors }) {

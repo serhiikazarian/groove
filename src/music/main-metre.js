@@ -8,12 +8,12 @@ import { cleanShape } from './clean-shape.js';
 export const leadOf = shapes => shapes.findIndex(s => s.snd === 'thud');
 /** From the lowest sound to the highest, by the frequencies in synth.js. */
 const DEEP = ['thud', 'knock', 'clack', 'ding', 'tick', 'hiss'];
-/** The rows of the shapes in the main metre: the thud's. Without a thud all shapes are equal, whatever their order. What is counted then is in HANDOFF.md, "Without a thud". */
+/** The rows of the shapes in the main metre, first the one that leads: the thud's. Without a thud all shapes are equal, whatever their order. What is counted then is in HANDOFF.md, "Without a thud". */
 export function mainOf(shapes) {
   const lead = leadOf(shapes), rows = [...shapes.keys()];
   if (lead >= 0) {
     const sign = signsOf(shapes[lead], shapes);
-    return rows.filter(i => i === lead || !shapes[i].own && signsOf(shapes[i], shapes) === sign);
+    return [lead, ...rows.filter(i => i !== lead && !shapes[i].own && signsOf(shapes[i], shapes) === sign)];
   }
   const depth = i => DEEP.indexOf(shapes[i].snd), bySign = {};
   for (const i of rows.sort((a, b) => depth(a) - depth(b))) (bySign[signsOf(shapes[i], shapes)] ??= []).push(i);
@@ -46,10 +46,10 @@ export function tied(shapes) {
   if (shapes.every((s, i) => !s.own === (signs[i] === main))) return shapes;
   return shapes.map((s, i) => cleanShape({ ...s, own: signs[i] !== main }));
 }
-/** The lowest sound stands on top, as the owner wants: if there is a thud and none is on top, the first one goes there. */
+/** The lowest sound stands on top, as the owner wants: if there is a thud and none is on top, the first one goes there. But one that was added on the board stays where it was put, at the bottom (`below`), and leads from there. */
 export function thudFirst(shapes) {
   const lead = leadOf(shapes);
-  return lead < 1 ? shapes : tied([shapes[lead], ...shapes.filter((_, i) => i !== lead)]);
+  return lead < 1 || shapes[lead].below ? shapes : tied([shapes[lead], ...shapes.filter((_, i) => i !== lead)]);
 }
 
 /** The number of the loop, T beats long, that a beat falls in. A beat a rounding error short of a new loop belongs to the new one. */
