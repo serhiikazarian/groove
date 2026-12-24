@@ -51,8 +51,9 @@ Each line is a rule that stands. *Owner* marks what the owner asked for or chose
 **Sound**
 
 - **A step tapped while nothing plays is heard,** as loud as it will be. One made empty and a muted shape are silent, and so are dragging and sliding.
-- **WAV sounds as it does live:** only the peaks are turned down (`wavFile`), as the browser's compressor does. Lowering the whole file made it up to 7 dB quieter. A worker does the sums (`computeWav`). In MIDI a note ends before the next one of the same sound, from whichever shape.
+- **WAV sounds as it does live:** the same balance, and only the peaks are turned down (`wavFile`), as `mixer` does live. Lowering the whole file made it up to 7 dB quieter. A worker does the sums (`computeWav`). In MIDI a note ends before the next one of the same sound, from whichever shape.
 - **Swing never moves a count.** It makes the second of two steps late only where steps cut a count in two, four or eight (`swings`); elsewhere the reason stands in place of the slider. Straight is 50%. Empty steps stand late too (`stepTime`). A single hit moved by hand leaves its dot.
+- **The knock is heard beside the thud** (owner: *the knock is muffled*). It turns the thud down for a moment (`YIELD`) and is not touched itself (`mixer`). The thud goes in upside down, or the first swings of both add up. Together they went 1.4 times over what a loudspeaker takes, and the browser cut that off, most of it from the knock.
 - **The thud and the clack stay as they are:** the owner compared three struck ones each and preferred them.
 
 **The picture**

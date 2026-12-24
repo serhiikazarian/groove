@@ -2,10 +2,11 @@
 import { SOUNDS } from '../music/shape.js';
 import { pause } from '../page/dom.js';
 import { ACCENT_RATE, FORCE, GAIN, synth } from '../sound/synth.js';
+import { mixer } from './mixer.js';
 
 /** The clock and the sounds of the browser. It is there after `prepare`, or at the latest at the first press of Play. */
 export let ctx;
-let out;
+let into;
 const voices = {};
 /** The hits that are booked and may still sound. */
 const booked = new Set();
@@ -13,12 +14,7 @@ const booked = new Set();
 function openSound() {
   if (ctx) return;
   ctx = early.make();
-  out = ctx.createDynamicsCompressor();
-  out.threshold.value = -8;
-  out.ratio.value = 12;
-  out.attack.value = .002;
-  out.release.value = .08;
-  out.connect(ctx.destination);
+  into = mixer(ctx);
 }
 /** Computes the next sound that is not there yet. */
 function makeVoice() {
@@ -80,7 +76,7 @@ export function book(name, level, vol, time, beat) {
   hit.buffer = voices[name];
   hit.playbackRate.value = level === 2 ? ACCENT_RATE : 1;
   loud.gain.value = GAIN[name] * FORCE[level] * vol / 80;
-  hit.connect(loud).connect(out);
+  hit.connect(loud).connect(into(name));
   hit.start(time);
   soundsUntil = Math.max(soundsUntil, time);
   hit.beat = beat;

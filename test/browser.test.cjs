@@ -290,6 +290,42 @@ const parts = {
     }
     await c.close();
   },
+  /** A knock beside a thud is as loud as by itself, and the two together are not cut off, in the mix of each browser too. */
+  async balance({ b, url, errors }) {
+    const { c, p } = await freshPage(b, errors);
+    await p.goto(url);
+    const { peak, beside } = await p.evaluate(async code => {
+      const mixer = (0, eval)(`(() => { ${code}; return mixer; })()`),
+        rate = 44100;
+      const played = async (...names) => {
+        const card = new OfflineAudioContext(1, rate, rate),
+          into = mixer(card);
+        for (const name of names) {
+          const hit = card.createBufferSource(),
+            wave = synth(name, rate).map(v => v * GAIN[name]);
+          hit.buffer = card.createBuffer(1, wave.length, rate);
+          hit.buffer.copyToChannel(wave, 0);
+          hit.connect(into(name));
+          hit.start(0.5);
+        }
+        return (await card.startRendering()).getChannelData(0);
+      };
+      const ofKnock = wave => {
+        let x = 0,
+          y = 0;
+        for (let i = 0; i < 0.06 * rate; i++) {
+          x += wave[rate / 2 + i] * Math.cos((2 * Math.PI * 392 * i) / rate);
+          y += wave[rate / 2 + i] * Math.sin((2 * Math.PI * 392 * i) / rate);
+        }
+        return Math.hypot(x, y);
+      };
+      const both = await played('thud', 'knock');
+      return { peak: Math.max(...both.map(Math.abs)), beside: ofKnock(both) / ofKnock(await played('knock')) };
+    }, fs.readFileSync(path.join(__dirname, '../src/player/mixer.js'), 'utf8').replace(/^import.*\n|^export /gm, ''));
+    assert(peak > 0.7 && peak < 1, 'the peak is ' + peak);
+    assert(beside > 0.9 && beside < 1.15, 'the knock beside a thud is ' + beside + ' of itself');
+    await c.close();
+  },
   /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */
   async tracks({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 800 } });

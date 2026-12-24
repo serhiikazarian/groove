@@ -784,9 +784,9 @@ const bare = all => J(all).map(({ from, ...s }) => s); // where the metre of a p
 }
 // what cannot be heard is not in the MIDI file either
 eq([...x.midiFile([s({ hits: '21' }), s({ hits: '11', vol: 0 })], 100, 4)], [...x.midiFile([s({ hits: '21' })], 100, 4)]);
-// the page stays light: at most 94,500 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, the even movement of 1.92 over 93,000, and long functions cut into short ones after 1.93 over 94,000)
+// the page stays light: at most 95,000 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, the even movement of 1.92 over 93,000, and long functions cut into short ones after 1.93 over 94,000, and the room for the knock beside the thud over 94,500)
 const sent = require('zlib').gzipSync(page).length;
-A(sent < 94500, 'the page has grown to ' + sent + ' bytes as sent');
+A(sent < 95000, 'the page has grown to ' + sent + ' bytes as sent');
 // the version in the menu is the one being released
 const read = f => fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 A.equal(
