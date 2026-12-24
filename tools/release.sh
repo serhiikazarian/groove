@@ -12,4 +12,5 @@ cat >> "$notes" <<'END'
 
 It is one file. Download `index.html` and it works offline, in any browser since the spring of 2024. Not yet tried on real phones.
 END
+node tools/build.cjs index.html full      # with its comments, for whoever wants to read it
 gh release create "v$version" index.html --target "$GITHUB_SHA" --title "Kolorytm $version" --notes-file "$notes" --latest

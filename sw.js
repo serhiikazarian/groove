@@ -1,5 +1,5 @@
 /* Keeps a copy of the page. With one, the page opens from it at once, with a network, a slow one or none, and the newest version is fetched behind it for the next time.
-   A page that asks is told which version has come (`newer` in index.html). index.html works without this file. */
+   A page that asks is told which version has come (src/controls/version.js). The page works without this file. */
 const FILES = ['./', 'app/en.webmanifest', 'app/uk.webmanifest', 'app/icon-192.png', 'app/icon-512.png', 'app/mask-512.png', 'app/touch.png', 'app/old.js'];
 const at = path => new URL(path, registration.scope).href, open = () => caches.open('kolorytm');
 /** Always asks the site, which answers in a word if nothing has changed. What came whole takes the place of the copy. */

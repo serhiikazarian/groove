@@ -5,8 +5,8 @@ const git=(...a)=>execFileSync('git',a,{encoding:'utf8',maxBuffer:1<<28,stdio:['
 const quiet=(...a)=>{try{return git(...a)}catch{return null}};
 
 const LOOK_BACK=8;      // releases whose changes must still be there
-const PAGE=['index.html','sw.js','app','font'];
-const CODE=['index.html','sw.js','app/old.js','test','tools','.github'];
+const PAGE=['src','index.html','sw.js','app','font'];      // index.html was the source of the page up to 1.90. Now it is made from src and not kept
+const CODE=['src','index.html','sw.js','app/old.js','test','tools','.github'];
 
 const ship=process.argv[2]==='ship',onMain=ship||process.env.GITHUB_REF==='refs/heads/main';
 if(ship)git('fetch','--quiet','--tags',...(git('rev-parse','--is-shallow-repository')==='true'?['--unshallow']:[]),'origin','+refs/heads/main:refs/remotes/origin/main');      // a cloud session has only the last commits at first
@@ -39,6 +39,9 @@ for(const [ref,what] of [[main,'main'],[newest,'the newest release']])
 // 2. The number is free and higher than the one that is live
 if(!samePage('HEAD',newest)&&compare(version,newest.slice(1))<=0)
   faults.push(`${version} ${released.includes('v'+version)?'is taken':'is too low'}: ${newest.slice(1)} is live and the page differs from it. Take a higher number in CHANGELOG.md and in the menu`);
+
+// An older branch still has the page in one file. Merged so, its changes would be in a file that nobody reads
+if(quiet('cat-file','-e','HEAD:index.html')!==null)faults.push('index.html is back. The page is made from src since 1.91: bring the changes there and delete it');
 
 // 3. Nothing that a recent release brought has gone back to what it was before. Only looked at when nothing is missing, or all of it would count as undone
 if(!faults.length){

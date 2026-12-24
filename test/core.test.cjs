@@ -1,6 +1,6 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
-const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const page=require('../tools/build.cjs').build(),src=page.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(' ');
 // chance is the same every time, or a release could fail by it and nobody could repeat the fault. SEED=7 tries another
 let seed=+process.env.SEED||1;Math.random=()=>(seed=seed*48271%2147483647)/2147483647;
@@ -137,9 +137,7 @@ for(const n of [5,7,10,11,13,14,17,19,20]){const [,top,low]=seen(by(four,n)).mat
 {const sh=x.settle([['knock','211',3],['thud','21111',5],['tick','2111111',7],['thud','2111',4]].map(([a,h,b])=>s(x.turn(a,h,b)))),up=x.thudFirst(sh),top=o=>x.signsOf(o[x.mainOf(o)[0]],o);
 eq(up.map(o=>[o.snd,o.beats,!!o.own]),[['thud',5,false],['knock',3,true],['tick',7,true],['thud',4,true]]);eq(top(up),top(sh));A.equal(x.thudFirst(up),up)}
 // the page stays light: at most 91,500 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, and the tuplets of dotted beats in 1.89 over 91,000)
-const sent=require('zlib').gzipSync(require('../tools/slim.cjs').slim(fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8'))).length;A(sent<91500,'index.html has grown to '+sent+' bytes as sent');
+const sent=require('zlib').gzipSync(page).length;A(sent<91500,'the page has grown to '+sent+' bytes as sent');
 // the version in the menu is the one being released
-const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(read('index.html').match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
-// the second script sees the names of the first, so one used again there would quietly take its place: `spread` did so once, and Even out wiped the hits
-{const [a,b]=['core">','>\n(() =>'].map(m=>[...read('index.html').split('<script').find(t=>t.includes(m)).matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)].map(m=>m[1]));A(a.length>90&&b.length>90);eq(b.filter(n=>a.includes(n)),[],'names used twice')}
+const read=f=>fs.readFileSync(require('path').join(__dirname,'..',f),'utf8');A.equal(page.match(/id="version">.*?([\d.]+)<\/p>/)?.[1],read('CHANGELOG.md').match(/^## (.+)$/m)[1],'the version in the menu is not the one at the top of CHANGELOG.md');
 console.log('ok');

@@ -1,4 +1,4 @@
-// The laws of music that Kolorytm must keep, written apart from the page: nothing here is taken from index.html, or a mistake there would be its own judge.
+// The laws of music that Kolorytm must keep, written apart from the page: nothing here is taken from the page, or a mistake there would be its own judge.
 // `theory.test.cjs` holds the arithmetic to them, the part `laws` of `browser.test.cjs` holds what is seen and heard. Either stops a release.
 // Sources: signatures, beats and dotted beats, https://viva.pressbooks.pub/openmusictheory/chapter/compound-meters-and-time-signatures/ ; unequal beats, https://openbooks.library.baylor.edu/rhythm/chapter/22/ ;
 // tuplets, https://viva.pressbooks.pub/openmusictheory/chapter/other-rhythmic-essentials/ , and in which note they are written, https://openbooks.library.baylor.edu/rhythm/chapter/21/ ; swing, https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/ , of sixteenths too, https://en.wikipedia.org/wiki/Swing_(jazz_performance_style)

@@ -96,26 +96,54 @@ function check(parts) {
   if (faults.length) throw Error([...new Set(faults)].join('\n'));
 }
 
-/** The two scripts, as { core, app }. */
+/** The two scripts, and the `names` that the files of the second one have. */
 function scripts() {
   const inFolders = FOLDERS.slice(0, CORE).flatMap(f => fs.readdirSync(path.join(SRC, f)).sort().map(n => path.join(f, n)));
   const core = inOrder(inFolders), n = core.size, all = inOrder(['main.js'], core), parts = [...all.values()];
   for (const folder of FOLDERS.slice(CORE, -1)) for (const name of fs.readdirSync(path.join(SRC, folder))) if (name.endsWith('.js') && !all.has(path.join(folder, name))) throw Error(`${folder}/${name} is in no part of the page`);
   check(parts);
   const text = some => some.map(p => `/* ${p.file} */\n${p.code.trim()}\n`).join('\n');
-  return { core: text(parts.slice(0, n)), app: text(parts.slice(n)) };
+  return { core: text(parts.slice(0, n)), app: text(parts.slice(n)), names: parts.slice(n).flatMap(p => p.own) };
 }
 const styles = () => fs.readdirSync(path.join(SRC, 'styles')).sort().map(f => read('styles/' + f)).join('\n');
 
-/** The page. `full` leaves comments and indents in. */
+/** The names of the files in the page get two letters each, so clear names cost nothing where the page is loaded. A name keeps its letters if somewhere it is also that of a property, `{ view }`, or stands in a text in backticks. Names inside functions stay, and so do those of the core, by which the tests and the worker know it. */
+function shortNames(app, own, core) {
+  const pieces = [...piecesOf(app)], open = [], fixed = new Set(), keys = new Set(), wordsIn = text => text.match(/[\w$]+/g) || [];
+  /** Whether brackets begin at a piece and a body follows them: `{ show() { … } }`. */
+  const isMethod = i => {
+    if (pieces[i]?.text !== '(') return false;
+    let depth = 0;
+    do depth += { '(': 1, ')': -1 }[pieces[i++].text] || 0; while (depth);
+    return pieces[i].text === '{';
+  };
+  pieces.forEach(({ text }, i) => {
+    const [before2, before, next] = [i - 2, i - 1, i + 1].map(j => pieces[j]?.text || ''), startsItem = open.at(-1) === '{' && /^[{,]$/.test(before);
+    if (/^[([{]$/.test(text)) open.push(text);
+    else if (/^[)\]}]$/.test(text)) open.pop();
+    else if (text[0] === '`') for (const word of wordsIn(text)) fixed.add(word);
+    else if (before === '.' && before2 !== '.' || startsItem && next === ':') keys.add(i);
+    else if (startsItem && (/^[,}=]$/.test(next) || isMethod(i + 1)) || /^[gs]et$/.test(before) && isMethod(i + 1)) fixed.add(text);
+  });
+  const taken = new Set([...wordsIn(app), ...wordsIn(core)]), short = new Map();
+  let n = 0;
+  for (const name of own) if (name.length > 3 && !fixed.has(name)) {
+    let to;
+    do to = String.fromCharCode(97 + n % 26) + Math.floor(n++ / 26).toString(36); while (taken.has(to));
+    short.set(name, to);
+  }
+  return pieces.map(({ text, gap, line }, i) => (line ? '\n' : gap ? ' ' : '') + (!keys.has(i) && short.get(text) || text)).join('');
+}
+
+/** The page. `full` leaves comments, indents and names as they are. */
 function build({ full = false } = {}) {
-  const script = full ? s => s : slimScript, { core, app } = scripts(), fill = {
+  const script = full ? s => s : slimScript, { core, app, names } = scripts(), fill = {
     styles: full ? styles() : slimStyles(styles()),
     typeface: read('typeface.css').trim(),
     early: script(read('early.js')).trim(),
     core: script(core).trim(),
     // a function, for in a mere block Safari up to 17.3 does not find these names (bugs.webkit.org/163209)
-    app: `(() => {\n${script(app).trim()}\n})();`,
+    app: `(() => {\n${script(full ? app : shortNames(app, names, core)).trim()}\n})();`,
   };
   for (const name of ['early', 'core', 'app']) new vm.Script(fill[name], { filename: name });      // a slip of the pen stops it here
   const html = read('page.html');

@@ -3,8 +3,8 @@
 // ENGINE=webkit (Safari) or ENGINE=firefox runs the parts that do not need Chromium's own tools.
 const engine = process.env.ENGINE || 'chromium', chrome = engine === 'chromium', CHROME_ONLY = ['files', 'touch', 'offline', 'old'];
 const browser = require('playwright')[engine], assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path'), { walks, practice } = require('./walk.cjs');
-const page = require('../tools/slim.cjs').slim(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'));      // as it is sent
-const named = [...page.matchAll(/^ *\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]), preset = name => { assert(named.includes(name), 'no pattern ' + name); return `#presets .card:nth-child(${named.indexOf(name) + 2}) button`; };      // the first card is "Surprise me"
+const page = require('../tools/build.cjs').build();      // as it is sent
+const named = [...fs.readFileSync(path.join(__dirname, '../src/music/ready.js'), 'utf8').matchAll(/^ *\{ uk: .*?\ben: '([^']+)'/gm)].map(m => m[1]), preset = name => { assert(named.includes(name), 'no pattern ' + name); return `#presets .card:nth-child(${named.indexOf(name) + 2}) button`; };      // the first card is "Surprise me"
 
 const live = page.match(/id="version">.*? ([\d.]+)</)[1], kept = { version: live, wait: Promise.resolve() };      // what the site under /kept/ has, and when it answers
 const DRAWN = 'html.ready .step';      // the steps come with the first picture, a moment after the page is ready: a press before that finds nothing
