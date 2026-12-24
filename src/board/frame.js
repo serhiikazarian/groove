@@ -12,7 +12,7 @@ import { flow } from '../picture/flow.js';
 import { dentAt, dentsLeft, dipsOf, drawBarLines, drawGround, drawRepeat, isPlucked, pluck, smoothOldDents } from '../picture/ground.js';
 import { drawDrift, drawLanding } from '../picture/landing.js';
 import { drawHalos, halosMove } from '../picture/marks.js';
-import { humming, wiggling } from '../picture/rest.js';
+import { humming, shiverOn, wiggling } from '../picture/rest.js';
 import { isStirring } from '../picture/stir.js';
 import { view, within } from '../picture/view.js';
 import { placeSteps } from './buttons.js';
@@ -39,6 +39,7 @@ export function frame(now) {
     if (isCountIn) drawCountIn(heard);
     rockSigns(heard, isCountIn);
   }
+  const isShivering = shiverOn(now);
   drawHalos(now);
   pluck(now);
   const smile = fillRing(beat), away = awayFromHome(now), isSilent = playing && quiet(beat);
@@ -46,7 +47,7 @@ export function frame(now) {
   front.globalAlpha = 1;
   endSettling(now);
   pictureDone();
-  if (playing || flow || settling || isStillMoving(now)) wake();
+  if (playing || isShivering || flow || settling || isStillMoving(now)) wake();
 }
 const isStillMoving = now => halosMove() || isAstir || hopsLeft() || dentsLeft() || isPlucked(now) || humming(now) || wiggling(now) || landed.some(h => h && now - h.at < 600);
 

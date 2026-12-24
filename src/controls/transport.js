@@ -7,6 +7,7 @@ import { ctx, soundReady, wakeSound } from '../player/loudspeaker.js';
 import { begin, halt, playing, pump, shownBeat } from '../player/player.js';
 import { settleFrom, whereIs } from '../picture/bouncing.js';
 import { wake } from '../picture/canvases.js';
+import { rest } from '../picture/rest.js';
 import { view } from '../picture/view.js';
 import { showTempo } from './tempo.js';
 
@@ -19,14 +20,21 @@ export function toggle() {
   playPressed();
   if (starting) {
     starting = starting === 'on' ? 'off' : 'on';
+    awaitSound(starting === 'on');
     paintPlay();
   } else if (playing) stopPlaying();
   else startPlaying();
 }
+function awaitSound(on) {
+  rest.awaited = on;
+  wake();
+}
 async function startPlaying() {
   starting = 'on';
   paintPlay();
+  awaitSound(true);
   try { await soundReady(); } catch {}
+  awaitSound(false);
   const isOff = starting === 'off';
   starting = '';
   if (isOff) return;

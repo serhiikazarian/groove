@@ -34,3 +34,5 @@ export function audibleOnward(now) {
   if (now) reached = time;
   return time;
 }
+/** How many seconds later than the picture the sound is, or than `from`, if the picture has not got so far. */
+export const soundBehind = (now, from) => Math.max(reached, from) - audible(now);

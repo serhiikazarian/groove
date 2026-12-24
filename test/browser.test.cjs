@@ -284,26 +284,27 @@ const parts = {
     await has(''); await p.click('#bMenu'); await has('menu'); await p.keyboard.press('Escape'); await has(''); await p.click('#bOpen'); await has('patterns'); await p.click(preset('Tamzara')); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[0].hits), '201010220');
     await p.click('.main .sign'); await has('metre'); await p.click('#picks button:nth-child(1)'); await p.keyboard.press('Escape'); await has(''); await p.click('.lane:nth-child(2) .pick'); await has('sounds'); await p.click('#sounds [data-snd=ding]'); await has(''); assert.equal(await p.evaluate(() => kolo.state.shapes[1].snd), 'ding');
   },
-  /** The shapes wait for the sound and never jump back, though the loudspeaker says only after the start how late it is, or its clock stands still; then they are where the sound is. All clocks are set by hand, 10 ms at a time. */
+  /** The shapes wait for the sound and never jump back, though the loudspeaker says only after the start how late it is, or its clock stands still; then they are where the sound is. Until the first beat they shiver, all together, and are calm as it is heard, so nothing of that is left in the first jump. All clocks are set by hand, 10 ms at a time. */
   async onward({ b, url, errors }) {
     const start = async (latency, clock) => {
       const c = await b.newContext({ locale: 'en-US' }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => localStorage.setItem('kolo.now', '{"bpm":60,"shapes":[{"snd":"knock","hits":"2000","beats":8},{"snd":"tick","hits":"2000","beats":8}]}'));
       await p.goto(url); await p.waitForSelector(DRAWN); await p.waitForTimeout(300);
       const seen = await p.evaluate(async ([latency, clock]) => {
-        const real = performance.now(), frames = []; let ms = -200, at = [], x; const lateBy = eval(latency), timeAt = eval(clock), spots = [];
+        const real = performance.now(), frames = []; let ms = -200, at = [], leans = [], x; const lateBy = eval(latency), timeAt = eval(clock), spots = [];
         const { requestAnimationFrame } = window; performance.now = () => real + 200 + ms; window.requestAnimationFrame = f => frames.push(f); await new Promise(done => requestAnimationFrame(done));      // a picture that had been asked for is drawn first
         Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get: () => 1 + timeAt(ms) / 1000 }); Object.defineProperty(AudioContext.prototype, 'outputLatency', { get: () => lateBy(ms) });
-        const brush = CanvasRenderingContext2D.prototype, { translate, transform } = brush; brush.translate = function (...a) { x = a[0]; return translate.apply(this, a); }; brush.transform = function (...a) { at.push(x); return transform.apply(this, a); };
+        const brush = CanvasRenderingContext2D.prototype, { translate, transform } = brush; brush.translate = function (...a) { x = a[0]; return translate.apply(this, a); }; brush.transform = function (...a) { at.push(x); leans.push(a[2]); return transform.apply(this, a); };
         let isBooked = false; const { start } = AudioBufferSourceNode.prototype; AudioBufferSourceNode.prototype.start = function (t) { isBooked = true; return start.call(this, t); };
-        document.getElementById('play').click(); while (!isBooked) await new Promise(done => setTimeout(done, 5));
-        for (ms = 0; ms < 1500; ms += 10) { at = []; for (const f of frames.splice(0)) f(performance.now()); spots.push(at.slice(-2)); } return spots;
+        ms = 0; document.getElementById('play').click(); while (!isBooked) await new Promise(done => setTimeout(done, 5));
+        for (ms = 0; ms < 1500; ms += 10) { at = []; leans = []; for (const f of frames.splice(0)) f(performance.now()); spots.push([...at.slice(-2), ...leans.slice(-2)]); } return spots;
       }, [String(latency), String(clock)]); await c.close(); return seen;
     };
     const [plain, learnt, still, long] = await Promise.all([start(() => .15, t => t), start(t => t < 120 ? 0 : .15, t => t), start(() => .15, t => t > 260 && t < 350 ? 260 : t), start(() => .15, t => t - Math.min(400, Math.max(0, t - 600)))]);
     for (const [name, spots, late] of [['plain', plain, 0], ['learnt late', learnt, 0], ['stands', still, 0], ['stands long', long, 400]]) {
       for (const row of [0, 1]) { spots.slice(1).forEach((x, i) => assert(x[row] >= spots[i][row] - 1e-6, `${name}: back from ${spots[i][row]} to ${x[row]} at ${i * 10 + 10} ms`)); const want = plain.at(-1 - late / 10)[row]; assert(Math.abs(spots.at(-1)[row] - want) < 3, `${name}: at ${spots.at(-1)[row]}, and the sound is at ${want}`); }
-      assert(spots.at(-1)[0] > spots[0][0] + 50, name);
+      assert(spots.at(-1)[0] > spots[0][0] + 50, name); assert(spots.every(([, , a, b]) => a === b), `${name}: not together`);
+      const lean = Math.max(...spots.slice(0, 20).map(s => Math.abs(s[2]))); assert(lean > .08 && lean < .25, `${name}: shivers by ${lean}`); if (name === 'plain') assert(spots.slice(20).every(s => Math.abs(s[2]) < 1e-9) && Math.abs(spots[19][2]) < .04, 'the first jump does not start calm');
     }
   },
   async touch({ b, url, errors }) {
