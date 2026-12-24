@@ -2,6 +2,13 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.80
+
+- **The window of sounds closes as soon as one is chosen,** on a phone too. With the keyboard, arrows still try the sounds one after another, and Enter closes
+- **On a computer the name of the chosen shape is a raised button,** so that one sees it opens the sounds. Its arrow is bright and turns over while the window is open
+- **A stroke that cannot become strong says why** when it is pointed at with Shift or held with a finger: the first beat is strong already, and no two strong beats stand side by side
+- In the menu the version is on the left and the button of the language on the right
+
 ## 1.79
 
 - **Drift is shown by its two angles alone.** The strokes that counted the loops are gone. The angles stand still and run to the left exactly when the pattern moves
