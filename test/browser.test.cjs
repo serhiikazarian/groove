@@ -108,7 +108,7 @@ const parts = {
     await p.click('#nSteps button:last-child'); assert.equal(await hits(0), '200010100'); await p.click('#bUndo'); await wait(30);
     // held down, + goes on; let go beside it, it still answers the next key
     const more = p.locator('#nSteps button:last-child'), many = async () => (await hits(0)).length; await more.hover(); await p.mouse.down(); await p.waitForFunction(() => kolo.state.shapes[0].hits.length > 8); await p.mouse.move(5, 5); await p.mouse.up();
-    const held = await many(); await more.focus(); await p.keyboard.press('Enter'); assert.equal(await many(), held + 1, 'a key after a hold'); while (await many() > 8) await p.keyboard.press('Control+z');
+    const held = await many(); await more.focus(); await p.keyboard.press('Enter'); assert.equal(await many(), held + 1, 'a key after a hold'); while (await many() > 8) await p.keyboard.press('Control+z'); await p.waitForFunction(() => document.querySelectorAll('.lane:first-child .step').length === 8);
     const a = await at(0, 6), step = (await at(0, 7))[0] - a[0], b = [a[0] + step * .4, a[1]];
     await p.keyboard.down('Shift'); await drag(a, b); await p.keyboard.up('Shift'); assert(Math.abs((await state()).shapes[0].nudge[6] - .4) < .03);
     // four taps half a second apart are 120, and a long pause begins anew
