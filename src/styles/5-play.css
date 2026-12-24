@@ -20,7 +20,8 @@
   opacity: var(--flare);
 }
 #play:not(.long)::before, #play:not(.long)::after { display: none; }
-#play svg { width: 27.5px; height: 27.5px; fill: currentColor; stroke: none; }
+/* As large as the button itself: a smaller picture is put on whole points of the screen by itself, and shifted in the button as that grew under the pointer. */
+#play svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; stroke: none; }
 .tempo input { width: 3.1ch; font-size: 35.2px; }
 .tempo { height: 63px; }
 .tempo .long { font-size: 26.6px; width: 4.1ch; }

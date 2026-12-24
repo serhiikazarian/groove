@@ -60,7 +60,7 @@ function stopPlaying() {
 /** All that changes when it stops: the sign on the button, at once, and the tempo, which may have climbed. */
 export function paintPlay() {
   const on = playing || starting === 'on';
-  attr($('glyph'), 'd', on ? 'M6 6h20v20H6z' : 'M9 4v24l20-12z');
+  attr($('glyph'), 'd', on ? 'M23 23h17v17H23z' : 'M25.5 21.2v20.6l17.2-10.3z');
   attr($('play'), 'aria-label', on ? words.stop : words.play);
   showTempo();
 }
