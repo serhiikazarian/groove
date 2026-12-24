@@ -197,7 +197,7 @@ const parts = {
   /** The laws of music (theory.cjs) hold after any actions in any order, for what is seen and what is heard: random walks through the page, always the same ones (walk.cjs). */
   async laws({ b, url }) {
     const open = async (clock, errors) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US', reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message)); await p.addInitScript(clock); await p.goto(url); return p; };
-    const [from, to] = (process.env.WALKS || '1-20').split('-').map(Number), count = to - from + 1, lanes = Math.min(4, count), first = i => from + Math.round(count * i / lanes);      // four windows share the walks, each number once
+    const [from, to] = (process.env.WALKS || '1-20').split('-').map(Number), count = to - from + 1, lanes = Math.min(chrome ? 4 : 2, count), first = i => from + Math.round(count * i / lanes);      // several windows share the walks, each number once; Safari's engine is slower with four than with two
     const all = await Promise.all([practice(open), ...Array.from({ length: lanes }, (_, i) => walks(open, first(i), first(i + 1) - 1))]);
     const bad = all.flatMap(o => o.bad); assert.equal(bad.length, 0, `${bad.length} against the laws of music: ` + bad.slice(0, 5).map(e => `[walk ${e.k}, action ${e.i} ${e.act}] ${e.text.split('\n')[0]}`).join('; '));
   },
@@ -252,7 +252,7 @@ const parts = {
     r.setHeader('content-type', 'text/html'); r.end(page); }).listen(0), url = `http://localhost:${server.address().port}/`;
   // Chromium copes with all parts at once in one window. Other engines get two, each with one part at a time
   const windows = await Promise.all(Array.from({ length: chrome ? 1 : 2 }, () => browser.launch(chrome ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}))), free = [...windows], queue = [], took = []; let bad = 0;
-  // Without names all parts run but laws. A share, 1/2 or 2/2, is every second of them: whatever parts there are, each is in one of the shares
+  // Without names all parts run but laws. A share, 1/3, 2/3 or 3/3, is every third of them: whatever parts there are, each is in one of the shares
   const [, share, shares] = process.argv[2]?.match(/^(\d)\/(\d)$/) || [], only = share ? [] : process.argv.slice(2), known = Object.keys(parts), unknown = only.filter(n => !known.includes(n)); assert(!unknown.length, `no such part: ${unknown}. There are ${known.join(', ')}`);
   const usual = known.filter(n => n !== 'laws' && (chrome || !CHROME_ONLY.includes(n))), chosen = only.length ? only : share ? usual.filter((_, i) => i % shares === share - 1) : usual;
   const take = () => free.length ? free.shift() : new Promise(ok => queue.push(ok)), give = b => queue.length ? queue.shift()(b) : free.push(b);

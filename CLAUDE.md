@@ -11,10 +11,11 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## Tests
 
 - `node test/core.test.cjs` needs only Node. `node test/browser.test.cjs` needs Playwright with Chromium; if it is missing, `npm install --no-save --no-package-lock playwright`.
-- `node test/theory.test.cjs` holds the page to the laws of music (`test/theory.cjs`), and `node test/browser.test.cjs laws` does so after random actions; the latter runs only when named and takes some fifteen seconds. If one fails, the page is wrong until theory, with a source, says otherwise. Never loosen a law to get a release out.
+- `node test/theory.test.cjs` holds the page to the laws of music (`test/theory.cjs`), and `node test/browser.test.cjs laws` does so after random actions; the latter runs only when named and takes some ten seconds. If one fails, the page is wrong until theory, with a source, says otherwise. Never loosen a law to get a release out.
 - `WALKS=1000-1300 node test/browser.test.cjs laws` looks further. Do it once after changing metres, pulling, the thud, swing, drift or timing.
-- Run `core` and `browser` once, when the work is done; while fixing, only the part that failed, `node test/browser.test.cjs edit`. The part `time` can fail on a busy computer: run it alone before looking for a bug.
-- GitHub runs all of them on every push, in the engines of Chrome and Safari. Wait for it only when shipping.
+- While working, run only the parts you have touched, `node test/browser.test.cjs edit metre`; a wrong name lists them all. When the work is done, push: GitHub runs everything at once in the engines of Chrome and Safari, in a minute or so, and nothing goes live without it. So the whole set need not be run here as well. If something fails there, run that part here.
+- The last line but one says how long each part took. All go at once, so the longest is what one waits for: when a part takes over ten seconds here, cut it in two. `ENGINE=webkit` goes in shares, `1/3`, `2/3` and `3/3`; new parts fall into them by themselves.
+- Nothing in the tests is left to chance: the same walks, the same throws of the dice. A test that fails now and then is a fault in the test or the page; find it, do not just run it again. After opening a page wait for `DRAWN`, and wait for what should come, not for so many milliseconds. Only `time` listens to the real clock and can fail on a busy computer: run it alone first.
 - The tests are kept few at the owner's request. Add one only for a fault in timing, sound, editing, or saved patterns and links, never for looks and animation.
 
 ## Shipping
@@ -26,7 +27,7 @@ Read `HANDOFF.md` first: what the project is, what was decided and why, how the 
 ## Several sessions at once
 
 - Almost everything is in `index.html`, so only one session at a time changes it. The others look for faults, do research, tests or notes, or take turns.
-- Each session has its own branch from the newest `main` and sees only what others have pushed. Before merging, bring the newest `main` in and run the tests once.
+- Each session has its own branch from the newest `main` and sees only what others have pushed. Before merging, bring the newest `main` in and push, so that GitHub tests it.
 - `tools/guard.cjs` holds every release to this, here and on GitHub, and the site stays as it was if it says STOP: the newest `main` is in it, its number is higher than the live one, nothing from the last eight releases has gone back to what it was. Do what it says; never weaken it or go round it to get a release out.
 - Never copy a whole older `index.html` over the newer one. If something is taken back on purpose, a commit message says so on a line of its own, `Undoes 1.74: why`, and only for what the owner asked for.
 - The number belongs to whoever goes live first. The next one brings in `main` and takes a higher number.
