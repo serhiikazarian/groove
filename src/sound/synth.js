@@ -1,7 +1,7 @@
 /* Six short sounds, computed rather than sampled. */
 
 /** How loud each is beside the others. */
-export const GAIN = { thud: .95, knock: .73, tick: .35, clack: .5, ding: .28, hiss: .34 };
+export const GAIN = { thud: .75, knock: .73, tick: .35, clack: .5, ding: .28, hiss: .34 };
 /** How loud a hit is by its level: 1 hit, 2 accent, 3 soft. 4 is only in the count-in: beats 2 and 4 of 12/8. */
 export const FORCE = { 1: .62, 2: 1, 3: .26, 4: .42 };
 /** A knock louder than `from`, in dB, turns the thud down for a moment, or it is lost in it: by 4 dB at an accent, by 2.8 at a hit. */
@@ -30,7 +30,11 @@ export function synth(name, rate) {
     return wave.map(v => v / peak);
   };
   switch (name) {
-    case 'thud': return make(.42, t => Math.sin(2 * Math.PI * (54 * t + 110 * .028 * (1 - fall(t, .028)))) * fall(t, .1) + .12 * high() * fall(t, .003));
+    // it falls to 82 Hz and no lower: 54 only shook a small speaker, which rattled and could not be heard that low
+    case 'thud': return make(.42, t => {
+      const turns = 82 * t + 125 * .025 * (1 - fall(t, .025));
+      return sin(turns, 1) * fall(t, .09) + .15 * sin(turns, 2) * fall(t, .055) + .12 * high() * fall(t, .003);
+    });
     case 'knock': return make(.2, t => sin(392, t) * fall(t, .034) + .55 * sin(618, t) * fall(t, .02) + .3 * noise() * fall(t, .004));
     case 'tick': return make(.09, t => sin(2350, t) * fall(t, .009) + .35 * sin(4100, t) * fall(t, .005) + .3 * high() * fall(t, .003));
     case 'clack': return make(.16, t => sin(1040, t) * fall(t, .024) + .6 * sin(1675, t) * fall(t, .013));
