@@ -1,5 +1,5 @@
 /* Where the hits of all sounds come together, before the loudspeaker. */
-import { YIELD } from '../sound/synth.js';
+import { LOWEST, YIELD } from '../sound/synth.js';
 
 /** Turns down what is louder than `threshold`, in dB. A browser makes the whole louder for it, `undo` takes that back. */
 function softener(card, threshold, ratio, sec) {
@@ -26,7 +26,12 @@ export function mixer(card) {
   const FAINT = .05, peaks = softener(card, -1.5, 20, .06), top = ceiling(card), room = softener(card, YIELD.from, YIELD.ratio, .05);
   const all = gain(card, 1), thud = gain(card, FAINT), knock = gain(card, 1), late = card.createDelay();
   const sides = card.createChannelMerger(2), left = card.createChannelSplitter(2);
-  all.connect(peaks.node).connect(gain(card, peaks.undo * top.scale)).connect(top.node).connect(card.destination);
+  const low = card.createBiquadFilter();
+  low.type = 'highpass';
+  low.frequency.value = LOWEST;
+  low.Q.value = -3;      // in dB here: no hump above it
+  // before the peaks are turned down, for it moves them
+  all.connect(low).connect(peaks.node).connect(gain(card, peaks.undo * top.scale)).connect(top.node).connect(card.destination);
   thud.connect(sides, 0, 0);
   knock.connect(sides, 0, 1);
   // upside down, which nobody hears, the thud does not push the same way as the first swing of the knock

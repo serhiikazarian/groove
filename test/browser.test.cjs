@@ -288,6 +288,33 @@ const parts = {
       await isPlaying();
       await p.click('#play');
     }
+    // a loudspeaker that stalls, awake or waking: of many presses only the last is heard once it goes on, or all came out at once, four times over full scale
+    await p.evaluate(() => {
+      const { stop } = AudioBufferSourceNode.prototype;
+      AudioBufferSourceNode.prototype.stop = function (...a) {
+        __booked--;
+        return stop.apply(this, a);
+      };
+    });
+    for (const later of [0, 40]) {
+      await p.waitForTimeout(600);
+      await p.evaluate(s => {
+        __later += s;
+        __booked = 0;
+        if (!s) window.__stands = kolo.context.currentTime;
+      }, later);
+      for (let i = 0; i < 9; i++) await p.click('.lane:nth-child(1) .step:nth-child(2)');
+      await p.evaluate(() => (window.__stands = null));
+      await p.waitForTimeout(200);
+      assert.equal(await booked(), 1, 'presses that pile up');
+    }
+    await p.waitForTimeout(600);
+    await p.evaluate(() => {
+      __booked = 0;
+      window.__stands = kolo.context.currentTime;
+    });
+    for (let i = 0; i < 10; i++) await p.click('#play');
+    assert((await booked()) <= 3, 'Play and Stop that pile up');
     await c.close();
   },
   /** A typed number counts without Enter: with a press anywhere else, which still does nothing but close the window, with Tab and with the same signature. Escape drops it, and what cannot be goes back. */
@@ -471,7 +498,7 @@ const parts = {
   async balance({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors);
     await p.goto(url);
-    const { peak, loudest, beside } = await p.evaluate(
+    const { peak, loudest, beside, push } = await p.evaluate(
       async code => {
         const mixer = (0, eval)(`(() => { ${code}; return mixer; })()`),
           rate = 44100;
@@ -491,6 +518,21 @@ const parts = {
             }
           return (await card.startRendering()).getChannelData(0).subarray(rate / 2);
         };
+        // a thousand thuds a second, as 32 steps in 1/48 can make: the mean is a steady push on the loudspeaker
+        const dense = async () => {
+          const card = new OfflineAudioContext(1, 2 * rate, rate),
+            hit = card.createBufferSource(),
+            buffer = card.createBuffer(1, 2 * rate, rate),
+            sum = buffer.getChannelData(0);
+          synth('thud', rate).forEach((v, i) => {
+            for (let at = i; at < sum.length; at += 44) sum[at] += v * GAIN.thud;
+          });
+          hit.buffer = buffer;
+          hit.connect(mixer(card)('thud'));
+          hit.start();
+          const wave = (await card.startRendering()).getChannelData(0).subarray(rate);
+          return Math.abs(wave.reduce((a, v) => a + v, 0) / rate);
+        };
         const ofKnock = wave => {
           let x = 0,
             y = 0;
@@ -506,6 +548,7 @@ const parts = {
           peak: peakOf(both),
           loudest: peakOf(await played(...Array(8).fill('knock'))),
           beside: ofKnock(both) / ofKnock(await played('knock')),
+          push: await dense(),
         };
       },
       fs.readFileSync(path.join(__dirname, '../src/player/mixer.js'), 'utf8').replace(/^import.*\n|^export /gm, '')
@@ -513,6 +556,7 @@ const parts = {
     assert(peak > 0.7 && peak < 1, 'the peak is ' + peak);
     assert(loudest > 0.7 && loudest < 1, 'the peak of the loudest board is ' + loudest);
     assert(beside > 0.9 && beside < 1.15, 'the knock beside a thud is ' + beside + ' of itself');
+    assert(push < 0.01, 'a steady push of ' + push);
     await c.close();
   },
   /** A track opens from nothing where it belongs and closes where it was, also between two that look alike; the others start from where they stood, go one way only and end at their places. So does Undo. */

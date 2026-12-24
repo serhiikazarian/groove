@@ -177,6 +177,11 @@ eq(w.length, 44 + 2 * Math.round(((4 * 60) / 96) * 44100));
   A(max(both, 0, q) <= 0.8901 * 32767);
   A(Math.abs(max(both, 2 * q, 3 * q) / max(one, 2 * q, 3 * q) - 1) < 0.01);
 }
+// hundreds of hits a second do not add up to a steady push on the loudspeaker
+{
+  const dense = new Int16Array(x.wavFile([s({ snd: 'thud', hits: '2'.repeat(32), beats: 1 / 12 })], 300, 60).buffer, 44);
+  A(Math.abs(dense.reduce((a, v) => a + v, 0) / dense.length) < 0.01 * 32767);
+}
 for (const n of x.SOUNDS) {
   const b = x.synth(n, 48000);
   A(b.every(Number.isFinite), n);

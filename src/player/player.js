@@ -4,7 +4,7 @@ import { hitsBetween } from '../music/time.js';
 import { barOf, barsIn, countIn, loopAt, mainLoop, nextRise } from '../music/main-metre.js';
 import { current, pattern, ruler } from '../state/state.js';
 import { climbs, practice } from '../state/practice.js';
-import { book, cancel, countTears, ctx, letRing, mendSoon, slowest, soundReady } from './loudspeaker.js';
+import { book, cancel, countTears, ctx, dropUnheard, letRing, mendSoon, slowest, soundReady } from './loudspeaker.js';
 import { anchors, audible, audibleOnward, beatAt, resetPictureClock, timeOf, untilFirst } from './clock.js';
 import { goalBpm, pace } from './pace.js';
 
@@ -118,6 +118,7 @@ function riseUntil(time) {
 
 /** Begins from the first beat. The sound must be awake. */
 export function begin() {
+  dropUnheard();
   before = null;
   seen = [];
   counted = practice.countIn;
@@ -172,8 +173,13 @@ export const beatHeard = now => playing ? beatAt(audibleOnward(now)) : 0;
 export const waitsFor = now => playing ? untilFirst(now) : 0;
 export const shownBeat = () => Math.max(0, beatHeard());
 
-/** One hit by itself, while nothing plays: what is chosen or set is heard at once. */
+let tries = 0;
+/** One hit by itself, while nothing plays: what is chosen or set is heard at once. Of several that wait for the sound to wake only the last one is. */
 export async function preview(name, level = 1) {
+  const mine = ++tries;
   await soundReady();
-  if (!playing && ctx.state === 'running') book(name, level, current().vol, ctx.currentTime + .01);
+  if (mine !== tries || playing || ctx.state !== 'running') return;
+  dropUnheard();
+  book(name, level, current().vol, ctx.currentTime + .01);
+  letRing();
 }

@@ -6,6 +6,8 @@ export const GAIN = { thud: .75, knock: .73, tick: .35, clack: .5, ding: .28, hi
 export const FORCE = { 1: .62, 2: 1, 3: .26, 4: .42 };
 /** A knock louder than `from`, in dB, turns the thud down for a moment, or it is lost in it: by 4 dB at an accent, by 2.8 at a hit. */
 export const YIELD = { from: -18, ratio: 1.4 };
+/** Below so many Hz nothing goes to the loudspeaker. Hundreds of hits a second, 32 steps in 1/48, would add up to a steady push on it that nobody hears. */
+export const LOWEST = 20;
 /** An accent is a little higher too. */
 export const ACCENT_RATE = 1.09;
 

@@ -11,6 +11,8 @@ let into;
 const voices = {};
 /** The hits that are booked and may still sound. */
 const booked = new Set();
+/** Those that were booked when it stopped, or tried by themselves. */
+let unheard = [];
 
 /* The browser keeps a small reserve of sound, so that Play is heard at once. On a busy computer that runs dry between two bites, and every hit comes out torn, a loud rattle. Where the browser tells of it (Chrome and Edge from 146) and it has happened, the sound is made anew after Stop with a larger reserve. Only that computer pays for it, with a slightly later Play, and it remembers the size. */
 const RESERVES = ['interactive', 'playback', .05], TORN = 10;      // the last in seconds; so many tears while it plays are too many
@@ -72,6 +74,7 @@ export function rouse() {
   if (isAwake) return awake;
   const faint = ctx.createConstantSource();
   faint.offset.value = 1e-5;
+  faint.connect(ctx.destination);
   for (const name of ['thud', 'knock', 'tick']) faint.connect(into(name));      // all the ways of the mix: Firefox sets its compressors only at the first sound that comes, and the first hit was too quiet
   rousedAt = soundsUntil = ctx.currentTime;
   faint.start();
@@ -103,6 +106,7 @@ export function book(name, level, vol, time, beat) {
   hit.start(time);
   soundsUntil = Math.max(soundsUntil, time);
   hit.beat = beat;
+  hit.at = time;
   booked.add(hit);
   hit.onended = () => {
     booked.delete(hit);
@@ -116,5 +120,13 @@ export function cancel(beat) {
     booked.delete(hit);
   }
 }
-/** What is still booked sounds on and cannot be taken back any more. */
-export const letRing = () => booked.clear();
+/** What is still booked sounds on, and `cancel` cannot take it back any more. */
+export function letRing() {
+  unheard = [...booked];
+  booked.clear();
+}
+/** Before anything new begins. While the loudspeaker stalls the clock stands, and every press would leave a hit for the same moment, to come out all at once. So one left behind that has not begun yet is taken back. */
+export function dropUnheard() {
+  for (const hit of unheard) if (hit.at > ctx.currentTime) hit.stop();
+  unheard = [];
+}
