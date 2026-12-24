@@ -553,8 +553,8 @@ const parts = {
       },
       fs.readFileSync(path.join(__dirname, '../src/player/mixer.js'), 'utf8').replace(/^import.*\n|^export /gm, '')
     );
-    assert(peak > 0.7 && peak < 1, 'the peak is ' + peak);
-    assert(loudest > 0.7 && loudest < 1, 'the peak of the loudest board is ' + loudest);
+    assert(peak > 0.62 && peak < 0.88, 'the peak is ' + peak);
+    assert(loudest > 0.62 && loudest < 0.88, 'the peak of the loudest board is ' + loudest);
     assert(beside > 0.9 && beside < 1.15, 'the knock beside a thud is ' + beside + ' of itself');
     assert(push < 0.01, 'a steady push of ' + push);
     await c.close();
