@@ -13,8 +13,8 @@ export function cleanGroove(g) {
   const [bpm, k] = Array.isArray(g.asked) ? g.asked : [];
   return { bpm: cleanBpm(g.bpm), ...k > 0 && k < 99 && { asked: [cleanBpm(bpm), k] }, shapes: shapes.length ? tied(shapes) : [cleanShape({ hits: '2111' })] };
 }
-/** A pattern from storage, a link or the saved ones, as it is shown. */
-export const opened = g => ({ ...g, shapes: thudFirst(settle(g.shapes)) });
+/** A pattern from storage, a link or the saved ones, as it is shown. `tied` once more, for a metre that has only now been worked out may have a plainer signature too. */
+export const opened = g => ({ ...g, shapes: thudFirst(tied(settle(g.shapes))) });
 
 /* The format of a link is public: links that people have sent depend on it. It may only be extended at the end of a row.
    The length of a loop is a number of beats or, below zero, of steps in a beat, as it was before lengths could be broken numbers.

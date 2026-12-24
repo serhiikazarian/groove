@@ -686,6 +686,10 @@ const parts = {
     assert.equal(await hits(1), was);
     await p.click('#bAdd');
     assert.match(await hits(2), /[12]/, 'a new shape plays at once');
+    // D held down throws once, or it would push out all that Undo remembers
+    for (let i = 0; i < 5; i++) await p.keyboard.down('d');
+    await p.click('#bUndo');
+    assert.equal(await hits(1), was);
   },
   /** A shape gets a bar and another metre of its own, leaves the chain of the others and comes back to it, just as it was. */
   async chain({ p, state, hits, use, choose }) {

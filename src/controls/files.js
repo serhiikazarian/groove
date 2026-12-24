@@ -29,14 +29,18 @@ onClick('xMidi', () => save(nameOfFile('mid'), 'audio/midi', midiFile(pattern.sh
 onClick('xWav', async () => {
   const beats = beatsThatFit(120), name = nameOfFile('wav');      // of the pattern as it is now
   $('xWav').disabled = true;
-  save(name, 'audio/wav', await computeWav(pattern.shapes, pattern.bpm, beats));
+  try {
+    save(name, 'audio/wav', await computeWav(pattern.shapes, pattern.bpm, beats));
+  } catch { toast(words.noFile); }      // no memory for it, for one
   $('xWav').disabled = false;
 });
 /** The sums can take seconds on a phone, so a worker does them, with the script of the core, and the page goes on. Without one they are done here, and what is playing is booked ahead. */
-const computeWav = (...of) => new Promise(done => {
+const computeWav = (...of) => new Promise((done, fail) => {
   const here = () => {
-    pump(10);
-    done(wavFile(...of));
+    try {
+      pump(10);
+      done(wavFile(...of));
+    } catch (e) { fail(e); }
   };
   try {
     const url = URL.createObjectURL(new Blob([$('core').textContent, '\nonmessage = e => postMessage(wavFile(...e.data))'], { type: 'text/javascript' })), worker = new Worker(url);

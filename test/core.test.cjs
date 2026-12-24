@@ -5,7 +5,7 @@ const fs = require('fs'),
 const page = require('../tools/build.cjs').build(),
   src = page.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const names =
-  'lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(
+  'lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf eighths starter countIn nextRise mainOf mainLoop tied signsOf thudFirst opened'.split(
     ' '
   );
 // chance is the same every time, or a release could fail by it and nobody could repeat the fault. SEED=7 tries another
@@ -751,6 +751,21 @@ const bare = all => J(all).map(({ from, ...s }) => s); // where the metre of a p
   eq(top(up), top(sh));
   A.equal(x.thudFirst(up), up);
 }
+// a pattern opens as it will open the next time, though its metre has only now been worked out: 8/8 in twos are 4/4 at once
+{
+  const once = x.opened(
+    x.cleanGroove({
+      bpm: 100,
+      shapes: [
+        { snd: 'thud', hits: '11131012', beats: 8 / 3 },
+        { snd: 'tick', hits: '211', beats: 1 },
+      ],
+    })
+  );
+  eq(x.opened(x.cleanGroove(J(once))), once);
+}
+// what cannot be heard is not in the MIDI file either
+eq([...x.midiFile([s({ hits: '21' }), s({ hits: '11', vol: 0 })], 100, 4)], [...x.midiFile([s({ hits: '21' })], 100, 4)]);
 // the page stays light: at most 94,000 bytes as sent, which is without its comments. On a slow phone network (1.6 Mbit/s) a thousand bytes take 5 ms; the limit is there to notice growth, so raise it only on purpose (90,000 in 1.87; the wiggle on Play took it over, the tuplets of dotted beats in 1.89 over 91,000, and the even movement of 1.92 over 93,000)
 const sent = require('zlib').gzipSync(page).length;
 A(sent < 94000, 'the page has grown to ' + sent + ' bytes as sent');

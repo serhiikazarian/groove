@@ -36,14 +36,14 @@ listen(document, 'keydown', e => {
     if (e.target.closest('button')) return;
     e.preventDefault();
     if (!e.repeat) toggle();
-  } else if (e.code === 'KeyT') {
-    if (!e.repeat) tap(e.timeStamp);
-  } else if (e.code === 'KeyD') throwDice();
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     if (e.target.closest('input,[popover]')) return;
     e.preventDefault();
     pressTempo(e.key === 'ArrowUp' ? 1 : -1, e.repeat);
-  } else if (/^[1-6]$/.test(e.key)) mute(e.key - 1);
+  } else if (e.repeat) return;      // held down, the keys below count once: D would push out all that Undo remembers
+  else if (e.code === 'KeyT') tap(e.timeStamp);
+  else if (e.code === 'KeyD') throwDice();
+  else if (/^[1-6]$/.test(e.key)) mute(e.key - 1);
 });
 function keyOfUndo(e) {
   const isY = e.code === 'KeyY';

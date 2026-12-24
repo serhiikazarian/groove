@@ -44,7 +44,7 @@ function signatures(shapes, beats, ticks) {
 export function midiFile(shapes, bpm, beats) {
   const { beat } = tempoNote(shapes), ticks = beat * TICKS, end = Math.round(beats * ticks), us = Math.round(6e7 / bpm / beat);
   const tracks = [track([[0, 0, [255, 81, 3, us >> 16 & 255, us >> 8 & 255, us & 255]], ...signatures(shapes, beats, ticks)], end)];
-  const heard = shapes.filter(s => !s.mute).map(s => ({ s, hits: hitsBetween(s, 0, beats).map(h => [Math.min(end - 1, Math.round(h.beat * ticks)), h.level]) }));
+  const heard = shapes.filter(s => !s.mute && s.vol).map(s => ({ s, hits: hitsBetween(s, 0, beats).map(h => [Math.min(end - 1, Math.round(h.beat * ticks)), h.level]) }));
   for (const { s, hits } of heard) {
     const note = NOTES[s.snd], events = [[0, 0, [255, 3, s.snd.length, ...letters(s.snd)]]];
     // a note ends before the next one of the same sound begins, or its end would cut that one short; two a single tick apart, some half a thousandth of a second, count as one

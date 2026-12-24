@@ -12,10 +12,13 @@ const FILES = [
 ];
 const at = path => new URL(path, registration.scope).href,
   open = () => caches.open('kolorytm');
-/** Always asks the site, which answers in a word if nothing has changed. What came whole takes the place of the copy. */
+/** Always asks the site, which answers in a word if nothing has changed. What came whole takes the place of the copy; without room for a copy the page opens all the same. */
 async function renew(key) {
   const r = await fetch(key, { cache: 'no-cache' });
-  if (r.ok) await (await open()).put(key, r.clone());
+  if (r.ok)
+    try {
+      await (await open()).put(key, r.clone());
+    } catch {}
   return r;
 }
 let coming; // the page that is being fetched
@@ -37,6 +40,7 @@ addEventListener('fetch', e => {
   e.respondWith(
     open()
       .then(c => c.match(key))
+      .catch(() => {})
       .then(kept => kept || fresh)
   );
 });
