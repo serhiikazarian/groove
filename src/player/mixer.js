@@ -23,7 +23,7 @@ function ceiling(card) {
 }
 /** Says where a sound goes in. A knock turns the thud down for a moment and is not touched itself: a compressor treats left and right alike, so the thud goes through it on the left, too faint to set it off, and the knock on the right, only to be listened to. The rest waits the 6 ms this takes. Then the peaks of all together are turned down, or the browser cuts them off. `wavFile` does the same. */
 export function mixer(card) {
-  const FAINT = .05, peaks = softener(card, -2.5, 20, .06), top = ceiling(card), room = softener(card, YIELD.from, YIELD.ratio, .05);
+  const FAINT = .05, peaks = softener(card, -1.5, 20, .06), top = ceiling(card), room = softener(card, YIELD.from, YIELD.ratio, .05);
   const all = gain(card, 1), thud = gain(card, FAINT), knock = gain(card, 1), late = card.createDelay();
   const sides = card.createChannelMerger(2), left = card.createChannelSplitter(2);
   all.connect(peaks.node).connect(gain(card, peaks.undo * top.scale)).connect(top.node).connect(card.destination);
