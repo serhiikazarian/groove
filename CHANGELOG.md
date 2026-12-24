@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.91
+
+- **The shapes no longer jump back at the start.** On a computer that says late how far its loudspeaker is behind, they began a jump and dropped back. Now they wait for the sound and never go back while it plays
+- **After a press of Play the shapes shiver in place until the sound comes,** a few hundredths of a second, and longer with wireless headphones. Nothing waits for it
+- **The note of the tempo tells its name:** rest the pointer or a finger on it, and it says *quarter note*, or *dotted quarter: three eighth notes*
+- + and − answer the keyboard also after they were held down and let go beside the button. Likewise *Earlier* and *Later* with a finger
+- **The code is in parts now,** `src`, one for each thing: rhythm, sounds, player, drawing, controls. What is seen, heard and saved is the same as in 1.90, compared by thousands of random actions. The page is still one file, and it is there beside each release
+
 ## 1.90
 
 - **The hint of *Steps* no longer cuts a bar across its beats.** Nine steps in 6/8 were called a triplet, three triplets of a quarter note each, and three quarters are 3/4. Now they are nine steps to the whole bar. Likewise 15 steps in 6/8 and 12/8, 18 in 12/8, and 10 and 14 in 3/4. The sound is the same
