@@ -2,6 +2,11 @@
 
 The text under the newest version becomes its release on GitHub.
 
+## 1.84
+
+- **The string of the chosen track stirs softly by itself** soon after the page opens and now and then in a long pause. It keeps still while the pattern plays, while a window is open or if the system asks for less motion, and a touch stops it
+- **No number above the tracks is written twice.** One that stands already at the same place above a higher track leaves only its stroke, so 7/8 under 5/8 shows 6 and 7 alone
+
 ## 1.83
 
 - **The coloured line of the chosen track meets the line between two bars exactly,** and the repeat sign too. It no longer runs under them or hangs below the rest of the floor, also while it sways
