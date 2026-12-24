@@ -9,6 +9,7 @@ The text under the newest version becomes its release on GitHub.
 - Lengths at which a bar line would fall inside a step are left out, and with them signatures nobody would write, such as 14/4 and 28/8
 - **A track shows its time signature when the one just above it has another,** also if it shares the metre of the thud. Under a 9/8 a track in 3/2 without a signature looked like 9/8
 - **The page opens whole.** For a moment Play stood alone on the empty ground; now everything comes at once. Only on a slow network does the lower panel with Play come first
+- **The shapes grow impatient.** When the mouse has rested on Play for nine seconds and nothing plays, they wiggle on their feet one after another, and again every five seconds. Not on a touch screen, nor if the system asks for less motion
 
 ## 1.87
 
