@@ -290,6 +290,65 @@ const parts = {
     }
     await c.close();
   },
+  /** A typed number counts without Enter: with a press anywhere else, which still does nothing but close the window, with Tab and with the same signature. Escape drops it, what cannot be goes back, and all of one opening is one step for Undo. */
+  async typed({ p, state, use }) {
+    await use('Triplet');
+    await p.setViewportSize({ width: 1280, height: 800 });
+    const sign = '.lane:nth-child(1) .sign',
+      reads = async () => (await p.innerText(sign)).replace(/\s+/g, '/'),
+      board = async () => JSON.stringify((await state()).shapes),
+      open = async (top, bottom) => {
+        await p.click(sign);
+        await p.fill('#nTopIn', top);
+        if (bottom) await p.fill('#nBottomIn', bottom);
+      },
+      empty = { position: { x: 640, y: 8 } },
+      first = await board(),
+      was = await reads();
+    await open('3', '3');
+    await p.click('body', empty);
+    assert(!(await p.isVisible('#metre')));
+    const three = await board();
+    assert.notEqual(three, first, 'kept');
+    assert.equal((await state()).shapes[0].beats, 4);
+    await p.click('#bUndo');
+    assert.equal(await board(), first, 'one step for Undo');
+    await open('5');
+    await p.click('.lane:nth-child(1) .step:nth-child(2)');
+    const five = await board();
+    assert.equal((await state()).shapes[0].beats, 5);
+    await p.click('#bUndo');
+    assert.equal(await board(), first, 'the press sets no hit');
+    await open('5');
+    await p.click(sign);
+    assert.equal(await board(), five, 'the same signature again');
+    await p.click('#bUndo');
+    await open('5');
+    await p.keyboard.press('Tab');
+    await p.keyboard.press('Escape');
+    assert.equal(await board(), five, 'Tab');
+    await p.click('#bUndo');
+    await open('5');
+    await p.keyboard.press('Escape');
+    assert.equal(await board(), first, 'Escape');
+    for (const nothing of ['', 'x', await p.inputValue('#nTopIn')]) {
+      await open(nothing);
+      await p.click('body', empty);
+      assert.equal(await board(), first, `“${nothing}”`);
+    }
+    assert.equal(await reads(), was);
+    await p.fill('#nBpmIn', '97');
+    await p.click('#play');
+    assert.equal((await state()).bpm, 97, 'the tempo, with a press of Play');
+    await p.click('#play');
+    await p.fill('#nStepsIn', '7');
+    await p.click('.lane:nth-child(2) .pick');
+    assert.deepEqual(
+      (await state()).shapes.map(s => s.hits.length),
+      [7, ...JSON.parse(first).slice(1).map(s => s.hits.length)],
+      'steps, of the shape they were typed for'
+    );
+  },
   /** One press of Play is one press, however it is made: a mouse plays as it goes down, a finger as it is lifted, a key once however long it is held. The right button, and a finger that only scrolls, do nothing. */
   async press({ b, url, errors }) {
     const { c, p } = await freshPage(b, errors, { viewport: { width: 1280, height: 700 }, hasTouch: true, locale: 'en-US' });

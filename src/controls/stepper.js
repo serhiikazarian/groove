@@ -24,6 +24,7 @@ function listenToTyping(input, { get, set, write, push, press }) {
       input.select();
     }
     if (e.key === 'Enter') input.blur();
+    if (e.key === 'Escape') write();      // what was typed is dropped
   });
 }
 /** `label` says what it is, `get` gives the number and `set(v, typed)` changes it. `can(way)` says whether it can go up (1) or down (-1); if not, the button is dimmed and a press only pushes the number. */
