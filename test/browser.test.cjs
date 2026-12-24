@@ -150,7 +150,7 @@ const parts = {
     await use(5); const was = await hits(1), row = await hits(0), sign = async n => { await p.click('.main .sign'); await p.click(`#picks button:nth-child(${n})`); await p.keyboard.press('Escape'); };
     await sign(2); assert.equal(await hits(1), was.slice(0, 12)); await sign(3); assert.deepEqual([await hits(1), await hits(0)], [was, row]);
     await p.fill('#nBpmIn', '88'); await p.keyboard.press('Enter'); await sign(6); assert.equal(await p.inputValue('#nBpmIn'), '59'); assert.equal((await state()).bpm, 88.5); await p.reload(); await p.waitForSelector('html.ready'); await sign(3); assert.equal(await p.inputValue('#nBpmIn'), '88'); assert.equal((await state()).bpm, 88); assert.equal(await hits(1), was);
-    await p.click('#bAdd'); assert.equal(await hits(2), '00000000');
+    await p.click('#bAdd'); assert.match(await hits(2), /[12]/, 'a new shape plays at once');
     // a shape gets a bar and another metre of its own, leaves the chain of the others and comes back to it, just as it was
     await use(4); await p.click('.main .sign'); await p.click('#bMore'); await p.keyboard.press('Escape'); const chain = await hits(1), second = async () => { const [a, s] = (await state()).shapes; return [a.bars.length, s.bars.length, !!s.own].join(); }; assert.equal(await second(), '2,2,false');
     const inSecond = async (...ids) => { if (await p.isHidden('.lane:nth-child(2) .sign')) await p.click('.lane:nth-child(2) .pick'); await p.click('.lane:nth-child(2) .sign:last-child'); for (const id of ids) await p.click(id); await p.keyboard.press('Escape'); };

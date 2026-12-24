@@ -1,7 +1,7 @@
 // Run: node test/core.test.cjs. Checks the timing maths, the presets, share links, WAV length and the weight of the page. No dependencies.
 const fs=require('fs'),vm=require('vm'),A=require('assert');
 const src=fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(' ');
+const names='lengthen settle pieces even isEven spread cycleOf hitsBetween cleanShape jumps jumpAt seats hitsOf cleanGroove pack unpack midiFile wavFile exportSpan PRESETS dice longest synth SOUNDS turn step count metreOf inMetre prop tempoNote usual stepNote addBar piece remetre blank barsIn barStart barOf starter countIn nextRise mainOf mainLoop tied signsOf thudFirst'.split(' ');
 const c={btoa,atob,console};vm.createContext(c);vm.runInContext(src+';this.x={'+names+'}',c);const x=c.x,J=v=>JSON.parse(JSON.stringify(v));
 const eq=(a,b,m)=>A.deepStrictEqual(J(a),J(b),m);
 eq(x.even(3,8),'20010010');eq(x.even(4,4),'2111');for(let n=1;n<=32;n++)for(let k=1;k<=n;k++){const e=x.even(k,n);A.equal(e.length,n);A.equal([...e].filter(c=>c!=='0').length,k,k+'/'+n)}
@@ -96,6 +96,11 @@ const four=go(on('thud','20101010'),'12/8');eq([go(set(four,3,'0'),'4/4').hits,g
 {const two=on('thud','21'),far=go(two,'5/4');eq([far.hits,go(far,'4/4').hits,go(set(far,3,'3'),'4/4').hits,go(on('knock','211'),'5/4').hits],['20010','21','23','211'])}
 // a new shape is empty, in eighths of the metre it joins, and stays empty in another
 const like=p=>{const g=x.PRESETS.find(q=>q.en===p).shapes,b=x.blank(g,g[0]);return [b.hits.length,x.count(b),b.beats===g[0].beats]};eq(['Metronome','Tamzara','Bembé','Kolomyika','Thirteen twentieths'].map(like),[[8,0,true],[9,0,true],[12,0,true],[16,0,true],[13,0,true]]);eq(go(x.blank([clave],clave),'3/4').hits,'000000')}
+// an added shape plays at once what its sound usually does in the main metre, and nothing that is played already
+{const m=(top,per,groups)=>[s({snd:'tick',hits:'0'.repeat(top),beats:top/per,metre:{groups,per}})],add=(g,...snds)=>snds.map(n=>x.starter(g,g[0],n).hits),all=['thud','knock','clack','ding','hiss'];
+eq(add(m(4,1,[2,2]),...all),['20001000','00100010','01010101','20000000','13131313']);eq(add(m(3,1,[3]),...all),['200000','001010','010101','200000','131313']);eq(add(m(7,2,[2,2,3]),...all),['2010100','0010100','0101001','2000000','1313133']);eq(add(m(12,3,[3,3,3,3]),'thud','knock','clack'),['200100100100','000100000100','001001001001']);
+for(const n of x.SOUNDS)for(const m1 of [m(1,1,[1]),m(1,4,[1]),m(2,.5,[1,1]),m(3,2,[3])])A(x.count(x.starter(m1,m1[0],n)),n+' in a bar of '+m1[0].hits.length);
+const of=n=>x.PRESETS.find(p=>p.en===n).shapes;eq(add(of('Metronome'),'tick'),['01010101']);eq(x.starter(of('One drop'),of('One drop')[0],'tick').swing,1/3);for(const p of x.PRESETS)for(const n of x.SOUNDS){const b=x.starter(p.shapes,p.shapes[0],n);A(x.count(b)&&b.beats===p.shapes[0].beats,p.en+' '+n)}}
 // the count before the start is the first bar of the large signature with its strong beats, and the tempo climbs exactly on a bar, also where bars are of unequal length
 {const pre=(name,n)=>x.countIn(x.PRESETS.find(p=>p.en===name).shapes,n).map(h=>[h.beat,h.level]);eq(pre('Kolomyika',2),[[-4,2],[-3,3],[-2,2],[-1,3]]);eq(pre('Triplet',1),[[-4,2],[-3,3],[-2,1],[-1,3]]);
 eq(pre('Jurjuna',1).map(h=>h[1]),[2,3,3,1,3,1,3,1,3,3]);eq(pre('Jurjuna',1)[0][0],-5);eq(pre('Seven sixteenths',1).map(h=>h[0]),[-1.75,-1.5,-1.25,-1,-.75,-.5,-.25]);
