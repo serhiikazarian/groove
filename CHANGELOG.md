@@ -6,7 +6,7 @@ The text under the newest version becomes its release on GitHub.
 
 - **A new shape plays at once,** a few hits that fit its sound and the main metre: the thud on the strong beats, the knock on the weak ones, the tick on every beat, the clack between them, the ding at the start of the bar, the hiss softly on every step. If a shape plays exactly that already, the new one takes another figure. *Clear* still leaves an empty shape
 - **A quiet line parts the tracks,** so it is seen which name a time signature belongs to. Under a mouse, a ring round the name shows which shape a press will choose
-- **Time signatures are smaller than the names,** and of one size everywhere. The short line under the bar that plays is gone
+- **Time signatures are smaller than the names,** and of one size everywhere. The short line under the bar that plays is gone: the digits rock when their bar begins
 - The name of the chosen hiss is easy to read and no longer looks switched off
 - Setting a strong beat in a rare metre such as 9/12 no longer changes the tempo
 
