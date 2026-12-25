@@ -3,7 +3,7 @@ import { clamp, thousandths } from '../music/numbers.js';
 import { barsOf } from '../music/shape.js';
 import { reaches, whyNoLonger } from '../music/lengthen.js';
 import { toast } from '../page/toast.js';
-import { atMost, say, words } from '../page/words.js';
+import { atMost, words } from '../page/words.js';
 import { board, calm, listen, nudgeAside, rowOf, sideways, tracks } from '../page/dom.js';
 import { busy, choose, chooseBar, chosen, held, hold, pattern, repaint, ruler } from '../state/state.js';
 import { playing, shownBeat } from '../player/player.js';
@@ -32,7 +32,7 @@ function setLength({ row, key, base }, to) {
 /** Says why the track of knob `b`, pulled from `base`, cannot be longer than the last of `all`. */
 function sayWhy(b, base, all) {
   const n = all.at(-1).hits.length, why = whyNoLonger(base, rowOf(b), n);
-  toast(!why ? words.noNext : why[1] === 'steps1' && n < why[0] ? `${words.next(say(why[2], words.steps1))} ${words.most} ${why[0]}` : `${words.noMore}: ${atMost(why)}`, b);
+  toast(!why ? words.noNext : why[1] === 'steps1' && n < why[0] ? `${words.fits} ${atMost(why)}` : `${words.noMore}: ${atMost(why)}`, b);
 }
 
 /* ---------- By hand ---------- */

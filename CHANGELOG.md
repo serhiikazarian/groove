@@ -4,7 +4,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 
 ## 1.98
 
-- **A track that cannot be pulled further says why.** A track has 32 steps at most, and often it stops earlier: after 30 steps on three counts come 40 on four. The knob used to stand still without a word. Now a few words over it say what would come next and which limit is in the way
+- **A track that cannot be pulled further says why.** A track has 32 steps at most, and often it stops earlier: after 30 steps on three counts come 40 on four. The knob used to stand still without a word. Now a few words over it name the limit
 - **The light passes softly from arch to arch,** also from one bar into the next, and with *Drift* it no longer leaps from one end of the track to the other in the middle of a jump
 - At some numbers of steps a track could not be pulled to its full 32 quarter notes. Now it can
 

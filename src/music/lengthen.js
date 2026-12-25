@@ -164,12 +164,12 @@ export function reaches(shapes, i) {
   }
   return isTight ? all.map(o => thousandths(o.beats) === thousandths(now.beats) ? now : o) : all;
 }
-/** Why shape `i` cannot be pulled further than `n` steps, the most it can have: the limit that the next length would go over, and how many steps that would be. Often it is not the very next step, for no note measures it: after 30 steps on three counts come 40 on four.
+/** Why shape `i` cannot be pulled further than `n` steps, the most it can have: the limit that the next length would go over. Often it is not the very next step, for no note measures it: after 30 steps on three counts come 40 on four.
     Nothing comes back if there is no next length: the steps of a last bar need not agree with the bars that would come after it. Where they do, one loop more is the furthest that it can be. */
 export function whyNoLonger(shapes, i, n) {
   const { begun } = pulledFrom(shapes, i);
   const next = unlimited(() => {
     for (let o; n < 64;) if (o = lengthen(begun, i, ++n)) return o;
   });
-  return next && [...limitOf(pieces(next), n, next.beats), n];
+  return next && limitOf(pieces(next), n, next.beats);
 }
