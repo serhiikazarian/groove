@@ -1,6 +1,6 @@
 /* What stands still: counts, arches, empty steps and marks. Drawn again only when something changes or a drifting pattern takes its step. */
 import { clamp, mod, thousandths } from '../music/numbers.js';
-import { hitsOf, jumps } from '../music/time.js';
+import { hitsOf, jumps, shiftAt } from '../music/time.js';
 import { calm } from '../page/dom.js';
 import { pattern } from '../state/state.js';
 import { back } from './canvases.js';
@@ -8,7 +8,7 @@ import { colors, fading, veilOf } from './colors.js';
 import { drawCounts } from './counts.js';
 import { SIZE, arch, disc } from './figures.js';
 import { flow, fold } from './flow.js';
-import { DOWN, drawMark, markSize } from './marks.js';
+import { DOWN, drawMark } from './marks.js';
 import { isNewMark, lift, stirred } from './stir.js';
 import { towed, towedJumps } from './tow.js';
 import { floorY, grownBy, heightOf, strengthOf, view, within } from './view.js';
@@ -21,7 +21,7 @@ export function drawFloor(loops, now) {
     drawArches(s, row, loops[row], now);
     back.fillStyle = colors.ink;
     const marks = marksOf(s, row, loops[row]);
-    drawSteps(row, marks);
+    drawSteps(s, row, loops[row], marks);
     drawMarks(row, marks, now);
   }));
   back.globalAlpha = 1;
@@ -66,16 +66,16 @@ function drawLoop(s, row, loop, now, strong) {
 }
 /** A dot for every step, by what it stands on: 0 a step as long as a count or not cut from one, 1 between two counts, 2 on a count. */
 const DOTS = [{ most: 2.8, part: .12, o: .55 }, { most: 2.2, part: .12, o: .45 }, { most: 3.7, part: .16, o: .8 }];
-function drawSteps(row, marks) {
-  const lane = view.lanes[row], { k } = lane, y = floorY(row);
-  const dots = lane.weigh.flatMap((weight, j) => {
-    if (weight == null) return [];
-    const { most, part, o } = DOTS[weight], at = lane.at[j] / k;
-    return [{ id: thousandths(at), at, r: Math.min(most, lane.len * part), o }];
+function drawSteps(s, row, loop, marks) {
+  const lane = view.lanes[row], { k, n } = lane, shift = shiftAt(s, loop), y = floorY(row);
+  const dots = lane.weigh.flatMap((dot, j) => {
+    if (!dot || s.nudge[mod(j + shift, n)]) return [];      // a hit moved by hand leaves nothing behind
+    const { most, part, o } = DOTS[dot.weight], at = lane.at[j] / k;
+    return [{ id: thousandths(at), at, r: Math.min(most, lane.len * part), o, near: dot.near }];
   });
-  for (const { at, r, o, v } of fold('dot' + row, dots, ['r', 'o'])) {
-    const gap = Math.min(...marks.map(m => Math.abs(m.at - at) * k - markSize(lane, m.level))) - r;      // a dot that would touch a mark is not there
-    back.globalAlpha = o * v * inside(lane, at * k) * clamp(gap / 3, 0, 1);
+  for (const { at, r, o, v, near } of fold('dot' + row, dots, ['r', 'o'])) {
+    const far = Math.min(...marks.map(m => Math.abs(m.at - at))) * k;      // a dot that would cling to a mark is not there
+    back.globalAlpha = o * v * inside(lane, at * k) * clamp((far - near) / 3, 0, 1);
     disc(back, view.x0 + at * k, y + DOWN, r);
     back.fill();
   }

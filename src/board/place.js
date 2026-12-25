@@ -1,7 +1,7 @@
 /* Where everything on the floors stands. While an end is pulled this alone is done for every picture. */
-import { clamp, greatestDivisor, total, whole } from '../music/numbers.js';
+import { clamp, total, whole } from '../music/numbers.js';
 import { barsOf, longest, pieces, stepTime } from '../music/shape.js';
-import { metreOf } from '../music/metre.js';
+import { metreOf, starts } from '../music/metre.js';
 import { jumps, longestJump } from '../music/time.js';
 import { chosen, current, currentBar, isLed, pattern } from '../state/state.js';
 import { redraw } from '../picture/canvases.js';
@@ -19,7 +19,7 @@ import { placeTags } from './signs.js';
    wide, more    how long the floor is, and how many beats the pulled end is ahead of the loop
    at            of every step, and of the end; a step stands where it sounds, late ones too
    len, fade     about how long a step is, and how long the colour fades at the end
-   weigh         of every step what it stands on (picture/floor.js)
+   weigh         of every step what its dot stands on, if it has one (picture/floor.js)
    signs, span   the metres of its bars, and how long the longest loop is that shares its count
    counted       whether the count stands above it, and `owner`, above whom else
    scale, y      the count (picture/counts.js), and how far below the top of the strip it is
@@ -88,15 +88,15 @@ function shareCounts(cycle) {
   });
 }
 const CLOSE = 16;      // points
-/** Steps finer than the count: 2 stands on a count, 1 between two. Others are 0.
-    Where steps `len` long are too close, only every second dot is there, or every third and so on, and the others have no weight. They go evenly into a count, or into its groups where a step is a count, or else into the bar; where nothing does, all stay. */
+/** What the dots of a bar stand on: 2 on a count, 1 between two, where steps are finer than the count, else 0; and how near a hit may come to one.
+    Where steps `len` long are too close, only some have a dot: every second, every third and so on, as goes evenly into a count, or into the bar if steps do not go with the counts; where every step is a count, those that begin a group. If nothing goes, all stay. */
 function weightsOf(n, { top, bars, groups }, len) {
-  const cut = n / (top * bars), isFiner = cut > 1 && whole(cut);
-  const all = isFiner ? cut : cut === 1 ? groups.reduce(greatestDivisor) : n / bars;
+  const cut = n / (top * bars), isFiner = cut > 1 && whole(cut), all = isFiner ? cut : n / bars, isTight = len < CLOSE;
   let each = 1;
   while (each < all && (all % each || each * len < CLOSE)) each++;
-  if (!whole(cut) && each >= all) each = 1;
-  return Array.from({ length: n }, (_, i) => i % each ? null : isFiner ? i % cut ? 1 : 2 : 0);
+  if (cut === 1 || !isFiner && each >= all) each = 1;
+  const stays = i => cut === 1 && isTight ? starts(groups).includes(i % top) : i % each === 0;
+  return Array.from({ length: n }, (_, i) => stays(i) && { weight: isFiner ? i % cut ? 1 : 2 : 0, near: Math.min(CLOSE, .75 * len * each) });
 }
 /** A number that stands already, at the same place, over a shape above is not written again; its stroke stays. */
 function hideRepeatedNumbers() {

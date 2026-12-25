@@ -685,6 +685,10 @@ const parts = {
     await drag(a, b);
     await p.keyboard.up('Shift');
     assert(Math.abs((await state()).shapes[0].nudge[6] - 0.4) < 0.03);
+    // the place it has left is not a step of its own any more: a press left of it reaches the empty step before, not the hit that was moved away
+    await p.mouse.click(a[0] - step * 0.45, a[1]);
+    assert.equal(await hits(0), '20001110');
+    await p.keyboard.press('Control+z');
     // four taps half a second apart are 120, and a long pause begins anew
     const tapAt = (...times) =>
       p.evaluate(times => {

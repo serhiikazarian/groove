@@ -42,17 +42,16 @@ export function stepAt({ at, n, wide }, x) {
   const loop = Math.floor(x / wide), along = x - loop * wide, j = clamp(at.findLastIndex(a => a <= along), 0, n - 1);
   return loop * n + j + (along - at[j]) / (at[j + 1] - at[j]);
 }
-/** The written step under a pointer, `i`, and where it is seen, `x`. A hit moved off its step is found where it is seen, not where it was written. */
+/** The written step under a pointer, `i`, and where it is seen, `x`. A hit moved off its step is found where it is seen and nowhere else: the place it has left is no step of its own, and is not drawn either. */
 export function stepUnder(row, clientX) {
-  const s = pattern.shapes[row], lane = view.lanes[row], x = clientX - board.getBoundingClientRect().left - view.x0, far = m => Math.abs(m.x - x);
+  const s = pattern.shapes[row], { T, k, n, at } = view.lanes[row], x = clientX - board.getBoundingClientRect().left - view.x0, far = m => Math.abs(m.x - x);
   const marks = [...s.hits].flatMap((c, i) => {
     if (c === '0') return [];
     const places = playing && s.walk ? seats(s, i, shownBeat(), 0) : [{ at: hitAt(s, i, 0) }];
-    return places.map(m => ({ i, x: mod(m.at, lane.T) * lane.k }));
+    return places.map(m => ({ i, x: mod(m.at, T) * k }));
   });
-  const [nearMark] = marks.sort((a, b) => far(a) - far(b)), j = clamp(Math.round(stepAt(lane, x)), 0, lane.n - 1);
-  const step = { i: mod(j + shiftOf(row), lane.n), x: lane.at[j] };
-  return nearMark && far(nearMark) <= far(step) ? nearMark : step;
+  const steps = at.slice(0, n).map((x, j) => ({ i: mod(j + shiftOf(row), n), x })).filter(({ i }) => !s.nudge[i]);
+  return [...marks, ...steps].sort((a, b) => far(a) - far(b))[0];
 }
 
 /* The ring of light under a pointer. It is drawn with the marks, so it is always a circle exactly round one, clear of the line above, and goes along when the mark is dragged. */
