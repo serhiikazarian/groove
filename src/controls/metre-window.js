@@ -1,6 +1,6 @@
 /* The window of the metre, and the signatures on the board that open it. */
 import { clamp } from '../music/numbers.js';
-import { MAX_STEPS, barsOf } from '../music/shape.js';
+import { MAX_COUNTS, barsOf } from '../music/shape.js';
 import { tied } from '../music/main-metre.js';
 import { $, attr, fill, gutter, isMouse, laneOf, listen, onClick, onPhone, rowOf, tracks } from '../page/dom.js';
 import { words } from '../page/words.js';
@@ -21,13 +21,13 @@ const EIGHTHS = 8;
 stepper('nTop', {
   label: () => words.top, get: () => currentMetre().top,
   set(v) {
-    const { top, bottom } = currentMetre(), to = clamp(Math.round(v), 1, MAX_STEPS);
+    const { top, bottom } = currentMetre(), to = clamp(Math.round(v), 1, MAX_COUNTS);
     if (to !== top || !bottom) setMetre(to, bottom || EIGHTHS);
   },
   can(way) {
     if (!busy.metre) return true;
     const { top, bottom } = currentMetre(), to = top + way;
-    return to >= 1 && to <= MAX_STEPS && canSetMetre(to, bottom || EIGHTHS);
+    return to >= 1 && to <= MAX_COUNTS && canSetMetre(to, bottom || EIGHTHS);
   },
 });
 /** The buttons go to the next of 2, 4, 8, 16, 32; any other that makes a loop we can count is typed. */

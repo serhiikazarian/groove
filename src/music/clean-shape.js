@@ -1,6 +1,6 @@
 /* Anything that comes from a link or from storage passes through here. */
 import { clamp, fraction, total, whole } from './numbers.js';
-import { MAX_BARS, MAX_BEATS, MAX_DIV, MAX_EVERY, MAX_STEPS, SOUNDS } from './shape.js';
+import { MAX_BARS, MAX_BEATS, MAX_COUNTS, MAX_DIV, MAX_EVERY, MAX_STEPS, SOUNDS } from './shape.js';
 import { NOTE } from './metre.js';
 
 const int = (v, low, high, or) => Number.isFinite(+v) ? clamp(Math.round(+v), low, high) : or;
@@ -19,7 +19,7 @@ function cleanWas(was) {
 function cleanMetre(m) {
   const groups = Array.isArray(m?.groups) ? m.groups.slice() : [], per = +m?.per, note = int(m?.note, 0, 4 * MAX_DIV, 0);
   const counted = note ? per > 0 && per <= 1.5 * MAX_DIV : NOTE[per];
-  if (!counted || !groups.length || !groups.every(g => Number.isInteger(g) && g > 0) || total(groups) > MAX_STEPS) return;
+  if (!counted || !groups.length || !groups.every(g => Number.isInteger(g) && g > 0) || total(groups) > MAX_COUNTS) return;
   return { groups, per, ...note && { note }, ...cleanWas(m.was) };
 }
 /** The bars of a loop, if they add up. */

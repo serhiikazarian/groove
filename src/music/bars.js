@@ -7,7 +7,8 @@ import { pulse } from './change-metre.js';
 
 /** The limit that `join` met last: a number and the word that goes with it. */
 export let limitMet = null;
-function limitOf(all, steps, beats) {
+/** The limit that a loop of the bars `all` is over, if it is. */
+export function limitOf(all, steps, beats) {
   if (steps > MAX_STEPS) return [MAX_STEPS, 'steps1'];
   const { per, bottom } = metreOf(all, all[0]);
   if (beats > MAX_BEATS) return [MAX_BEATS, 4 * per / bottom === 1.5 ? 'dotted1' : 'quarters1'];

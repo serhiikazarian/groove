@@ -1,9 +1,10 @@
 /* The end of a track is pulled: whole steps are added or taken, and the metre follows. The rules and their sources are in HANDOFF.md, "Metre: pulling the end of a floor". */
 import { powerOfTwo, thousandths, total, whole } from './numbers.js';
-import { MAX_BARS, MAX_BEATS, MAX_STEPS, allBars, firstSteps, piece, pieces } from './shape.js';
+import { MAX_BARS, MAX_BEATS, MAX_COUNTS, MAX_STEPS, allBars, firstSteps, piece, pieces, unlimited } from './shape.js';
 import { bareMetre, byBeats, eighths, givenMetre, metreOf, plainly, signsOf, usual } from './metre.js';
 import { beatNote, countsInBeat } from './notes.js';
 import { cleanBeats, cleanShape } from './clean-shape.js';
+import { limitOf } from './bars.js';
 import { barStart, barsIn, leadOf, mainOf } from './main-metre.js';
 
 const plainOr = metre => plainly(metre) || metre;
@@ -39,7 +40,7 @@ function filled(top, old) {
 function grown(shapes, m, beats) {
   const inQuarters = eighths(shapes) === 3 ? 3 / 8 : 1 / 4, countsOfNote = b => beats * b * inQuarters;
   const notes = [m.bottom, ...[8, 16, 32].filter(b => b > m.bottom || m.note), ...allBars(shapes).map(s => s.metre?.note)];
-  const note = notes.find(b => b && whole(countsOfNote(b)) && countsOfNote(b) <= MAX_STEPS);
+  const note = notes.find(b => b && whole(countsOfNote(b)) && countsOfNote(b) <= MAX_COUNTS);
   if (!note) return null;
   const top = Math.round(countsOfNote(note)), perBeat = note * inQuarters;
   // whole beats first, then the rest, as when it is chosen
@@ -121,7 +122,7 @@ const goesIn = (shapes, o, T) => whole(T / (o.bars ? o.beats : barLength(metreOf
 export function lengthen(shapes, i, n, k = 1) {
   const s = shapes[i], root = s.from?.of === metresOf(s) ? s.from : s, had = pieces(root), begun = shapes.map(o => o === s ? root : o);
   const ends = endsOf(s, n, k), T = ends[n];
-  if (n > MAX_STEPS || T > MAX_BEATS) return null;
+  if (n > MAX_STEPS || T > MAX_BEATS + 1e-6) return null;
 
   // whose bars it takes: its own, if they go in evenly; or else those of the main metre, if a step stands on every bar line, or a single bar that is just as long; or else its own again, with another last one
   const main = mainOf(shapes), like = shapes[main.includes(i) ? main.find(j => j !== i) : main[0]], mine = metreOf(begun, had[0]), lead = leadOf(shapes);
@@ -142,12 +143,16 @@ export function lengthen(shapes, i, n, k = 1) {
   return cleanShape(next);
 }
 
+/** The pattern from which shape `i` is pulled: a triplet that has been cut is whole again. */
+function pulledFrom(shapes, i) {
+  const now = shapes[i], { from, ...rest } = now, n = now.hits.length, isTight = from?.tight === n && from.of === metresOf(now);
+  const s = isTight ? { ...rest, hits: now.hits + from.hits.slice(n), beats: from.beats, metre: from.metre, bars: from.bars } : now;
+  return { now, n, isTight, s, begun: shapes.map(o => o === now ? s : o) };
+}
 /** Shape `i` in all the lengths that its end can be pulled to, from the shortest. A triplet cannot lose a step, for no note measures two thirds of it. So below the last whole one it keeps its steps and the bar gets shorter, beat by beat: three in 4/4, in 3/4, in 2/4. That is what choosing the metre does too.
     `from.tight` tells that the steps have been made shorter so; the next pull starts from the triplet again. */
 export function reaches(shapes, i) {
-  const now = shapes[i], { from, ...rest } = now, n = now.hits.length, isTight = from?.tight === n && from.of === metresOf(now);
-  const s = isTight ? { ...rest, hits: now.hits + from.hits.slice(n), beats: from.beats, metre: from.metre, bars: from.bars } : now;
-  const begun = shapes.map(o => o === now ? s : o), all = [];
+  const { now, n, isTight, s, begun } = pulledFrom(shapes, i), all = [];
   for (let steps = 1; steps <= MAX_STEPS; steps++) {
     const o = steps === n && !isTight ? s : lengthen(begun, i, steps);
     if (o) all.push(o);
@@ -158,4 +163,13 @@ export function reaches(shapes, i) {
     if (o) all.unshift(o);
   }
   return isTight ? all.map(o => thousandths(o.beats) === thousandths(now.beats) ? now : o) : all;
+}
+/** Why shape `i` cannot be pulled further than `n` steps, the most it can have: the limit that the next length would go over, and how many steps that would be. Often it is not the very next step, for no note measures it: after 30 steps on three counts come 40 on four.
+    Nothing comes back if there is no next length: the steps of a last bar need not agree with the bars that would come after it. Where they do, one loop more is the furthest that it can be. */
+export function whyNoLonger(shapes, i, n) {
+  const { begun } = pulledFrom(shapes, i);
+  const next = unlimited(() => {
+    for (let o; n < 64;) if (o = lengthen(begun, i, ++n)) return o;
+  });
+  return next && [...limitOf(pieces(next), n, next.beats), n];
 }

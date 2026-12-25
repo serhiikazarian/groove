@@ -1,7 +1,9 @@
 /* The end of a floor is a handle. Pulled, it makes the loop longer or shorter by whole steps, and the metre follows (music/lengthen.js). The knob is a slider for keys and screen readers. */
 import { clamp, thousandths } from '../music/numbers.js';
 import { barsOf } from '../music/shape.js';
-import { reaches } from '../music/lengthen.js';
+import { reaches, whyNoLonger } from '../music/lengthen.js';
+import { toast } from '../page/toast.js';
+import { atMost, say, words } from '../page/words.js';
 import { board, calm, listen, nudgeAside, rowOf, sideways, tracks } from '../page/dom.js';
 import { busy, choose, chooseBar, chosen, held, hold, pattern, repaint, ruler } from '../state/state.js';
 import { playing, shownBeat } from '../player/player.js';
@@ -27,8 +29,14 @@ function setLength({ row, key, base }, to) {
   if (was) slipFrom(row, was, spot());
 }
 
+/** Says why the track of knob `b`, pulled from `base`, cannot be longer than the last of `all`. */
+function sayWhy(b, base, all) {
+  const n = all.at(-1).hits.length, why = whyNoLonger(base, rowOf(b), n);
+  toast(!why ? words.noNext : why[1] === 'steps1' && n < why[0] ? `${words.next(say(why[2], words.steps1))} ${words.most} ${why[0]}` : `${words.noMore}: ${atMost(why)}`, b);
+}
+
 /* ---------- By hand ---------- */
-/** { b, row, id, key, base, all: the lengths it can have, x: where it began, off: how far from the end it was taken, now: where the hand is, met: it has met its limit past the edge } */
+/** { b, row, id, key, base, all: the lengths it can have, x: where it began, off: how far from the end it was taken, now: where the hand is, met: it has met its limit past the edge, told: and it was said why } */
 let pull = null;
 listen(tracks, 'pointerdown', e => {
   const b = e.target.closest('.end');
@@ -61,6 +69,11 @@ function follow(ms) {
   let to = over > 0 ? pastEdge(over, room / k, highest, ms) : x / k;
   if (over <= 0) pull.met = flow.pace = 0;
   flow.push = over > 0 ? give(over) * .4 : 0;
+  if (to <= highest && !pull.met) pull.told = false;
+  else if (!pull.told && (pull.met || (to - highest) * k > 12)) {
+    pull.told = true;
+    sayWhy(pull.b, pull.base, all);
+  }
   if (to < lowest) to = lowest - Math.min(lowest / 4, give((lowest - to) * k) / k);
   if (to > highest) to = highest + give((to - highest) * k) / k;
 
@@ -106,7 +119,9 @@ listen(tracks, 'keydown', e => {
   const row = rowOf(b), { beats } = pattern.shapes[row], base = ruler(), all = reaches(base, row);
   const to = way > 0 ? all.find(s => s.beats > beats + 1e-6) : all.findLast(s => s.beats < beats - 1e-6);
   if (!to) {
-    if (!e.repeat) nudgeAside(b, way, 5);
+    if (e.repeat) return;
+    nudgeAside(b, way, 5);
+    if (way > 0) sayWhy(b, base, all);
     return;
   }
   if (!calm.matches) startFlow(row);

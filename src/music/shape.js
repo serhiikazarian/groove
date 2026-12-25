@@ -14,7 +14,15 @@
 import { total, whole } from './numbers.js';
 
 export const SOUNDS = ['thud', 'knock', 'tick', 'clack', 'ding', 'hiss'];
-export const MAX_SHAPES = 6, MAX_STEPS = 32, MAX_BEATS = 32, MAX_BARS = 4, MAX_DIV = 12, MAX_EVERY = 16;
+export const MAX_SHAPES = 6, MAX_COUNTS = 32, MAX_DIV = 12, MAX_EVERY = 16;      // `MAX_COUNTS`: the upper number of a signature
+/** What a loop can hold. */
+export let MAX_STEPS = 32, MAX_BEATS = 32, MAX_BARS = 4;
+/** What `fn` gives when a loop can hold as much as one likes: so it is known what would come after the longest one. */
+export function unlimited(fn) {
+  const limits = [MAX_STEPS, MAX_BEATS, MAX_BARS];
+  MAX_STEPS = MAX_BEATS = MAX_BARS = 999;
+  try { return fn(); } finally { [MAX_STEPS, MAX_BEATS, MAX_BARS] = limits; }
+}
 
 /** How many hits a shape has. */
 export const count = s => [...s.hits].filter(c => c !== '0').length;

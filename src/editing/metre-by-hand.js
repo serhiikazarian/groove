@@ -6,7 +6,7 @@ import { cleanBeats } from '../music/clean-shape.js';
 import { addBar, limitMet, join } from '../music/bars.js';
 import { prop, remetre } from '../music/change-metre.js';
 import { toast } from '../page/toast.js';
-import { plural, words } from '../page/words.js';
+import { atMost, words } from '../page/words.js';
 import { chooseBar, chosen, current, currentBar, currentMetre, mainRows, metreFor, pattern } from '../state/state.js';
 import { changed, metred, once } from './editing.js';
 
@@ -60,8 +60,7 @@ function changeBars(key, fn) {
   metred(once(key), () => {
     const rows = whose(), next = fn(rows.map(i => pattern.shapes[i]));
     if (!next) {
-      const [most, unit] = limitMet || [];
-      return toast(words.noRoom + (limitMet ? `: ${words.most} ${most} ${words[unit][plural(most)]}` : ''));
+      return toast(words.noRoom + (limitMet ? ': ' + atMost(limitMet) : ''));
     }
     rows.forEach((row, i) => { pattern.shapes[row] = alone ? { ...next[i], own: true } : next[i]; });
     if (key === 'bar+') chooseBar(MAX_BARS);

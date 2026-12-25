@@ -1,7 +1,7 @@
 /* Metre. The loop of a shape is its bar, or a few bars, so every shape has a time signature of its own; shapes that share a loop share it.
    The arithmetic alone does not say whether ten eighths are 5/4 or 3+2+2+3, so the hits are asked: groups begin where they fall. */
 import { fraction, total, whole } from './numbers.js';
-import { MAX_STEPS, allBars, piece, pieces } from './shape.js';
+import { MAX_COUNTS, allBars, piece, pieces } from './shape.js';
 
 /** Which note a count is, by how many of them make a beat. The beat is a quarter; where it falls into three eighths it is a dotted quarter. */
 export const NOTE = { .5: 2, 1: 4, 2: 8, 4: 16, 8: 32, .75: 2, 1.5: 4, 3: 8, 6: 16, 12: 32 };
@@ -76,7 +76,7 @@ function inBarsOfAnother(all, beats) {
 /** No ordinary note measures it: a beat is cut into `per` counts, or there is no signature at all. */
 function inOtherNotes(T, isInThrees) {
   const [top, per] = fraction(T);
-  if (isInThrees || top > MAX_STEPS) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
+  if (isInThrees || top > MAX_COUNTS) return { unit: 1, groups: [Math.ceil(T)], bars: 1 };
   return { top, bottom: 4 * per, per, note: 4 * per, unit: 1 / per, groups: byBeats(top, per), bars: 1 };
 }
 /** The time signature of a shape: { top, bottom, per: counts in a beat, unit: beats in a count, groups: counts in each, bars: how many of them in the loop }.
