@@ -2,6 +2,10 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.99
+
+- **All tracks are always drawn on one scale of time.** On a phone a track with many steps beside a long one was drawn longer than it sounds: a bar of 4/4 in sixteenths came out half as long again as the same bar below it. Now it ends right under the bar line. The dots of very close steps are smaller for it and nearer to each other; with the phone turned on its side they have almost twice the room
+
 ## 1.98
 
 - **A track that cannot be pulled further says why.** A track has 32 steps at most, and often it stops earlier: after 30 steps on three counts come 40 on four. The knob used to stand still without a word. Now a few words over it name the limit
