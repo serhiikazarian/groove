@@ -1745,6 +1745,8 @@ const parts = {
         p.on('pageerror', e => errors.push(e.message));
         await p.goto(url);
         await p.waitForSelector(DRAWN, { timeout: 15000 });
+        // Safari's engine, just started on a slow computer, gives its first picture only after 6 or 7 seconds, and no click goes through before it
+        await p.waitForFunction(() => new Promise(done => requestAnimationFrame(() => done(true))), null, { timeout: 15000 });
         await p.waitForTimeout(100);
         const state = () => p.evaluate(() => JSON.parse(JSON.stringify(kolo.state))),
           wait = async ms => {
