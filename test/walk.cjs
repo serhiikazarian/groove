@@ -507,6 +507,7 @@ async function walks(open, from, to, long = 40) {
       localStorage.clear();
       sessionStorage.clear();
     });
+    await page.setViewportSize(k % 4 < 2 ? { width: 1280, height: 800 } : { width: 390, height: 844 }); // half of the walks on a page as narrow as a phone's
     await page.reload();
     await page.waitForSelector('html.ready');
     const got = await page.evaluate(walk, { first: rnd(), acts, live }),

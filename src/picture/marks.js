@@ -12,7 +12,7 @@ import { floorY, view } from './view.js';
 
 export const DOWN = 16;      // from the floor to its marks
 
-export const markSize = (lane, level) => Math.min({ 1: 6, 2: 9.5, 3: 5 }[level], Math.max(2.5, lane.len * .42 * (level === 2 ? 1.2 : 1)));
+export const markSize = (lane, level) => Math.min({ 1: 6, 2: 9.5, 3: 5 }[level], Math.max(1.5, lane.len * .42 * (level === 2 ? 1.2 : 1)));
 /** A mark on its paper, so that no line shows through it. A soft hit is a ring. */
 export function drawMark(c, lane, level, x, y, { scale = 1, alpha = 1, color = colors.ink, paper = colors.ground }) {
   const r = markSize(lane, level) * scale;

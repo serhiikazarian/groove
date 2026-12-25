@@ -64,7 +64,7 @@ listen(tracks, 'pointerup pointercancel lostpointercapture', e => { if (pull?.id
 const give = px => 12 * (1 - Math.exp(-px / 40));
 /** The end goes where the hand is, in `ms` since the last picture. */
 function follow(ms) {
-  const { all } = pull, lowest = all[0].beats, highest = all.at(-1).beats, room = view.x1 - view.x0, k = view.perBeat * flow.stretch;
+  const { all } = pull, lowest = all[0].beats, highest = all.at(-1).beats, room = view.x1 - view.x0, k = view.perBeat;
   const x = fromStart(pull.now - pull.off), over = x - room;
   let to = over > 0 ? pastEdge(over, room / k, highest, ms) : x / k;
   if (over <= 0) pull.met = flow.pace = 0;
@@ -83,7 +83,7 @@ function follow(ms) {
     flow.beats = to;
     flow.speed.beats = 0;
   } else spring(flow, 'beats', to, 90, ms);      // so close behind the hand that it is not seen, and even where the hand's own steps are not
-  flow.room = view.room = Math.max(view.room, flow.beats * flow.stretch);
+  flow.room = view.room = Math.max(view.room, flow.beats);
   setLength(pull, near);
 }
 /** Past the edge of the board the floor grows by itself, the faster the further out the hand is: so many steps a second, begun softly. */

@@ -53,12 +53,9 @@ export function place() {
   redraw();
 }
 
-/** Floors share one scale of time, so a sixteenth stands under a sixteenth and a shorter bar is a shorter floor. Only one too tiny to be touched is stretched. */
+/** Floors share one scale of time, however small the steps become: a sixteenth stands under a sixteenth, and a shorter bar is a shorter floor. */
 function laneFor(s, row) {
-  const { perBeat, x0, x1 } = view, T = s.beats, n = s.hits.length, isPulled = flow?.row === row;
-  let stretch = Math.min(x1 - x0, Math.max(T * perBeat, n * 7, 22)) / T / perBeat;
-  if (isPulled) stretch = flow.held ? flow.stretch : flow.stretch += (stretch - flow.stretch) * flow.q;
-  const wide = T * perBeat * stretch, k = wide / T, more = isPulled ? flow.beats - T : 0;
+  const T = s.beats, n = s.hits.length, k = view.perBeat, wide = T * k, more = flow?.row === row ? flow.beats - T : 0;
   const at = [...s.hits].map((_, j) => stepTime(s, j) * k);
   at.push(wide);
   const shortest = Math.min(...at.slice(1).map((x, j) => x - at[j])), shortestWritten = Math.min(...barsOf(s).map(b => b.beats / b.n)) * k;

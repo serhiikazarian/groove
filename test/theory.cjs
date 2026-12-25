@@ -256,13 +256,12 @@ function broken(seen) {
   const scale = shapes.map((s, i) =>
       s.hits.length > 1 && !Object.keys(s.nudge).length ? (spots[i].at(-1) - spots[i][0]) / timeOf(s, s.hits.length - 1) : NaN
     ),
-    most = Math.min(...scale.filter(v => v > 0));
+    one = scale.find(v => v > 0);
   shapes.forEach((s, i) => {
     spots[i].forEach((x, j) =>
       law(!scale[i] || near(x - spots[i][0], timeOf(s, j) * scale[i], 0.6), `step ${j + 1} of shape ${i + 1} stands beside its time`)
     );
-    if (scale[i] > 0 && s.beats * most > Math.max(26, 7.2 * s.hits.length))
-      law(near(scale[i] / most, 1, 0.02), `shape ${i + 1} is drawn on another scale`);
+    if (scale[i] > 0) law(near(scale[i] / one, 1, 0.02), `shape ${i + 1} is drawn on another scale`);
   });
   // 8. The hint of the steps
   const mine = signs[seen.sel],

@@ -5,7 +5,6 @@ import { calm } from '../page/dom.js';
       held,       what follows the hand in every picture, as long as the hand has it
       beats,      where the end is
       push,       how far the knob is pushed out past the edge
-      stretch,    how much longer than the common scale the floor is drawn
       room,       for how many beats there is place on the board
       q, ms,      how far everything else goes in this picture towards its new place, and how long after the last one it is
       at, until,  when the last picture was, and when it is over
