@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.97
+
+- **Where steps are crowded, fewer grey dots are drawn.** Steps closer than 16 points show every second, third or further one, evenly within a count, and no dot clings to a hit any more. Every step can still be pressed
+- **A hit moved with Shift leaves no trace.** A grey dot stayed at its old place, and pressing it changed the moved hit. Now it is gone, and a press changes what is seen nearest to it
+- **The menu ⋯ opens as quickly the first time as later.** The page prepares it unseen, half a second after it has opened
+- **The Ukrainian letters і, ї, є and ґ belong to the same typeface as all others.** Jost does not have them, so every device put them in from another font. They are made from Jost's own letters, and the dots of ї do not touch in *її*
+- A warning about `#whole` no longer appears in the console of Chrome and Edge when the page is loaded anew
+
 ## 1.96
 
 - **Loudness goes by a published measure,** the one of broadcasting and streaming (ITU-R BS.1770). The loudest three seconds of a pattern come to about -16 LUFS at most, the upper end of what the EBU recommends for streaming, and the peaks stay under -1 dB. Very dense patterns, which were louder than any music, are turned down as a whole, so accents stay accents. Most patterns are as before
@@ -64,22 +72,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 
 ## 1.89
 
-- **A time signature says how the bar really goes.** Six eighths in twos are three quarters, so they are written 3/4, no longer 6/8; likewise 8/8 in twos is 4/4, 10/8 is 5/4 and 6/4 is 3/2. Every hit sounds when it did, and saved rhythms and links too: only the signature changes, and with it the note and number of the tempo
-- **12/8 goes like 4/4:** its third beat is stronger than the second and the fourth, in the strokes and in the count-in. A thud on 1 and 3 of 4/4 comes to 1 and 7 of 12/8, no longer to all four beats, and so does the thud of a new track. A thud on all four stays on all four
-- **What is left of a pulled track is a bar of its own,** once it is longer than one beat, or than one count where the beats are unequal: a 7/16 pulled to seventeen sixteenths is 7/16, 7/16, 3/16 instead of 7/16 and 10/16. Up to one beat still joins the last bar, so 4/4 and a sixteenth stay 17/16
-- **Twentieths go in whole beats:** 5/20 is written 1/4, 10/20 is 2/4, 15/20 is 3/4, and a longer bar of them is grouped alike however it was made
-- 14/8 chosen in the window begins with two threes, as 8/8 and 10/8 do. In twos it would be 7/4
-- **The page opens whole, in one frame.** Until everything is there only the ground is seen, on a slow network too. In 1.88 the lower panel with Play could still come first, and a browser that kept 1.87 showed its lone Play once more before the new version took its place
-- **A new version takes the place of the old one without a flash:** the old picture stays until the new one is whole
-- **It opens a little sooner,** by about a sixth, for nothing is laid out before it can be seen. And it opens in any case: without its typeface, without storage, and even if its script fails
-- **Drift: the word itself moves.** When the pattern shifts, the letters of *drift* start to the left one after another and settle. The two angles beside it are gone
-- **Drift: the dots have the trail now,** not the flying shape. It streams behind a dot on its way and closes up as the dot arrives. A dot about to leave no longer lights up in the colour of the track
-- **Drift: the name no longer lies on the line between two tracks.** It stands higher, as a whole
-- **Five steps in 6/8 are eighths, five in the time of six,** and the hint shows it, 5:6. Up to now they were quarters, which belong to 3/4. Likewise ten and eleven steps in 12/8. The sound is the same
-- **In a MIDI file the hiss is the maracas,** note 70. The shaker it was, note 82, is not in the first General MIDI, and some instruments stayed silent
-- A tempo with a fraction, such as 82.5, is no longer cut off at its right edge
-- The string of the chosen track stirs for two seconds instead of three
-- The leaf at 4/20 no longer freezes halfway: it stays eight seconds instead of eleven and a half
+A time signature says how the bar really goes, such as 3/4 and no longer 6/8 in twos, the page opens whole in one frame, and with drift the word itself moves and the dots have the trail.
 
 ## 1.88
 

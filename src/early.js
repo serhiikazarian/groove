@@ -15,5 +15,5 @@ addEventListener('DOMContentLoaded', function () { setTimeout(function () { docu
 /* One Latin and one Cyrillic letter fetch both parts of the typeface. */
 early.font = document.fonts && document.fonts.load('16px Jost', 'Aя');
 /* When the page takes its own place, as with a new version, the browser keeps showing the old one until this one is whole, with no bare ground between them.
-   `expect` waits for something with that name, and as there is none, for the end of the page; browsers that do not know it may show the ground for a moment. */
+   `expect` waits for the element with that name, the very last of the page; browsers that do not know it may show the ground for a moment. */
 if ((performance.getEntriesByType('navigation')[0] || {}).type === 'reload') document.write('<link rel="expect" href="#whole" blocking="render">');
