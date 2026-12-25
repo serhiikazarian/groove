@@ -5,7 +5,7 @@ import { pattern } from '../state/state.js';
 import { audibleOnward } from '../player/clock.js';
 import { beatHeard, heardBy, landed, origin, playing, quiet } from '../player/player.js';
 import { front, wake } from '../picture/canvases.js';
-import { awayFromHome, drawJump, drawLight, drawShape, endSettling, hopsLeft, lightOff, settling, whereIs } from '../picture/bouncing.js';
+import { awayFromHome, dimLight, drawLight, drawShape, endSettling, hopsLeft, lightOff, settling, whereIs } from '../picture/bouncing.js';
 import { drawCountIn } from '../picture/counts.js';
 import { drawFloor, isTurning } from '../picture/floor.js';
 import { flow } from '../picture/flow.js';
@@ -57,7 +57,7 @@ function drawTrack(s, row, { now, beat, spot, isCountIn, hush, smile, away }) {
   if (spot.j && !isCountIn && !calm.matches && !hush) drawLight(row, spot, now);
   else {
     lightOff(row);
-    if (home?.j && settling.lanes === view.lanes && settling.beat && !s.walk && !hush && !quiet(settling.beat)) drawJump(row, home, away);
+    if (home?.j && settling.lanes === view.lanes && settling.beat && !s.walk && !hush && !quiet(settling.beat)) dimLight(row, home, away);
   }
   const dips = dipsOf(row, now);
   drawGround(row, now, smile, dips);
