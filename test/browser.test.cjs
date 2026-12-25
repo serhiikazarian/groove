@@ -626,12 +626,14 @@ const parts = {
   /** Hits are set by mouse and keys, dragged, moved off the step with Shift, and undone. */
   async edit({ p, state, hits, use, at, wait, choose }) {
     await use('Triplet');
+    // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not. The loudspeaker takes its time to wake, and a press that comes before a sound has begun takes its place, so each is waited for
+    let heard = 0;
     for (const want of ['2121', '2131', '2101', '2111']) {
       await p.mouse.click(...(await at(0, 2)));
       assert.equal(await hits(0), want);
+      if (want[2] === '0') await wait(150);
+      else if (engine !== 'firefox') await p.waitForFunction(n => __s.length >= n && __s.at(-1)[0] < __s.at(-1)[3].context.currentTime, ++heard);
     }
-    // while nothing plays, a hit just set is heard once, an accent higher, and a step made empty is not
-    await wait(150);
     if (engine !== 'firefox')
       assert.deepEqual(await p.evaluate(() => __s.map(x => x[3].playbackRate.value > 1)), [true, false, false], 'heard on a tap');
     await p.mouse.click(...(await at(1, 1)));
