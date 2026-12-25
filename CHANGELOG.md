@@ -2,6 +2,12 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.98
+
+- **A track that cannot be pulled further says why.** A track has 32 steps at most, and often it stops earlier: after 30 steps on three counts come 40 on four. The knob used to stand still without a word. Now a few words over it say what would come next and which limit is in the way
+- **The light passes softly from arch to arch,** also from one bar into the next, and with *Drift* it no longer leaps from one end of the track to the other in the middle of a jump
+- At some numbers of steps a track could not be pulled to its full 32 quarter notes. Now it can
+
 ## 1.97
 
 - **Where steps are crowded, fewer grey dots are drawn.** Steps closer than 16 points show every second, third or further one, evenly within a count, and no dot clings to a hit any more. Every step can still be pressed
@@ -66,9 +72,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 
 ## 1.90
 
-- **The hint of *Steps* no longer cuts a bar across its beats.** Nine steps in 6/8 were called a triplet, three triplets of a quarter note each, and three quarters are 3/4. Now they are nine steps to the whole bar. Likewise 15 steps in 6/8 and 12/8, 18 in 12/8, and 10 and 14 in 3/4. The sound is the same
-- In uneven bars, such as 15 steps in 10/8 or 6 in 8/8, the hint says how many steps go to how many eighths
-- *Swing* asks for two steps to a count, no longer to a beat, for in 6/8 a beat has three eighths
+The hint of *Steps* no longer cuts a bar across its beats: nine steps in 6/8 are nine to the whole bar and no triplet, and *Swing* asks for two steps to a count.
 
 ## 1.89
 
