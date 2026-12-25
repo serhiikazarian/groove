@@ -41,7 +41,7 @@ function stretched(lane, at, j, k) {
 }
 
 /** The jump being made lights up. Near the ends of the floor it is seen on both sides, unless drift makes the next loop different, or it is the first one, which has come from nowhere. */
-export function drawJump(row, spot, v = 1) {
+function drawJump(row, spot, v) {
   const { j, k, h } = spot.first || spot;
   const s = pattern.shapes[row], lane = view.lanes[row], { x0 } = view, y = floorY(row), end = lane.wide, start = k * lane.T;
   const from = (j.from - start) * lane.k, to = (j.to - start + (j.to > (k + 1) * lane.T - 1e-6 ? lane.more : 0)) * lane.k;
@@ -58,19 +58,23 @@ export function drawJump(row, spot, v = 1) {
   front.restore();
 }
 
-const LIT = .13;      // seconds
-/** The arch of each shape that is lit, { spot, lane }, and the one before it, which goes out little by little: { spot, lane, at }. In one picture it looked torn where jumps are quick. */
-const lit = [], fadingOut = [];
+const IN = .15, OUT = .2;      // seconds
+/** The arch of each shape that is lit, { spot, lane, at }, and the one before it, which goes out: { spot, lane, at, v }. One lights up little by little while the other goes out (the owner): in one picture it was too sharp, most of all where a jump leads from one bar into the next and both ends of the track light up, or with drift the light goes from the one to the other in the middle of the jump. */
+const lit = [], fadingOut = [], bright = [];      // `bright`: how far the first of the two has got
 export function drawLight(row, spot, now) {
-  const lane = view.lanes[row], was = lit[row], old = was?.lane === lane && was.spot, { walk } = pattern.shapes[row];
-  if (old && old.j !== spot.j) fadingOut[row] = arcOf(lane.T, archOf(old)) !== arcOf(lane.T, archOf(spot)) ? { ...was, at: now } : null;
-  lit[row] = { spot, lane };
-  drawJump(row, spot);
-  const out = fadingOut[row], lasts = Math.min(LIT, (spot.j.to - spot.j.from) * 60 / bpmNow()), left = out?.lane === lane ? 1 - (now - out.at) / 1e3 / lasts : 0;
-  if (left > 0 && !(walk && out.spot.k !== spot.k)) drawJump(row, out.spot, left);
+  const lane = view.lanes[row], was = lit[row], lasts = (spot.j.to - spot.j.from) * 60 / bpmNow(), { walk } = pattern.shapes[row];
+  const isSame = was && (was.lane !== lane || arcOf(lane.T, archOf(was.spot)) === arcOf(lane.T, archOf(spot)) && !(walk && was.spot.k !== spot.k));      // an edit does not light it anew
+  if (was && !isSame) fadingOut[row] = { ...was, at: now, v: bright[row] };
+  const at = isSame ? was.at : now, p = clamp((now - at) / 1e3 / Math.min(IN, lasts / 2), 0, 1);
+  lit[row] = { spot, lane, at };
+  drawJump(row, spot, bright[row] = p * p * (3 - 2 * p));
+  const out = fadingOut[row], left = out?.lane === lane ? 1 - (now - out.at) / 1e3 / Math.min(OUT, lasts) : 0;
+  if (left > 0) drawJump(row, out.spot, left * out.v);
   else fadingOut[row] = null;
 }
 export const lightOff = row => { lit[row] = fadingOut[row] = null; };
+/** After a stop the light goes out from where it had got to. */
+export const dimLight = (row, spot, away) => drawJump(row, spot, away * (bright[row] ?? 1));
 /** The arch of the floor that a shape is over. */
 const archOf = ({ first, j }) => (first || { j }).j;
 
