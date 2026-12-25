@@ -2,6 +2,14 @@
 
 The text under the newest version becomes its release on GitHub. Here the last releases stand in full and older ones in a line each; in full they are under [Releases](https://github.com/serhiikazarian/groove/releases), and those of 1.14, 1.20 and 1.43, which have none, in `git show v1.92:CHANGELOG.md`. Every version keeps its heading: `tools/guard.cjs` looks for them.
 
+## 1.96
+
+- **Loudness goes by a published measure,** the one of broadcasting and streaming (ITU-R BS.1770). The loudest three seconds of a pattern come to about -16 LUFS at most, the upper end of what the EBU recommends for streaming, and the peaks stay under -1 dB. Very dense patterns, which were louder than any music, are turned down as a whole, so accents stay accents. Most patterns are as before
+- **Sounds no longer pile up while the loudspeaker sleeps.** Steps tapped meanwhile all sounded at once when it woke; now only the last one is heard. So it is after Play and Stop in quick succession
+- **Hundreds of hits a second no longer push the loudspeaker to one side.** They added up to an almost constant pressure that nobody hears
+- The ding is a little quieter: it rings long and was louder than the knock
+- The loudness and the pressure are cured in the WAV file too
+
 ## 1.95
 
 - **Play answers at once.** The mouse starts and stops the track as the button goes down; up to now the page waited until it came up again, some 0.08 s. The first beat stands 0.03 s ahead instead of 0.05, on a slow computer still 0.05, and a mouse coming near Play wakes the sound beforehand where the browser allows it. From the press to the first movement it takes about 0.07 s here, up to now 0.18. What the loudspeaker needs by itself, more over Bluetooth, comes on top as before
@@ -75,12 +83,7 @@ The text under the newest version becomes its release on GitHub. Here the last r
 
 ## 1.88
 
-- **A track pulled by its end keeps its own metre.** Its whole bars stay as they are, and only the last one gets longer or shorter: from 2/2 it goes to 3/2, two bars of 2/2, then 2/2 and 3/2. Up to now the thud could take the metre of any other track whose bars happened to fit: beside a 5/8 it went 2/2, 5/8, 2/2, 3/2, and the note and number of the tempo jumped with it
-- **A time signature stands only where the metre changes,** as in written music. Three bars of 2/2 and one of 3/2 show two signatures, where there were four. So a long track can be pulled to lengths that were missing, such as 11 or 13 half notes
-- Lengths at which a bar line would fall inside a step are left out, and with them signatures nobody would write, such as 14/4 and 28/8
-- **A track shows its time signature when the one just above it has another,** also if it shares the metre of the thud. Under a 9/8 a track in 3/2 without a signature looked like 9/8
-- **The page opens whole.** For a moment Play stood alone on the empty ground; now everything comes at once. Only on a slow network does the lower panel with Play come first
-- **The shapes grow impatient.** When the mouse has rested on Play for nine seconds and nothing plays, they wiggle on their feet one after another, and again every five seconds. Not on a touch screen, nor if the system asks for less motion
+A track pulled by its end keeps its own metre, a time signature stands only where the metre changes, the page opens whole, and the shapes wiggle when the mouse rests on Play.
 
 ## 1.87
 
