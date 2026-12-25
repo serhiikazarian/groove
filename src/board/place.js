@@ -1,5 +1,5 @@
 /* Where everything on the floors stands. While an end is pulled this alone is done for every picture. */
-import { clamp, total, whole } from '../music/numbers.js';
+import { clamp, greatestDivisor, total, whole } from '../music/numbers.js';
 import { barsOf, longest, pieces, stepTime } from '../music/shape.js';
 import { metreOf } from '../music/metre.js';
 import { jumps, longestJump } from '../music/time.js';
@@ -75,7 +75,7 @@ function shareCounts(cycle) {
   view.lanes.forEach((lane, row) => {
     const bars = pieces(shapes[row]), signs = bars.map(p => metreOf(shapes, p));
     const key = JSON.stringify(signs.length > 1 ? signs : { ...signs[0], bars: 1 }) + lane.k;
-    lane.weigh = bars.flatMap((p, q) => weightsOf(p.hits.length, signs[q]));
+    lane.weigh = bars.flatMap((p, q) => weightsOf(p.hits.length, signs[q], lane.len));
     lane.counted = !isLed() || !told.has(key);
     if (lane.counted) told.set(key, row);
     lane.owner = told.get(key);
@@ -87,10 +87,16 @@ function shareCounts(cycle) {
     }
   });
 }
-/** Steps finer than the count: 2 stands on a count, 1 between two. Others are 0. */
-function weightsOf(n, { top, bars }) {
+const CLOSE = 16;      // points
+/** Steps finer than the count: 2 stands on a count, 1 between two. Others are 0.
+    Where steps `len` long are too close, only every second dot is there, or every third and so on, and the others have no weight. They go evenly into a count, or into its groups where a step is a count, or else into the bar; where nothing does, all stay. */
+function weightsOf(n, { top, bars, groups }, len) {
   const cut = n / (top * bars), isFiner = cut > 1 && whole(cut);
-  return Array.from({ length: n }, (_, i) => isFiner ? i % cut ? 1 : 2 : 0);
+  const all = isFiner ? cut : cut === 1 ? groups.reduce(greatestDivisor) : n / bars;
+  let each = 1;
+  while (each < all && (all % each || each * len < CLOSE)) each++;
+  if (!whole(cut) && each >= all) each = 1;
+  return Array.from({ length: n }, (_, i) => i % each ? null : isFiner ? i % cut ? 1 : 2 : 0);
 }
 /** A number that stands already, at the same place, over a shape above is not written again; its stroke stays. */
 function hideRepeatedNumbers() {

@@ -8,7 +8,7 @@ import { colors, fading, veilOf } from './colors.js';
 import { drawCounts } from './counts.js';
 import { SIZE, arch, disc } from './figures.js';
 import { flow, fold } from './flow.js';
-import { DOWN, drawMark } from './marks.js';
+import { DOWN, drawMark, markSize } from './marks.js';
 import { isNewMark, lift, stirred } from './stir.js';
 import { towed, towedJumps } from './tow.js';
 import { floorY, grownBy, heightOf, strengthOf, view, within } from './view.js';
@@ -20,8 +20,9 @@ export function drawFloor(loops, now) {
   pattern.shapes.forEach((s, row) => within(back, row, () => {
     drawArches(s, row, loops[row], now);
     back.fillStyle = colors.ink;
-    drawSteps(row);
-    drawMarks(s, row, loops[row], now);
+    const marks = marksOf(s, row, loops[row]);
+    drawSteps(row, marks);
+    drawMarks(row, marks, now);
   }));
   back.globalAlpha = 1;
 }
@@ -65,22 +66,24 @@ function drawLoop(s, row, loop, now, strong) {
 }
 /** A dot for every step, by what it stands on: 0 a step as long as a count or not cut from one, 1 between two counts, 2 on a count. */
 const DOTS = [{ most: 2.8, part: .12, o: .55 }, { most: 2.2, part: .12, o: .45 }, { most: 3.7, part: .16, o: .8 }];
-function drawSteps(row) {
+function drawSteps(row, marks) {
   const lane = view.lanes[row], { k } = lane, y = floorY(row);
-  const dots = lane.weigh.map((weight, j) => {
+  const dots = lane.weigh.flatMap((weight, j) => {
+    if (weight == null) return [];
     const { most, part, o } = DOTS[weight], at = lane.at[j] / k;
-    return { id: thousandths(at), at, r: Math.min(most, lane.len * part), o };
+    return [{ id: thousandths(at), at, r: Math.min(most, lane.len * part), o }];
   });
   for (const { at, r, o, v } of fold('dot' + row, dots, ['r', 'o'])) {
-    back.globalAlpha = o * v * inside(lane, at * k);
+    const gap = Math.min(...marks.map(m => Math.abs(m.at - at) * k - markSize(lane, m.level))) - r;      // a dot that would touch a mark is not there
+    back.globalAlpha = o * v * inside(lane, at * k) * clamp(gap / 3, 0, 1);
     disc(back, view.x0 + at * k, y + DOWN, r);
     back.fill();
   }
 }
 /** The marks of a drifting shape move, so they are drawn in every picture (picture/landing.js) and leave the floor. */
-function drawMarks(s, row, loop, now) {
-  const lane = view.lanes[row], { T, k } = lane, y = floorY(row);
-  const marks = s.walk ? [] : towed(row) || hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, T) }));
+const marksOf = (s, row, loop) => s.walk ? [] : towed(row) || hitsOf(s, loop).map(h => ({ id: h.i, level: h.level, at: mod(h.beat, view.lanes[row].T) }));
+function drawMarks(row, marks, now) {
+  const lane = view.lanes[row], { k } = lane, y = floorY(row);
   for (const { id, level, at, v } of fold('mark' + row, marks)) {
     const seen = v * inside(lane, at * k), grown = isNewMark(row, id) ? Math.max(.2, 1.6 * stirred(row, now) - .6) : 1;
     if (seen) drawMark(back, lane, level, view.x0 + at * k, y, { scale: grown * seen, alpha: strengthOf(row) });
