@@ -1,5 +1,5 @@
 /* What is common to all windows and pills. */
-import { listen, openWindow } from '../page/dom.js';
+import { $, listen, openWindow } from '../page/dom.js';
 import { busy } from '../state/state.js';
 import { view } from '../picture/view.js';
 import { hideMetre } from './metre-window.js';
@@ -22,6 +22,14 @@ listen(window, 'mousedown click', e => {
   e.preventDefault();
   e.stopPropagation();
 }, true);
+
+/** The browser lays out and shapes all the words and lists of the menu once beforehand, unseen, so that its first opening is as quick as the later ones. */
+export function prepareMenu() {
+  const menu = $('menu');
+  menu.style.cssText = 'display: grid; visibility: hidden';
+  menu.offsetHeight;      // asking for the height makes the browser do it now; nothing of it is ever drawn
+  menu.style.cssText = '';
+}
 
 /* Under a pointer a pill grows by the same few points, however wide it is. */
 listen(document, 'pointerover', e => {

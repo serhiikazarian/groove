@@ -36,7 +36,7 @@ import { speak } from './controls/language.js';
 import { paintGroups } from './controls/keys.js';
 import './controls/patterns.js';
 import './controls/files.js';
-import './controls/windows.js';
+import { prepareMenu } from './controls/windows.js';
 import './controls/version.js';
 
 repaint.tells(paintPlay, paintHeads, paintSounds, paintSteppers, paintSettings, paintHint, paintTempoNotes, paintPractice, paintMetre, paintGroups, paintActions);
@@ -87,6 +87,7 @@ function start() {
   if (!isLinkWhole) toast(words.badLink);
   doze(900);
   setTimeout(prepare, 100);
+  setTimeout(prepareMenu, 500);
 }
 /* The typeface comes first, so that everything is measured and drawn once. Without it the page opens in another one after a second and a half. */
 listen(window, 'DOMContentLoaded', () => Promise.race([early.font, pause(1500)]).catch(() => {}).then(start));
